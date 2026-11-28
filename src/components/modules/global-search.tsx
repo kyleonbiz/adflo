@@ -4,12 +4,17 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Search, SlidersHorizontal } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { useToday } from "@/components/modules/use-today";
+import { createHttpApi } from "@/lib/dms/client/http-api";
 import { MODULES, moduleHref } from "@/lib/modules/registry";
+import { useDashboardSources } from "@/lib/records/sources";
+import { useRecordsInDatabase } from "@/lib/records/storage";
+import { searchRecords } from "@/lib/search/records";
 
 /** Services whose list has its own search box, which a `?q=` link fills in. */
-const RECORD_SEARCH = new Set(["documents", "invoices", "licenses", "vendors", "crm", "projects", "forms"]);
+const RECORD_SEARCH = new Set(["documents", "invoices", "licenses", "vendors", "crm", "projects", "forms", "equipment"]);
 const RECORD_NOUN: Record<string, string> = {
-  documents: "documents", invoices: "invoices", licenses: "licenses", vendors: "vendors", crm: "contacts", projects: "tasks and projects", forms: "forms",
+  documents: "documents", invoices: "invoices", licenses: "licenses", vendors: "vendors", crm: "contacts", projects: "tasks and projects", forms: "forms", equipment: "equipment and assets",
 };
 
 interface SearchResult { key: string; title: string; detail: string; href: string }
@@ -42,6 +47,25 @@ function matchModules(query: string) {
   }).sort((a, b) => a.rank - b.rank);
 }
 
+const MAX_DOCUMENT_HITS = 5;
+
+/** Documents whose name or text matches, read from the workspace after a short pause in typing. Empty until then, and when not connected. */
+function useDocumentHits(query: string, enabled: boolean): SearchResult[] {
+  const [found, setFound] = useState<{ q: string; hits: SearchResult[] }>({ q: "", hits: [] });
+  const q = query.trim();
+  useEffect(() => {
+    if (!enabled || q.length < 2) return;
+    let off = false;
+    const timer = setTimeout(() => {
+      createHttpApi("live").listDocuments({ view: "all", folderId: null, search: q, category: null, fileType: null, tag: null, sort: "relevance", page: 1, pageSize: MAX_DOCUMENT_HITS })
+        .then((r) => { if (!off) setFound({ q, hits: r.items.map((d) => ({ key: `doc-${d.id}`, title: d.displayName, detail: `Document${d.expiresAt ? ` · expires ${d.expiresAt.slice(0, 10)}` : ""}`, href: `/app?q=${encodeURIComponent(d.displayName)}` })) }); })
+        .catch(() => undefined);
+    }, 250);
+    return () => { off = true; clearTimeout(timer); };
+  }, [q, enabled]);
+  return enabled && found.q === q ? found.hits : [];
+}
+
 /** The search box in the top bar: type a service or topic, pick a result (or press Enter) to jump there. */
 export function GlobalSearch() {
   const router = useRouter();
@@ -51,7 +75,13 @@ export function GlobalSearch() {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const [scope, setScope] = useState("all");
-  const results = useMemo(() => searchResults(query, scope), [query, scope]);
+  const today = useToday();
+  const sources = useDashboardSources(today);
+  const connected = useRecordsInDatabase();
+  // The business's own records come first (a license, a vendor, a van), then documents, then the services and "search inside" links.
+  const records = useMemo(() => (today && (scope === "all") ? searchRecords(sources, query, today).map((r) => ({ key: r.key, title: r.title, detail: r.detail, href: r.href })) : []), [sources, query, today, scope]);
+  const documents = useDocumentHits(query, connected && (scope === "all" || scope === "documents"));
+  const results = useMemo(() => [...records, ...documents, ...searchResults(query, scope)], [records, documents, query, scope]);
   const scopeName = scope === "all" ? "" : MODULES.find((m) => m.id === scope)?.name ?? "";
   const showList = open && query.trim().length > 0;
 
@@ -74,7 +104,7 @@ export function GlobalSearch() {
   function go(href: string) {
     setQuery("");
     setOpen(false);
-    inputRef.current?.blur();
+    (document.activeElement as HTMLElement | null)?.blur();
     router.push(href);
   }
 

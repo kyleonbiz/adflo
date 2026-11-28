@@ -100,13 +100,13 @@ function EquipmentDialog({ open, item, draft, onClose, onSave }: { open: boolean
 }
 
 /** Equipment and assets: tools, vehicles, appliances, HVAC units and keys, with service, inspection and warranty dates that feed the calendar and dashboard. */
-export function EquipmentPage({ preview, draft, startNew }: { preview?: string; draft?: Record<string, string>; startNew?: boolean }) {
+export function EquipmentPage({ preview, draft, startNew, initialQuery = "" }: { preview?: string; draft?: Record<string, string>; startNew?: boolean; initialQuery?: string }) {
   const today = useToday();
   const loading = useRecordsLoading();
   const audit = useAudit();
   const [saved, setSaved] = useRecordsState<Equipment>("equipment");
   const list = useMemo(() => saved ?? [], [saved]);
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery);
   const [type, setType] = useState<"all" | EquipmentType>("all");
   const [status, setStatus] = useState<"all" | EquipmentStatus | "attention">("all");
   const [editing, setEditing] = useState<Equipment | "new" | null>(startNew ? "new" : null);
