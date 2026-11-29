@@ -19,9 +19,10 @@ describe("proxy: content security policy (report-only)", () => {
       const nonce = /'nonce-([^']+)'/.exec(header)?.[1];
       expect(nonce, path).toBeTruthy();
       expect(req.headers.get("x-nonce"), path).toBe(nonce);
-      expect(req.headers.get("content-security-policy-report-only"), path).toBe(header);
+      // Next finds the nonce in the request's plain CSP header (it never reaches the browser; see the proxy).
+      expect(req.headers.get("content-security-policy"), path).toBe(header);
       expect(res.headers.get("reporting-endpoints"), path).toBe('csp-endpoint="/api/csp-report"');
-      // Report-only: it must never also be sent as the enforced header.
+      // Report-only: the browser must never be sent the policy as an enforced header.
       expect(res.headers.get("content-security-policy"), path).toBeNull();
     }
   });

@@ -16,11 +16,14 @@ export async function proxy(request: NextRequest) {
 
   // The Content-Security-Policy, in report-only mode: a fresh nonce for this request goes on the request (Next reads it from
   // there and puts it on its own scripts) and the policy goes on the response (the browser reports what it would block).
+  // The request header uses the plain "Content-Security-Policy" name Next documents for this: it only travels from here to
+  // Next and is never sent to the browser, which gets the report-only header below. (Vercel did not pass the nonce through
+  // when the request header was named "...-Report-Only", so scripts reached the browser without it.)
   const path = request.nextUrl.pathname;
   const csp = wantsCsp(path) ? contentSecurityPolicy() : null;
   if (csp) {
     request.headers.set("x-nonce", csp.nonce);
-    request.headers.set(CSP_REPORT_ONLY_HEADER, csp.value);
+    request.headers.set("content-security-policy", csp.value);
   }
   const response = needsSession(path) ? await updateSession(request) : NextResponse.next({ request });
   if (csp) {
