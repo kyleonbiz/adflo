@@ -10,6 +10,7 @@ import type { DashboardData, Severity } from "@/lib/dashboard/logic";
 import type { ModuleReport, ReportTone } from "@/lib/reporting/logic";
 import { cn } from "@/lib/utils";
 import { ReportBars } from "./report-bars";
+import { areaLabel } from "@/lib/modules/area-label";
 
 const BADGE = { critical: "danger", warning: "warning", info: "default" } as const satisfies Record<Severity, string>;
 const TONE: Record<ReportTone, string> = { neutral: "", warning: "text-amber-600", danger: "text-red-600" };
@@ -65,7 +66,7 @@ export function Overview({ reports, attention, onOpen }: { reports: ModuleReport
                   <li key={i.id} className="flex items-center gap-3 py-2 text-sm" data-testid="attention-item">
                     <Badge variant={BADGE[i.severity]}>{i.label}</Badge>
                     <Link href={i.href} className="min-w-0 flex-1 truncate py-1.5 hover:underline" title={i.text}>{i.text}</Link>
-                    <span className="hidden text-xs text-muted-foreground sm:inline">{i.area}</span>
+                    <span className="hidden text-xs text-muted-foreground sm:inline">{areaLabel(i.area)}</span>
                   </li>
                 ))}
               </ul>

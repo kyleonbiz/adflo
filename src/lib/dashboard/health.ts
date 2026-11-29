@@ -82,7 +82,7 @@ export function buildHealth(src: DashboardSources, today: string, base: string, 
   const assets = (src.equipment ?? []).filter((e) => e.status === "in_service" || e.status === "in_repair").length;
 
   const tiles: HealthTile[] = [
-    ...(documents === null ? [] : [{ id: "documents" as const, label: "Documents stored", value: documents, href: "/app", note: "In your workspace" }]),
+    ...(documents === null ? [] : [{ id: "documents" as const, label: "Files stored", value: documents, href: "/app", note: "In your workspace" }]),
     { id: "assets", label: "Assets tracked", value: assets, href: `${base}/equipment`, note: "Tools, vehicles and equipment" },
     { id: "renewals", label: "Upcoming renewals", value: renewals, href: `${base}/licenses`, note: `Next ${HEALTH_WINDOW_DAYS} days` },
     { id: "tasks", label: "Tasks completed", value: completed, href: `${base}/projects`, note: `Last ${COMPLETED_WINDOW_DAYS} days` },

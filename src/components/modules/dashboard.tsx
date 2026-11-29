@@ -25,6 +25,7 @@ import { saveReminders, useReminders } from "@/lib/reminders/storage";
 import { addTodo, newTodoId, hasOpenTodo, pruneTodos, todaysTodos } from "@/lib/todos/logic";
 import { saveTodos, useTodos } from "@/lib/todos/storage";
 import { cn } from "@/lib/utils";
+import { areaLabel } from "@/lib/modules/area-label";
 
 const SEVERITY_ICON: Record<Severity, { Icon: LucideIcon; tone: string }> = {
   critical: { Icon: AlertTriangle, tone: "text-red-600" },
@@ -65,7 +66,7 @@ function Attention({ items, today }: { items: AttentionItem[]; today: string }) 
                 onClick={() => { setArea(a); setAll(false); }}
                 className={cn("min-h-8 rounded-full border px-2.5 py-1 text-xs font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring", area === a ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted")}
               >
-                {a === "all" ? `All (${live.length})` : `${a} (${counts(a)})`}
+                {a === "all" ? `All (${live.length})` : `${areaLabel(a)} (${counts(a)})`}
               </button>
             ))}
           </div>
@@ -84,7 +85,7 @@ function Attention({ items, today }: { items: AttentionItem[]; today: string }) 
                 </span>
                 <span className="min-w-0 flex-1 text-sm">
                   <span className="block truncate font-medium">{it.text}</span>
-                  <span className="block truncate text-xs text-muted-foreground">{it.area} · {it.label}</span>
+                  <span className="block truncate text-xs text-muted-foreground">{areaLabel(it.area)} · {it.label}</span>
                 </span>
               </Link>
               <Button type="button" size="icon-sm" variant="ghost" aria-label={`Add to today: ${it.text}`} title="Add to today" disabled={hasOpenTodo(todos, it.text, today)} onClick={() => addToToday(it)}><ListPlus /></Button>

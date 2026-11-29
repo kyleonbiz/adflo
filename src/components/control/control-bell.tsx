@@ -5,6 +5,7 @@ import { Bell } from "lucide-react";
 import { Popover as PopoverPrimitive } from "radix-ui";
 import type { AlertSeverity, ControlAlert } from "@/lib/control/alerts";
 import { cn } from "@/lib/utils";
+import { areaLabel } from "@/lib/modules/area-label";
 
 const DOT: Record<AlertSeverity, string> = { critical: "bg-red-500", warning: "bg-amber-500", info: "bg-sky-500" };
 const SHOWN = 8;
@@ -47,7 +48,7 @@ export function ControlBell({ items }: { items: ControlAlert[] }) {
                     <Link href={i.href} className="flex min-w-0 items-start gap-2 rounded-md px-3 py-2 text-sm outline-none hover:bg-accent focus-visible:bg-accent">
                       <span aria-hidden className={cn("mt-1.5 size-2 shrink-0 rounded-full", DOT[i.severity])} />
                       <span className="min-w-0">
-                        <span className="block text-xs text-muted-foreground">{i.area} · {i.label}</span>
+                        <span className="block text-xs text-muted-foreground">{areaLabel(i.area)} · {i.label}</span>
                         <span className="block break-words">{i.text}</span>
                       </span>
                     </Link>

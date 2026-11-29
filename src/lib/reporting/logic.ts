@@ -246,13 +246,13 @@ function documents(src: ReportSources, today: string): Omit<ModuleReport, "id" |
   return {
     count: docs.length, noun: "documents",
     metrics: [
-      { label: "Documents", value: String(docs.length), tone: "neutral" },
+      { label: "Files", value: String(docs.length), tone: "neutral" },
       { label: "Storage used", value: formatBytes(docs.reduce((n, d) => n + d.sizeBytes, 0)), tone: "neutral" },
       { label: "Expiring in 30 days", value: String(expiring.length - expired), tone: tone(expiring.length - expired, "warning") },
       { label: "Expired", value: String(expired), tone: tone(expired, "danger") },
     ],
     breakdowns: [
-      { title: "Documents by type", rows: tally(docs, (d) => CATEGORY_LABELS[d.category]) },
+      { title: "Files by type", rows: tally(docs, (d) => CATEGORY_LABELS[d.category]) },
       { title: "Uploaded by", rows: tally(docs, (d) => d.uploadedByName) },
     ],
     table: {

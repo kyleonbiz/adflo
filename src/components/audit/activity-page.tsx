@@ -11,6 +11,7 @@ import { downloadText } from "@/components/import/csv-source";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AUDIT_AREAS, formatWhen, type AuditArea } from "@/lib/audit/logic";
 import { useAuditEntries } from "@/lib/audit/storage";
+import { areaLabel } from "@/lib/modules/area-label";
 
 const PAGE = 100;
 
@@ -42,7 +43,7 @@ export function ActivityPage({ preview }: { preview?: string }) {
         </div>
         <Button
           variant="outline" disabled={matching.length === 0}
-          onClick={() => downloadText(toCsv([["When", "Who", "Action", "What", "Area"], ...matching.map((e) => [e.at, e.by, e.verb, e.what, e.area])]), "activity.csv", "text/csv")}
+          onClick={() => downloadText(toCsv([["When", "Who", "Action", "What", "Area"], ...matching.map((e) => [e.at, e.by, e.verb, e.what, areaLabel(e.area)])]), "activity.csv", "text/csv")}
         >
           <Download /> Export CSV
         </Button>
@@ -57,7 +58,7 @@ export function ActivityPage({ preview }: { preview?: string }) {
           <SelectTrigger aria-label="Filter activity by area" className="lg:w-44"><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All areas</SelectItem>
-            {AUDIT_AREAS.map((a) => <SelectItem key={a} value={a}>{a}</SelectItem>)}
+            {AUDIT_AREAS.map((a) => <SelectItem key={a} value={a}>{areaLabel(a)}</SelectItem>)}
           </SelectContent>
         </Select>
         <Select value={person} onValueChange={(v) => { setPerson(v); setLimit(PAGE); }}>
@@ -89,7 +90,7 @@ export function ActivityPage({ preview }: { preview?: string }) {
                 <span className="font-semibold">{e.by}</span> {e.verb}{" "}
                 <Link href={e.href} className="rounded underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{e.what}</Link>
               </p>
-              <p className="shrink-0 text-xs text-muted-foreground">{e.area} · <time dateTime={e.at}>{formatWhen(e.at)}</time></p>
+              <p className="shrink-0 text-xs text-muted-foreground">{areaLabel(e.area)} · <time dateTime={e.at}>{formatWhen(e.at)}</time></p>
             </li>
           ))}
         </ul>

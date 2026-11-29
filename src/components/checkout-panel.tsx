@@ -10,7 +10,7 @@ type Interval = "month" | "year";
 const plan = TIERS[0];
 const usd = (cents: number) => `$${(cents / 100).toLocaleString("en-US")}`;
 const INCLUDED = [
-  "Documents, licenses, insurance and vendors",
+  "E-Files, licenses, insurance and vendors",
   "Invoices, projects, forms and signing",
   "Tools, vehicles and equipment records",
   "Addy, your AI assistant (you approve every change)",

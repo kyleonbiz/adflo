@@ -15,6 +15,7 @@ import { clearReminder, reminderItems } from "@/lib/reminders/logic";
 import { saveReminders, useReminders } from "@/lib/reminders/storage";
 import { useSettings } from "@/lib/settings/storage";
 import { cn } from "@/lib/utils";
+import { areaLabel } from "@/lib/modules/area-label";
 
 const DOT: Record<Severity, string> = { critical: "bg-red-500", warning: "bg-amber-500", info: "bg-sky-500" };
 const SHOWN = 8;
@@ -66,7 +67,7 @@ export function NotificationBell({ items: given, extra = [], serverToday, overvi
                     <Link href={i.href} className="flex min-w-0 flex-1 items-start gap-2 rounded-md px-3 py-2 text-sm outline-none hover:bg-accent focus-visible:bg-accent">
                       <span aria-hidden className={cn("mt-1.5 size-2 shrink-0 rounded-full", DOT[i.severity])} />
                       <span className="min-w-0">
-                        <span className="block text-xs text-muted-foreground">{i.area} · {i.label}{fresh.has(i.id) && <span className="ml-1.5 font-medium text-primary" data-testid="bell-new">New</span>}</span>
+                        <span className="block text-xs text-muted-foreground">{areaLabel(i.area)} · {i.label}{fresh.has(i.id) && <span className="ml-1.5 font-medium text-primary" data-testid="bell-new">New</span>}</span>
                         <span className="block">{i.text}</span>
                       </span>
                     </Link>

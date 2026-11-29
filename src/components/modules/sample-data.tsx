@@ -82,7 +82,7 @@ export function DemoDataSection() {
       <section className="space-y-3 rounded-2xl border bg-card p-5 shadow-panel" aria-label="Clear records">
         <h3 className="flex items-center gap-2 text-base font-semibold"><Database className="size-4" aria-hidden /> Start blank</h3>
         <p className="text-sm text-muted-foreground">
-          {loaded ? "Removes the sample data from every service." : "Removes every invoice, license, vendor, contact and project saved in this browser."} Documents, forms and settings are not touched.
+          {loaded ? "Removes the sample data from every service." : "Removes every invoice, license, vendor, contact and project saved in this browser."} E-Files, forms and settings are not touched.
         </p>
         {confirmClear ? (
           <div className="flex flex-wrap items-center gap-2">

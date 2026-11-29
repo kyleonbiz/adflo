@@ -29,7 +29,7 @@ const PROBLEMS = [
 ];
 
 const CAPABILITIES = [
-  { icon: Layers, name: "Documents & records", best: "Finding any contract, certificate or file in seconds.",
+  { icon: Layers, name: "E-Files & records", best: "Finding any contract, certificate or file in seconds.",
     time: "Search instead of digging through folders and inboxes.", money: "Fewer lost, duplicate and out-of-date files.", flow: "One organized home for every business record." },
   { icon: Receipt, name: "Invoices", best: "Knowing exactly what is open, overdue and paid.",
     time: "Due dates in view, so no more chasing spreadsheets.", money: "Overdue invoices get noticed sooner.", flow: "Everyone works from the same up-to-date status." },

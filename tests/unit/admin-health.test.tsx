@@ -6,7 +6,7 @@ import type { Health } from "@/lib/dashboard/health";
 
 const health = (o: Partial<Health> = {}): Health => ({
   tiles: [
-    { id: "documents", label: "Documents stored", value: 42, href: "/app", note: "In your workspace" },
+    { id: "documents", label: "Files stored", value: 42, href: "/app", note: "In your workspace" },
     { id: "assets", label: "Assets tracked", value: 18, href: "/app/equipment", note: "Tools, vehicles and equipment" },
     { id: "renewals", label: "Upcoming renewals", value: 3, href: "/app/licenses", note: "Next 60 days" },
     { id: "tasks", label: "Tasks completed", value: 12, href: "/app/projects", note: "Last 30 days" },

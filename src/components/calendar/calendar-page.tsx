@@ -20,6 +20,7 @@ import { CalendarFeedCard } from "@/components/calendar/calendar-feed-card";
 import { useCalendarSources } from "@/lib/calendar/sources";
 import { addDays, addMonths, formatDayLong, formatDayShort } from "@/lib/dates";
 import { cn } from "@/lib/utils";
+import { areaLabel } from "@/lib/modules/area-label";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -38,7 +39,7 @@ const pill = (e: CalendarEvent) => (e.late ? LATE_STYLE : KIND_STYLE[e.kind]);
 function EventRow({ e, testId, onRemove }: { e: CalendarEvent; testId: string; onRemove?: (e: CalendarEvent) => void }) {
   return (
     <li data-testid={testId} className="flex items-center gap-3 py-2">
-      <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-xs font-medium", pill(e))}>{e.late ? "Late" : e.kind}</span>
+      <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-xs font-medium", pill(e))}>{e.late ? "Late" : areaLabel(e.kind)}</span>
       <Link href={e.href} className="min-w-0 flex-1 rounded-md text-sm outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring">
         <span className="block truncate font-medium">{e.title}</span>
         <span className="block truncate text-xs text-muted-foreground">{e.detail}</span>
@@ -119,7 +120,7 @@ export function CalendarPage({ preview, live = false }: { preview?: string; live
             <SelectTrigger aria-label="Show on the calendar" className="w-44"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Everything</SelectItem>
-              {EVENT_KINDS.map((k) => <SelectItem key={k} value={k}>{k}</SelectItem>)}
+              {EVENT_KINDS.map((k) => <SelectItem key={k} value={k}>{areaLabel(k)}</SelectItem>)}
             </SelectContent>
           </Select>
           {view === "agenda" && (
@@ -155,7 +156,7 @@ export function CalendarPage({ preview, live = false }: { preview?: string; live
             {next.total > 0 && (
               <ul className="mt-3 flex flex-wrap gap-2" aria-label="Items by kind">
                 {EVENT_KINDS.filter((k) => next.byKind[k]).map((k) => (
-                  <li key={k} className={cn("rounded-full px-2.5 py-1 text-xs font-medium", KIND_STYLE[k])}>{k} {next.byKind[k]}</li>
+                  <li key={k} className={cn("rounded-full px-2.5 py-1 text-xs font-medium", KIND_STYLE[k])}>{areaLabel(k)} {next.byKind[k]}</li>
                 ))}
               </ul>
             )}

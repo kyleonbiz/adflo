@@ -9,6 +9,7 @@ import { formatDayLong } from "@/lib/dates";
 import { addTodo, newTodoId, laterCount, MAX_TITLE, pruneTodos, removeTodo, toggleTodo, todaysTodos, type Todo } from "@/lib/todos/logic";
 import { saveTodos, useTodos } from "@/lib/todos/storage";
 import { cn } from "@/lib/utils";
+import { areaLabel } from "@/lib/modules/area-label";
 
 /** Today's to-do list. Saved in this browser only; unfinished to-dos roll over to the next day. */
 export function TodayTodos({ today }: { today: string }) {
@@ -72,7 +73,7 @@ export function TodayTodos({ today }: { today: string }) {
               </button>
               <span className={cn("min-w-0 flex-1 break-words text-sm", t.done && "text-muted-foreground line-through")}>
                 {t.href ? <Link href={t.href} className="hover:underline">{t.title}</Link> : t.title}
-                {t.area && <span className="ml-2 text-xs text-muted-foreground">{t.area}</span>}
+                {t.area && <span className="ml-2 text-xs text-muted-foreground">{areaLabel(t.area)}</span>}
                 {!t.done && t.day < today && <span className="ml-2 text-xs text-amber-700">from {formatDayLong(t.day)}</span>}
               </span>
               <button type="button" aria-label={`Delete ${t.title}`} onClick={() => commit(removeTodo(stored, t.id))} className="rounded-md p-1.5 text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
