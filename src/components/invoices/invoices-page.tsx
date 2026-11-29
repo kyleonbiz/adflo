@@ -136,17 +136,25 @@ export function InvoicesView({
   const patch = (id: string, change: (i: Invoice) => Invoice) => update((all) => all.map((i) => (i.id === id ? change(i) : i)));
 
   /** Saves a PDF copy of the invoice to Documents and remembers the day on the invoice. */
-  const saveCopy = async (i: Invoice) => {
-    if (!documentsApi) return;
+  const saveCopy = async (i: Invoice): Promise<string> => {
+    // The browser-only preview has no shared Documents, so there it says where the invoice stays.
+    if (!documentsApi) {
+      const kept = `${i.number} is kept in this browser. Connect a workspace to file PDFs in Documents.`;
+      setNotice(kept);
+      return kept;
+    }
     setNotice(`Saving ${i.number} to Documents…`);
+    let message: string;
     try {
       const r = await saveInvoiceToDocuments(documentsApi, i);
       emit(latest.current.map((x) => (x.id === i.id ? { ...x, savedToDocumentsOn: today } : x)));
       audit("saved to Documents", `invoice ${i.number}`);
-      setNotice(`${i.number} saved to Documents as ${r.fileName} (${r.folder}).`);
+      message = `${i.number} saved to Documents as ${r.fileName} (${r.folder}).`;
     } catch (e) {
-      setNotice(`${i.number} could not be saved to Documents: ${e instanceof Error ? e.message : "try again"}.`);
+      message = `${i.number} could not be saved to Documents: ${e instanceof Error ? e.message : "try again"}.`;
     }
+    setNotice(message);
+    return message;
   };
 
   const actions: InvoiceActions = {
@@ -177,7 +185,8 @@ export function InvoicesView({
       try { await navigator.clipboard.writeText(link); setNotice(`Link to ${i.number} copied.`); }
       catch { setNotice(`Copy this link to ${i.number}: ${link}`); }
     },
-    ...(documentsApi ? { onSaveToDocuments: (i: Invoice) => void saveCopy(i) } : {}),
+    // Offered wherever invoices are the workspace's own: signed in (files a PDF) or the preview (says it is kept in this browser).
+    ...(documentsApi || preview ? { onSaveToDocuments: (i: Invoice) => void saveCopy(i) } : {}),
     onNext: (i) => {
       if (hasNextInvoice(i, invoices)) { setNotice(`The next invoice after ${i.number} already exists.`); return; }
       const next = nextRecurringInvoice(i, invoices, newId());
@@ -358,7 +367,7 @@ export function InvoicesView({
         senderDefaults={senderDefaults}
       />
 
-      <InvoicePreview invoice={viewing} today={today} onOpenChange={(o) => !o && setViewing(null)} onEdit={(i) => setFormFor(i)} />
+      <InvoicePreview invoice={viewing} today={today} onOpenChange={(o) => !o && setViewing(null)} onEdit={(i) => setFormFor(i)} onSave={documentsApi || preview ? saveCopy : undefined} />
 
       <ConfirmDialog open={!!voiding} title="Void invoice?" description={<>
             {voiding?.number} for {voiding?.client} will stop counting as owed. You can reopen it later.

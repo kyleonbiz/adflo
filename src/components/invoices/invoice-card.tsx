@@ -1,6 +1,6 @@
 "use client";
 
-import { FolderInput, Ban, BellRing, CheckCircle2, Copy, Download, Eye, Link2, Mail, MoreHorizontal, Pencil, Repeat, Send, Trash2, Undo2 } from "lucide-react";
+import { Ban, BellRing, CheckCircle2, Copy, Download, Eye, Link2, Mail, MoreHorizontal, Pencil, Repeat, Save, Send, Trash2, Undo2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SelectBox } from "@/components/ui/bulk-bar";
@@ -84,6 +84,7 @@ export function InvoiceCard({ invoice, today, actions, selected, onSelect }: { i
         {invoice.status === "sent" && (
           <Button size="sm" onClick={() => actions.onPay(invoice)}><CheckCircle2 /> Mark paid</Button>
         )}
+        {actions.onSaveToDocuments && <Button size="sm" variant="outline" aria-label={invoice.savedToDocumentsOn ? `Save another copy of ${invoice.number} to Documents` : `Save ${invoice.number} to Documents`} onClick={() => actions.onSaveToDocuments?.(invoice)}><Save /> Save</Button>}
         <Button size="sm" variant="outline" onClick={() => downloadInvoice(invoice)}><Download /> Download</Button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -93,7 +94,6 @@ export function InvoiceCard({ invoice, today, actions, selected, onSelect }: { i
             <DropdownMenuItem onSelect={() => actions.onView(invoice)}><Eye /> View</DropdownMenuItem>
             <DropdownMenuItem onSelect={() => actions.onEdit(invoice)}><Pencil /> Edit</DropdownMenuItem>
             <DropdownMenuItem onSelect={() => actions.onCopyLink(invoice)}><Link2 /> Copy link</DropdownMenuItem>
-            {actions.onSaveToDocuments && <DropdownMenuItem onSelect={() => actions.onSaveToDocuments?.(invoice)}><FolderInput /> {invoice.savedToDocumentsOn ? "Save another copy to Documents" : "Save to Documents"}</DropdownMenuItem>}
             {invoice.status === "draft" && (
               <DropdownMenuItem onSelect={() => actions.onSend(invoice)}><Send /> Mark sent</DropdownMenuItem>
             )}

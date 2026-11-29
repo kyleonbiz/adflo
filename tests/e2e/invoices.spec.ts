@@ -105,6 +105,8 @@ test.describe("invoices module", () => {
     await expect(view).toContainText("Total due:");
     await expect(view).toContainText("$1,375.55");
     const download = page.waitForEvent("download");
+    await view.getByRole("button", { name: "Save invoice" }).click();
+    await expect(view.getByRole("status")).toContainText("kept in this browser");
     await view.getByRole("button", { name: "Download invoice" }).click();
     expect((await download).suggestedFilename()).toMatch(/^invoice-INV-.*\.pdf$/);
     await view.getByRole("button", { name: "Close" }).click();

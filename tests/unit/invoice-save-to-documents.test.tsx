@@ -53,10 +53,16 @@ describe("Invoices screen", () => {
     const { api, uploadFile } = fakeApi();
     render(<Harness api={api} start={[inv()]} />);
     const user = userEvent.setup();
-    await user.click(await screen.findByRole("button", { name: /^More actions for / }));
-    await user.click(await screen.findByRole("menuitem", { name: "Save to Documents" }));
+    await user.click(await screen.findByRole("button", { name: /^Save INV-7 \/ A to Documents$/ }));
     await waitFor(() => expect(uploadFile).toHaveBeenCalledTimes(1));
     expect(await screen.findByText("In Documents")).toBeTruthy();
+  });
+
+  it("in the preview, Save says the invoice is kept in this browser and files nothing", async () => {
+    render(<InvoicesView invoices={[inv()]} onChange={() => {}} audit={() => {}} preview="Records are saved in this browser only." />);
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: /^Save INV-7 \/ A to Documents$/ }));
+    expect(await screen.findByText(/INV-7 \/ A is kept in this browser/)).toBeTruthy();
   });
 
   it("creating a new invoice with the box ticked saves a copy to Documents, and unticked does not", async () => {
