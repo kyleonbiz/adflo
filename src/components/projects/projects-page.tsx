@@ -3,7 +3,7 @@
 import { readParam, useUrlFilters } from "@/lib/url-filters";
 import { PreviewNote } from "@/components/ui/preview-note";
 import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, CheckCircle2, Download, FolderKanban, ListTodo, Plus, Search, X } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Download, FolderKanban, ListTodo, Plus, Repeat, Search, X } from "lucide-react";
 import { useAudit } from "@/components/audit/use-audit";
 import { useCurrentUserName } from "@/components/current-user";
 import { Badge } from "@/components/ui/badge";
@@ -22,6 +22,8 @@ import { e2eSeed } from "@/lib/e2e-seed";
 import { buildTasks, type TemplateTask } from "@/lib/projects/templates";
 import { PROJECT_STATUSES, type Project, type ProjectStatus, type Task } from "@/lib/projects/types";
 import type { ProjectFormValues, TaskFormValues } from "@/lib/projects/validation";
+import { RoutinesDialog } from "./routines-dialog";
+import { addRoutine } from "@/lib/projects/routines";
 import { ProjectCard, type ProjectActions, type ReportFormat } from "./project-card";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { downloadFile } from "@/lib/download";
@@ -101,6 +103,7 @@ function ProjectsView({ today, preview, initialQuery, initialView, startNew, dra
   const [notice, setNoticeState] = useState<Notice | null>(null);
   const [showAllAlerts, setShowAllAlerts] = useState(false);
   const [focus, setFocus] = useState<{ id: string; n: number } | null>(null);
+  const [routinesOpen, setRoutinesOpen] = useState(false);
 
   const setNotice = (text: string, undo?: () => void) => setNoticeState((prev) => ({ n: (prev?.n ?? 0) + 1, text, undo }));
 
@@ -136,6 +139,16 @@ function ProjectsView({ today, preview, initialQuery, initialView, startNew, dra
       const base = projectId === GENERAL_PROJECT_ID && !all.some(isGeneral) ? [...all, generalProject(today)] : all;
       return base.map((p) => (p.id === projectId ? { ...p, tasks: [...p.tasks, task] } : p));
     });
+  };
+
+  const installRoutine = (routine: Parameters<typeof addRoutine>[1]) => {
+    const before = projects;
+    const r = addRoutine(before, routine, today, () => rid("t"));
+    if (r.added === 0) { setNotice(`${routine.name} is already on your list.`); return; }
+    setProjects(r.projects);
+    audit("added the routine", routine.name, "Tasks", "/app/projects");
+    setNotice(`${routine.name} added: ${r.added} repeating ${r.added === 1 ? "task" : "tasks"} on your list.`, () => setProjects(before));
+    setRoutinesOpen(false);
   };
 
   const actions: ProjectActions = {
@@ -285,6 +298,7 @@ function ProjectsView({ today, preview, initialQuery, initialView, startNew, dra
               </DropdownMenuContent>
             </DropdownMenu>
           )}
+          {view === "tasks" && <Button variant="outline" onClick={() => setRoutinesOpen(true)}><Repeat /> Recurring routines</Button>}
           <Button variant={view === "tasks" ? "outline" : "default"} onClick={() => setFormFor("new")}><Plus /> New project</Button>
         </div>
       </div>
@@ -470,6 +484,7 @@ function ProjectsView({ today, preview, initialQuery, initialView, startNew, dra
       )}
       </div>
 
+      <RoutinesDialog open={routinesOpen} projects={projects} onClose={() => setRoutinesOpen(false)} onAdd={installRoutine} />
       <ProjectFormDialog
         open={formFor !== null}
         draft={draft}
