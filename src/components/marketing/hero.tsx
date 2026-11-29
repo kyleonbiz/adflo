@@ -8,6 +8,10 @@ export function Hero() {
   return (
     <section className="relative text-white" aria-labelledby="hero-title">
       <div className="relative mx-auto max-w-4xl px-4 pb-10 pt-8 text-center sm:px-6 sm:pb-12 sm:pt-12">
+        <Link href="/early-access" className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1 text-sm font-medium text-white transition-colors hover:bg-white/20">
+          <span className="rounded-full bg-white px-2 py-0.5 text-xs font-semibold text-[#0b1530]">New</span>
+          Free pre-release sign-up is open <ArrowRight className="size-3.5" aria-hidden="true" />
+        </Link>
         <p className="text-sm font-medium text-white/70">The administrative management platform for contractors and skilled trades</p>
         <h1 id="hero-title" className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl">
           Your business runs on more than the work.

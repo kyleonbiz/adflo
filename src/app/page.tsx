@@ -41,6 +41,7 @@ export default function HomePage() {
         <footer className="border-t bg-white py-6 text-center text-xs text-muted-foreground">
           © {new Date().getFullYear()} AdFlo · Administrative management platform ·{" "}
           <a href="#pricing" className="underline underline-offset-2 hover:text-foreground">Pricing</a> ·{" "}
+          <Link href="/early-access" className="underline underline-offset-2 hover:text-foreground">Free pre-release</Link> ·{" "}
           <Link href="/partners" className="underline underline-offset-2 hover:text-foreground">Partners</Link> ·{" "}
           <Link href="/privacy" className="underline underline-offset-2 hover:text-foreground">Privacy</Link>
         </footer>

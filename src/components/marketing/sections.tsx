@@ -362,6 +362,7 @@ export function LandingSections() {
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link href="/signup" className={`rounded-lg px-5 py-3 font-medium ${primaryBtn}`}>Get Started</Link>
+              <Link href="/early-access" className="rounded-lg border border-brand-blue/30 bg-white/70 px-5 py-3 font-medium text-foreground transition hover:bg-white">Free pre-release sign-up</Link>
               <a href="#demo-form" className="rounded-lg border border-brand-blue/30 bg-white/70 px-5 py-3 font-medium text-foreground transition hover:bg-white">Schedule a demo</a>
               <Link href="/login" className="rounded-lg border border-brand-blue/30 bg-white/70 px-5 py-3 font-medium text-foreground transition hover:bg-white">Log in</Link>
             </div>
