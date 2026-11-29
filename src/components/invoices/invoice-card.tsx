@@ -36,12 +36,12 @@ export function InvoiceCard({ invoice, today, actions, selected, onSelect }: { i
   const open = invoice.status === "draft" || invoice.status === "sent";
 
   return (
-    <li className="flex flex-col gap-2 px-4 py-3 hover:bg-muted/40 sm:flex-row sm:items-center sm:gap-4" data-testid="invoice-card" data-selected={selected || undefined}>
+    <li className="flex flex-col gap-2 px-4 py-3 hover:bg-muted/40 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4" data-testid="invoice-card" data-selected={selected || undefined}>
       {onSelect && <SelectBox checked={!!selected} onChange={onSelect} label={`Select ${invoice.number}`} />}
       <button
         type="button"
         onClick={() => actions.onView(invoice)}
-        className="grid min-w-0 flex-1 gap-2 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/40 sm:grid-cols-[minmax(0,1fr)_9.5rem_7rem] sm:items-center sm:gap-4"
+        className="grid min-w-0 flex-1 gap-2 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/40 sm:min-w-[22rem] sm:grid-cols-[minmax(0,1fr)_9.5rem_7rem] sm:items-center sm:gap-4"
         aria-label={`View ${invoice.number}`}
       >
         <span className="block min-w-0">
@@ -74,7 +74,8 @@ export function InvoiceCard({ invoice, today, actions, selected, onSelect }: { i
         <span className="block text-lg font-semibold tabular-nums sm:text-right">{formatMoney(invoice.amountCents)}</span>
       </button>
 
-      <div className="flex items-center gap-2 sm:w-72 sm:shrink-0 sm:justify-end">
+      {/* Takes the room its buttons need. When the row is too narrow for text and buttons side by side, the buttons drop to their own line. */}
+      <div className="flex flex-wrap items-center gap-2 sm:ml-auto sm:shrink-0 sm:flex-nowrap sm:justify-end">
         {invoice.status === "draft" && (
           <Button size="sm" onClick={() => actions.onEmail(invoice)}><Mail /> Send</Button>
         )}
