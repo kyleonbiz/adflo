@@ -14,7 +14,7 @@ export interface SampleRecords {
   projects: Project[];
 }
 
-export type SampleSetId = "small" | "large";
+export type SampleSetId = "contractor" | "small" | "large";
 
 interface SampleSet {
   id: SampleSetId;
@@ -123,6 +123,56 @@ function smallSample(today: string): SampleRecords {
   };
 }
 
+/* ---------- contractor: a small roofing and remodeling company, the audience AdFlo is built for first ---------- */
+
+function contractorSample(today: string): SampleRecords {
+  const from = "Northline Roofing & Remodeling";
+  const inv = (n: number, client: string, description: string, cents: number, issuedAgo: number, status: Invoice["status"], termDays = 30) =>
+    invoice({ n, id: `demo-inv-${n}`, client, description, cents, issuedAgo, termDays, status, today, from });
+  return {
+    invoices: [
+      inv(201, "Whitfield Residence", "Kitchen remodel, progress payment 2", 1_850_000, 41, "sent"),
+      inv(202, "Oakmont Property Management", "Roof repair, Building C", 640_000, 36, "sent"),
+      inv(203, "Greenway Apartments", "Gutter replacement", 312_000, 18, "sent"),
+      inv(204, "Daniels Family", "Deck repair", 285_000, 62, "paid"),
+      inv(205, "Hartwell Dental Office", "Storefront canopy install", 920_000, 70, "paid"),
+      inv(206, "Whitfield Residence", "Kitchen remodel, progress payment 3", 1_850_000, 1, "draft"),
+    ],
+    licenses: [
+      license({ id: "demo-lic-1", name: "State contractor license", category: "professional", issuer: "State Contractors Board", number: "CL-882140", holder: from, expiresIn: 26, termMonths: 24, stage: "in_progress", today }),
+      license({ id: "demo-lic-2", name: "General liability insurance", category: "insurance", issuer: "Travelers", number: "GL-4471920", holder: from, expiresIn: 18, termMonths: 12, today }),
+      license({ id: "demo-lic-3", name: "Workers' compensation insurance", category: "insurance", issuer: "Liberty Mutual", number: "WC-5521908", holder: from, expiresIn: 140, termMonths: 12, today }),
+      license({ id: "demo-lic-4", name: "City business license", category: "business", issuer: "City Clerk", number: "BL-20418", holder: from, expiresIn: -6, termMonths: 12, missing: true, today }),
+      license({ id: "demo-lic-5", name: "Contractor surety bond", category: "policy", issuer: "Hartwell Surety", number: "BD-77120", holder: from, expiresIn: 200, termMonths: 12, today }),
+    ],
+    vendors: [
+      vendor({ id: "demo-v-1", name: "Blue Ridge Electric", category: "Construction & trades", contact: "Sam Roe", domain: "blueridge.example", status: "active", today, spend: 46_000, coiExpiresIn: 12 }),
+      vendor({ id: "demo-v-2", name: "Summit Concrete", category: "Construction & trades", contact: "Ana Ruiz", domain: "summitconcrete.example", status: "onboarding", today, missing: true, ago: 6 }),
+      vendor({ id: "demo-v-3", name: "Brightline Lumber", category: "Supplies", contact: "Tom Brandt", domain: "brightline.example", status: "active", today, spend: 88_000 }),
+      vendor({ id: "demo-v-4", name: "Keystone Plumbing", category: "Construction & trades", contact: "Mei Chen", domain: "keystone.example", status: "active", today, coiExpiresIn: -12 }),
+    ],
+    contacts: [
+      contact("demo-c-1", "Jordan Whitfield", "Whitfield Residence", "Customer", today, 120, 4),
+      contact("demo-c-2", "Priya Nair", "Oakmont Property Management", "Customer", today, 300, 12),
+      contact("demo-c-3", "Dr. Amir Haddad", "Hartwell Dental Office", "Customer", today, 90, 40),
+      contact("demo-c-4", "Rosa Delgado", "Greenway Apartments", "Customer", today, 60, 9),
+      contact("demo-c-5", "Casey Daniels", "Daniels Family", "Lead", today, 5, null),
+      contact("demo-c-6", "Sam Roe", "Blue Ridge Electric", "Vendor", today, 200, 14),
+    ],
+    projects: [{
+      id: "demo-p-1", name: "Whitfield kitchen remodel", client: "Whitfield Residence", description: "Demolition, rough-in, cabinets, countertops and final inspection.",
+      status: "active", startOn: addDays(today, -40), dueOn: addDays(today, 24), owner: "You",
+      tasks: [
+        task("demo-t-1", "Pull the building permit", "You", addDays(today, -36), true, addDays(today, -37)),
+        task("demo-t-2", "Schedule electrical rough-in inspection", "You", addDays(today, -1)),
+        task("demo-t-3", "Order countertops", "You", addDays(today, 5)),
+        task("demo-t-4", "Collect updated COI from Blue Ridge Electric", "You", addDays(today, 7)),
+        task("demo-t-5", "Final inspection and punch list", "You", addDays(today, 22)),
+      ],
+    }],
+  };
+}
+
 /* ---------- large regulated company: many people, many records, plenty overdue ---------- */
 
 const CLIENTS = ["Northwind Health System", "Contoso Energy", "Fabrikam Logistics", "Tailspin Aerospace", "Adventure Works Retail", "Wingtip Financial", "Litware Pharma", "Proseware Telecom", "Lucerne Foods", "Margie's Travel Group", "Alpine Ski House", "Woodgrove Bank"];
@@ -197,6 +247,7 @@ function largeSample(today: string): SampleRecords {
 }
 
 export const SAMPLE_SETS: SampleSet[] = [
+  { id: "contractor", label: "Contractor", blurb: "A roofing and remodeling company: 6 invoices, 5 licenses and insurance policies, 4 subcontractors, 6 contacts and a kitchen remodel. One expired license, insurance expiring soon, a certificate to chase.", build: contractorSample },
   { id: "small", label: "Small shop", blurb: "A local sign shop: 5 invoices, 3 licenses, 3 vendors, 5 contacts and one active project. One overdue permit, one late invoice.", build: smallSample },
   { id: "large", label: "Large regulated company", blurb: "A multi-site industrial group: 48 invoices, 28 licenses, 36 vendors, 80 contacts and 10 projects with owners. Plenty overdue, expiring and missing documents.", build: largeSample },
 ];

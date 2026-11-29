@@ -36,7 +36,7 @@ describe.each(SAMPLE_SETS)("sample set: $label", (set) => {
 
 describe("sample sets differ in scale", () => {
   it("the large set is much bigger than the small one", () => {
-    const [small, large] = [SAMPLE_SETS[0]!.build(T), SAMPLE_SETS[1]!.build(T)];
+    const [small, large] = [SAMPLE_SETS.find((s) => s.id === "small")!.build(T), SAMPLE_SETS.find((s) => s.id === "large")!.build(T)];
     expect(large.contacts.length).toBeGreaterThan(small.contacts.length * 8);
     expect(large.invoices.length).toBeGreaterThan(small.invoices.length * 5);
   });

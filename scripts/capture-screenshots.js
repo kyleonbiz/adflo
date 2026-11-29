@@ -3,9 +3,9 @@
  * Regenerates the product screenshots on the landing page (public/screenshots) from a running copy of the app.
  *
  *   npm run build && npx next start -p 3113
- *   node scripts/capture-screenshots.js http://localhost:3113 [dashboard|search|equipment|routines ...]
+ *   node scripts/capture-screenshots.js http://localhost:3113 [dashboard|licenses|search|equipment|routines|invoices ...]
  *
- * The app is the real one, in its browser-only preview, filled with the small-shop sample set and a few equipment records written the
+ * The app is the real one, in its browser-only preview, filled with the contractor sample set and a few equipment records written the
  * way the app writes them. Nothing here is a mock-up: every screen is the product itself.
  */
 // Uses whichever Playwright has its browsers installed (set PLAYWRIGHT_MODULE to point at one).
@@ -18,7 +18,7 @@ const out = (name) => path.join(__dirname, "..", "public", "screenshots", `${nam
 const day = (n) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
 
 const equipment = [
-  { id: "eq-1", name: "Box truck", type: "vehicle", identifier: "VIN-4471", location: "Yard", assignedTo: "Sam Ortiz", status: "in_service", purchasedOn: "2023-04-18", warrantyEndsOn: null, nextServiceOn: day(10), serviceEveryDays: 90, lastServiceOn: day(-80), nextInspectionOn: day(34), serviceVendor: "Ridge Fleet Service", notes: "", createdOn: "2024-01-10",
+  { id: "eq-1", name: "Ford F-250 service truck", type: "vehicle", identifier: "VIN-4471", location: "Yard", assignedTo: "Sam Ortiz", status: "in_service", purchasedOn: "2023-04-18", warrantyEndsOn: null, nextServiceOn: day(10), serviceEveryDays: 90, lastServiceOn: day(-80), nextInspectionOn: day(34), serviceVendor: "Ridge Fleet Service", notes: "", createdOn: "2024-01-10",
     history: [
       { id: "h1", on: day(-210), kind: "service", text: "Oil and filter change", cost: 180 },
       { id: "h2", on: day(-150), kind: "repair", text: "Replaced brake pads and rotors", cost: 640 },
@@ -27,8 +27,8 @@ const equipment = [
       { id: "h5", on: day(-80), kind: "service", text: "Service done", cost: 210, auto: true },
     ] },
   { id: "eq-2", name: "Laser level kit", type: "tool", identifier: "LL-1190", location: "Shop", assignedTo: "", status: "in_service", purchasedOn: "2025-02-02", warrantyEndsOn: day(95), nextServiceOn: day(120), nextInspectionOn: null, serviceVendor: "", notes: "", createdOn: "2025-02-03" },
-  { id: "eq-3", name: "Rooftop HVAC unit 2", type: "hvac", identifier: "RTU-0002", location: "Main office", assignedTo: "", status: "in_service", purchasedOn: "2022-06-01", warrantyEndsOn: null, nextServiceOn: day(18), nextInspectionOn: day(55), serviceVendor: "Cool Air Co", notes: "", createdOn: "2024-01-10" },
-  { id: "eq-4", name: "Shop keys, set A", type: "key", identifier: "KEY-A", location: "Office safe", assignedTo: "Pat Lee", status: "in_service", purchasedOn: null, warrantyEndsOn: null, nextServiceOn: null, nextInspectionOn: null, serviceVendor: "", notes: "", createdOn: "2024-01-10" },
+  { id: "eq-3", name: "Scaffold set, 40 ft", type: "tool", identifier: "SC-0002", location: "Yard", assignedTo: "", status: "in_service", purchasedOn: "2022-06-01", warrantyEndsOn: null, nextServiceOn: day(18), nextInspectionOn: day(55), serviceVendor: "Cool Air Co", notes: "", createdOn: "2024-01-10" },
+  { id: "eq-4", name: "Shop and truck keys", type: "key", identifier: "KEY-A", location: "Office safe", assignedTo: "Pat Lee", status: "in_service", purchasedOn: null, warrantyEndsOn: null, nextServiceOn: null, nextInspectionOn: null, serviceVendor: "", notes: "", createdOn: "2024-01-10" },
 ];
 
 (async () => {
@@ -38,7 +38,7 @@ const equipment = [
   const settle = () => page.waitForTimeout(700);
 
   await page.goto(`${base}/app/setup?tab=demo`, { waitUntil: "networkidle" });
-  await page.getByRole("button", { name: /Load small shop sample/i }).first().click();
+  await page.getByRole("button", { name: /Load contractor sample/i }).first().click();
   await settle();
   await page.evaluate((eq) => localStorage.setItem("adflo.records.equipment.v1", JSON.stringify(eq)), equipment);
   await page.goto(`${base}/app/overview`, { waitUntil: "networkidle" });
@@ -51,6 +51,16 @@ const equipment = [
     await page.screenshot({ path: out("dashboard") });
     await page.evaluate(() => window.scrollTo(0, 0));
   }
+  if (want("licenses")) {
+    await page.goto(`${base}/app/licenses`, { waitUntil: "networkidle" });
+    await settle();
+    await page.screenshot({ path: out("licenses") });
+  }
+  if (want("invoices")) {
+    await page.goto(`${base}/app/invoices`, { waitUntil: "networkidle" });
+    await settle();
+    await page.screenshot({ path: out("invoices") });
+  }
   if (want("search")) {
     const box = page.getByRole("combobox", { name: "Search AdFlo" }).first();
     await box.click();
@@ -62,8 +72,8 @@ const equipment = [
   }
   if (want("equipment")) {
     await page.goto(`${base}/app/equipment`, { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: "History of Box truck" }).click();
-    await page.getByRole("heading", { name: /History: Box truck/ }).click(); // take the cursor out of the date box
+    await page.getByRole("button", { name: "History of Ford F-250 service truck" }).click();
+    await page.getByRole("heading", { name: /History: Ford F-250 service truck/ }).click(); // take the cursor out of the date box
     await settle();
     await page.screenshot({ path: out("equipment") });
   }

@@ -50,7 +50,7 @@ const CAPABILITIES = [
 ];
 
 const SHOTS = [
-  { file: "dashboard", title: "Administrative health", text: "What AdFlo is holding and what needs attention first, with days left: a lapsed permit, an expired insurance certificate, records still missing." },
+  { file: "dashboard", title: "Administrative health", text: "What AdFlo is holding and what needs attention first, with days left: a lapsed city license, a subcontractor with an expired insurance certificate, records still missing." },
   { file: "licenses", title: "Licenses & Renewals", text: "Expiry dates, follow-ups and renewal tasks, organized with reminders." },
   { file: "search", title: "One search box", text: "Type “expiring” and see everything ending soon across licenses, vendors and equipment." },
   { file: "equipment", title: "Equipment history", text: "Every service, repair, move and hand-over for a truck or tool, with what upkeep has cost." },
