@@ -24,6 +24,7 @@ import { applyProposal, type Proposal } from "@/lib/assistant/proposal";
 import type { Contact } from "@/lib/contacts/types";
 import type { Invoice } from "@/lib/invoices/types";
 import type { Vendor } from "@/lib/vendors/types";
+import { invoiceRuleTurn } from "@/lib/assistant/invoice-rule";
 import { buildSnapshot } from "@/lib/assistant/snapshot";
 import { useRecordsLoading, useRecordsState } from "@/lib/records/storage";
 import { useSetupConfig } from "@/lib/setup/storage";
@@ -32,6 +33,7 @@ import { cn } from "@/lib/utils";
 
 /** The clock, read when someone acts or the card draws; a function so the lint rule for pure renders sees no direct call. */
 const nowMs = () => Date.now();
+const newProposalId = () => `p-${Math.random().toString(36).slice(2, 10)}`;
 
 function Chat({ today }: { today: string }) {
   const stored = useSetupConfig();
@@ -122,6 +124,9 @@ function Chat({ today }: { today: string }) {
     setText("");
     const direct = parseDirect(message);
     if (direct) { countQuickAction(); runLocally(message, direct); return; }
+    // "Invoice Acme $1,200 due Friday": read by fixed rules into a proposal to approve, so it works with or without the AI model.
+    const invoice = invoiceRuleTurn(message, today, nowMs(), newProposalId);
+    if (invoice) { countQuickAction(); setTurns((t) => [...t, { role: "user", text: message }, invoice]); return; }
     // Rules first: plain requests (open a form, what is left, help) are answered here at no cost. Only the rest goes to the model.
     const rule = respond(stored ?? emptyConfig(), message);
     if (rule.matched || llm === false) { if (rule.matched) countQuickAction(); setTurns((t) => [...t, ...rule.turns]); return; }
