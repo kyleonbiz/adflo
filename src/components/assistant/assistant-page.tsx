@@ -26,6 +26,7 @@ import type { Invoice } from "@/lib/invoices/types";
 import type { Vendor } from "@/lib/vendors/types";
 import { invoiceRuleTurn } from "@/lib/assistant/invoice-rule";
 import { partyRuleTurn } from "@/lib/assistant/party-rule";
+import { recordRuleTurn } from "@/lib/assistant/record-rule";
 import { buildSnapshot } from "@/lib/assistant/snapshot";
 import { useRecordsLoading, useRecordsState } from "@/lib/records/storage";
 import { useSetupConfig } from "@/lib/setup/storage";
@@ -131,6 +132,9 @@ function Chat({ today }: { today: string }) {
     // "Add Jane Roe as a lead" / "add Ridgeline Supply as a vendor": the same, for contacts and vendors.
     const party = partyRuleTurn(message, nowMs(), newProposalId);
     if (party) { countQuickAction(); setTurns((t) => [...t, { role: "user", text: message }, party]); return; }
+    // "Start a project called…", "add my contractor license, expires March 3", "add a truck: …": opens that form with the details in.
+    const record = recordRuleTurn(message, today);
+    if (record) { countQuickAction(); setTurns((t) => [...t, { role: "user", text: message }, record]); return; }
     // Rules first: plain requests (open a form, what is left, help) are answered here at no cost. Only the rest goes to the model.
     const rule = respond(stored ?? emptyConfig(), message);
     if (rule.matched || llm === false) { if (rule.matched) countQuickAction(); setTurns((t) => [...t, ...rule.turns]); return; }

@@ -66,11 +66,13 @@ const PHRASES: { re: RegExp; day: (m: RegExpMatchArray, today: string) => string
   { re: new RegExp(`^(next|this|coming)?\\s*(${WEEKDAYS.join("|")})\\b`, "i"), day: (m, t) => weekdayDate(WEEKDAYS.indexOf(m[2].toLowerCase()), (m[1] ?? "").toLowerCase() === "next", t) },
 ];
 
-/** Finds "due Friday", "by Dec 15", "payable in 2 weeks" or "net 30". Returns the day and the text with that phrase cut out. */
-function takeDueDate(text: string, today: string): { dueOn: string | null; rest: string } {
-  const net = text.match(/\bnet\s*(\d{1,3})\b/i);
-  if (net) return { dueOn: addDays(today, Math.min(Number(net[1]), 365)), rest: text.replace(net[0], " ") };
-  const trigger = /\b(due|payable|by)\b\s+/gi;
+/**
+ * Finds a date after one of the given trigger words ("due Friday", "expires March 3", "service due Aug 1") and cuts the phrase out.
+ * `triggers` is a regex source such as "due|payable|by". A trigger followed by something that is not a date ("due soonish")
+ * is cut out too, so it never ends up inside a name, except for the triggers named in `keep` ("by": "Stand By Me Movers").
+ */
+export function takeDateAfter(text: string, today: string, triggers: string, keep: string[] = []): { day: string | null; rest: string } {
+  const trigger = new RegExp(`\\b(${triggers})\\b\\s+`, "gi");
   let unreadable: number | null = null;
   for (let t = trigger.exec(text); t; t = trigger.exec(text)) {
     const start = t.index + t[0].length;
@@ -80,17 +82,24 @@ function takeDueDate(text: string, today: string): { dueOn: string | null; rest:
       for (const p of PHRASES) {
         const m = after.slice(offset).match(p.re);
         const day = m ? p.day(m, today) : null;
-        if (m && day) return { dueOn: day, rest: `${text.slice(0, t.index)} ${after.slice(offset + m[0].length)}` };
+        if (m && day) return { day, rest: `${text.slice(0, t.index)} ${after.slice(offset + m[0].length)}` };
       }
     }
-    // "due soonish" or "due Feb 30": not a date, but still not part of the client's name. ("by" is left alone: "Stand By Me Movers".)
-    if (unreadable === null && t[1].toLowerCase() !== "by") unreadable = t.index;
+    if (unreadable === null && !keep.includes(t[1].toLowerCase())) unreadable = t.index;
   }
   if (unreadable !== null) {
     const tail = text.slice(unreadable).match(/\sfor\s.*$/i)?.[0] ?? "";
-    return { dueOn: null, rest: `${text.slice(0, unreadable)} ${tail}` };
+    return { day: null, rest: `${text.slice(0, unreadable)} ${tail}` };
   }
-  return { dueOn: null, rest: text };
+  return { day: null, rest: text };
+}
+
+/** Finds "due Friday", "by Dec 15", "payable in 2 weeks" or "net 30". Returns the day and the text with that phrase cut out. */
+function takeDueDate(text: string, today: string): { dueOn: string | null; rest: string } {
+  const net = text.match(/\bnet\s*(\d{1,3})\b/i);
+  if (net) return { dueOn: addDays(today, Math.min(Number(net[1]), 365)), rest: text.replace(net[0], " ") };
+  const found = takeDateAfter(text, today, "due|payable|by", ["by"]);
+  return { dueOn: found.day, rest: found.rest };
 }
 
 interface AmountHit { cents: number; start: number; end: number }

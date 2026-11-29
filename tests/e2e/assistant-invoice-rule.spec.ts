@@ -40,7 +40,7 @@ test.describe("invoice by plain request, without AI", () => {
     await expect(page.getByTestId("assistant-log")).toContainText("How much is it for?");
     await expect(page.getByTestId("proposal-card")).toHaveCount(0);
     await page.getByRole("link", { name: "Open the invoice form" }).click();
-    await expect(page).toHaveURL(/\/app\/invoices\?.*client=Rivera/);
+    await expect(page.getByRole("dialog").getByLabel("Client", { exact: true })).toHaveValue("Rivera Plumbing"); // the form opens with what was understood
   });
 
   test("a plain 'new invoice' still just opens the blank form", async ({ page }) => {

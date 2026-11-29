@@ -54,6 +54,6 @@ test.describe("contacts and vendors by plain request, without AI", () => {
     await expect(page.getByTestId("assistant-log")).toContainText("needs an email address");
     await expect(page.getByTestId("proposal-card")).toHaveCount(0);
     await page.getByRole("link", { name: "Open the vendor form" }).click();
-    await expect(page).toHaveURL(/\/app\/vendors\?.*name=Ridgeline/);
+    await expect(page.getByRole("dialog").getByLabel("Vendor name")).toHaveValue("Ridgeline Lumber"); // the form opens with what was understood
   });
 });
