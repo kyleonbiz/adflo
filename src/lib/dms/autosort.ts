@@ -9,7 +9,7 @@ import type { Category } from "./types";
 export type SortableCategory = Exclude<Category, "other">;
 export interface SortHit { category: SortableCategory; by: "name" | "content" }
 
-const CATEGORIES: SortableCategory[] = ["insurance", "license", "tax", "hr", "invoice", "receipt", "contract"];
+const CATEGORIES: SortableCategory[] = ["insurance", "license", "warranty", "tax", "hr", "invoice", "receipt", "contract"];
 
 /** A file name as plain lower-case words: no extension, separators and camelCase turned into spaces. */
 function nameWords(fileName: string): string {
@@ -20,6 +20,7 @@ function nameWords(fileName: string): string {
 const NAME_RULES: Record<SortableCategory, RegExp> = {
   insurance: /\b(insurance|coi|acord|liability|workers? ?comp(ensation)?|umbrella|binder|declarations? page)\b/,
   license: /\b(licen[sc]es?|licensing|permits?|certificate of competency|contractors? licen[sc]e)\b/,
+  warranty: /\b(warrant(y|ies)|guarantee)\b/,
   tax: /\b(tax(es)?|w ?9|w ?2|1099|1040|941|940|schedule c)\b/,
   hr: /\b(resumes?|cv|payroll|timesheets?|offer letter|i ?9|w ?4|handbook|employee|employment)\b/,
   invoice: /\b(invoices?|inv ?\d+)\b/,
@@ -45,6 +46,10 @@ const CONTENT_SIGNALS: Record<SortableCategory, [RegExp, number][]> = {
   license: [
     [/contractors?'? licen[sc]e/, 4], [/licen[sc]e (number|no\b|#|expir|holder)/, 3], [/\bpermit (number|no\b|#)/, 3],
     [/department of (business|professional|consumer|labor)/, 2], [/\b(licensing|licensure) board\b/, 2], [/\bissued (by|to)\b/, 1], [/\blicen[sc]ed\b/, 1],
+  ],
+  warranty: [
+    [/limited warranty/, 4], [/warranty (period|term|coverage|registration|number|expir)/, 3], [/\bwarrant(y|ies)\b/, 2],
+    [/\b(defects? in|against defects)\b/, 2], [/\bproof of purchase\b/, 1], [/\bserial (number|no\b)/, 1],
   ],
   tax: [
     [/internal revenue service/, 4], [/\bform (w-?9|w-?2|1099|1040|941|940)\b/, 4], [/taxpayer identification/, 4],

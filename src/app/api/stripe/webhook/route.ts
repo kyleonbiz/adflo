@@ -1,6 +1,6 @@
 import type Stripe from "stripe";
 import { getStripe } from "@/lib/billing/server";
-import { applyStatusRule, patchFromSubscription, priceConfig, type SubLike } from "@/lib/billing/sync";
+import { applyBillingRules, patchFromSubscription, priceConfig, type ClientBilling, type SubLike } from "@/lib/billing/sync";
 import { createServiceSupabase } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -45,10 +45,10 @@ export async function POST(req: Request) {
 
     const customer = typeof sub.customer === "string" ? sub.customer : sub.customer.id;
     const found = clientId
-      ? await admin.from("clients").select("id, status").eq("id", clientId).maybeSingle()
-      : await admin.from("clients").select("id, status").eq("stripe_customer_id", customer).maybeSingle();
+      ? await admin.from("clients").select("id, status, past_due_since, auto_suspended_at").eq("id", clientId).maybeSingle()
+      : await admin.from("clients").select("id, status, past_due_since, auto_suspended_at").eq("stripe_customer_id", customer).maybeSingle();
     if (!found.data) return reply(200, { ok: true, unmatched: true });
-    const patch = applyStatusRule(patchFromSubscription(sub, priceConfig()), found.data.status as string);
+    const patch = applyBillingRules(patchFromSubscription(sub, priceConfig()), found.data as ClientBilling);
     const { error } = await admin.from("clients").update(patch).eq("id", found.data.id);
     if (error) {
       await admin.from("stripe_events").delete().eq("id", event.id); // let Stripe retry

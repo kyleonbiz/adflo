@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { AlertTriangle, CalendarClock, Download, History, Pencil, Plus, Save, Search, Trash2, Wrench } from "lucide-react";
 import { useAudit } from "@/components/audit/use-audit";
@@ -269,7 +270,7 @@ export function EquipmentPage({ preview, draft, startNew, initialQuery = "" }: {
                         {(() => { const r = nextEquipmentReminder(e, today); return r ? <p className="truncate text-sm text-muted-foreground" data-testid="equipment-reminder">Next reminder {formatDayLong(r.on)} ({r.label.toLowerCase()} in {r.daysBefore} {r.daysBefore === 1 ? "day" : "days"})</p> : null; })()}
                         {e.warrantyEndsOn && (
                           <p className="truncate text-sm text-muted-foreground" data-testid="equipment-warranty">
-                            Warranty {e.warrantyEndsOn < today ? "ended" : "ends"} {formatDayLong(e.warrantyEndsOn)}
+                            Warranty {e.warrantyEndsOn < today ? "ended" : "ends"} {formatDayLong(e.warrantyEndsOn)} · <Link href="/app?q=warranty" className="text-primary hover:underline">Warranty documents</Link>
                           </p>
                         )}
                       </div>

@@ -22,12 +22,13 @@ export type ClientPatch = Partial<{
   plan: string; seats_limit: number; status: "active" | "cancelled";
   stripe_customer_id: string; stripe_subscription_id: string; billing_status: string;
   billing_interval: "month" | "year" | null; current_period_end: string | null; cancel_at_period_end: boolean;
+  past_due_since: string | null; auto_suspended_at: string | null;
 }>;
 
 /**
  * What a subscription change means for the client record. Plan and seats follow the AdFlo plan prices (included seats plus
- * any extra-seat quantity); the client is active while Stripe says active, trialing or past due (a missed payment is not
- * an automatic lockout, staff decide), and cancelled once the subscription ends. Anything unrecognised is left alone.
+ * any extra-seat quantity); the client is active while Stripe says active, trialing or past due (a missed payment does not switch service
+ * off at once: the daily cut-off job does that after 72 hours, see `cutoffDue`), and cancelled once the subscription ends. Anything unrecognised is left alone.
  */
 export function patchFromSubscription(sub: SubLike, cfg: PriceConfig): ClientPatch {
   const items = sub.items?.data ?? [];
@@ -49,10 +50,45 @@ export function patchFromSubscription(sub: SubLike, cfg: PriceConfig): ClientPat
   return patch;
 }
 
-/** A suspended client stays suspended until staff lift it, whatever Stripe says. */
+/** A suspended client stays suspended until staff lift it, whatever Stripe says. (Payment recovering lifts an automatic cut-off: see `applyBillingRules`.) */
 export function applyStatusRule(patch: ClientPatch, current: string): ClientPatch {
   if (current === "suspended" && patch.status) { const { status: _drop, ...rest } = patch; void _drop; return rest; }
   return patch;
+}
+
+/** Hours without payment before service is cut off. */
+export const CUTOFF_HOURS = 72;
+/** Stripe statuses that mean a payment is outstanding. */
+export const LAPSED_STATUSES = ["past_due", "unpaid"] as const;
+const lapsed = (status: string) => (LAPSED_STATUSES as readonly string[]).includes(status);
+const healthy = (status: string) => status === "active" || status === "trialing";
+
+export interface ClientBilling { status: string; past_due_since: string | null; auto_suspended_at: string | null }
+
+/**
+ * What a subscription change means for the 72-hour cut-off clock, on top of the plain patch. The clock starts when the
+ * subscription first goes past due or unpaid and keeps its start while it stays that way; it clears when payment is healthy again.
+ * If the client was cut off automatically and payment has recovered, service is switched back on. A client suspended by staff
+ * is never switched back on by a payment: `auto_suspended_at` is only set by the cut-off job.
+ */
+export function applyBillingRules(patch: ClientPatch, current: ClientBilling, now: Date = new Date()): ClientPatch {
+  const status = patch.billing_status ?? "";
+  const out: ClientPatch = applyStatusRule(patch, current.status);
+  if (lapsed(status)) {
+    if (!current.past_due_since) out.past_due_since = now.toISOString();
+  } else if (healthy(status)) {
+    out.past_due_since = null;
+    out.auto_suspended_at = null;
+    if (current.status === "suspended" && current.auto_suspended_at) out.status = "active";
+  }
+  return out;
+}
+
+/** Whether a client has gone the full cut-off period without paying and has not already been cut off. */
+export function cutoffDue(c: { status: string; billing_status: string | null; past_due_since: string | null; auto_suspended_at: string | null }, now: Date = new Date()): boolean {
+  if (c.status !== "active" || c.auto_suspended_at || !c.past_due_since || !lapsed(c.billing_status ?? "")) return false;
+  const since = Date.parse(c.past_due_since);
+  return Number.isFinite(since) && now.getTime() - since >= CUTOFF_HOURS * 3_600_000;
 }
 
 /** The label shown to people for a Stripe subscription status. */

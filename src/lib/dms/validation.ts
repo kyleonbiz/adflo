@@ -300,6 +300,7 @@ export function categoryForFolderName(name: string): Category {
   if (n.includes("contract")) return "contract";
   if (n.includes("insurance")) return "insurance";
   if (n.includes("licen") || n.includes("permit")) return "license";
+  if (n.includes("warrant") || n.includes("guarantee")) return "warranty";
   if (n.includes("hr")) return "hr";
   return "other";
 }

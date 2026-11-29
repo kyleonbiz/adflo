@@ -44,6 +44,9 @@ export function BillingPanel() {
             {BILLING_LABEL[state.status ?? ""] ?? state.status ?? "Active"}{state.interval ? ` · billed ${state.interval === "year" ? "yearly" : "monthly"}` : ""}
             {state.periodEnd ? (state.cancelAtPeriodEnd ? ` · ends ${day(state.periodEnd)}` : ` · renews ${day(state.periodEnd)}`) : ""}
           </p>
+          {(state.status === "past_due" || state.status === "unpaid") && (
+            <p className="mt-2 text-sm text-amber-700" data-testid="billing-cutoff-note">Your payment is overdue. Service is switched off automatically after 72 hours without payment. Update your card in Manage billing to keep it on. Nothing is deleted.</p>
+          )}
           <div className="mt-3"><Button type="button" size="sm" disabled={busy} onClick={() => void go("/api/billing/portal")}>Manage billing</Button></div>
         </>
       ) : (

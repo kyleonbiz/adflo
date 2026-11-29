@@ -1,6 +1,6 @@
-import { addDays, formatDayLong } from "@/lib/dates";
+import { addDays, daysBetween, formatDayLong, isDay } from "@/lib/dates";
 import { formatMoney, invoiceState, summarize as invoiceSummary } from "@/lib/invoices/logic";
-import { equipmentAlerts } from "@/lib/equipment/logic";
+import { equipmentAlerts, WARRANTY_SOON_DAYS } from "@/lib/equipment/logic";
 import type { Equipment } from "@/lib/equipment/types";
 import type { Invoice } from "@/lib/invoices/types";
 import { compliance, daysLeft, licenseStatus, needsReview, summarize as licenseSummary } from "@/lib/licenses/logic";
@@ -21,7 +21,7 @@ export interface DashboardSources {
 }
 
 export type Severity = "critical" | "warning" | "info";
-export type Area = "Invoices" | "Licenses" | "Vendors" | "Tasks" | "Documents" | "Equipment" | "Support";
+export type Area = "Invoices" | "Licenses" | "Vendors" | "Tasks" | "Documents" | "Equipment" | "Warranties" | "Support";
 
 /** One headline card: a number, where it links, and a one-line status under it. */
 export interface Kpi {
@@ -52,9 +52,19 @@ export interface LicensesPanel {
   next: { id: string; name: string; expiresOn: string; daysLeft: number; status: "active" | "renewal_window" | "expiring" | "expired" }[];
 }
 
+/** Warranties on the dashboard's Licenses & Renewals tab: those on equipment and assets and those recorded on a license. */
+export interface WarrantiesPanel {
+  total: number;
+  /** Ending within the warranty reminder window (60 days). */
+  endingSoon: number;
+  /** The warranties that end next (already ended ones are left out), at most six. */
+  next: { id: string; name: string; source: "Equipment" | "License"; endsOn: string; daysLeft: number; href: string }[];
+}
+
 export interface DashboardData {
   kpis: Kpi[];
   licenses: LicensesPanel;
+  warranties: WarrantiesPanel;
   workload: WorkloadRow[];
   upcoming: UpcomingDay[];
   /** Overall state for the status line: something critical, something to look at, or nothing. */
@@ -124,15 +134,40 @@ function equipmentItems(list: Equipment[], today: string, base: string): Attenti
   return out;
 }
 
+/** Every warranty with an end date: those on equipment (not retired) and on licenses. Sorted by end date. */
+function warrantyList(src: DashboardSources, base: string): WarrantiesPanel["next"] {
+  const out: WarrantiesPanel["next"] = [];
+  for (const e of src.equipment ?? []) {
+    if (e.status === "retired" || !e.warrantyEndsOn || !isDay(e.warrantyEndsOn)) continue;
+    out.push({ id: `eq-${e.id}`, name: e.name, source: "Equipment", endsOn: e.warrantyEndsOn, daysLeft: 0, href: `${base}/equipment` });
+  }
+  for (const l of src.licenses) {
+    if (!l.warrantyEndsOn || !isDay(l.warrantyEndsOn)) continue;
+    out.push({ id: `lic-${l.id}`, name: l.name, source: "License", endsOn: l.warrantyEndsOn, daysLeft: 0, href: `${base}/licenses` });
+  }
+  return out.sort((a, b) => a.endsOn.localeCompare(b.endsOn));
+}
+
+/** Warranties that end within the reminder window: warning inside 30 days, otherwise info. */
+function warrantyItems(list: WarrantiesPanel["next"], today: string): AttentionItem[] {
+  return list.flatMap((w): AttentionItem[] => {
+    const left = daysBetween(today, w.endsOn);
+    if (left < 0 || left > WARRANTY_SOON_DAYS) return [];
+    return [{ id: `war-${w.id}`, area: "Warranties", href: w.href, severity: left <= 30 ? "warning" : "info", label: "Warranty ending", text: `${w.name} · warranty ends ${formatDayLong(w.endsOn)}, in ${left} ${left === 1 ? "day" : "days"}` }];
+  });
+}
+
 /** The numbers and the action list for the dashboard, computed once for a given day. */
 export function buildDashboard(src: DashboardSources, today: string, base = "/app"): DashboardData {
   const inv = invoiceSummary(src.invoices, today);
   const proj = projectSummary(src.projects, today);
+  const warrantyAll = warrantyList(src, base);
   const items: AttentionItem[] = [
     ...invoiceItems(src.invoices, today, base),
     ...licenseItems(src.licenses, today, base),
     ...vendorItems(src.vendors, today, base),
     ...equipmentItems(src.equipment ?? [], today, base),
+    ...warrantyItems(warrantyAll, today),
     ...taskAlerts(src.projects, today).map((a): AttentionItem => ({
       id: `task-${a.task.id}`, area: "Tasks", href: `${base}/projects`,
       severity: a.state === "overdue" ? "critical" : "warning",
@@ -168,8 +203,15 @@ export function buildDashboard(src: DashboardSources, today: string, base = "/ap
       .map((l) => ({ id: l.id, name: l.name, expiresOn: l.expiresOn, daysLeft: daysLeft(l, today), status: licenseStatus(l, today) })),
   };
 
+  const upcomingWarranties = warrantyAll.filter((w) => w.endsOn >= today).map((w) => ({ ...w, daysLeft: daysBetween(today, w.endsOn) }));
+  const warranties: WarrantiesPanel = {
+    total: warrantyAll.length,
+    endingSoon: upcomingWarranties.filter((w) => w.daysLeft <= WARRANTY_SOON_DAYS).length,
+    next: upcomingWarranties.slice(0, 6),
+  };
+
   return {
-    kpis, workload, items, licenses,
+    kpis, workload, items, licenses, warranties,
     upcoming: upcomingLoad(src, today),
     status: items.some((i) => i.severity === "critical") ? "attention" : items.length > 0 ? "watch" : "clear",
   };

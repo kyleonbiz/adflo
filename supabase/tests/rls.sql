@@ -73,10 +73,11 @@ insert into public.workspace_members (workspace_id, user_id, role, display_name,
 
 select id as folder_a from public.document_folders where workspace_id = :'wsa' limit 1 \gset
 select t.as_user(:alice);
-select t.ok('create_workspace seeds 7 system folders, including Insurance and Licenses',
-  (select count(*) from public.document_folders where workspace_id = :'wsa' and is_system) = 7
+select t.ok('create_workspace seeds 8 system folders, including Insurance, Licenses and Warranties',
+  (select count(*) from public.document_folders where workspace_id = :'wsa' and is_system) = 8
   and (select default_category from public.document_folders where workspace_id = :'wsa' and name = 'Insurance' and is_system) = 'insurance'
-  and (select default_category from public.document_folders where workspace_id = :'wsa' and name = 'Licenses' and is_system) = 'license');
+  and (select default_category from public.document_folders where workspace_id = :'wsa' and name = 'Licenses' and is_system) = 'license'
+  and (select default_category from public.document_folders where workspace_id = :'wsa' and name = 'Warranties' and is_system) = 'warranty');
 select t.ok('folders and documents accept the insurance category',
   (select pg_get_constraintdef(oid) from pg_constraint where conname = 'document_folders_default_category_check') like '%insurance%'
   and (select pg_get_constraintdef(oid) from pg_constraint where conname = 'documents_category_check') like '%insurance%');

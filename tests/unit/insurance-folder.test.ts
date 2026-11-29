@@ -14,7 +14,7 @@ describe("the Insurance folder", () => {
     const folders = [...createWorkspaceStore().folders.values()];
     const insurance = folders.find((f) => f.name === "Insurance");
     expect(insurance).toMatchObject({ isSystem: true, defaultCategory: "insurance", color: "sky" });
-    expect(folders.filter((f) => f.isSystem).map((f) => f.name)).toEqual(["Invoices", "Receipts", "Tax documents", "Contracts", "HR Documents", "Insurance", "Licenses"]);
+    expect(folders.filter((f) => f.isSystem).map((f) => f.name)).toEqual(["Invoices", "Receipts", "Tax documents", "Contracts", "HR Documents", "Insurance", "Licenses", "Warranties"]);
   });
 
   it("is what a folder named for insurance holds", () => {

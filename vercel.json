@@ -56,6 +56,10 @@
       "schedule": "27 15 * * *"
     },
     {
+      "path": "/api/maintenance/payment-cutoff",
+      "schedule": "37 11 * * *"
+    },
+    {
       "path": "/api/maintenance/monthly-billing",
       "schedule": "17 10 1-3 * *"
     },

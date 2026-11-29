@@ -12,7 +12,7 @@ import { useToday } from "@/components/modules/use-today";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatDayLong } from "@/lib/dates";
-import type { Area, AttentionItem, DashboardData, Kpi, LicensesPanel, Severity } from "@/lib/dashboard/logic";
+import type { Area, AttentionItem, DashboardData, Kpi, LicensesPanel, Severity, WarrantiesPanel } from "@/lib/dashboard/logic";
 import { isSnoozed, pruneSnoozed, snooze } from "@/lib/dashboard/snooze";
 import { saveSnoozed, useSnoozed } from "@/lib/dashboard/storage";
 import { buildDashboard } from "@/lib/dashboard/logic";
@@ -32,7 +32,7 @@ const SEVERITY_ICON: Record<Severity, { Icon: LucideIcon; tone: string }> = {
   warning: { Icon: Clock, tone: "text-amber-600" },
   info: { Icon: Info, tone: "text-brand-blue" },
 };
-const AREAS: Area[] = ["Invoices", "Licenses", "Vendors", "Equipment", "Tasks"];
+const AREAS: Area[] = ["Invoices", "Licenses", "Vendors", "Equipment", "Warranties", "Tasks"];
 const SHOWN = 5;
 
 function Attention({ items, today }: { items: AttentionItem[]; today: string }) {
@@ -180,13 +180,43 @@ const LICENSE_STATE = {
 } as const;
 
 /** The dashboard's Licenses & Renewals tab: where each license stands and which ones need action next. */
-function LicensesTab({ panel }: { panel: LicensesPanel }) {
+function WarrantiesSection({ panel }: { panel: WarrantiesPanel }) {
+  return (
+    <section aria-labelledby="warranties-heading" className="rounded-2xl border bg-card p-4 shadow-panel" data-testid="warranties-panel">
+      <div className="flex items-center justify-between gap-3">
+        <h2 id="warranties-heading" className="text-base font-semibold">Warranties</h2>
+        <Link href="/app?q=warranty" className="text-sm text-primary hover:underline">Warranty documents</Link>
+      </div>
+      {panel.next.length === 0 ? (
+        <p className="mt-2 text-sm text-muted-foreground">{panel.total === 0 ? "No warranties tracked yet. Add a warranty end date to a piece of equipment, and file the paperwork in the Warranties folder in E-Files." : "No warranties are ending."}</p>
+      ) : (
+        <>
+          <p className="mt-1 text-sm text-muted-foreground">{panel.endingSoon > 0 ? `${panel.endingSoon} ending within 60 days` : "None ending within 60 days"}</p>
+          <ul className="mt-2 divide-y">
+            {panel.next.map((w) => (
+              <li key={w.id} data-testid="warranty-next" className="flex items-center gap-3 py-2.5">
+                <Link href={w.href} className="min-w-0 flex-1 rounded-md outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring">
+                  <span className="block truncate text-sm font-medium">{w.name}</span>
+                  <span className="block text-xs text-muted-foreground">{w.source} · ends {formatDayLong(w.endsOn)}, in {w.daysLeft} {w.daysLeft === 1 ? "day" : "days"}</span>
+                </Link>
+                <Badge variant={w.daysLeft <= 30 ? "warning" : "default"} className="shrink-0">{w.daysLeft <= 30 ? "Ending soon" : "Active"}</Badge>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </section>
+  );
+}
+
+function LicensesTab({ panel, warranties }: { panel: LicensesPanel; warranties: WarrantiesPanel }) {
   if (panel.total === 0) {
     return (
       <section aria-label="Licenses & Renewals" className="rounded-2xl border bg-card p-6 shadow-panel" data-testid="licenses-tab">
         <h2 className="text-lg font-semibold">No licenses tracked yet</h2>
         <p className="mt-1 max-w-xl text-sm text-muted-foreground">Add your licenses, permits and insurance to see here what is current, what is about to expire and what is overdue.</p>
         <Button asChild className="mt-4"><Link href="/app/licenses">Start from a template</Link></Button>
+        <div className="mt-5"><WarrantiesSection panel={warranties} /></div>
       </section>
     );
   }
@@ -230,6 +260,7 @@ function LicensesTab({ panel }: { panel: LicensesPanel }) {
           {panel.missingDocuments > 0 && <p className="mt-3 text-sm text-amber-700">{panel.missingDocuments} {panel.missingDocuments === 1 ? "document" : "documents"} still missing</p>}
         </section>
       </div>
+      <WarrantiesSection panel={warranties} />
     </section>
   );
 }
@@ -270,7 +301,7 @@ export function Dashboard({ data, health, serverToday }: { base?: "/app"; data: 
       <div id="dash-panel" role="tabpanel" aria-labelledby={`dash-tab-${tab}`} className="space-y-5">
       <SampleDataBanner />
       <FinishSetup />
-      {tab === "licenses" ? <LicensesTab panel={data.licenses} /> : (<>
+      {tab === "licenses" ? <LicensesTab panel={data.licenses} warranties={data.warranties} /> : (<>
       {health && <AdminHealth health={health} />}
       <section aria-label="At a glance" className="grid gap-4 sm:grid-cols-3">
         {data.kpis.map((k) => <KpiCard key={k.id} kpi={k} bars={bars} />)}

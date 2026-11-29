@@ -22,6 +22,7 @@ export const CATEGORIES = [
   "hr",
   "insurance",
   "license",
+  "warranty",
   "other",
 ] as const;
 export type Category = (typeof CATEGORIES)[number];
@@ -34,6 +35,7 @@ export const CATEGORY_LABELS: Record<Category, string> = {
   hr: "HR document",
   insurance: "Insurance",
   license: "License",
+  warranty: "Warranty",
   other: "Other",
 };
 

@@ -120,3 +120,26 @@ describe("licenses panel", () => {
     expect(p).toMatchObject({ total: 0, next: [], inGoodStanding: 100 });
   });
 });
+
+describe("warranties on the dashboard", () => {
+  const eq = (id: string, name: string, warrantyEndsOn: string | null, status: "in_service" | "retired" = "in_service") =>
+    ({ id, name, type: "tool", identifier: "", location: "", assignedTo: "", status, purchasedOn: null, warrantyEndsOn, nextServiceOn: null, nextInspectionOn: null, serviceVendor: "", notes: "", createdOn: T }) as unknown as NonNullable<DashboardSources["equipment"]>[number];
+  const withEquipment = (equipment: NonNullable<DashboardSources["equipment"]>): DashboardSources => ({ invoices: [], licenses: [], projects: [], vendors: [], equipment });
+
+  it("lists the warranties that end next, soonest first, and leaves out ended and retired ones", () => {
+    const d = buildDashboard(withEquipment([eq("a", "Water heater", "2026-12-20"), eq("b", "Drill", "2026-10-30"), eq("c", "Old saw", "2026-10-01"), eq("d", "Retired van", "2026-11-01", "retired"), eq("e", "No warranty", null)]), T);
+    expect(d.warranties.total).toBe(3);
+    expect(d.warranties.next.map((w) => w.name)).toEqual(["Drill", "Water heater"]);
+    expect(d.warranties.next[0]).toMatchObject({ source: "Equipment", daysLeft: 4 });
+    expect(d.warranties.endingSoon).toBe(2);
+  });
+  it("adds a Needs attention line for a warranty ending within 60 days: a warning inside 30, otherwise info", () => {
+    const d = buildDashboard(withEquipment([eq("a", "Water heater", "2026-12-20"), eq("b", "Drill", "2026-10-30"), eq("f", "Far away", "2027-06-01")]), T);
+    const lines = d.items.filter((i) => i.area === "Warranties");
+    expect(lines.map((i) => [i.text.split(" · ")[0], i.severity])).toEqual([["Drill", "warning"], ["Water heater", "info"]]);
+  });
+  it("is empty when nothing has a warranty date", () => {
+    const d = buildDashboard(sources(), T);
+    expect(d.warranties.next.every((w) => w.source === "License")).toBe(true);
+  });
+});
