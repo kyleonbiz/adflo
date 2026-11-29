@@ -3,14 +3,16 @@
 import { PreviewNote } from "@/components/ui/preview-note";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { CalendarPlus, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { CalendarPlus, ChevronLeft, ChevronRight, Save, X } from "lucide-react";
 import { downloadText } from "@/components/import/csv-source";
 import { toIcs } from "@/lib/ics";
+import { useSaveToDocuments } from "@/components/save-to-documents";
+import { textToPdf } from "@/lib/forms/pdf";
 import { useToday } from "@/components/modules/use-today";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { agenda, buildEvents, byDay, EVENT_KINDS, monthGrid, monthLabel, monthOf, nextMonth, type CalendarEvent, type EventKind } from "@/lib/calendar/logic";
+import { agenda, agendaText, buildEvents, byDay, EVENT_KINDS, monthGrid, monthLabel, monthOf, nextMonth, type CalendarEvent, type EventKind } from "@/lib/calendar/logic";
 import { saveReminders, useReminders } from "@/lib/reminders/storage";
 import { clearReminder, setReminderOn } from "@/lib/reminders/logic";
 import { Input } from "@/components/ui/input";
@@ -57,6 +59,7 @@ export function CalendarPage({ preview, live = false }: { preview?: string; live
   const [kind, setKind] = useState<"all" | EventKind>("all");
   const [selected, setSelected] = useState<string | null>(null);
   const reminders = useReminders();
+  const saveToDocuments = useSaveToDocuments("Calendar", "/app/calendar");
   const [note, setNote] = useState("");
   const [notice, setNotice] = useState<{ text: string; undo?: () => void } | null>(null);
   const [window, setWindow] = useState<30 | 60 | 90>(60);
@@ -125,6 +128,7 @@ export function CalendarPage({ preview, live = false }: { preview?: string; live
               <SelectContent>{[30, 60, 90].map((n) => <SelectItem key={n} value={String(n)}>Next {n} days</SelectItem>)}</SelectContent>
             </Select>
           )}
+          <Button type="button" variant="outline" disabled={events.length === 0} onClick={async () => setNotice({ text: (await saveToDocuments(`Calendar, next ${window} days`, textToPdf(agendaText(events, today, window)), `calendar-next-${window}-days-${today}.pdf`)).message })}><Save /> Save</Button>
           <Button type="button" variant="outline" disabled={events.length === 0} onClick={() => downloadText(toIcs(events.filter((e) => !e.late).map((e) => ({ uid: e.id, day: e.day, summary: e.title, description: e.detail })), today), `adflo-calendar-${today}.ics`, "text/calendar")}><CalendarPlus /> Download .ics</Button>
           <div role="tablist" aria-label="Calendar view" className="flex rounded-lg border bg-card p-0.5">
             {(["month", "week", "agenda", "next"] as const).map((v) => (

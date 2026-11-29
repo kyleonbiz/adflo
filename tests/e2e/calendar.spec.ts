@@ -10,6 +10,12 @@ test.describe("calendar", () => {
     await expect(page.getByTestId("calendar-day").first()).toBeVisible();
   });
 
+  test("saves the agenda", async ({ page }) => {
+    await page.goto("/app/calendar");
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(page.getByRole("status")).toContainText("is kept in this browser");
+  });
+
   test("moves between months and back to today", async ({ page }) => {
     await page.goto("/app/calendar");
     const month = page.getByTestId("calendar-month");

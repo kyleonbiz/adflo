@@ -1,4 +1,4 @@
-import { addDays, addMonths } from "@/lib/dates";
+import { addDays, addMonths, formatDayLong } from "@/lib/dates";
 import { equipmentEvents } from "@/lib/equipment/logic";
 import type { Equipment } from "@/lib/equipment/types";
 import type { Invoice } from "@/lib/invoices/types";
@@ -114,6 +114,26 @@ export function monthLabel(month: string): string {
 export function agenda(events: CalendarEvent[], today: string, days = 60): CalendarEvent[] {
   const last = addDays(today, days);
   return events.filter((e) => e.day <= last);
+}
+
+/** The agenda as a plain document, for filing as a PDF: late items first, then each day with its events. */
+export function agendaText(events: CalendarEvent[], today: string, days = 60): string {
+  const items = agenda(events, today, days);
+  const late = items.filter((e) => e.late);
+  const ahead = items.filter((e) => !e.late);
+  const out = ["CALENDAR", `Next ${days} days from ${formatDayLong(today)}`, `${items.length} item${items.length === 1 ? "" : "s"}`, ""];
+  if (items.length === 0) out.push("Nothing is coming up.");
+  if (late.length > 0) {
+    out.push("LATE");
+    for (const e of late) out.push(`  [${e.kind}] ${e.title}${e.detail ? `: ${e.detail}` : ""} (was due ${formatDayLong(e.day)})`);
+    out.push("");
+  }
+  for (const [day, list] of byDay(ahead)) {
+    out.push(formatDayLong(day).toUpperCase());
+    for (const e of list) out.push(`  [${e.kind}] ${e.title}${e.detail ? `: ${e.detail}` : ""}`);
+    out.push("");
+  }
+  return out.join("\n");
 }
 
 interface WeekGroup { start: string; end: string; events: CalendarEvent[] }
