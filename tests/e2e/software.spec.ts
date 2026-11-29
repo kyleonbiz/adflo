@@ -92,7 +92,7 @@ test.describe("Landing page and the app", () => {
     await page.goto("/");
     const shots = page.locator("#screens");
     await expect(shots.getByRole("heading", { name: "See AdFlo in use" })).toBeVisible();
-    await expect(shots.getByRole("img")).toHaveCount(4);
+    await expect(shots.getByRole("img")).toHaveCount(6);
   });
 
   test("without a database it says so plainly and still works", async ({ page }) => {
