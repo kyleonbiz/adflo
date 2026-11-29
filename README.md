@@ -423,6 +423,7 @@ npm run typecheck && npm run lint
 npm test            # unit/component tests (vitest)
 npm run test:db     # migrations + RLS against a throwaway local PostgreSQL 16 (includes security and content-search regressions)
 npm run test:e2e    # Playwright: demo page, dev-mode server flows, content search, tablet/phone layout
+ANTHROPIC_API_KEY=... ASSISTANT_MODEL=claude-haiku-5-5 npm run eval:assistant   # live check of Addy on a real model (skipped without a key; costs cents). Run it on a model before switching to it, and compare with claude-sonnet-5-5
 ```
 
 * `tests/unit` – service rules (roles, **workspace isolation**, upload validation,

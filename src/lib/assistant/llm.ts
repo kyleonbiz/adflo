@@ -30,7 +30,16 @@ Rules:
 ${guardrailPrompt()}`;
 
 /** One assistant turn: lets the model call the setup tools until it has an answer. */
-export async function runAssistant(messages: ChatMessage[], config: SetupConfig, today: string, snapshot: Snapshot | null = null): Promise<LlmResult> {
+/** "Monday, 2026-06-15": the model has no clock, so every call says what day it is. Kept out of the cached prompt so the cache survives the day changing. */
+export const todayLine = (today: string): string => {
+  const weekday = new Date(`${today}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" });
+  return `Today is ${weekday}, ${today}. Use it to work out words like "Friday", "next week" or "this month". Give dates to tools as YYYY-MM-DD.`;
+};
+
+/** `trace` is for tests and evals: it sees each tool call and what came back. It changes nothing. */
+export type ToolTrace = (call: { name: string; input: unknown; result: string }) => void;
+
+export async function runAssistant(messages: ChatMessage[], config: SetupConfig, today: string, snapshot: Snapshot | null = null, trace?: ToolTrace): Promise<LlmResult> {
   const client = new Anthropic();
   const state: ToolState = { config, snapshot, today, links: [], drafts: 0, proposals: [] };
   const usage: Usage = { model: MODEL, steps: 0, input: 0, output: 0, cacheRead: 0, cacheWrite: 0 };
@@ -43,7 +52,7 @@ export async function runAssistant(messages: ChatMessage[], config: SetupConfig,
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default",
       // The system prompt and tool list repeat on every call, so cache them: cached reads cost a fraction of normal input.
-      system: [{ type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } }],
+      system: [{ type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } }, { type: "text", text: todayLine(today) }],
       output_config: { effort: "low" },
       tools: TOOL_DEFS.map((t, i) => ({ ...t, input_schema: { ...t.input_schema }, ...(i === TOOL_DEFS.length - 1 ? { cache_control: { type: "ephemeral" } } : {}) })) as Anthropic.Beta.BetaTool[],
       messages: convo,
@@ -67,7 +76,9 @@ export async function runAssistant(messages: ChatMessage[], config: SetupConfig,
     const results: Anthropic.Beta.BetaToolResultBlockParam[] = [];
     for (const block of res.content) {
       if (block.type !== "tool_use") continue;
-      results.push({ type: "tool_result", tool_use_id: block.id, content: runTool(state, block.name, block.input) });
+      const result = runTool(state, block.name, block.input);
+      trace?.({ name: block.name, input: block.input, result });
+      results.push({ type: "tool_result", tool_use_id: block.id, content: result });
     }
     convo.push({ role: "user", content: results });
   }
