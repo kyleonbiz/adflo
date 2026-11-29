@@ -283,6 +283,13 @@ test.describe("projects view", () => {
     expect(text).toContain("Health: At risk");
   });
 
+  test("saves the status report", async ({ page }) => {
+    await page.goto("/app/projects?view=projects");
+    await page.getByRole("button", { name: "Status report" }).click();
+    await page.getByRole("menuitem", { name: "Save to Documents" }).click();
+    await expect(page.getByText("Status report is kept in this browser")).toBeVisible();
+  });
+
   test("offers the status report as PDF, TXT and CSV", async ({ page }) => {
     await page.goto("/app/projects?view=projects");
     for (const [label, ext] of [["PDF", "pdf"], ["CSV", "csv"]] as const) {

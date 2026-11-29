@@ -77,6 +77,9 @@ test.describe("reporting module", () => {
     expect(file.suggestedFilename()).toMatch(/\.xlsx$/);
     expect((await readDownload(file)).subarray(0, 2).toString()).toBe("PK");
 
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Vendors report is kept in this browser" })).toBeVisible();
+
     await page.getByRole("tab", { name: "Documents" }).click();
     const empty = page.getByTestId("report-empty");
     await expect(empty).toContainText("No documents to report on yet");
@@ -331,6 +334,11 @@ test.describe("reporting module", () => {
     await page.getByRole("option", { name: "Materials" }).click();
     await expect(page.getByTestId("materials")).toContainText("Business summary");
     await expect(page.getByTestId("material-row")).toHaveCount(8);
+    // Save sits beside PDF. In the no-database preview it says where the record stays.
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(page.getByTestId("materials").getByRole("status")).toContainText("kept in this browser");
+    await page.getByRole("button", { name: "Save Invoices report" }).click();
+    await expect(page.getByTestId("materials").getByRole("status")).toContainText("Invoices report is kept in this browser");
     const download = page.waitForEvent("download");
     await page.getByRole("button", { name: "Invoices spreadsheet" }).click();
     expect((await download).suggestedFilename()).toMatch(/^invoices-.*\.csv$/);
@@ -348,10 +356,12 @@ test.describe("reporting module", () => {
     await expect(row).toContainText("Business summary");
     await expect(row).toContainText("owner@example.com");
     await expect(page.getByTestId("due-banner")).toContainText("1 report is due");
+    await row.getByRole("button", { name: /^Save:/ }).click();
+    await expect(page.getByTestId("scheduled-reports").getByRole("status").filter({ hasText: "kept in this browser" })).toBeVisible();
+    await expect(page.getByTestId("due-banner")).toHaveCount(0); // saved counts as taken: moved to its next date
     const pdf = page.waitForEvent("download");
     await row.getByRole("button", { name: /^Download PDF/ }).click();
     expect((await pdf).suggestedFilename()).toMatch(/\.pdf$/);
-    await expect(page.getByTestId("due-banner")).toHaveCount(0); // delivered: moved to its next date
     await page.reload();
     await expect(page.getByRole("combobox", { name: "Reporting section" })).toBeVisible();
   });

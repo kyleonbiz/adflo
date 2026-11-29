@@ -3,7 +3,7 @@
 import { readParam, useUrlFilters } from "@/lib/url-filters";
 import { PreviewNote } from "@/components/ui/preview-note";
 import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, CheckCircle2, Download, FolderKanban, ListTodo, Plus, Repeat, Search, X } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Download, FolderKanban, ListTodo, Plus, Repeat, Save, Search, X } from "lucide-react";
 import { useAudit } from "@/components/audit/use-audit";
 import { useCurrentUserName } from "@/components/current-user";
 import { Badge } from "@/components/ui/badge";
@@ -27,6 +27,7 @@ import { addRoutine } from "@/lib/projects/routines";
 import { ProjectCard, type ProjectActions, type ReportFormat } from "./project-card";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { downloadFile } from "@/lib/download";
+import { useSaveToDocuments } from "@/components/save-to-documents";
 import { textToPdf } from "@/lib/forms/pdf";
 import { ProjectFormDialog, type ProjectDraft } from "./project-form-dialog";
 import { STATUS_LABEL, TASK_BADGE } from "./status";
@@ -104,6 +105,7 @@ function ProjectsView({ today, preview, initialQuery, initialView, startNew, dra
   const [showAllAlerts, setShowAllAlerts] = useState(false);
   const [focus, setFocus] = useState<{ id: string; n: number } | null>(null);
   const [routinesOpen, setRoutinesOpen] = useState(false);
+  const saveToDocuments = useSaveToDocuments("Tasks", "/app/projects");
 
   const setNotice = (text: string, undo?: () => void) => setNoticeState((prev) => ({ n: (prev?.n ?? 0) + 1, text, undo }));
 
@@ -292,6 +294,7 @@ function ProjectsView({ today, preview, initialQuery, initialView, startNew, dra
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
+                <DropdownMenuItem onSelect={async () => setNotice((await saveToDocuments("Status report", textToPdf(projectsReport(visible, today)), `status-report-${today}.pdf`)).message)}><Save /> Save to Documents</DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => downloadReport(visible, today, "pdf", `status-report-${today}`)}>Download as PDF</DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => downloadReport(visible, today, "txt", `status-report-${today}`)}>Download as TXT</DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => downloadReport(visible, today, "csv", `status-report-${today}`)}>Download as CSV</DropdownMenuItem>

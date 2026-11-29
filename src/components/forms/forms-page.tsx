@@ -38,8 +38,7 @@ import { FormCard, type FormActions } from "./form-card";
 import { SendFormDialog } from "./send-form-dialog";
 import { Packets } from "./packets";
 import { Signatures } from "./signatures";
-import { savePdfToDocuments, type SaveResult } from "@/lib/forms/save-document";
-import { toDmsError } from "@/lib/dms/errors";
+import { useSaveToDocuments } from "@/components/save-to-documents";
 import { DocumentReadyDialog } from "./document-ready-dialog";
 import { PaperworkDialog } from "./paperwork-dialog";
 
@@ -63,6 +62,7 @@ function download(text: string | Uint8Array, name: string, type: string) {
 export function FormsPage({ preview, initialQuery = "", initialFill }: { preview?: string; initialQuery?: string; initialFill?: { formId: string; person: Partial<Person> } }) {
   const today = useToday();
   const audit = useAudit();
+  const saveToDocuments = useSaveToDocuments("Forms", "/app/forms");
   // Saved like the other services (in this browser, or the workspace database once signed in), so a deleted form stays deleted.
   const loading = useRecordsLoading();
   const [editedForms, setEditedForms] = useRecordsState<FormTemplate>("forms");
@@ -104,17 +104,6 @@ export function FormsPage({ preview, initialQuery = "", initialFill }: { preview
     );
   }
 
-  /** Save: file the PDF in Documents. The no-database preview has no shared Documents, so there it says where the record stays. */
-  const saveToDocuments = async (title: string, pdf: Uint8Array, name: string): Promise<SaveResult> => {
-    if (preview) return { ok: true, message: `${title} is kept in this browser. Connect a workspace to file PDFs in Documents.` };
-    try {
-      await savePdfToDocuments(pdf, name);
-      audit("saved to Documents", title, "Forms", "/app/forms");
-      return { ok: true, message: `${title} saved to Documents.` };
-    } catch (e) {
-      return { ok: false, message: `Could not save ${title}: ${toDmsError(e).message}` };
-    }
-  };
   const saveAndTell = async (title: string, pdf: Uint8Array, name: string) => setNotice((await saveToDocuments(title, pdf, name)).message);
 
   const actions: FormActions = {

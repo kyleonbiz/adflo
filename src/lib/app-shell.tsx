@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { AppTopBar } from "@/components/app-header";
 import { PlanFeaturesProvider } from "@/components/plan-features";
+import { SaveModeProvider } from "@/components/save-to-documents";
 import { CurrentUserProvider } from "@/components/current-user";
 import { NoWorkspaceNotice } from "@/components/auth/no-workspace-notice";
 import { AppFrame } from "@/components/modules/app-frame";
@@ -36,11 +37,11 @@ async function loadNotifications() {
   return { today: dayInZone((await headers()).get("x-vercel-ip-timezone")) };
 }
 
-function Frame({ topRight, userName, features = null, industries = FALLBACK_LIVE, wrap, children }: { topRight: React.ReactNode; userName?: string; features?: string[] | null; industries?: typeof FALLBACK_LIVE; wrap?: (children: React.ReactNode) => React.ReactNode; children: React.ReactNode }) {
+function Frame({ preview = false, topRight, userName, features = null, industries = FALLBACK_LIVE, wrap, children }: { preview?: boolean; topRight: React.ReactNode; userName?: string; features?: string[] | null; industries?: typeof FALLBACK_LIVE; wrap?: (children: React.ReactNode) => React.ReactNode; children: React.ReactNode }) {
   // A signed-in workspace saves its records to the database (`wrap` adds that); the preview keeps them in this browser.
   const sync = <><DocLetterhead />{children}</>;
   const body = wrap ? wrap(sync) : sync;
-  return <PlanFeaturesProvider features={features}><LiveIndustries industries={industries}><AppFrame base="/app" topRight={topRight}><CurrentUserProvider name={userName}>{body}</CurrentUserProvider></AppFrame></LiveIndustries></PlanFeaturesProvider>;
+  return <PlanFeaturesProvider features={features}><LiveIndustries industries={industries}><AppFrame base="/app" topRight={topRight}><CurrentUserProvider name={userName}><SaveModeProvider preview={preview}>{body}</SaveModeProvider></CurrentUserProvider></AppFrame></LiveIndustries></PlanFeaturesProvider>;
 }
 
 function NotInPlan() {
@@ -83,7 +84,7 @@ export async function renderAppLayout(children: React.ReactNode): Promise<React.
     // No database yet: the app opens anyway, as a preview. Everything runs on records held in this
     // browser, so nothing is shared between visitors and nothing is stored on the server.
     return (
-      <Frame topRight={<AppTopBar badge="Preview" notifications={await loadNotifications()} />}>
+      <Frame preview topRight={<AppTopBar badge="Preview" notifications={await loadNotifications()} />}>
         {children}
       </Frame>
     );
@@ -99,7 +100,7 @@ export async function renderAppLayout(children: React.ReactNode): Promise<React.
       if (phase === "paid" || phase === "workspace") redirect("/trial/welcome");
       const endsOn = new Date(trial.endsAt ?? Date.now()).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" });
       return (
-        <Frame userName={fullName} topRight={<AppTopBar badge="Free trial" userLabel={fullName} notifications={await loadNotifications()} />}>
+        <Frame preview userName={fullName} topRight={<AppTopBar badge="Free trial" userLabel={fullName} notifications={await loadNotifications()} />}>
           <IdleLogout surface="app" />
           <TrialBanner daysLeft={trialDaysLeft(trial.endsAt)} endsOn={endsOn} />
           {children}

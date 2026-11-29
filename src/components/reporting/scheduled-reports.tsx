@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { CalendarClock, Download, Printer, Trash2 } from "lucide-react";
+import { CalendarClock, Download, Printer, Save, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { formatDayLong } from "@/lib/dates";
+import { useSaveToDocuments } from "@/components/save-to-documents";
 import { textToPdf } from "@/lib/forms/pdf";
 import { printText } from "@/lib/forms/print";
 import type { ModuleReport } from "@/lib/reporting/logic";
@@ -37,6 +38,8 @@ export function ScheduledReports({ reports, today }: { reports: ModuleReport[]; 
   const [recipients, setRecipients] = useState("");
   const [error, setError] = useState("");
   const due = dueSchedules(list, today);
+  const saveToDocuments = useSaveToDocuments("Reports", "/app/reporting");
+  const [notice, setNotice] = useState("");
 
   const create = (e: React.FormEvent) => {
     e.preventDefault();
@@ -47,16 +50,22 @@ export function ScheduledReports({ reports, today }: { reports: ModuleReport[]; 
     setRecipients("");
   };
 
-  const take = (s: ScheduledReport, how: "pdf" | "print") => {
+  const take = async (s: ScheduledReport, how: "pdf" | "print" | "save") => {
     const name = nameOf(reports, s.reportId);
     const text = textOf(reports, s.reportId, today);
-    if (how === "print") printText(name, text);
+    const file = `${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${today}.pdf`;
+    if (how === "save") {
+      const result = await saveToDocuments(name, textToPdf(text), file);
+      setNotice(result.message);
+      if (!result.ok) return;
+    } else if (how === "print") printText(name, text);
     else downloadBlob(textToPdf(text), `${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${today}.pdf`, "application/pdf");
     if (s.nextOn <= today) saveSchedules(markDelivered(list, s.id, today));
   };
 
   return (
     <div className="space-y-5" data-testid="scheduled-reports">
+      <p role="status" aria-live="polite" className={notice ? "text-sm text-muted-foreground" : "sr-only"}>{notice}</p>
       {due.length > 0 && (
         <p role="status" className="py-1 pl-3 text-sm border-l-2 border-amber-500 text-foreground" data-testid="due-banner">
           {due.length === 1 ? "1 report is due." : `${due.length} reports are due.`} They are emailed automatically each morning once your workspace is connected; you can also print or download them below.
@@ -108,6 +117,7 @@ export function ScheduledReports({ reports, today }: { reports: ModuleReport[]; 
                       {SCHEDULE_EVERY.find((e) => e.value === s.every)?.label} · next {formatDayLong(s.nextOn)}{s.recipients && ` · for ${s.recipients}`}
                     </p>
                   </div>
+                  <Button size="sm" variant="outline" aria-label={`Save: ${nameOf(reports, s.reportId)}`} onClick={() => void take(s, "save")}><Save /> Save</Button>
                   <Button size="sm" variant="outline" aria-label={`Download PDF: ${nameOf(reports, s.reportId)}`} onClick={() => take(s, "pdf")}><Download /> PDF</Button>
                   <Button size="sm" variant="outline" aria-label={`Print: ${nameOf(reports, s.reportId)}`} onClick={() => take(s, "print")}><Printer /> Print</Button>
                   <Button size="icon-sm" variant="ghost" aria-label={`Remove schedule: ${nameOf(reports, s.reportId)}`} onClick={() => saveSchedules(removeSchedule(list, s.id))}><Trash2 /></Button>
