@@ -2,14 +2,19 @@ import { expect, test } from "./fixtures";
 
 test.describe("dashboard", () => {
   test("shows three cards that link through, the charts, and today's to-do list", async ({ page }) => {
+    test.setTimeout(150_000); // a cold dev server compiles the invoices page on first visit
     await page.goto("/app/overview");
     await expect(page.getByRole("heading", { name: "Dashboard", exact: true })).toBeVisible();
     await expect(page.getByTestId("workload")).toBeVisible();
     await expect(page.getByTestId("upcoming")).toBeVisible();
     await expect(page.getByTestId("progress")).toContainText("ALL CLEAR");
     await expect(page.getByTestId("today-todos")).toBeVisible();
-    await page.getByRole("link", { name: /Outstanding invoices/ }).click();
-    await expect(page).toHaveURL(/\/app\/invoices$/);
+    // The first visit to /app/invoices compiles it in development, which can take a long while on a cold server, and a click
+    // that lands before then can be dropped: so click again until it navigates, rather than waiting a few seconds once.
+    await expect(async () => {
+      await page.getByRole("link", { name: /Outstanding invoices/ }).click();
+      await expect(page).toHaveURL(/\/app\/invoices$/, { timeout: 10_000 });
+    }).toPass({ timeout: 100_000 });
   });
 
   test("Add new entry opens the matching form", async ({ page }) => {
