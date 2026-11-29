@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { AlertTriangle, CalendarClock, Download, Pencil, Plus, Search, Trash2, Wrench } from "lucide-react";
+import { AlertTriangle, CalendarClock, Download, History, Pencil, Plus, Search, Trash2, Wrench } from "lucide-react";
 import { useAudit } from "@/components/audit/use-audit";
 import { EmptyState } from "@/components/modules/empty-state";
 import { SummaryTile } from "@/components/modules/summary-tile";
@@ -17,6 +17,8 @@ import { PreviewNote } from "@/components/ui/preview-note";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { downloadText } from "@/components/import/csv-source";
+import { EquipmentHistory } from "@/components/equipment/equipment-history";
+import { recordChanges, withEvent } from "@/lib/equipment/history";
 import { equipmentAlerts, equipmentToCsv, logService, statusLabel, summarize, typeLabel, validateEquipment } from "@/lib/equipment/logic";
 import { EQUIPMENT_STATUSES, EQUIPMENT_TYPES, type Equipment, type EquipmentStatus, type EquipmentType } from "@/lib/equipment/types";
 import { formatDayLong } from "@/lib/dates";
@@ -111,6 +113,7 @@ export function EquipmentPage({ preview, draft, startNew, initialQuery = "" }: {
   const [status, setStatus] = useState<"all" | EquipmentStatus | "attention">("all");
   const [editing, setEditing] = useState<Equipment | "new" | null>(startNew ? "new" : null);
   const [deleting, setDeleting] = useState<Equipment | null>(null);
+  const [historyOf, setHistoryOf] = useState<string | null>(null);
   const [bulkDelete, setBulkDelete] = useState(false);
   const [notice, setNotice] = useState<{ text: string; undo?: () => void } | null>(null);
   const sel = useSelection();
@@ -135,7 +138,8 @@ export function EquipmentPage({ preview, draft, startNew, initialQuery = "" }: {
       serviceEveryDays: v.serviceEveryDays ? Number(v.serviceEveryDays) : null, nextInspectionOn: v.nextInspectionOn || null, serviceVendor: v.serviceVendor.trim(), notes: v.notes.trim(),
     };
     if (editing && editing !== "new") {
-      setSaved(list.map((e) => (e.id === editing.id ? { ...e, ...fields } : e)));
+      // Where it is kept, who has it and its status are written into its history when they change.
+      setSaved(list.map((e) => (e.id === editing.id ? recordChanges(e, { ...e, ...fields }, today, rid) : e)));
       audit("updated", fields.name, "Equipment", "/app/equipment");
       say(`${fields.name} updated.`);
     } else {
@@ -243,6 +247,7 @@ export function EquipmentPage({ preview, draft, startNew, initialQuery = "" }: {
                         {(e.status === "in_service" || e.status === "in_repair") && (
                           <Button size="sm" variant="outline" aria-label={`Log service for ${e.name}`} onClick={() => { setSaved(list.map((x) => (x.id === e.id ? logService(x, today) : x))); audit("logged service on", e.name, "Equipment", "/app/equipment"); say(`Service logged for ${e.name}.${e.serviceEveryDays ? ` Next one in ${e.serviceEveryDays} days.` : ""}`, list); }}><Wrench /> Log service</Button>
                         )}
+                        <Button size="icon-sm" variant="ghost" aria-label={`History of ${e.name}`} title="History" onClick={() => setHistoryOf(e.id)}><History /></Button>
                         <Button size="icon-sm" variant="ghost" aria-label={`Edit ${e.name}`} onClick={() => setEditing(e)}><Pencil /></Button>
                         <Button size="icon-sm" variant="ghost" aria-label={`Delete ${e.name}`} onClick={() => setDeleting(e)}><Trash2 /></Button>
                       </div>
@@ -255,6 +260,7 @@ export function EquipmentPage({ preview, draft, startNew, initialQuery = "" }: {
         </>
       )}
 
+      <EquipmentHistory item={list.find((e) => e.id === historyOf) ?? null} today={today} onClose={() => setHistoryOf(null)} onAdd={(id, ev) => { setSaved(list.map((e) => (e.id === id ? withEvent(e, ev) : e))); audit("added a history line to", list.find((e) => e.id === id)?.name ?? "equipment", "Equipment", "/app/equipment"); }} />
       <EquipmentDialog draft={editing === "new" ? draft : undefined} open={editing !== null} item={editing && editing !== "new" ? editing : null} onClose={() => setEditing(null)} onSave={save} />
       <ConfirmDialog
         open={!!deleting} title="Delete equipment?" description={<>{deleting?.name} will be removed. Mark it retired instead to keep the record.</>}

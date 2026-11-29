@@ -1,6 +1,7 @@
 import { addDays, daysBetween, formatDayLong, isDay } from "@/lib/dates";
 import { csvCell } from "@/lib/csv";
 import type { CalendarEvent } from "@/lib/ics";
+import { withEvent } from "./history";
 import { EQUIPMENT_STATUSES, EQUIPMENT_TYPES, type Equipment } from "./types";
 
 /** Within this many days, a service or inspection counts as due soon; a warranty as ending soon. */
@@ -48,8 +49,9 @@ export function summarize(list: Equipment[], today: string): EquipmentSummary {
 }
 
 /** Records that service was done today, scheduling the next one when the item repeats. */
-export function logService(e: Equipment, today: string): Equipment {
-  return { ...e, lastServiceOn: today, nextServiceOn: e.serviceEveryDays ? addDays(today, e.serviceEveryDays) : null, status: e.status === "in_repair" ? "in_service" : e.status };
+export function logService(e: Equipment, today: string, id: string = `h-${Math.random().toString(36).slice(2, 10)}`): Equipment {
+  const next = { ...e, lastServiceOn: today, nextServiceOn: e.serviceEveryDays ? addDays(today, e.serviceEveryDays) : null, status: e.status === "in_repair" ? "in_service" : e.status };
+  return withEvent(next, { id, on: today, kind: "service", text: e.status === "in_repair" ? "Service done and back in service" : "Service done", auto: true });
 }
 
 export function validateEquipment(v: { name: string; purchasedOn: string; warrantyEndsOn: string; nextServiceOn: string; nextInspectionOn: string; serviceEveryDays: string }): Record<string, string> {

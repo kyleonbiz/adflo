@@ -16,6 +16,30 @@ export const EQUIPMENT_STATUSES = [
 ] as const;
 export type EquipmentStatus = (typeof EQUIPMENT_STATUSES)[number]["value"];
 
+export const HISTORY_KINDS = [
+  { value: "service", label: "Service" },
+  { value: "inspection", label: "Inspection" },
+  { value: "repair", label: "Repair" },
+  { value: "moved", label: "Moved" },
+  { value: "assigned", label: "Assigned" },
+  { value: "status", label: "Status" },
+  { value: "note", label: "Note" },
+] as const;
+export type HistoryKind = (typeof HISTORY_KINDS)[number]["value"];
+
+/** One line in an item's history: what happened, and when. Service, inspection and repair lines can carry what they cost. */
+export interface AssetEvent {
+  id: string;
+  /** `YYYY-MM-DD`. */
+  on: string;
+  kind: HistoryKind;
+  text: string;
+  /** What it cost in whole dollars (service, inspection and repair lines only). */
+  cost?: number | null;
+  /** Written by AdFlo when a service was logged or a detail changed, rather than typed in. */
+  auto?: boolean;
+}
+
 /** One piece of equipment or an asset: a tool, vehicle, appliance, HVAC unit or key. */
 export interface Equipment {
   id: string;
@@ -41,4 +65,6 @@ export interface Equipment {
   serviceVendor: string;
   notes: string;
   createdOn: string;
+  /** What has happened to it, oldest first: services and repairs, moves, who has had it. */
+  history?: AssetEvent[];
 }
