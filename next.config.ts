@@ -56,7 +56,10 @@ const nextConfig: NextConfig = {
     ];
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    // TEMP DIAGNOSTIC: the probe paths get no config-level Content-Security-Policy.
+    const csp = securityHeaders.filter((h) => h.key === "Content-Security-Policy");
+    const rest = securityHeaders.filter((h) => h.key !== "Content-Security-Policy");
+    return [{ source: "/:path*", headers: rest }, { source: "/((?!trial/zz-echo).*)", headers: csp }];
   },
   turbopack: {
     // The scanned-PDF reader draws pages with a native library; the browser build must never try to load it.

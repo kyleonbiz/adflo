@@ -25,7 +25,16 @@ export async function proxy(request: NextRequest) {
     request.headers.set("x-nonce", csp.nonce);
     request.headers.set("content-security-policy", csp.value);
   }
+  // TEMP DIAGNOSTIC (removed right after): what Vercel passes to the handler, by who set it.
+  if (path.startsWith("/trial/zz-echo")) {
+    request.headers.set("content-security-policy", "default-src 'self'; script-src 'nonce-DIAGREQ'");
+    request.headers.set("x-diag-req", "set-on-request");
+  }
   const response = needsSession(path) ? await updateSession(request) : NextResponse.next({ request });
+  if (path.startsWith("/trial/zz-echo")) {
+    response.headers.set("x-diag-resp", "set-on-response");
+    if (path.startsWith("/trial/zz-echo2")) response.headers.set("Content-Security-Policy", "frame-ancestors 'none'; base-uri 'self'");
+  }
   if (csp) {
     response.headers.set(CSP_REPORT_ONLY_HEADER, csp.value);
     response.headers.set("Reporting-Endpoints", `${CSP_ENDPOINT_NAME}="${CSP_REPORT_PATH}"`);
