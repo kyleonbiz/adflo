@@ -32,7 +32,8 @@ export async function billingContext(): Promise<BillingContext> {
   if (!membership) {
     // A free trial has no workspace yet: its client record is found by the owner's own (verified) email.
     const admin = createServiceSupabase();
-    const email = (data.user.email ?? "").trim().toLowerCase();
+    // Only a confirmed address can claim a trial: signing up with someone else's email proves nothing.
+    const email = data.user.email_confirmed_at ? (data.user.email ?? "").trim().toLowerCase() : "";
     const { data: trial } = admin && email ? await admin.from("clients").select(BILLING_COLUMNS).eq("self_serve", true).eq("owner_email", email).is("workspace_id", null).maybeSingle() : { data: null };
     if (!admin || !trial) return { ok: false, status: 404, message: "No workspace found." };
     return { ok: true, admin, client: trial as BillingClient, email };
