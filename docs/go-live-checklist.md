@@ -13,6 +13,11 @@ Tick items as you finish them. The technical setup is detailed in the README ([G
 - [ ] Sign up at `/signup`, then make yourself the first Owner (SQL is in the README under Control center).
 - [ ] Review `docs/security/accepted-advisor-warnings.md` and run the Supabase security and performance advisors.
 - [ ] Turn on database backups and confirm you know how to restore one.
+- [ ] **Upgrade the Supabase project to the Pro plan** (leaked password protection below needs it; backups are better on it too). *Decided 2026-11-29: do this first.*
+- [ ] Authentication > Sign In / Providers > Email: switch on **Prevent use of leaked passwords** (checks new passwords against HaveIBeenPwned; it does not force existing users to change theirs).
+- [ ] Same screen: confirm **Confirm email** is on, and set a minimum password length of 10 or more.
+- [ ] After turning on leaked-password protection, try a known-breached password (for example `Password123!`) on `/signup` and on the password-reset form. Both should say the password is not allowed, in words a customer can follow. If the form shows a generic error, fix the wording (see `src/components/auth/auth-form.tsx` and `src/components/control/reset-password-form.tsx`).
+- [ ] Re-run the security advisor: the "Leaked Password Protection Disabled" warning should be gone.
 
 **Hosting (Vercel)**
 - [ ] Set the Supabase URL, publishable key, `SUPABASE_SERVICE_ROLE_KEY` and `CRON_SECRET`.
