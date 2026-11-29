@@ -1,3 +1,4 @@
+import { formatDayLong } from "@/lib/dates";
 import { EQUIPMENT_STATUSES, HISTORY_KINDS, type AssetEvent, type Equipment, type HistoryKind } from "./types";
 
 /** An item keeps this many history lines; the oldest go first. */
@@ -58,4 +59,22 @@ export function historySummary(e: Equipment): { spent: number; lastService: stri
     lastService: [e.lastServiceOn ?? null, ...services.map((h) => h.on)].filter((d): d is string => !!d).sort().at(-1) ?? null,
     services: services.length,
   };
+}
+
+/** One item's history as a plain document, for filing as a PDF: its details, what upkeep has cost, then every line newest first. */
+export function historyText(e: Equipment, today: string): string {
+  const sum = historySummary(e);
+  const where = [e.identifier, e.location && `Kept at ${e.location}`, e.assignedTo && `With ${e.assignedTo}`].filter(Boolean).join(" · ");
+  const out = [`EQUIPMENT HISTORY: ${e.name.toUpperCase()}`];
+  if (where) out.push(where);
+  out.push(
+    `As of ${formatDayLong(today)}`,
+    "",
+    `Last service: ${sum.lastService ? formatDayLong(sum.lastService) : "None yet"}`,
+    `Services logged: ${sum.services}`,
+    `Spent on upkeep: ${sum.spent > 0 ? `$${sum.spent.toLocaleString("en-US")}` : "Not recorded"}`,
+    "",
+  );
+  for (const l of timeline(e, today)) out.push(`${formatDayLong(l.on)}  ${l.text}${l.cost !== null ? ` ($${l.cost.toLocaleString("en-US")})` : ""}`);
+  return out.join("\n");
 }

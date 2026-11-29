@@ -90,6 +90,27 @@ export function equipmentToCsv(list: Equipment[], today: string): string {
   return [head, ...rows].map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
 }
 
+/** The equipment register as a plain document, for filing as a PDF: one block per item with what is kept where, who has it and what is coming up. */
+export function equipmentRegisterText(list: Equipment[], today: string): string {
+  const out = ["EQUIPMENT REGISTER", `As of ${formatDayLong(today)}`, `${list.length} item${list.length === 1 ? "" : "s"}`, ""];
+  for (const e of list) {
+    out.push(`${e.name.toUpperCase()} (${typeLabel(e.type)}, ${statusLabel(e.status)})`);
+    const line = (label: string, value: string | null | undefined) => { if (value) out.push(`  ${label}: ${value}`); };
+    line("Identifier", e.identifier);
+    line("Kept at", e.location);
+    line("With", e.assignedTo);
+    line("Purchased", e.purchasedOn ? formatDayLong(e.purchasedOn) : "");
+    line("Warranty ends", e.warrantyEndsOn ? formatDayLong(e.warrantyEndsOn) : "");
+    line("Next service", e.nextServiceOn ? formatDayLong(e.nextServiceOn) : "");
+    line("Next inspection", e.nextInspectionOn ? formatDayLong(e.nextInspectionOn) : "");
+    line("Service vendor", e.serviceVendor);
+    line("Needs attention", equipmentAlerts(e, today).map((a) => a.message).join("; "));
+    line("Notes", e.notes);
+    out.push("");
+  }
+  return out.join("\n");
+}
+
 /** Service, inspection and warranty dates as calendar items (retired and lost items are left out). */
 export function equipmentEvents(list: Equipment[], today: string): { id: string; day: string; title: string; detail: string; late: boolean }[] {
   const out: { id: string; day: string; title: string; detail: string; late: boolean }[] = [];

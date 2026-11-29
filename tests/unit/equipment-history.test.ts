@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { MAX_HISTORY, historySummary, manualEvent, recordChanges, timeline, withEvent } from "@/lib/equipment/history";
-import { logService } from "@/lib/equipment/logic";
+import { MAX_HISTORY, historySummary, historyText, manualEvent, recordChanges, timeline, withEvent } from "@/lib/equipment/history";
+import { equipmentRegisterText, logService } from "@/lib/equipment/logic";
 import type { Equipment } from "@/lib/equipment/types";
 
 const T = "2026-11-29";
@@ -71,5 +71,27 @@ describe("timeline and summary", () => {
     for (let i = 0; i < MAX_HISTORY + 20; i++) e = withEvent(e, { id: `n${i}`, on: T, kind: "note", text: `line ${i}` });
     expect(e.history).toHaveLength(MAX_HISTORY);
     expect(e.history![0].id).toBe("n20");
+  });
+});
+
+describe("documents to file", () => {
+  it("the register lists each item with only the details it has", () => {
+    const text = equipmentRegisterText([eq({ identifier: "VIN123", nextServiceOn: "2026-12-01" })], T);
+    expect(text).toContain("EQUIPMENT REGISTER");
+    expect(text).toContain("1 item");
+    expect(text).toContain("VAN 2 (Vehicle, In service)");
+    expect(text).toContain("Identifier: VIN123");
+    expect(text).toContain("Kept at: Shop");
+    expect(text).not.toContain("Service vendor");
+    expect(equipmentRegisterText([], T)).toContain("0 items");
+  });
+  it("the history document has its summary and every line, newest first", () => {
+    const item = withEvent(eq(), { id: "h1", on: "2026-10-01", kind: "service", text: "Oil change", cost: 250 });
+    const text = historyText(item, T);
+    expect(text.startsWith("EQUIPMENT HISTORY: VAN 2")).toBe(true);
+    expect(text).toContain("Services logged: 1");
+    expect(text).toContain("Spent on upkeep: $250");
+    expect(text).toContain("Oil change ($250)");
+    expect(text.indexOf("Oil change")).toBeLessThan(text.indexOf("Added to AdFlo"));
   });
 });

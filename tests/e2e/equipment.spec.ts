@@ -25,6 +25,21 @@ test.describe("equipment", () => {
     await expect(row(page, "Rooftop unit 2")).not.toContainText("Service overdue");
   });
 
+  test("the list and an item's history can be saved", async ({ page }) => {
+    await page.goto("/app/equipment");
+    await page.getByRole("button", { name: "Add equipment" }).first().click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("Name").fill("Box truck");
+    await dialog.getByRole("button", { name: "Add equipment" }).click();
+
+    await page.getByRole("button", { name: "Save list" }).click();
+    await expect(page.getByRole("status").first()).toContainText("Equipment register is kept in this browser");
+
+    await page.getByRole("button", { name: "History of Box truck" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Save history" }).click();
+    await expect(page.getByRole("dialog").getByRole("status")).toContainText("History of Box truck is kept in this browser");
+  });
+
   test("a vehicle and an appliance each show their warranty end date in the list", async ({ page }) => {
     await page.goto("/app/equipment");
     for (const [type, name, ends] of [["Vehicle", "Service van", "2099-06-30"], ["Appliance", "Break room fridge", "2020-03-01"]] as const) {

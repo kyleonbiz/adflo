@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { FileSearch } from "lucide-react";
+import { FileSearch, Save } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -22,7 +22,9 @@ const LABEL = (k: string) => (k === "added" ? "Added" : k === "purchased" ? "Pur
  * who has had it, with a form to add a line (a job done last month, a repair). Changes to where it is kept, who has it and its status
  * are written here by themselves when the item is edited.
  */
-export function EquipmentHistory({ item, today, onAdd, onClose }: { item: Equipment | null; today: string; onAdd: (id: string, e: AssetEvent) => void; onClose: () => void }) {
+export function EquipmentHistory({ item, today, onAdd, onClose, onSave }: { item: Equipment | null; today: string; onAdd: (id: string, e: AssetEvent) => void; onClose: () => void; /** Files the history as a PDF and says what happened. */ onSave?: (item: Equipment) => Promise<string> }) {
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState("");
   const [on, setOn] = useState(today);
   const [kind, setKind] = useState<HistoryKind>("service");
   const [text, setText] = useState("");
@@ -79,6 +81,13 @@ export function EquipmentHistory({ item, today, onAdd, onClose }: { item: Equipm
                 </li>
               ))}
             </ol>
+
+            {onSave && (
+              <div className="mt-3 flex flex-wrap items-center gap-3">
+                <Button type="button" variant="outline" disabled={saving} onClick={async () => { setSaving(true); setSaved(await onSave(item)); setSaving(false); }}><Save /> {saving ? "Saving…" : "Save history"}</Button>
+                <p role="status" aria-live="polite" className={saved ? "text-xs text-muted-foreground" : "sr-only"}>{saved}</p>
+              </div>
+            )}
 
             <p className="mt-3 text-xs text-muted-foreground">
               <Link href={`/app?q=${encodeURIComponent(item.name)}`} className="inline-flex items-center gap-1 font-medium text-primary hover:underline"><FileSearch className="size-3.5" aria-hidden /> Find documents for {item.name}</Link>

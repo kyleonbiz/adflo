@@ -1,8 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { AlertTriangle, CalendarClock, Download, History, Pencil, Plus, Search, Trash2, Wrench } from "lucide-react";
+import { AlertTriangle, CalendarClock, Download, History, Pencil, Plus, Save, Search, Trash2, Wrench } from "lucide-react";
 import { useAudit } from "@/components/audit/use-audit";
+import { useSaveToDocuments } from "@/components/save-to-documents";
+import { textToPdf } from "@/lib/forms/pdf";
 import { EmptyState } from "@/components/modules/empty-state";
 import { SummaryTile } from "@/components/modules/summary-tile";
 import { useToday } from "@/components/modules/use-today";
@@ -18,8 +20,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { downloadText } from "@/components/import/csv-source";
 import { EquipmentHistory } from "@/components/equipment/equipment-history";
-import { recordChanges, withEvent } from "@/lib/equipment/history";
-import { DEFAULT_REMINDER_DAYS, REMINDER_PRESETS, equipmentAlerts, equipmentReminderDays, equipmentToCsv, logService, nextEquipmentReminder, parseReminderDays, statusLabel, summarize, typeLabel, validateEquipment } from "@/lib/equipment/logic";
+import { historyText, recordChanges, withEvent } from "@/lib/equipment/history";
+import { DEFAULT_REMINDER_DAYS, REMINDER_PRESETS, equipmentAlerts, equipmentReminderDays, equipmentRegisterText, equipmentToCsv, logService, nextEquipmentReminder, parseReminderDays, statusLabel, summarize, typeLabel, validateEquipment } from "@/lib/equipment/logic";
 import { EQUIPMENT_STATUSES, EQUIPMENT_TYPES, type Equipment, type EquipmentStatus, type EquipmentType } from "@/lib/equipment/types";
 import { formatDayLong } from "@/lib/dates";
 import { cn } from "@/lib/utils";
@@ -124,6 +126,7 @@ export function EquipmentPage({ preview, draft, startNew, initialQuery = "" }: {
   const today = useToday();
   const loading = useRecordsLoading();
   const audit = useAudit();
+  const saveToDocuments = useSaveToDocuments("Equipment", "/app/equipment");
   const [saved, setSaved] = useRecordsState<Equipment>("equipment");
   const list = useMemo(() => saved ?? [], [saved]);
   const [query, setQuery] = useState(initialQuery);
@@ -148,6 +151,11 @@ export function EquipmentPage({ preview, draft, startNew, initialQuery = "" }: {
     .filter((e) => status === "all" || (status === "attention" ? equipmentAlerts(e, today).some((a) => a.severity !== "info") : e.status === status))
     .filter((e) => !q || [e.name, e.identifier, e.location, e.assignedTo, e.serviceVendor].some((f) => f.toLowerCase().includes(q)))
     .sort((a, b) => a.name.localeCompare(b.name));
+
+  const saveHistory = async (i: Equipment) => {
+    const slug = i.name.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).join("-") || "item";
+    return (await saveToDocuments(`History of ${i.name}`, textToPdf(historyText(i, today)), `equipment-history-${slug}-${today}.pdf`)).message;
+  };
 
   const save = (v: FormState) => {
     const fields = {
@@ -177,6 +185,7 @@ export function EquipmentPage({ preview, draft, startNew, initialQuery = "" }: {
           <p className="text-sm text-muted-foreground">Keep track of tools, vehicles, appliances, HVAC units and keys, and never miss a service, inspection or warranty date.</p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Button variant="outline" disabled={visible.length === 0} onClick={async () => say((await saveToDocuments("Equipment register", textToPdf(equipmentRegisterText(visible, today)), `equipment-register-${today}.pdf`)).message)}><Save /> Save list</Button>
           <Button variant="outline" disabled={visible.length === 0} onClick={() => downloadText(equipmentToCsv(visible, today), `equipment-${today}.csv`, "text/csv")}><Download /> Export CSV</Button>
           <Button onClick={() => setEditing("new")}><Plus /> Add equipment</Button>
         </div>
@@ -281,7 +290,7 @@ export function EquipmentPage({ preview, draft, startNew, initialQuery = "" }: {
         </>
       )}
 
-      <EquipmentHistory item={list.find((e) => e.id === historyOf) ?? null} today={today} onClose={() => setHistoryOf(null)} onAdd={(id, ev) => { setSaved(list.map((e) => (e.id === id ? withEvent(e, ev) : e))); audit("added a history line to", list.find((e) => e.id === id)?.name ?? "equipment", "Equipment", "/app/equipment"); }} />
+      <EquipmentHistory item={list.find((e) => e.id === historyOf) ?? null} today={today} onClose={() => setHistoryOf(null)} onSave={(i) => saveHistory(i)} onAdd={(id, ev) => { setSaved(list.map((e) => (e.id === id ? withEvent(e, ev) : e))); audit("added a history line to", list.find((e) => e.id === id)?.name ?? "equipment", "Equipment", "/app/equipment"); }} />
       <EquipmentDialog draft={editing === "new" ? draft : undefined} open={editing !== null} item={editing && editing !== "new" ? editing : null} onClose={() => setEditing(null)} onSave={save} />
       <ConfirmDialog
         open={!!deleting} title="Delete equipment?" description={<>{deleting?.name} will be removed. Mark it retired instead to keep the record.</>}
