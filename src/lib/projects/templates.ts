@@ -75,22 +75,6 @@ export const PROJECT_TEMPLATES: ProjectTemplate[] = [
     ],
   },
   {
-    id: "monthly-close",
-    name: "Monthly Bookkeeping Close",
-    summary: "A repeatable month-end checklist.",
-    description: "Reconcile accounts, chase missing receipts and send the monthly summary.",
-    durationDays: 10,
-    tasks: [
-      { title: "Collect bank and card statements", offsetDays: 1 },
-      { title: "Chase missing receipts and invoices", offsetDays: 3 },
-      { title: "Reconcile bank and card accounts", offsetDays: 5 },
-      { title: "Review unpaid and overdue invoices", offsetDays: 6 },
-      { title: "Record adjusting entries", offsetDays: 7 },
-      { title: "Review reports for errors", offsetDays: 8 },
-      { title: "Send monthly summary to the owner", offsetDays: 10 },
-    ],
-  },
-  {
     id: "records-cleanup",
     name: "Records Cleanup",
     summary: "Tidy files, remove duplicates and fix naming.",
