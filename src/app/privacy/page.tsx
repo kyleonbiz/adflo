@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 };
 
 const CONTACT = "support@adflo.pro";
-const UPDATED = "November 18, 2026";
+const UPDATED = "November 29, 2026";
 
 const H2 = "mt-10 text-lg font-semibold";
 const P = "mt-3 leading-relaxed text-muted-foreground";
@@ -52,7 +52,7 @@ export default function PrivacyPage() {
         <h2 className={H2}>3. AI features</h2>
         <p className={P}>
           Some features use AI models to help with tasks like reading documents or answering questions about your records. When you
-          use them, the relevant content is sent to our AI provider to generate a response. You can choose not to use AI features.
+          use them, the relevant content is sent to our AI provider to generate a response. When you ask the assistant about your records, it looks up only the matching names, dates, statuses and amounts, and does not receive contact details, notes or ID numbers. You can choose not to use AI features.
         </p>
 
         <h2 className={H2}>4. Who we share information with</h2>
