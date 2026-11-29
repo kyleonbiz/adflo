@@ -2,10 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { formatMoney, type Plan } from "@/lib/control/types";
 import { FEATURES, TIERS } from "@/lib/control/tiers";
 import { PlanLimitsTable } from "@/components/plan-limits";
@@ -13,7 +11,8 @@ import { PlanLimitsTable } from "@/components/plan-limits";
 /** Plans and what they cost. Only the Owner can change them; everyone else sees the list. */
 export function PlansPage({ plans, canEdit, sample }: { plans: Plan[]; canEdit: boolean; sample?: boolean }) {
   const router = useRouter();
-  const [form, setForm] = useState({ name: "", price: "", seatsIncluded: "3" });
+  const current = plans.filter((p) => p.name.toLowerCase() === "adflo");
+  const older = plans.filter((p) => p.name.toLowerCase() !== "adflo");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -28,23 +27,18 @@ export function PlansPage({ plans, canEdit, sample }: { plans: Plan[]; canEdit: 
     } catch { setMessage("Could not reach the server. Try again."); } finally { setBusy(false); }
     return false;
   }
-  async function add(e: React.FormEvent) {
-    e.preventDefault();
-    if (await call("/api/control/plans", "POST", form)) setForm({ name: "", price: "", seatsIncluded: "3" });
-  }
-
   return (
     <div className="space-y-5">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Plans &amp; pricing</h1>
-        <p className="text-sm text-muted-foreground">What each plan costs per month and how many seats it includes. Clients can also have their own price.</p>
+        <p className="text-sm text-muted-foreground">AdFlo has one plan: one price, everything included. Extra seats are billed on top. A client can also have their own price.</p>
       </div>
       {sample && <p className="py-1 pl-3 text-sm border-l-2 border-amber-500 text-foreground">Preview with sample plans.</p>}
       <div className="overflow-x-auto rounded-2xl border bg-card shadow-panel">
         <table className="w-full min-w-[32rem] text-left text-sm">
           <thead className="border-b text-xs uppercase tracking-wide text-muted-foreground"><tr><th className="px-4 py-3 font-medium">Plan</th><th className="px-4 py-3 text-right font-medium">Price / month</th><th className="px-4 py-3 text-right font-medium">Seats included</th><th className="px-4 py-3 font-medium">Status</th></tr></thead>
           <tbody className="divide-y">
-            {plans.map((p) => (
+            {current.map((p) => (
               <PlanRow key={p.id} plan={p} canEdit={canEdit && !sample} busy={busy} onSave={(body) => call(`/api/control/plans/${p.id}`, "PATCH", body)} />
             ))}
           </tbody>
@@ -60,25 +54,19 @@ export function PlansPage({ plans, canEdit, sample }: { plans: Plan[]; canEdit: 
       </div>
       <div className="space-y-3">
         <div>
-          <h2 className="font-semibold">What each plan includes</h2>
-          <p className="text-sm text-muted-foreground">Tick what a plan offers. A plan with nothing recorded (such as the older &ldquo;standard&rdquo;) includes everything.</p>
+          <h2 className="font-semibold">What the plan includes</h2>
+          <p className="text-sm text-muted-foreground">Tick what the plan offers. Nothing recorded means everything is included.</p>
         </div>
-        <div className="grid gap-4 lg:grid-cols-2">
-          {plans.map((p) => (
+        <div className="grid gap-4">
+          {current.map((p) => (
             <FeaturePicker key={p.id} plan={p} blurb={TIERS.find((t) => t.name === p.name)?.blurb} canEdit={canEdit && !sample} busy={busy} onSave={(features) => call(`/api/control/plans/${p.id}`, "PATCH", { features })} />
           ))}
         </div>
       </div>
-      {canEdit && !sample && (
-        <form onSubmit={add} className="space-y-3 rounded-2xl border bg-card p-5 shadow-panel" noValidate>
-          <h2 className="font-semibold">Add a plan</h2>
-          <div className="grid gap-3 sm:grid-cols-3">
-            <div className="space-y-1.5"><Label htmlFor="pl-name">Name</Label><Input id="pl-name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} aria-invalid={!!errors.name} />{errors.name && <p role="alert" className="text-xs text-destructive">{errors.name}</p>}</div>
-            <div className="space-y-1.5"><Label htmlFor="pl-price">Price per month ($)</Label><Input id="pl-price" inputMode="decimal" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} aria-invalid={!!errors.price} />{errors.price && <p role="alert" className="text-xs text-destructive">{errors.price}</p>}</div>
-            <div className="space-y-1.5"><Label htmlFor="pl-seats">Seats included</Label><Input id="pl-seats" inputMode="numeric" value={form.seatsIncluded} onChange={(e) => setForm({ ...form, seatsIncluded: e.target.value })} aria-invalid={!!errors.seatsIncluded} />{errors.seatsIncluded && <p role="alert" className="text-xs text-destructive">{errors.seatsIncluded}</p>}</div>
-          </div>
-          <Button type="submit" disabled={busy}><Plus /> Add plan</Button>
-        </form>
+      {older.length > 0 && (
+        <p className="text-sm text-muted-foreground">
+          Older plans still on some clients (not offered to anyone new): {older.map((p) => `${p.name} (${formatMoney(p.priceCents)})`).join(", ")}.
+        </p>
       )}
     </div>
   );
