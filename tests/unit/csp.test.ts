@@ -1,0 +1,88 @@
+import { createHash } from "node:crypto";
+import { describe, expect, it } from "vitest";
+import { getScriptNonceFromHeader } from "next/dist/server/app-render/get-script-nonce-from-header";
+import { buildCsp, contentSecurityPolicy, newNonce, supabaseSources, wantsCsp } from "@/lib/security/csp";
+import { THEME_INIT_SCRIPT } from "@/lib/theme-script";
+
+const directive = (csp: string, name: string) => csp.split("; ").find((d) => d.startsWith(`${name} `))?.split(" ").slice(1) ?? [];
+
+describe("wantsCsp", () => {
+  it("covers the pages that are rendered per request", () => {
+    for (const p of ["/login", "/signup", "/start", "/status", "/forgot-password", "/reset-password", "/app", "/app/overview", "/control", "/control/support/x", "/invoice/abc", "/agreement/abc", "/form/abc", "/invite/abc", "/trial/welcome"]) expect(wantsCsp(p), p).toBe(true);
+  });
+  it("leaves static pages, assets and APIs alone", () => {
+    for (const p of ["/", "/privacy", "/partners", "/api/dms/bootstrap", "/api/csp-report", "/_next/static/x.js", "/application", "/appx", "/login/x", "/invoice"]) expect(wantsCsp(p), p).toBe(false);
+  });
+});
+
+describe("nonce", () => {
+  it("is random per call, long enough, and in the form Next recognises", () => {
+    const seen = new Set(Array.from({ length: 200 }, () => newNonce()));
+    expect(seen.size).toBe(200);
+    for (const n of seen) expect(n).toMatch(/^[A-Za-z0-9+/]{22}==$/);
+  });
+  it("is found by Next in our policy, so Next puts it on its own scripts", () => {
+    const { nonce, value } = contentSecurityPolicy({ dev: false, supabaseUrl: "https://abc.supabase.co" });
+    expect(getScriptNonceFromHeader(value)).toBe(nonce);
+  });
+});
+
+describe("buildCsp", () => {
+  const prod = buildCsp({ nonce: "NONCE123456789012345a==", dev: false, supabaseUrl: "https://abc.supabase.co" });
+
+  it("allows scripts only by nonce, hash and what those load", () => {
+    const s = directive(prod, "script-src");
+    expect(s).toContain("'nonce-NONCE123456789012345a=='");
+    expect(s).toContain("'strict-dynamic'");
+    expect(s).not.toContain("'unsafe-inline'");
+    expect(s).not.toContain("'unsafe-eval'");
+    expect(s.filter((x) => x.includes("*") || /^https?:/.test(x))).toEqual([]);
+  });
+  it("allows the layout's fixed inline script by its exact hash", () => {
+    const hash = `'sha256-${createHash("sha256").update(THEME_INIT_SCRIPT).digest("base64")}'`;
+    expect(directive(prod, "script-src")).toContain(hash);
+  });
+  it("keeps the strict directives", () => {
+    expect(directive(prod, "object-src")).toEqual(["'none'"]);
+    expect(directive(prod, "frame-ancestors")).toEqual(["'none'"]);
+    expect(directive(prod, "base-uri")).toEqual(["'self'"]);
+    expect(directive(prod, "form-action")).toEqual(["'self'"]);
+    expect(directive(prod, "default-src")).toEqual(["'self'"]);
+  });
+  it("lets the app talk to its own database and show its files, and nobody else", () => {
+    expect(directive(prod, "connect-src")).toEqual(["'self'", "https://abc.supabase.co", "wss://abc.supabase.co"]);
+    expect(directive(prod, "img-src")).toEqual(["'self'", "data:", "blob:", "https://abc.supabase.co"]);
+    expect(directive(prod, "frame-src")).toEqual(["'self'", "blob:", "https://abc.supabase.co"]);
+    expect(prod).not.toMatch(/\*/);
+  });
+  it("reports to our endpoint", () => {
+    expect(directive(prod, "report-uri")).toEqual(["/api/csp-report"]);
+    expect(directive(prod, "report-to")).toEqual(["csp-endpoint"]);
+  });
+  it("only development gets eval and local websockets", () => {
+    const dev = buildCsp({ nonce: "n", dev: true });
+    expect(directive(dev, "script-src")).toContain("'unsafe-eval'");
+    expect(directive(dev, "connect-src")).toContain("ws://localhost:*");
+    expect(prod).not.toContain("localhost");
+  });
+  it("without a database address it adds no extra hosts", () => {
+    expect(directive(buildCsp({ nonce: "n" }), "connect-src")).toEqual(["'self'"]);
+  });
+  it("a different nonce gives a different policy", () => {
+    expect(buildCsp({ nonce: "a" })).not.toBe(buildCsp({ nonce: "b" }));
+  });
+});
+
+describe("supabaseSources", () => {
+  it("gives the web and websocket forms", () => {
+    expect(supabaseSources("https://abc.supabase.co/rest/v1?x=1")).toEqual({ http: ["https://abc.supabase.co"], ws: ["wss://abc.supabase.co"] });
+    expect(supabaseSources("http://127.0.0.1:54321")).toEqual({ http: ["http://127.0.0.1:54321"], ws: ["ws://127.0.0.1:54321"] });
+  });
+  it("ignores anything that is not a web address", () => {
+    for (const bad of [undefined, "", "not a url", "javascript:alert(1)", "ftp://x.test", "https://a.test; script-src *"]) {
+      const r = supabaseSources(bad);
+      expect(r.http.join(" ")).not.toMatch(/[; ]/);
+      if (bad !== "https://a.test; script-src *") expect(r).toEqual({ http: [], ws: [] });
+    }
+  });
+});

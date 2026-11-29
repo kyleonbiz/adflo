@@ -7,7 +7,8 @@ const securityHeaders = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
-  // A full script-src needs per-request nonces with Next; these directives are safe without them.
+  // Enforced everywhere: the directives that need no per-request values. The full policy (scripts, styles, connections) is sent
+  // report-only by src/proxy.ts on the pages rendered per request (see src/lib/security/csp.ts) until its reports are quiet.
   {
     key: "Content-Security-Policy",
     value: "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'",

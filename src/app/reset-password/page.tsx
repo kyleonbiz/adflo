@@ -4,6 +4,8 @@ import { ResetPasswordForm } from "@/components/control/reset-password-form";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 
 export const metadata: Metadata = { title: "Choose a new password" };
+// Rendered for each request, so the Content-Security-Policy can give this page's scripts a fresh nonce.
+export const dynamic = "force-dynamic";
 
 export default function ResetPasswordPage() {
   return (
