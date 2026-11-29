@@ -123,18 +123,18 @@ function findAmounts(text: string): AmountHit[] {
   return hits.sort((a, b) => a.start - b.start);
 }
 
-const EMAIL = /[^\s@<>,;()]+@[^\s@<>,;()]+\.[^\s@<>,;()]{2,}/;
-const QUESTION = /^(?:what|who|whom|when|where|why|how|which|show|list|find|is|are|do|does|did|have|has|was|were)\b/i;
+export const EMAIL = /[^\s@<>,;()]+@[^\s@<>,;()]+\.[^\s@<>,;()]{2,}/;
+export const QUESTION = /^(?:what|who|whom|when|where|why|how|which|show|list|find|is|are|do|does|did|have|has|was|were)\b/i;
 const NOT_A_CLIENT = /^(?:status|number|numbers|template|templates|list|report|reports|history|summary|reminder|reminders|settings|total|totals|overdue|paid|unpaid|draft|drafts|preview|help|page|form|pdf|email|option|options)$/i;
 const FILLER_CLIENT = /^(?:me|myself|us|them|him|her|it|this|that|someone|somebody|anyone|a customer|a client|customer|client|my customer|my client)$/i;
 
 /** Lead-in words that do not change the request: "hey Addy, could you please ...". */
-const LEAD = /^(?:(?:hey|hi|hello|ok(?:ay)?)[,! ]+)?(?:addy[,!: ]+)?(?:please[, ]+)?(?:(?:can|could|would|will)\s+you\s+(?:please\s+)?|i\s+(?:need|want)\s+(?:you\s+)?to\s+|i(?:'d| would)\s+like\s+(?:you\s+)?to\s+|let'?s\s+|go\s+ahead\s+and\s+)?(?:please[, ]+)?/i;
+export const LEAD = /^(?:(?:hey|hi|hello|ok(?:ay)?)[,! ]+)?(?:addy[,!: ]+)?(?:please[, ]+)?(?:(?:can|could|would|will)\s+you\s+(?:please\s+)?|i\s+(?:need|want)\s+(?:you\s+)?to\s+|i(?:'d| would)\s+like\s+(?:you\s+)?to\s+|let'?s\s+|go\s+ahead\s+and\s+)?(?:please[, ]+)?/i;
 const MAKE = /^(?:create|make|draft|start|prepare|write(?:\s+up)?|set\s+up|put\s+together|generate|raise|add)\s+(?:me\s+)?(?:(?:a|an|the)\s+)?(?:new\s+)?invoice\b\s*(.*)$/i;
 const NEW = /^new\s+invoice\b\s*(.*)$/i;
 const BARE = /^(?:invoice|bill)\s+(.+)$/i;
 
-const tidy = (s: string) => s.replace(/\s+/g, " ").replace(/^[\s"'“”‘’.,;:!?-]+|[\s"'“”‘’.,;:!?-]+$/g, "");
+export const tidy = (s: string) => s.replace(/\s+/g, " ").replace(/^[\s"'“”‘’.,;:!?-]+|[\s"'“”‘’.,;:!?-]+$/g, "");
 
 export function parseInvoiceRequest(input: string, today: string): InvoiceParse {
   const original = input.trim();
