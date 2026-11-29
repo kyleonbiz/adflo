@@ -20,7 +20,7 @@ test.describe("Landing page and the app", () => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1, name: "Your business runs on more than the work." })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Automation and AI lead. Your people manage." })).toBeVisible();
-    await page.getByRole("link", { name: "Schedule a demo" }).first().click();
+    await page.getByRole("link", { name: "Larger team? Talk to us" }).first().click();
     const form = page.getByRole("form", { name: "Request a demo" });
     await expect(form).toBeVisible();
     for (const label of ["Full name", "Business email", "Company name", "Company size", "Message"]) {

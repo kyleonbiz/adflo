@@ -31,7 +31,7 @@ export function DemoRequestForm() {
 
   return (
     <form onSubmit={onSubmit} className="rounded-xl border bg-white p-5 shadow-sm sm:p-6" aria-label="Request a demo">
-      <h3 className="text-lg font-semibold text-foreground">Book a demo</h3>
+      <h3 className="text-lg font-semibold text-foreground">Talk to us about a larger team</h3>
       <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <label className="text-sm text-foreground">Full name

@@ -116,7 +116,7 @@ const FAQS = [
   { q: "What does it help me organize?", a: "Documents and records, licenses, insurance and renewal dates, vendors, forms and signing, invoices, and equipment and asset records such as tools, vehicles and keys." },
   { q: "Does it replace my accounting or project software?", a: "No. AdFlo is the administrative layer alongside your accounting, payroll and construction or property management software. It is not a CRM, an ERP or accounting software." },
   { q: "How do seats work?", a: "The base subscription includes your seat. Each additional teammate is one extra seat at the same flat monthly price. See pricing below." },
-  { q: "How do I get started?", a: "Choose Get Started and try AdFlo free. If you would rather talk first, schedule a demo and we will walk you through it." },
+  { q: "How do I get started?", a: "Choose Get Started, create your account and try AdFlo free. No meeting is needed: the walkthrough and plan details are on this page, and onboarding is guided. If you run several locations or a larger team and want to talk it through, you can contact us." },
 ];
 
 /** The longer marketing story that sits under the hero and demo workspace on the landing page. */
@@ -358,12 +358,13 @@ export function LandingSections() {
           <div>
             <h2 id="cta-title" className={h2}>Keep the administrative side organized.</h2>
             <p className="mt-3 text-foreground/80">
-              Discover how AdFlo can help your organization simplify administrative work, streamline workflows and operate more efficiently.
+              Discover how AdFlo can help your organization simplify administrative work, streamline workflows and operate more efficiently. Sign up and start on your own, with no meeting required.
             </p>
+            <p className="mt-3 text-sm text-muted-foreground">A personal walkthrough is optional. It is there for larger teams, multiple locations, partners and organizations with a formal purchasing process.</p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link href="/signup" className={`rounded-lg px-5 py-3 font-medium ${primaryBtn}`}>Get Started</Link>
               <Link href="/early-access" className="rounded-lg border border-brand-blue/30 bg-white/70 px-5 py-3 font-medium text-foreground transition hover:bg-white">Free pre-release sign-up</Link>
-              <a href="#demo-form" className="rounded-lg border border-brand-blue/30 bg-white/70 px-5 py-3 font-medium text-foreground transition hover:bg-white">Schedule a demo</a>
+              <a href="#demo-form" className="rounded-lg border border-brand-blue/30 bg-white/70 px-5 py-3 font-medium text-foreground transition hover:bg-white">Larger team? Talk to us</a>
               <Link href="/login" className="rounded-lg border border-brand-blue/30 bg-white/70 px-5 py-3 font-medium text-foreground transition hover:bg-white">Log in</Link>
             </div>
           </div>
