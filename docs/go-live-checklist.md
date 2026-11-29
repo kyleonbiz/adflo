@@ -1,0 +1,100 @@
+# AdFlo go-live checklist
+
+Tick items as you finish them. The technical setup is detailed in the README ([Go live checklist](../README.md#go-live-checklist) and [Environment variables](../README.md#environment-variables)); this list covers it and everything around it: payments, email, legal, marketing and the pilot.
+
+**Two launches.** Do A and B first, then run the pilot (C). Do D (public launch) after pilot feedback.
+
+## A. Production setup (technical)
+
+**Database (Supabase)**
+- [ ] Create the project and apply every file in `supabase/migrations`, in filename order.
+- [ ] Turn on TOTP under Authentication > Multi-Factor (staff in the Control center need an authenticator app).
+- [ ] Set the auth Site URL to `https://www.adflo.pro` and allow the redirect URLs `/reset-password` and `/auth/callback`.
+- [ ] Sign up at `/signup`, then make yourself the first Owner (SQL is in the README under Control center).
+- [ ] Review `docs/security/accepted-advisor-warnings.md` and run the Supabase security and performance advisors.
+- [ ] Turn on database backups and confirm you know how to restore one.
+
+**Hosting (Vercel)**
+- [ ] Set the Supabase URL, publishable key, `SUPABASE_SERVICE_ROLE_KEY` and `CRON_SECRET`.
+- [ ] Leave `DMS_ALLOW_DEV_MODE` unset (it must never be on with real client data).
+- [ ] Set `NEXT_PUBLIC_SITE_URL` only if the live address is not `https://www.adflo.pro`.
+- [ ] Confirm `adflo.pro` redirects to `www.adflo.pro` and HTTPS works on both.
+- [ ] Confirm the nightly cron in `vercel.json` runs (03:17 UTC upload cleanup).
+- [ ] Production build passes: `npm run build`.
+
+**Addy (assistant)**
+- [ ] Set `ANTHROPIC_API_KEY` on the host (never in chat or the repo) and set a spending limit on the Anthropic account.
+
+## B. Money and email
+
+**Billing (Stripe)**
+- [ ] Create the products and prices: $99/month, $990/year, $10/month per extra seat, plus the annual seat price.
+- [ ] Set `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_MONTHLY`, `STRIPE_PRICE_ANNUAL` and `STRIPE_PRICE_EXTRA_SEAT`.
+- [ ] Point a Stripe webhook at `https://www.adflo.pro/api/stripe/webhook`.
+- [ ] Test mode first: run a checkout, add a seat, cancel, and use the billing portal. Confirm the workspace's plan and seat limit change each time.
+- [ ] Switch to live keys, then make one real purchase and refund it.
+- [ ] Confirm the 3-day trial ends as intended (pause, then pay to continue).
+
+**Email**
+- [ ] Set `SMTP_USER` and `SMTP_PASSWORD` (Google app password) so demo requests, partner inquiries and onboarding emails send.
+- [ ] Add the "Send mail as" aliases in Workspace: onboarding@, reminders@, documents@ and billing@ (and sales@ and support@ if they are not real mailboxes).
+- [ ] Set SPF, DKIM and DMARC for adflo.pro.
+- [ ] Optional: `RESEND_API_KEY` for better deliverability of renewal reminders.
+- [ ] Send yourself each kind: sign-up confirmation, password reset, renewal reminder, share link, onboarding invite. Check they land in the inbox, not spam.
+- [ ] Paste the templates in `docs/email-templates/` into Supabase Auth email settings.
+
+## C. Verify on the live site
+
+- [ ] Sign up, create a workspace, sign out and back in.
+- [ ] Upload a document, search for text inside it, create and open a share link.
+- [ ] `/control`: sign in as Owner with an authenticator code. A non-staff account must get a 404.
+- [ ] Send a password reset from the Control center and follow the link.
+- [ ] Ask Addy to set up a business: it should point you to Settings, install nothing, and refuse card numbers and passwords.
+- [ ] Add a license with an expiry date and confirm the Dashboard, calendar and reminder email show it.
+- [ ] Add a second user (seat) and confirm the seat limit and billing update.
+- [ ] Submit the demo form and the `/partners` form on the live site; both must arrive in the sales inbox.
+- [ ] Control center > Monitoring: every health check green.
+- [ ] Check the site on a phone (landing page, sign-up, the app).
+- [ ] Industries: in Control center > Industries only contractors are switched on for new sign-ups.
+- [ ] Run the e2e suite against a warmed dev server (see note below) and `npm test`.
+
+## D. Legal and trust
+
+- [ ] Terms of Service page (liability, refunds, cancellation, acceptable use). Have a lawyer or a vetted template review it. There is only a Privacy page today.
+- [ ] Privacy policy reviewed against what you really collect (Supabase, Stripe, Anthropic, email providers).
+- [ ] Make sure the compliance disclaimer matches the terms: AdFlo helps customers stay organized and aware of dates, it does not guarantee compliance.
+- [ ] Add a short security and data-handling page (backups, access controls, deletion). Only claim what is implemented.
+- [ ] Check the name and trademark (AdFlo/Adflo) before spending on marketing.
+- [ ] Business basics: business bank account for Stripe payouts, tax setup for sales tax or VAT if it applies.
+
+## E. Support
+
+- [ ] support@adflo.pro is monitored; 1 business day reply as written in `docs/support/support-policy.md`.
+- [ ] Onboarding runbook (`docs/support/onboarding-runbook.md`) read by whoever runs onboarding calls.
+- [ ] Decide who watches the Monitoring page and error log daily during the pilot.
+- [ ] Status page at `/status` loads and reflects real health.
+
+## F. Pilot (before public launch)
+
+Follows `docs/pilot-plan.md`.
+
+- [ ] Pick 10 candidates, recruit 3 to 5 (at least one solo owner and one team of 3 or more).
+- [ ] Write the pilot terms: 6 weeks, price, what happens at the end, cancel any time, data export on request.
+- [ ] Onboard each pilot on a 45-minute call with their real licenses, insurance, vehicles and tools.
+- [ ] Weekly 20-minute check-ins; ask "would you pay for this today?" in week 4.
+- [ ] Fix the top 3 issues they raise; collect testimonials from happy pilots.
+- [ ] Week 6 retro: convert to paid, adjust scope or change course. Review Supabase, Vercel and Anthropic costs.
+
+## G. Public launch (after the pilot)
+
+- [ ] Real product demo videos (one problem, one workflow each), with screens readable on mobile.
+- [ ] Ad closing card reads **www.adflo.pro**.
+- [ ] Partner outreach: associations, trade schools, insurance agencies, consultants, suppliers. Settle referral terms first, then update `/partners`.
+- [ ] Track leads, demos, trial starts, paid conversions, activation, cancellations and referral source.
+- [ ] LinkedIn and Facebook presence, plus industry landing pages.
+- [ ] Keep spend low until a channel shows retained customers.
+
+## Notes
+
+- **Running e2e in a slow container:** the dev server compiles each page on first visit, which can take ~30 seconds and time tests out. Request each route once before running the suite.
+- **Copy rules:** use "administrative management platform". Say plainly that AdFlo is not a CRM, not an ERP, and not accounting, bookkeeping or payroll software. Make no guarantees about compliance or savings.
