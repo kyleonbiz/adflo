@@ -83,7 +83,9 @@ describe("applyProposal", () => {
 describe("propose_action tool", () => {
   const state = (): ToolState => ({ config: emptyConfig(), today: "2026-11-23", links: [], drafts: 0, proposals: [], now: NOW });
   it("is offered next to prepare_draft, and nothing in it saves", () => {
-    expect(TOOL_DEFS.map((t) => t.name)).toEqual(["propose_action", "prepare_draft"]);
+    expect(TOOL_DEFS.map((t) => t.name)).toEqual(["propose_action", "prepare_draft", "find_records", "workspace_overview"]);
+    // The only tools that can produce a change are the two that need the owner's approval or save button; the other two just read.
+    expect(TOOL_DEFS.filter((t) => !["find_records", "workspace_overview"].includes(t.name)).map((t) => t.name)).toEqual(["propose_action", "prepare_draft"]);
   });
   it("records a proposal without saving, and stops at three a turn", () => {
     const s = state();

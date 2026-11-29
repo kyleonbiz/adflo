@@ -56,14 +56,14 @@ const SHOTS = [
 ];
 
 const ADDY_DOES = [
-  { icon: Sparkles, title: "Answers your questions", text: "Ask how something works, what is coming up or what is left to do. Addy answers from your own records. Addy will not set up your account for you." },
+  { icon: Sparkles, title: "Answers your questions", text: "Ask how something works or what is left to do. Addy will not set up your account for you." },
   { icon: Receipt, title: "Creates invoices", text: "“Invoice Acme $1,200 due Friday.” Addy fills it in, you review it and approve." },
-  { icon: Layers, title: "Creates documents", text: "Drafts the letters, notices and records you need, filed in the right place." },
-  { icon: FileSignature, title: "Prepares forms and paperwork", text: "Picks the right form, fills in what she knows and gets it ready for signing." },
-  { icon: FolderKanban, title: "Creates tasks and projects", text: "Turns a sentence into a project with owners, milestones, recurring tasks and to-dos, and ticks them off with you." },
-  { icon: CalendarDays, title: "Manages your calendar", text: "Sets reminders, adds due dates and renewals, and keeps events up to date. “Remind me to renew the permit in 3 days.”" },
+  { icon: Users, title: "Adds contacts and vendors", text: "Give Addy the details and she prepares the contact or vendor for you to approve." },
+  { icon: FolderKanban, title: "Opens prefilled records", text: "For projects, licenses and equipment, Addy opens the form with your details already in. You check it and press save." },
+  { icon: Check, title: "Keeps your to-do list", text: "“Add call the accountant to my to-do list.” Addy adds it, and ticks items off with you." },
+  { icon: CalendarDays, title: "Sets reminders", text: "“Remind me to renew the permit in 3 days.” It shows up on your calendar." },
   { icon: BarChart3, title: "Runs your reports", text: "“How are we doing?” Addy runs the report, explains the numbers and exports them to CSV or Excel." },
-  { icon: Store, title: "Keeps records up to date", text: "Updates contacts, vendors and licenses as things change, and tells you what is left to do." },
+  { icon: Store, title: "Finds things in your records", text: "“What expires this month?” “Who owes us money?” “Who has the Ford truck?” Addy looks it up and answers. She reads names, dates, statuses and amounts, never contact details or notes." },
 ];
 
 const PLAN_INCLUDES = [

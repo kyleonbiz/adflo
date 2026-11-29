@@ -2,6 +2,7 @@ import type { SetupConfig } from "@/lib/setup/types";
 import type { Link } from "./engine";
 import { DRAFT_SERVICES, MAX_DRAFTS_PER_TURN, buildDraft } from "./guardrails";
 import { PROPOSABLE, buildProposal, type Proposal } from "./proposal";
+import { SNAPSHOT_KINDS, findRecords, workspaceOverview, type Snapshot } from "./snapshot";
 
 /** What the model may do: propose changes for the owner to approve, and prepare drafts. It cannot save anything or change the account setup. Status and how-to answers come from the rules engine, not from here. */
 export const TOOL_DEFS = [
@@ -31,9 +32,29 @@ export const TOOL_DEFS = [
       additionalProperties: false,
     },
   },
+  {
+    name: "find_records",
+    description: "Look up the owner's own records (read-only): licenses and insurance, vendors, equipment, invoices, contacts, projects and open tasks. Use it for any question about what is in their workspace, such as what expires soon, who owes money, or who has a truck. Returns at most 15 rows with names, status, dates and amounts only. Never contact details, notes or ID numbers.",
+    input_schema: {
+      type: "object",
+      properties: {
+        kind: { type: "string", enum: SNAPSHOT_KINDS, description: "Limit to one kind of record. Leave out to search all." },
+        query: { type: "string", description: "Words that must all appear in the name, client, holder or category, for example 'insurance' or 'acme'." },
+        status: { type: "string", description: "Exact status, for example expired, expiring, overdue, due_soon, paid, open, at_risk, late, on_track, active." },
+        due_within_days: { type: "number", description: "Only dated records whose date is within this many days from today, including ones already past (for example 30 for the next month)." },
+        limit: { type: "number", description: "How many rows to return, 1 to 15. Default 10." },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "workspace_overview",
+    description: "Read-only headline numbers for the owner's workspace: how many records of each kind, expired and expiring licenses, unpaid and overdue invoice totals, open tasks and equipment due. Use it for broad questions such as how things look or what needs attention.",
+    input_schema: { type: "object", properties: {}, additionalProperties: false },
+  },
 ] as const;
 
-export interface ToolState { readonly config: SetupConfig; today: string; links: Link[]; drafts?: number; proposals?: Proposal[]; now?: number }
+export interface ToolState { readonly config: SetupConfig; snapshot?: Snapshot | null; today: string; links: Link[]; drafts?: number; proposals?: Proposal[]; now?: number }
 
 const ok = (v: unknown) => JSON.stringify(v);
 const err = (message: string) => JSON.stringify({ error: message });
@@ -60,6 +81,14 @@ export function runTool(state: ToolState, name: string, input: unknown): string 
         ignored: result.dropped,
         note: "Nothing is saved yet. Tell the owner to open the link, check the form and press its save button.",
       });
+    }
+    case "find_records": {
+      if (!state.snapshot) return err("The owner's records are not available right now (they may still be loading). Ask them to try again in a moment. Do not guess.");
+      return ok(findRecords(state.snapshot, args, state.today));
+    }
+    case "workspace_overview": {
+      if (!state.snapshot) return err("The owner's records are not available right now (they may still be loading). Ask them to try again in a moment. Do not guess.");
+      return ok(workspaceOverview(state.snapshot, state.today));
     }
     default:
       return err(`Unknown tool ${name}.`);

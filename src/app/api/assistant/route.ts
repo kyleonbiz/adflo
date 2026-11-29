@@ -5,6 +5,7 @@ import { getDms } from "@/lib/dms/server/context";
 import { checkRate } from "@/lib/dms/server/rate-limit";
 import { json, readJson, sameOrigin } from "@/lib/dms/server/respond";
 import { toDmsError } from "@/lib/dms/errors";
+import { sanitizeSnapshot } from "@/lib/assistant/snapshot";
 import { sanitizeConfig } from "@/lib/setup/logic";
 import { emptyConfig } from "@/lib/setup/types";
 
@@ -42,13 +43,14 @@ export async function POST(req: Request) {
     const messages = parseMessages(body.messages);
     if (!messages) return json({ ok: false, error: { code: "invalid", message: "Send a conversation that ends with your message." } }, 400);
     const config = sanitizeConfig(body.config) ?? emptyConfig();
+    const snapshot = sanitizeSnapshot(body.snapshot);
     const today = typeof body.today === "string" && /^\d{4}-\d{2}-\d{2}$/.test(body.today) ? body.today : new Date().toISOString().slice(0, 10);
 
     // A Claude action counts each time Claude answers. Over the monthly limit, the page keeps using its built-in quick actions.
     const allowed = await allowUsage("ai");
     if (!allowed.ok) return json({ ok: false, error: { code: allowed.code, message: allowed.message } }, 429);
 
-    const result = await runAssistant(messages, config, today);
+    const result = await runAssistant(messages, config, today, snapshot);
     await recordUsage({ aiActions: 1, tokens: result.usage.input + result.usage.output + result.usage.cacheRead + result.usage.cacheWrite });
     // Token counts only, never the conversation: this is for sizing cost per account.
     console.info("[assistant] usage", JSON.stringify({ user: dms.userId, ...result.usage }));

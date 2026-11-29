@@ -24,6 +24,7 @@ import { applyProposal, type Proposal } from "@/lib/assistant/proposal";
 import type { Contact } from "@/lib/contacts/types";
 import type { Invoice } from "@/lib/invoices/types";
 import type { Vendor } from "@/lib/vendors/types";
+import { buildSnapshot } from "@/lib/assistant/snapshot";
 import { useRecordsLoading, useRecordsState } from "@/lib/records/storage";
 import { useSetupConfig } from "@/lib/setup/storage";
 import { emptyConfig } from "@/lib/setup/types";
@@ -132,7 +133,7 @@ function Chat({ today }: { today: string }) {
       const res = await fetch("/api/assistant", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ messages: next.map((t) => ({ role: t.role, content: t.text })), config: stored ?? emptyConfig(), today }),
+        body: JSON.stringify({ messages: next.map((t) => ({ role: t.role, content: t.text })), config: stored ?? emptyConfig(), today, snapshot: loadingRecords ? null : buildSnapshot({ ...live, contacts: contacts ?? live.contacts }, today) }),
       });
       if (res.status === 501) {
         setLlm(false);
