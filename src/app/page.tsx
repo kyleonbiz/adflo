@@ -43,6 +43,7 @@ export default function HomePage() {
           <a href="#pricing" className="underline underline-offset-2 hover:text-foreground">Pricing</a> ·{" "}
           <Link href="/early-access" className="underline underline-offset-2 hover:text-foreground">Free pre-release</Link> ·{" "}
           <Link href="/partners" className="underline underline-offset-2 hover:text-foreground">Partners</Link> ·{" "}
+          <Link href="/security" className="underline underline-offset-2 hover:text-foreground">Security</Link> ·{" "}
           <Link href="/privacy" className="underline underline-offset-2 hover:text-foreground">Privacy</Link>
         </footer>
       </div>

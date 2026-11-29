@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Brand } from "@/components/brand";
 
 export const metadata: Metadata = {
@@ -105,7 +106,8 @@ export default function PrivacyPage() {
         <p className={P}>
           We use measures such as encrypted connections (HTTPS), hashed passwords, row-level access controls so accounts can only see
           their own data, and access limits for our staff. No system is perfectly secure. If a breach affects you, we&rsquo;ll notify you
-          as required by law.
+          as required by law. For the specifics of how records are protected, what our staff can see, and how deletion and export work, see our{" "}
+          <Link href="/security" className="underline underline-offset-2">Security page</Link>.
         </p>
 
         <h2 className={H2}>9. Your rights and choices</h2>
