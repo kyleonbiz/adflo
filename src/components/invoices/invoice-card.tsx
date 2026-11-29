@@ -74,8 +74,9 @@ export function InvoiceCard({ invoice, today, actions, selected, onSelect }: { i
         <span className="block text-lg font-semibold tabular-nums sm:text-right">{formatMoney(invoice.amountCents)}</span>
       </button>
 
-      {/* Takes the room its buttons need. When the row is too narrow for text and buttons side by side, the buttons drop to their own line. */}
-      <div className="flex flex-wrap items-center gap-2 sm:ml-auto sm:shrink-0 sm:flex-nowrap sm:justify-end">
+      {/* One width for every row (the widest set of buttons: Remind + Mark paid + Save + Download + more), right-aligned, so due dates and amounts line up
+          down the list whichever buttons a row has. When the row is too narrow for text and buttons side by side, the buttons drop to their own line. */}
+      <div className="flex flex-wrap items-center gap-2 sm:ml-auto sm:w-[28.5rem] sm:shrink-0 sm:flex-nowrap sm:justify-end">
         {invoice.status === "draft" && (
           <Button size="sm" onClick={() => actions.onEmail(invoice)}><Mail /> Send</Button>
         )}

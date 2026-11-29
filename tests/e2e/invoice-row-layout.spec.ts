@@ -31,3 +31,27 @@ for (const size of SIZES) {
     }
   });
 }
+
+/** Rows with different buttons (Send, Mark paid, Remind) must still line up: same due-date start, same amount end, same button columns. */
+for (const width of [1700, 1280]) {
+  test(`invoice rows line up with each other at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/app/invoices");
+    const cards = page.getByTestId("invoice-card");
+    await expect(cards.first()).toBeVisible();
+    await page.waitForTimeout(800);
+    const rows = await cards.evaluateAll((lis) => lis.map((li) => {
+      const view = li.querySelector('button[aria-label^="View "]') as HTMLElement;
+      const spans = Array.from(view.querySelectorAll(":scope > span")) as HTMLElement[]; // text, due, amount
+      const left = (el: Element | null) => (el ? Math.round(el.getBoundingClientRect().x) : null);
+      const right = (el: Element | null) => (el ? Math.round(el.getBoundingClientRect().right) : null);
+      const btn = (label: RegExp) => Array.from(li.querySelectorAll("button")).find((b) => label.test((b.getAttribute("aria-label") ?? b.textContent) || ""));
+      return { due: left(spans[1]), amountEnd: right(spans[2]), save: left(btn(/^Save|Save .* to E-Files/) ?? null), download: left(btn(/Download/) ?? null) };
+    }));
+    expect(rows.length).toBeGreaterThan(1);
+    for (const key of ["due", "amountEnd", "save", "download"] as const) {
+      const values = rows.map((r) => r[key]).filter((v): v is number => v !== null);
+      expect(Math.max(...values) - Math.min(...values), `${key} is not aligned across rows: ${values.join(", ")}`).toBeLessThanOrEqual(1);
+    }
+  });
+}
