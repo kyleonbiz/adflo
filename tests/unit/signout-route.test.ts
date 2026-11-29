@@ -25,6 +25,19 @@ describe("POST /auth/signout", () => {
   it("sends an invited person straight back to their sign-up", async () => {
     expect(where(await post({ next: "/signup?email=kyle%40adflo.pro" }))).toBe("/signup?email=kyle%40adflo.pro");
   });
+  it("an idle sign-out signs out the right side and returns with a note and the page they were on", async () => {
+    seen.length = 0;
+    expect(where(await post({ reason: "idle", to: "app", from: "/app/invoices?tab=1" }))).toBe("/login?reason=idle&next=%2Fapp%2Finvoices%3Ftab%3D1");
+    expect(where(await post({ reason: "idle", to: "control", from: "/control/support" }))).toBe("/control/login?reason=idle&next=%2Fcontrol%2Fsupport");
+    expect(seen).toEqual([{ surface: "app", scope: "local" }, { surface: "control", scope: "local" }]);
+  });
+  it("an idle sign-out cannot be used to bounce someone to another site", async () => {
+    for (const from of ["https://evil.test/", "//evil.test", "/\\evil.test", "javascript:alert(1)"]) {
+      const to = where(await post({ reason: "idle", from }));
+      expect(to).toBe("/login?reason=idle&next=%2Fapp%2Foverview");
+    }
+    expect(where(await post({ reason: "idle", to: "control", from: "/app/overview" }))).toBe("/control/login?reason=idle&next=%2Fcontrol");
+  });
   it("ignores any other place to go", async () => {
     for (const next of ["https://evil.test/", "//evil.test", "/app/overview", "/signup?email=a@b.c&x=1", "/signup?x=1"]) expect(where(await post({ next }))).toBe("/login");
   });

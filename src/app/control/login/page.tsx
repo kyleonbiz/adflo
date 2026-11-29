@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { controlDemoActive, getSupabaseEnv } from "@/lib/supabase/env";
 import { findStaff } from "@/lib/control/gate";
 import { staffNext } from "@/lib/control/login";
+import { IDLE_NOTICE } from "@/lib/auth/idle";
 import { createServerSupabase } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Staff sign-in", robots: { index: false, follow: false } };
@@ -14,7 +15,7 @@ export const dynamic = "force-dynamic";
 
 /** Sign-in for AdFlo's own staff, separate from the client login. */
 export default async function StaffLoginPage({ searchParams }: PageProps<"/control/login">) {
-  const { next } = await searchParams;
+  const { next, reason } = await searchParams;
   const target = staffNext(typeof next === "string" ? next : undefined);
 
   // No database (the demo or a development preview): there is nobody to sign in, so open the Control center.
@@ -39,6 +40,7 @@ export default async function StaffLoginPage({ searchParams }: PageProps<"/contr
 
   return (
     <AuthCard title="Staff sign-in" subtitle="AdFlo Control center. For AdFlo staff only.">
+      {reason === "idle" && <p role="status" className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">{IDLE_NOTICE}</p>}
       <StaffLoginForm next={target} />
     </AuthCard>
   );

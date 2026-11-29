@@ -16,6 +16,7 @@ import { LiveIndustries } from "@/components/live-industries";
 import { loadLiveIndustries } from "@/lib/setup/live-server";
 import { FALLBACK_LIVE } from "@/lib/setup/types";
 import { DeletionBanner } from "@/components/settings/deletion-banner";
+import { IdleLogout } from "@/components/auth/idle-logout";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 import { findStaff } from "@/lib/control/gate";
 import { TrialBanner } from "@/components/trial-banner";
@@ -99,6 +100,7 @@ export async function renderAppLayout(children: React.ReactNode): Promise<React.
       const endsOn = new Date(trial.endsAt ?? Date.now()).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" });
       return (
         <Frame userName={fullName} topRight={<AppTopBar badge="Free trial" userLabel={fullName} notifications={await loadNotifications()} />}>
+          <IdleLogout surface="app" />
           <TrialBanner daysLeft={trialDaysLeft(trial.endsAt)} endsOn={endsOn} />
           {children}
         </Frame>
@@ -126,6 +128,7 @@ export async function renderAppLayout(children: React.ReactNode): Promise<React.
   const { RecordsProvider } = await import("@/components/records-provider");
   return (
     <Frame userName={fullName} features={features} industries={industries} wrap={(c) => <RecordsProvider workspaceId={membership.workspaceId}>{c}</RecordsProvider>} topRight={<AppTopBar workspaceName={ws?.name} userLabel={fullName} notifications={notifications} isStaff={!!staff} supportItems={supportItems} />}>
+      <IdleLogout surface="app" />
       {ws?.deletion_requested_at && <DeletionBanner requestedAt={ws.deletion_requested_at as string} />}
       {children}
     </Frame>
