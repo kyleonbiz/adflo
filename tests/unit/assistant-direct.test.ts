@@ -17,12 +17,13 @@ describe("parseDirect", () => {
     expect(parseDirect("add a task: renew the food permit")).toEqual({ kind: "todo", title: "renew the food permit" });
   });
 
-  it("reads reminders, with tomorrow as the default and a cap on how far ahead", () => {
+  it("reads reminders, with tomorrow as the default", () => {
     expect(parseDirect("Remind me to renew the permit")).toEqual({ kind: "remind", title: "renew the permit", days: 1 });
     expect(parseDirect("remind me about the audit tomorrow")).toEqual({ kind: "remind", title: "the audit", days: 1 });
     expect(parseDirect("remind me to call Acme in 3 days")).toEqual({ kind: "remind", title: "call Acme", days: 3 });
     expect(parseDirect("remind me to file taxes next week")).toEqual({ kind: "remind", title: "file taxes", days: 7 });
-    expect(parseDirect("remind me to renew in 99 days")).toEqual({ kind: "remind", title: "renew", days: MAX_REMIND_DAYS });
+    // Further out than the cap is reported as it is and refused by runDirect (below), never quietly moved to a nearer day.
+    expect(parseDirect("remind me to renew in 99 days")).toEqual({ kind: "remind", title: "renew", days: 99 });
   });
 
   it("reads ticking something off", () => {
@@ -50,6 +51,16 @@ describe("runDirect", () => {
     const r = runDirect({ kind: "todo", title: "Call the accountant" }, ctx({ todos: [todo("Call the accountant")] }));
     expect(r.todos).toBeUndefined();
     expect(r.text).toContain("already on your list");
+  });
+
+  it("will not quietly move a reminder that is too far away, or set one for today", () => {
+    const far = runDirect({ kind: "remind", title: "Renew", days: MAX_REMIND_DAYS + 1 }, ctx());
+    expect(far.reminders).toBeUndefined();
+    expect(far.text).toMatch(/up to 60 days ahead/);
+    const now = runDirect({ kind: "remind", title: "Renew", days: 0 }, ctx());
+    expect(now.reminders).toBeUndefined();
+    expect(now.text).toMatch(/to-do list/);
+    expect(runDirect({ kind: "remind", title: "Renew", days: MAX_REMIND_DAYS }, ctx()).reminders).toHaveLength(1);
   });
 
   it("sets a reminder for the day asked, and can clear it", () => {

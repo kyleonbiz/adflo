@@ -124,7 +124,7 @@ function Chat({ today }: { today: string }) {
     const message = input.trim();
     if (!message || busy) return;
     setText("");
-    const direct = parseDirect(message);
+    const direct = parseDirect(message, today);
     if (direct) { countQuickAction(); runLocally(message, direct); return; }
     // "Invoice Acme $1,200 due Friday": read by fixed rules into a proposal to approve, so it works with or without the AI model.
     const invoice = invoiceRuleTurn(message, today, nowMs(), newProposalId);

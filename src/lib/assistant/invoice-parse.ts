@@ -66,6 +66,16 @@ const PHRASES: { re: RegExp; day: (m: RegExpMatchArray, today: string) => string
   { re: new RegExp(`^(next|this|coming)?\\s*(${WEEKDAYS.join("|")})\\b`, "i"), day: (m, t) => weekdayDate(WEEKDAYS.indexOf(m[2].toLowerCase()), (m[1] ?? "").toLowerCase() === "next", t) },
 ];
 
+/** A date phrase at the very start of `text` ("Friday", "in 2 weeks", "Dec 15"): the day and how many characters it used, or null. */
+export function dayAtStart(text: string, today: string): { day: string; length: number } | null {
+  for (const p of PHRASES) {
+    const m = text.match(p.re);
+    const day = m ? p.day(m, today) : null;
+    if (m && day) return { day, length: m[0].length };
+  }
+  return null;
+}
+
 /**
  * Finds a date after one of the given trigger words ("due Friday", "expires March 3", "service due Aug 1") and cuts the phrase out.
  * `triggers` is a regex source such as "due|payable|by". A trigger followed by something that is not a date ("due soonish")

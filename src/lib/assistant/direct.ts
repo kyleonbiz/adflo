@@ -1,9 +1,10 @@
-import { addDays, formatDayLong } from "@/lib/dates";
+import { addDays, formatDayLong, todayLocal } from "@/lib/dates";
 import { reminderId, setReminder, type Reminder } from "@/lib/reminders/logic";
 import { addTodo, hasOpenTodo, MAX_TITLE, pruneTodos, toggleTodo, todaysTodos, type Todo } from "@/lib/todos/logic";
 import { explainAll, explainReport } from "@/lib/reporting/explain";
 import { buildReports, type ReportSources } from "@/lib/reporting/logic";
 import { looksSensitive } from "./guardrails";
+import { parseTaskRequest } from "./task-parse";
 
 /**
  * The few things Addy does by itself instead of opening a form. Each one only touches the owner's own to-do
@@ -11,7 +12,7 @@ import { looksSensitive } from "./guardrails";
  * anything in a service.
  */
 export type DirectAction =
-  | { kind: "todo"; title: string }
+  | { kind: "todo"; title: string; /** A later day to plan it for. Absent means today. */ day?: string }
   | { kind: "remind"; title: string; days: number }
   | { kind: "done"; query: string }
   | { kind: "report"; topic: string; mode: "summary" | "explain" | "export" };
@@ -20,29 +21,17 @@ export const MAX_REMIND_DAYS = 60;
 
 const clean = (s: string): string => s.replace(/^["'“”‘’\s]+|["'“”‘’\s.!?]+$/g, "").replace(/\s+/g, " ").trim();
 
-/** Reads a plain request such as "add call the accountant to my to-do list" or "remind me to renew the permit in 3 days". */
-export function parseDirect(input: string): DirectAction | null {
+/**
+ * Reads a plain request such as "add call the accountant to my to-do list", "remind me to renew the permit on Friday" or
+ * "tick off order toner". To-dos, reminders and ticking off are read in task-parse.ts; the report requests are read here.
+ * `today` is only needed for words like "Friday" or "in 2 weeks".
+ */
+export function parseDirect(input: string, today: string = todayLocal()): DirectAction | null {
+  const task = parseTaskRequest(input, today);
+  if (task) return task;
   const text = input.trim().replace(/^please\s+/i, "");
   let m: RegExpMatchArray | null;
 
-  if ((m = text.match(/^remind me\s+(?:to|about|of)\s+(.+?)(?:\s+(tomorrow|next week|in a week|in (\d{1,2}) days?))?\s*[.!]*$/i))) {
-    const title = clean(m[1]);
-    const when = (m[2] ?? "").toLowerCase();
-    const days = when === "next week" || when === "in a week" ? 7 : m[3] ? Number(m[3]) : 1;
-    return title ? { kind: "remind", title, days: Math.min(Math.max(days, 1), MAX_REMIND_DAYS) } : null;
-  }
-  if ((m = text.match(/^(?:add|put)\s+(.+?)\s+(?:to|on|onto)\s+(?:my|the|today'?s)?\s*(?:to-?do(?:s)?(?:\s+list)?|task\s+list|list|today)\s*[.!]*$/i))) {
-    const title = clean(m[1]);
-    return title ? { kind: "todo", title } : null;
-  }
-  if ((m = text.match(/^(?:add|create)\s+(?:a\s+)?(?:to-?do|task)\s*(?:to|:|-)?\s*(.+)$/i))) {
-    const title = clean(m[1]);
-    return title ? { kind: "todo", title } : null;
-  }
-  if ((m = text.match(/^(?:mark|tick(?:\s+off)?|check\s+off|complete|finish)\s+(.+?)\s+(?:as\s+)?(?:done|complete(?:d)?)\s*[.!]*$/i))) {
-    const query = clean(m[1]);
-    return query ? { kind: "done", query } : null;
-  }
   if ((m = text.match(/^(?:export|download)\s+(?:me\s+)?(?:a|an|the|my|all)?\s*(.+?)(?:\s+reports?)?(?:\s+(?:to|as|in|into)\s+(?:a\s+)?(?:csv|excel|xlsx|spreadsheet))?\s*[.!?]*$/i))) {
     const topic = clean(m[1]).toLowerCase();
     return isReportTopic(topic) ? { kind: "report", topic, mode: "export" } : null;
@@ -96,16 +85,19 @@ export function runDirect(action: DirectAction, ctx: DirectContext): DirectResul
   }
 
   if (action.kind === "todo") {
-    if (hasOpenTodo(todos, action.title, today)) return { text: `"${action.title}" is already on your list for today.`, link: { label: "Open today", href: "/app/overview" } };
-    const next = pruneTodos(addTodo(todos, action.title, today, ctx.newId()), today);
+    const day = action.day && action.day > today ? action.day : today;
+    if (hasOpenTodo(todos, action.title, day)) return { text: day === today ? `"${action.title}" is already on your list for today.` : `"${action.title}" is already on your list for ${formatDayLong(day)}.`, link: { label: "Open today", href: "/app/overview" } };
+    const next = pruneTodos(addTodo(todos, action.title, day, ctx.newId()), today);
     return {
-      text: `Added "${action.title}" to your to-do list for today.`,
+      text: day === today ? `Added "${action.title}" to your to-do list for today.` : `Added "${action.title}" to your to-do list for ${formatDayLong(day)}. It will show up that day.`,
       link: { label: "Open today", href: "/app/overview" },
       todos: next, undo: { todos },
     };
   }
 
   if (action.kind === "remind") {
+    if (action.days < 1) return { text: `A reminder needs a day after today. For today, say "add ${action.title} to my to-do list".`, link: { label: "Open today", href: "/app/overview" } };
+    if (action.days > MAX_REMIND_DAYS) return { text: `I can set a reminder up to ${MAX_REMIND_DAYS} days ahead, and that is ${action.days} days away, so I did not set it. Ask me again closer to the date, or put the date on the item itself (a license's expiry already reminds you).`, link: { label: "Open calendar", href: "/app/calendar" } };
     const on = addDays(today, action.days);
     const next = setReminder(reminders, { id: reminderId("task", `addy-${ctx.newId()}`), text: action.title, area: "Tasks", href: "/app/calendar" }, today, action.days);
     return {
