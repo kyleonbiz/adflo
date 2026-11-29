@@ -87,7 +87,7 @@ export function ScheduledReports({ reports, today }: { reports: ModuleReport[]; 
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="sched-to">Send to (optional)</Label>
-          <Input id="sched-to" value={recipients} onChange={(e) => setRecipients(e.target.value)} placeholder="Blank: your owners and admins" aria-invalid={!!error} />
+          <Input id="sched-to" value={recipients} onChange={(e) => setRecipients(e.target.value)} placeholder="Blank: your owners and administrators" aria-invalid={!!error} />
         </div>
         {error && <p role="alert" className="text-xs text-destructive sm:col-span-2 lg:col-span-4">{error}</p>}
         <div className="sm:col-span-2 lg:col-span-4"><Button type="submit"><CalendarClock /> Schedule report</Button></div>

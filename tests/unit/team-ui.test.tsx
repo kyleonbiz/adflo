@@ -63,6 +63,17 @@ describe("TeamDialog", () => {
     expect(within(maya).getByRole("combobox", { name: /Role for Maya/ })).toBeEnabled();
   });
 
+  it("explains what each role can do, in plain words", async () => {
+    const { api } = teamApi();
+    open(api);
+    await screen.findAllByTestId("member-row");
+    await userEvent.click(screen.getByText("What can each role do?"));
+    const list = screen.getByRole("list", { name: "What each role can do" });
+    expect(list).toHaveTextContent("Read-only");
+    expect(list).toHaveTextContent("Invite and remove Employees and Read-only members");
+    expect(list).toHaveTextContent("Close the workspace");
+  });
+
   it("validates the invite email before calling the API", async () => {
     const { api } = teamApi();
     const spy = vi.spyOn(api, "inviteMember");
@@ -83,7 +94,7 @@ describe("TeamDialog", () => {
     await userEvent.click(screen.getByRole("button", { name: "Invite" }));
     const row = await screen.findByTestId("invite-row");
     expect(row).toHaveTextContent("new.person@example.test");
-    expect(row).toHaveTextContent("Editor");
+    expect(row).toHaveTextContent("Employee");
     expect(notify).toHaveBeenCalledWith("success", expect.stringContaining("new.person@example.test"));
   });
 
@@ -125,9 +136,9 @@ describe("TeamDialog", () => {
     const notify = open(api);
     await screen.findAllByTestId("member-row");
     await userEvent.click(screen.getByRole("combobox", { name: /Role for Maya/ }));
-    await userEvent.click(await screen.findByRole("option", { name: "Viewer" }));
+    await userEvent.click(await screen.findByRole("option", { name: "Read-only" }));
     await waitFor(() => expect(world.store.members.get(`${WS_A}:${MAYA}`)?.role).toBe("viewer"));
-    expect(notify).toHaveBeenCalledWith("success", expect.stringContaining("Viewer"));
+    expect(notify).toHaveBeenCalledWith("success", expect.stringContaining("Read-only"));
   });
 
   it("for an admin, hides owner-only controls on admins and owners", async () => {
@@ -140,7 +151,7 @@ describe("TeamDialog", () => {
     expect(within(kyle).queryByRole("combobox")).toBeNull();
     expect(within(kyle).getByRole("button", { name: /Remove Kyle/ })).toBeDisabled();
     await userEvent.click(screen.getByRole("combobox", { name: "Role" }));
-    expect((await screen.findAllByRole("option")).map((o) => o.textContent)).toEqual(["Viewer", "Editor"]);
+    expect((await screen.findAllByRole("option")).map((o) => o.textContent)).toEqual(["Read-only", "Employee"]);
   });
 
   it("shows an error state with retry if the team cannot be loaded", async () => {
@@ -195,5 +206,14 @@ describe("ShareDialog: active links", () => {
     setup([]);
     expect(await screen.findByText("No active links for this document.")).toBeInTheDocument();
     expect(screen.getByText(/only shown once/)).toBeInTheDocument();
+  });
+});
+
+describe("role names", () => {
+  it("are plain, each level builds on the one before, and the stored values do not change", async () => {
+    const { ROLE_CAN, ROLE_LABELS } = await import("@/lib/dms/roles");
+    expect(ROLE_LABELS).toEqual({ viewer: "Read-only", editor: "Employee", admin: "Administrator", owner: "Owner" });
+    expect(ROLE_CAN.map((r) => r.role)).toEqual(["viewer", "editor", "admin", "owner"]);
+    expect(ROLE_CAN.every((r) => r.adds.length > 0)).toBe(true);
   });
 });

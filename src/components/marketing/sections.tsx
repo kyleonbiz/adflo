@@ -105,10 +105,10 @@ const VALUE = [
 ];
 
 const TRUST = [
-  { title: "Roles and permissions", text: "Invite your team and give each person a role: Viewer, Editor, Admin or Owner. Only owners can close the workspace." },
+  { title: "Roles and permissions", text: "Invite your team and give each person a role: Read-only, Employee, Administrator or Owner. Only owners can close the workspace." },
   { title: "Activity you can review", text: "An activity log and audit trail show what changed in your records." },
   { title: "You approve what Addy prepares", text: "Drafts open for review. Nothing is saved, sent or signed without you." },
-  { title: "Your data stays yours", text: "Admins and owners can export your workspace data at any time. Read how we handle it in our privacy policy." },
+  { title: "Your data stays yours", text: "Administrators and owners can export your workspace data at any time. Read how we handle it in our privacy policy." },
 ];
 
 const FAQS = [

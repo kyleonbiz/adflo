@@ -40,10 +40,10 @@ export async function POST(req: Request) {
   try {
     if (!sameOrigin(req)) return fail("forbidden", "Cross-origin request blocked.", 403);
     const { db, membership } = await context();
-    if (membership.role !== "owner" && membership.role !== "admin") throw new DmsError("forbidden", "Only an owner or admin can make the calendar link.");
+    if (membership.role !== "owner" && membership.role !== "admin") throw new DmsError("forbidden", "Only an owner or administrator can make the calendar link.");
     const token = newToken();
     const { error } = await db.rpc("calendar_feed_set", { p_workspace: membership.workspaceId, p_token_hash: hashToken(token) });
-    if (error) throw new DmsError(error.code === "42501" ? "forbidden" : "internal", error.code === "42501" ? "Only an owner or admin can make the calendar link." : "Could not make the calendar link. Try again.");
+    if (error) throw new DmsError(error.code === "42501" ? "forbidden" : "internal", error.code === "42501" ? "Only an owner or administrator can make the calendar link." : "Could not make the calendar link. Try again.");
     return json({ ok: true, data: { url: `${siteOrigin(req.url)}/api/calendar/feed/${token}.ics`, createdAt: new Date().toISOString() } });
   } catch (e) {
     const err = toDmsError(e);
@@ -56,9 +56,9 @@ export async function DELETE(req: Request) {
   try {
     if (!sameOrigin(req)) return fail("forbidden", "Cross-origin request blocked.", 403);
     const { db, membership } = await context();
-    if (membership.role !== "owner" && membership.role !== "admin") throw new DmsError("forbidden", "Only an owner or admin can turn off the calendar link.");
+    if (membership.role !== "owner" && membership.role !== "admin") throw new DmsError("forbidden", "Only an owner or administrator can turn off the calendar link.");
     const { error } = await db.rpc("calendar_feed_off", { p_workspace: membership.workspaceId });
-    if (error) throw new DmsError(error.code === "42501" ? "forbidden" : "internal", error.code === "42501" ? "Only an owner or admin can turn off the calendar link." : "Could not turn off the calendar link. Try again.");
+    if (error) throw new DmsError(error.code === "42501" ? "forbidden" : "internal", error.code === "42501" ? "Only an owner or administrator can turn off the calendar link." : "Could not turn off the calendar link. Try again.");
     return json({ ok: true, data: { on: false } });
   } catch (e) {
     const err = toDmsError(e);

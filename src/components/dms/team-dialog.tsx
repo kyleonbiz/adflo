@@ -17,21 +17,14 @@ import { toDmsError } from "@/lib/dms/errors";
 import type { Invite, Member, Role, Team } from "@/lib/dms/types";
 import { inviteMemberSchema } from "@/lib/dms/validation";
 import { DeleteConfirmationDialog } from "./delete-confirmation-dialog";
+import { ROLE_CAN, ROLE_HELP, ROLE_LABELS } from "@/lib/dms/roles";
 import { formatDate } from "./format";
 import { ErrorState } from "./states";
-
-const ROLE_LABELS: Record<Role, string> = { viewer: "Viewer", editor: "Editor", admin: "Admin", owner: "Owner" };
-const ROLE_HELP: Record<Role, string> = {
-  viewer: "Can view and download",
-  editor: "Can upload, edit and delete",
-  admin: "Also manages the team and permanent deletion",
-  owner: "Full control of the workspace",
-};
 
 const schema = z.object({ email: inviteMemberSchema.shape.email, role: inviteMemberSchema.shape.role });
 type Values = z.input<typeof schema>;
 
-/** Roles the current user may hand out: owners anything, admins viewer/editor only. */
+/** Roles the current user may hand out: owners anything, administrators Read-only and Employee only. */
 export function assignableRoles(me: Role): Role[] {
   return me === "owner" ? ["viewer", "editor", "admin", "owner"] : ["viewer", "editor"];
 }
@@ -157,6 +150,16 @@ export function TeamDialog({
               {ROLE_HELP[role]}. No email is sent: the person joins automatically when they sign up or sign in
               with this exact, verified address.
             </p>
+            <details className="rounded-lg border bg-background p-3 text-sm">
+              <summary className="cursor-pointer font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring">What can each role do?</summary>
+              <ul className="mt-2 space-y-2" aria-label="What each role can do">
+                {ROLE_CAN.map((r) => (
+                  <li key={r.role}><span className="font-medium">{r.label}</span><span className="text-muted-foreground">{r.role === "viewer" ? "" : " also can"}:</span>
+                    <ul className="ml-4 list-disc text-muted-foreground">{r.adds.map((a) => <li key={a}>{a}</li>)}</ul>
+                  </li>
+                ))}
+              </ul>
+            </details>
           </form>
 
           {error && <ErrorState message={error} onRetry={load} />}

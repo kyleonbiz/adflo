@@ -1,5 +1,6 @@
 "use client";
 
+import { ROLE_LABELS } from "@/lib/dms/roles";
 import { useCallback, useEffect, useState } from "react";
 import { Users } from "lucide-react";
 import { TeamDialog, assignableRoles } from "@/components/dms/team-dialog";
@@ -18,7 +19,7 @@ export function TeamSection({ mode }: { mode: "live" | "preview" }) {
       <section aria-label="Team" className="rounded-2xl border bg-card p-5 shadow-panel">
         <p className="flex items-start gap-2 text-sm text-muted-foreground">
           <Users className="mt-0.5 size-4 shrink-0" aria-hidden />
-          Team access turns on once your database is connected. You will invite people by email and give each one a role: Viewer, Editor, Admin or Owner.
+          Team access turns on once your database is connected. You will invite people by email and give each one a role: Read-only, Employee, Administrator or Owner.
         </p>
       </section>
     );
@@ -59,17 +60,17 @@ function LiveTeam() {
         {team.members.map((m) => (
           <li key={m.userId} className="flex items-center justify-between gap-3 py-2.5 first:pt-0">
             <div className="min-w-0"><p className="truncate text-sm font-medium">{m.displayName}</p><p className="truncate text-xs text-muted-foreground">{m.email}</p></div>
-            <Badge variant="muted" className="capitalize">{m.role}</Badge>
+            <Badge variant="muted">{ROLE_LABELS[m.role]}</Badge>
           </li>
         ))}
         {team.invites.map((i) => (
           <li key={i.id} className="flex items-center justify-between gap-3 py-2.5">
             <p className="truncate text-sm text-muted-foreground">{i.email}</p>
-            <Badge variant="outline">Invited · {i.role}</Badge>
+            <Badge variant="outline">Invited · {ROLE_LABELS[i.role]}</Badge>
           </li>
         ))}
       </ul>
-      {!canManage && <p className="text-xs text-muted-foreground">Only owners and admins can invite or remove people.</p>}
+      {!canManage && <p className="text-xs text-muted-foreground">Only owners and administrators can invite or remove people.</p>}
       {note && (
         note.kind === "error"
           ? <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm font-medium text-destructive">{note.text}</p>

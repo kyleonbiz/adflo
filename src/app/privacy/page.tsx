@@ -110,7 +110,7 @@ export default function PrivacyPage() {
 
         <h2 className={H2}>9. Your rights and choices</h2>
         <ul className={UL}>
-          <li>Access, correct or delete your information, in your account or by contacting us. Owners and admins can download a complete export of the workspace (records, activity, team and documents) under Settings, Data and account.</li>
+          <li>Access, correct or delete your information, in your account or by contacting us. Owners and administrators can download a complete export of the workspace (records, activity, team and documents) under Settings, Data and account.</li>
           <li>Close your account at any time.</li>
           <li>Opt out of marketing emails using the unsubscribe link. Service messages will continue.</li>
         </ul>

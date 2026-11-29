@@ -103,7 +103,7 @@ function LiveData() {
         </p>
         <div className="flex flex-wrap items-center gap-3">
           <Button variant="outline" onClick={startExport} disabled={!canExport || exporting}><Download /> {exporting ? "Checking…" : "Download export"}</Button>
-          {!canExport && <span className="text-xs text-muted-foreground">Only owners and admins can export.</span>}
+          {!canExport && <span className="text-xs text-muted-foreground">Only owners and administrators can export.</span>}
         </div>
         {exportNote && <p role={exportNote.bad ? "alert" : "status"} className={`text-sm ${exportNote.bad ? "text-destructive" : "text-muted-foreground"}`}>{exportNote.text}</p>}
         <p className="text-xs text-muted-foreground">Documents in the trash and older versions are not included.</p>

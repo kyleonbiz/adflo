@@ -619,7 +619,7 @@ export class DocumentService {
   async inviteMember(raw: unknown): Promise<Invite> {
     const team = this.teamRepo();
     const { email, role } = inviteMemberSchema.parse(raw);
-    if (!this.canAssign(role)) throw new DmsError("forbidden", "Only an owner can invite admins or owners.");
+    if (!this.canAssign(role)) throw new DmsError("forbidden", "Only an owner can invite administrators or owners.");
     const members = await team.listMembers(this.ctx.workspaceId);
     if (members.some((m) => m.email.toLowerCase() === email)) {
       throw new DmsError("conflict", "That person is already a member.");
@@ -658,7 +658,7 @@ export class DocumentService {
     if (userId === this.ctx.userId) throw new DmsError("forbidden", "You cannot remove yourself.");
     const member = (await team.listMembers(this.ctx.workspaceId)).find((m) => m.userId === userId);
     if (!member) throw new DmsError("not_found", "Member not found.");
-    if (!this.canAssign(member.role)) throw new DmsError("forbidden", "Only an owner can remove admins or owners.");
+    if (!this.canAssign(member.role)) throw new DmsError("forbidden", "Only an owner can remove administrators or owners.");
     await this.assertOwnerRemains(member, null);
     await team.removeMember(this.ctx.workspaceId, userId);
     await this.audit("member.removed", "workspace", userId, { email: member.email, role: member.role });

@@ -23,7 +23,7 @@ export async function GET(req: Request) {
     const db = await createServerSupabase();
     const membership = await findMembership(db, dms.userId);
     if (!membership) throw new DmsError("not_found", "You do not belong to a workspace yet.");
-    if (membership.role !== "owner" && membership.role !== "admin") throw new DmsError("forbidden", "Only owners and admins can export the workspace.");
+    if (membership.role !== "owner" && membership.role !== "admin") throw new DmsError("forbidden", "Only owners and administrators can export the workspace.");
     // `?check=1` answers in JSON whether an export is possible, before the browser starts a download (so a refusal is shown, not saved as a file).
     if (new URL(req.url).searchParams.get("check") === "1") {
       const size = await exportSize(db, membership.workspaceId);
