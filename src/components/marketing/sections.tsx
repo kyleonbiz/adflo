@@ -111,11 +111,18 @@ const TRUST = [
   { title: "Your data stays yours", text: "Administrators and owners can export your workspace data at any time. Read how we handle it in our privacy policy." },
 ];
 
+/** Set NEXT_PUBLIC_WALKTHROUGH_VIDEO_URL to the 60 to 90 second walkthrough (mp4 or webm) and the section appears; unset, it stays hidden. */
+const WALKTHROUGH_VIDEO_URL = process.env.NEXT_PUBLIC_WALKTHROUGH_VIDEO_URL;
+
 const FAQS = [
   { q: "Who is AdFlo for?", a: "Contractors and skilled trades are our initial focus, and AdFlo is also built for property managers and other businesses that carry a lot of paperwork. It is not limited to one trade or industry." },
   { q: "What does it help me organize?", a: "Documents and records, licenses, insurance and renewal dates, vendors, forms and signing, invoices, and equipment and asset records such as tools, vehicles and keys." },
   { q: "Does it replace my accounting or project software?", a: "No. AdFlo is the administrative layer alongside your accounting, payroll and construction or property management software. It is not a CRM, an ERP or accounting software." },
   { q: "How do seats work?", a: "The base subscription includes your seat. Each additional teammate is one extra seat at the same flat monthly price. See pricing below." },
+  { q: "What does it cost?", a: "One plan at $99 a month, or $990 a year, with everything included. Extra teammates are $10 a month each. See the pricing section for the details." },
+  { q: "Is there a free trial?", a: `Yes. Start a free ${TRIAL_DAYS}-day trial from Get Started. No credit card is needed and no call is required.` },
+  { q: "How do I bring in my existing records?", a: "Upload documents and photos of licenses and certificates, or add vendors, invoices and equipment directly. Guided setup picks templates and reminders for your industry, and Addy can prepare records for you to review." },
+  { q: "Can my team use it?", a: "Yes. Invite teammates by email and give each a role: Read-only, Employee, Administrator or Owner." },
   { q: "How do I get started?", a: "Choose Get Started, create your account and try AdFlo free. No meeting is needed: the walkthrough and plan details are on this page, and onboarding is guided. If you run several locations or a larger team and want to talk it through, you can contact us." },
 ];
 
@@ -179,6 +186,17 @@ export function LandingSections() {
           ))}
         </div>
       </section>
+
+      {WALKTHROUGH_VIDEO_URL ? (
+        <section id="walkthrough" className={`${container} scroll-mt-4 pb-14 sm:pb-20`} aria-labelledby="walkthrough-title">
+          <p className={eyebrow}>Quick walkthrough</p>
+          <h2 id="walkthrough-title" className={h2}>AdFlo in about a minute</h2>
+          <p className="mt-2 max-w-2xl text-muted-foreground">A short tour of the main modules, with sample data.</p>
+          <video controls preload="metadata" playsInline poster="/screenshots/dashboard.png" className="mt-8 w-full max-w-4xl rounded-lg border shadow-sm" aria-label="AdFlo product walkthrough video">
+            <source src={WALKTHROUGH_VIDEO_URL} />
+          </video>
+        </section>
+      ) : null}
 
       <section className={`${container} pb-14 sm:pb-20`} aria-labelledby="capabilities-title">
         <p className={eyebrow}>Platform</p>

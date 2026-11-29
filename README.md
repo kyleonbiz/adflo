@@ -290,7 +290,8 @@ Requires Node 20.19+ (developed on Node 22). Without Supabase variables the app 
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable (anon) key. Safe in the browser: RLS protects the data. |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server only, never prefixed `NEXT_PUBLIC_`. Used for share links, the cleanup and reindex routes and Control center monitoring. |
 | `CRON_SECRET` | 16+ random characters, e.g. `openssl rand -hex 24`. Protects the cleanup and reindex routes. |
-| `SMTP_USER` / `SMTP_PASSWORD` | Server-only. A Workspace mailbox and its Google app password; the landing page "Book a demo" form sends requests through it. Without them the form answers that requests are not switched on. |
+| `SMTP_USER` / `SMTP_PASSWORD` | Server-only. A Workspace mailbox and its Google app password; the landing page "Talk to us about a larger team" form sends requests through it. Without them the form answers that requests are not switched on. |
+| `NEXT_PUBLIC_WALKTHROUGH_VIDEO_URL` | Optional. URL of the 60 to 90 second product walkthrough (mp4 or webm). When set, the landing page shows a "Quick walkthrough" section; unset, it is hidden. |
 | `DEMO_REQUEST_TO` / `DEMO_REQUEST_FROM` | Optional. Inbox that receives requests (default `sales@adflo.pro`) and the sender name. |
 | `RESEND_API_KEY`, `REMINDERS_FROM` | Optional. Sends the daily renewal and deadline emails through Resend (better deliverability than the Gmail mailbox). Without a key they fall back to `SMTP_USER` / `SMTP_PASSWORD`. `REMINDERS_FROM` defaults to `AdFlo <reminders@adflo.pro>`. |
 | `ANTHROPIC_API_KEY` | Optional, server only. Without it the assistant (Addy) answers with its built-in rules. Claude answers for workspaces whose plan includes the assistant (the AdFlo plan does). |
