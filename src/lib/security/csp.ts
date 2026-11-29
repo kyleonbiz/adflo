@@ -10,13 +10,7 @@ export const CSP_REPORT_ONLY_HEADER = "Content-Security-Policy-Report-Only";
 export const CSP_REPORT_PATH = "/api/csp-report";
 export const CSP_ENDPOINT_NAME = "csp-endpoint";
 
-/** Pages that are rendered for each request, so Next can put a fresh nonce on its scripts. Static pages cannot carry one. */
-const EXACT = new Set(["/login", "/signup", "/start", "/status", "/forgot-password", "/reset-password"]);
-const PREFIXES = ["/app", "/control", "/agreement/", "/form/", "/invite/", "/invoice/", "/trial/"];
-export function wantsCsp(path: string): boolean {
-  if (EXACT.has(path)) return true;
-  return PREFIXES.some((p) => (p.endsWith("/") ? path.startsWith(p) : path === p || path.startsWith(`${p}/`)));
-}
+export { wantsCsp } from "./csp-paths";
 
 /** 128 random bits, different on every request. */
 export function newNonce(): string {

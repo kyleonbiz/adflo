@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { getScriptNonceFromHeader } from "next/dist/server/app-render/get-script-nonce-from-header";
 import { buildCsp, contentSecurityPolicy, newNonce, supabaseSources, wantsCsp } from "@/lib/security/csp";
+import { ENFORCED_CSP, ENFORCED_CSP_META, UNCOVERED_PATTERN, UNCOVERED_SOURCE } from "@/lib/security/csp-paths";
 import { THEME_INIT_SCRIPT } from "@/lib/theme-script";
 
 const directive = (csp: string, name: string) => csp.split("; ").find((d) => d.startsWith(`${name} `))?.split(" ").slice(1) ?? [];
@@ -84,5 +85,28 @@ describe("supabaseSources", () => {
       expect(r.http.join(" ")).not.toMatch(/[; ]/);
       if (bad !== "https://a.test; script-src *") expect(r).toEqual({ http: [], ws: [] });
     }
+  });
+});
+
+describe("which pages get the enforced CSP header", () => {
+  // next.config.ts sends the enforced header on exactly the pages the proxy does NOT give a per-request policy. On Vercel, an
+  // enforced CSP response header on a per-request page replaces the nonce Next needs, so the two sets must never overlap.
+  const gets = (path: string) => new RegExp(`^/(${UNCOVERED_PATTERN})$`).test(path);
+  const PATHS = ["/", "/privacy", "/partners", "/robots.txt", "/sitemap.xml", "/icon.png", "/opengraph-image", "/_next/static/chunks/a.js", "/api/status", "/api/csp-report", "/api/dms/documents", "/auth/signout", "/share/abc", "/application", "/applications/x", "/appx", "/controls", "/loginx", "/login-help", "/startup", "/statuses", "/invoice", "/forms", "/trial", "/trials/x",
+    "/login", "/signup", "/start", "/status", "/forgot-password", "/reset-password", "/app", "/app/overview", "/app/support/123", "/control", "/control/login", "/control/support/9", "/agreement/t", "/form/t", "/invite/t", "/invoice/t", "/trial/welcome", "/trial/continue"];
+  it("is exactly the pages without a per-request policy, for every page and edge case", () => {
+    for (const p of PATHS) expect(gets(p), p).toBe(!wantsCsp(p));
+  });
+  it("never overlaps: no page has both the header and the proxy's nonce policy", () => {
+    for (const p of PATHS) expect(gets(p) && wantsCsp(p), p).toBe(false);
+  });
+  it("is a pattern the Next config can use as a source", () => {
+    expect(UNCOVERED_SOURCE).toBe(`/(${UNCOVERED_PATTERN})`);
+    expect(UNCOVERED_PATTERN).not.toMatch(/\((?!\?)/); // only non-capturing groups inside, which path-to-regexp requires
+  });
+  it("the meta tag enforces the same directives the header does, minus the one a meta tag cannot carry", () => {
+    expect(ENFORCED_CSP).toBe("frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'");
+    expect(ENFORCED_CSP_META).toBe(ENFORCED_CSP.replace("frame-ancestors 'none'; ", ""));
+    expect(ENFORCED_CSP_META).not.toContain("frame-ancestors");
   });
 });

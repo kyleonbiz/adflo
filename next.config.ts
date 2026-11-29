@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { ENFORCED_CSP, UNCOVERED_SOURCE } from "./src/lib/security/csp-paths";
 
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -7,13 +8,12 @@ const securityHeaders = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
-  // Enforced everywhere: the directives that need no per-request values. The full policy (scripts, styles, connections) is sent
-  // report-only by src/proxy.ts on the pages rendered per request (see src/lib/security/csp.ts) until its reports are quiet.
-  {
-    key: "Content-Security-Policy",
-    value: "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'",
-  },
 ];
+
+// The enforced directives that need no per-request values. Sent as a header on the static pages only: the pages the proxy gives
+// a nonce-based report-only policy must not have an enforced CSP header (Vercel would pass it to Next in place of the nonce), so
+// they carry the same directives in a <meta> tag instead. See src/lib/security/csp-paths.ts and src/lib/security/csp.ts.
+const enforcedCsp = [{ key: "Content-Security-Policy", value: ENFORCED_CSP }];
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -56,10 +56,10 @@ const nextConfig: NextConfig = {
     ];
   },
   async headers() {
-    // TEMP DIAGNOSTIC: the probe paths get no config-level Content-Security-Policy.
-    const csp = securityHeaders.filter((h) => h.key === "Content-Security-Policy");
-    const rest = securityHeaders.filter((h) => h.key !== "Content-Security-Policy");
-    return [{ source: "/:path*", headers: rest }, { source: "/((?!trial/zz-echo).*)", headers: csp }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      { source: UNCOVERED_SOURCE, headers: enforcedCsp },
+    ];
   },
   turbopack: {
     // The scanned-PDF reader draws pages with a native library; the browser build must never try to load it.

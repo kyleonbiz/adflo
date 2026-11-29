@@ -4,6 +4,7 @@ import { GeistMono } from "geist/font/mono";
 import "./globals.css";
 import { THEME_INIT_SCRIPT } from "@/lib/theme-script";
 import { CANONICAL_ORIGIN } from "@/lib/site-url";
+import { ENFORCED_CSP_META } from "@/lib/security/csp-paths";
 
 export const metadata: Metadata = {
   metadataBase: new URL(CANONICAL_ORIGIN),
@@ -32,7 +33,11 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable} h-full`} suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} /></head>
+      <head>
+        {/* Enforced on every page. Pages with a per-request policy cannot also send this as a header (see csp-paths.ts), and framing is blocked by X-Frame-Options. */}
+        <meta httpEquiv="Content-Security-Policy" content={ENFORCED_CSP_META} />
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="min-h-full">{children}</body>
     </html>
   );
