@@ -29,7 +29,8 @@ describe("industry presets", () => {
     expect(licensesFor("Legal").map((l) => l.name)).toEqual(expect.arrayContaining(["Bar admission", "Continuing legal education hours"]));
     expect(licensesFor("Education & childcare").map((l) => l.name)).toContain("Child care facility license");
     expect(projectsFor("Construction & trades").map((p) => p.id)).toContain("job-closeout");
-    expect(projectsFor("Accounting & tax").map((p) => p.id)).toContain("tax-season");
+    expect(projectsFor("Accounting & tax").map((p) => p.id)).not.toContain("tax-season"); // removed: AdFlo stays out of tax work
+    expect(projectsFor("Accounting & tax").length).toBeGreaterThan(0); // and the industry still gets everyday starters
   });
 
   it("puts nothing in place until setup is finished and the bundle is ticked", () => {
