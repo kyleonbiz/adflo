@@ -17,7 +17,7 @@ export async function saveInvoiceToDocuments(api: DmsApi, inv: Invoice): Promise
     const fileName = invoiceFileName(inv);
     const file = new File([invoiceToPdf(inv) as BlobPart], fileName, { type: "application/pdf" });
     await api.uploadFile({ file, folderId: folder?.id ?? null, category: "invoice" });
-    return { fileName, folder: folder?.name ?? "Documents" };
+    return { fileName, folder: folder?.name ?? "E-Files" };
   } catch (e) {
     throw new Error(toDmsError(e).message);
   }

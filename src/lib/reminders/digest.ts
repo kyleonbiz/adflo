@@ -1,4 +1,4 @@
-import { equipmentAlerts } from "@/lib/equipment/logic";
+import { equipmentAlerts, thresholdEquipment } from "@/lib/equipment/logic";
 import type { Equipment } from "@/lib/equipment/types";
 import { daysLeft, licenseAlerts } from "@/lib/licenses/logic";
 import type { License } from "@/lib/licenses/types";
@@ -37,7 +37,7 @@ export interface DigestInput {
 }
 
 export interface Digest {
-  /** Why it is going out today: a license hit a reminder day, it is Monday, or both. */
+  /** Why it is going out today: a license or equipment item hit a reminder day, it is Monday, or both. */
   reasons: ("threshold" | "weekly")[];
   items: DigestItem[];
 }
@@ -86,7 +86,7 @@ export function buildDigest(input: DigestInput, today: string): Digest | null {
   const items = collect(input, today);
   if (items.length === 0) return null;
   const reasons: Digest["reasons"] = [];
-  if (thresholdLicenses(input.licenses, today).length > 0) reasons.push("threshold");
+  if (thresholdLicenses(input.licenses, today).length > 0 || thresholdEquipment(input.equipment, today).length > 0) reasons.push("threshold");
   if (isMonday(today)) reasons.push("weekly");
   if (reasons.length === 0) return null;
   return { reasons, items };

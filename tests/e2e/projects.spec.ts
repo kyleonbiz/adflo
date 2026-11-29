@@ -286,7 +286,7 @@ test.describe("projects view", () => {
   test("saves the status report", async ({ page }) => {
     await page.goto("/app/projects?view=projects");
     await page.getByRole("button", { name: "Status report" }).click();
-    await page.getByRole("menuitem", { name: "Save to Documents" }).click();
+    await page.getByRole("menuitem", { name: "Save to E-Files" }).click();
     await expect(page.getByText("Status report is kept in this browser")).toBeVisible();
   });
 

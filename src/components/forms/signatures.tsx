@@ -182,7 +182,7 @@ function SignDialog({ target, onClose }: { target: { request: SigningRequest; si
 }
 
 /** Documents out for signature. Saved in this browser; a typed name and an explicit agreement count as the signature. */
-export function Signatures({ submissions, today, by, onSave }: { submissions: SignableSubmission[]; today: string; by: string; onSave: (title: string, pdf: Uint8Array, fileName: string) => void }) {
+export function Signatures({ submissions, today, by, onSave, onAutoSave }: { submissions: SignableSubmission[]; today: string; by: string; onSave: (title: string, pdf: Uint8Array, fileName: string) => void; /** Files a PDF that was just downloaded in E-Files without asking. */ onAutoSave?: (title: string, pdf: Uint8Array, fileName: string) => void }) {
   const list = useSigningRequests();
   const [requesting, setRequesting] = useState(false);
   const [signing, setSigning] = useState<{ request: SigningRequest; signerId: string } | null>(null);
@@ -211,7 +211,7 @@ export function Signatures({ submissions, today, by, onSave }: { submissions: Si
                   </div>
                   <div className="flex gap-2">
                     <Button size="sm" variant="outline" aria-label={`Save signed copy of ${r.title}`} onClick={() => onSave(`${r.title} (signed copy)`, textToPdf(signedCopyText(r)), `${r.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-signed.pdf`)}><Save /> Save</Button>
-                    <Button size="sm" variant="outline" aria-label={`Download signed copy of ${r.title}`} onClick={() => download(textToPdf(signedCopyText(r)), `${r.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-signed.pdf`)}><Download /> Signed copy</Button>
+                    <Button size="sm" variant="outline" aria-label={`Download signed copy of ${r.title}`} onClick={() => { const pdf = textToPdf(signedCopyText(r)), name = `${r.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-signed.pdf`; onAutoSave?.(`${r.title} (signed copy)`, pdf, name); download(pdf, name); }}><Download /> Signed copy</Button>
                     <Button size="icon-sm" variant="ghost" aria-label={`Delete signing request ${r.title}`} onClick={() => saveRequests(list.filter((x) => x.id !== r.id))}><Trash2 /></Button>
                   </div>
                 </div>

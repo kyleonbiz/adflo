@@ -98,7 +98,7 @@ export function InvoiceFormDialog({
   today: string;
   onOpenChange: (open: boolean) => void;
   onSubmit: (values: InvoiceFormValues, clientId?: string, options?: { saveCopy: boolean }) => void;
-  /** Signed in: offer to save a PDF copy to Documents when a new invoice is created. */
+  /** Signed in: a PDF copy is saved to E-Files automatically when a new invoice is created. */
   canSaveToDocuments?: boolean;
   /** Control center: lets the invoice be addressed to one of these clients (the name and email fill in). */
   clients?: BillableClient[];
@@ -111,7 +111,6 @@ export function InvoiceFormDialog({
 }) {
   // The client picked in this dialog; until one is, the invoice's own or the draft's.
   const [picked, setPicked] = useState<string | null>(null);
-  const [saveCopy, setSaveCopy] = useState(true);
   const clientId = picked ?? invoice?.clientId ?? draftClientId ?? "";
   const { register, control, handleSubmit, reset, setError, setValue, formState } = useForm<InvoiceFormInput, unknown, InvoiceFormValues>({
     resolver: zodResolver(invoiceFormSchema),
@@ -145,7 +144,7 @@ export function InvoiceFormDialog({
         paymentMethods: values.paymentMethods.join("\n"),
       }));
     } catch { /* storage unavailable: nothing remembered */ }
-    onSubmit(values, clients ? clientId || undefined : undefined, { saveCopy: canSaveToDocuments && !invoice && saveCopy });
+    onSubmit(values, clients ? clientId || undefined : undefined, { saveCopy: canSaveToDocuments && !invoice });
     close(false);
   });
   const close = (o: boolean) => { if (!o) setPicked(null); onOpenChange(o); };
@@ -280,10 +279,7 @@ export function InvoiceFormDialog({
           </div>
           <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2 border-t px-5 py-3">
             {canSaveToDocuments && !invoice && (
-              <label className="mr-auto flex cursor-pointer items-center gap-2 text-sm">
-                <input type="checkbox" checked={saveCopy} onChange={(e) => setSaveCopy(e.target.checked)} className="size-4 rounded border-input accent-primary" />
-                Also save a PDF copy to Documents (Invoices folder)
-              </label>
+              <p className="mr-auto text-sm text-muted-foreground">A PDF copy is saved to your E-Files (Invoices folder) automatically.</p>
             )}
             <Button type="button" variant="outline" onClick={() => close(false)}>Cancel</Button>
             <Button type="submit">{invoice ? "Save changes" : "Create invoice"}</Button>

@@ -2,7 +2,7 @@ import { expect, test } from "./fixtures";
 import type { Page } from "@playwright/test";
 
 const NAMES = [
-  "Dashboard", "Addy", "Documents", "Invoices", "Licenses & Renewals", "Equipment", "Contacts", "Tasks", "Forms & Paperwork",
+  "Dashboard", "Addy", "E-Files", "Invoices", "Licenses & Renewals", "Equipment", "Contacts", "Tasks", "Forms & Paperwork",
   "Calendar", "Reporting", "Activity", "Settings",
 ];
 const nav = (page: Page) => page.getByRole("navigation", { name: "Services" });
@@ -50,10 +50,10 @@ test.describe("module sidebar on a wide screen", () => {
 
   test("Documents opens the document workspace inside the same frame", async ({ page }) => {
     await page.goto("/app/overview");
-    await nav(page).getByRole("link", { name: "Documents", exact: true }).click();
+    await nav(page).getByRole("link", { name: "E-Files", exact: true }).click();
     await expect(page).toHaveURL(/\/app$/);
-    await expect(page.getByRole("heading", { name: "Documents", exact: true })).toBeVisible();
-    await expect(nav(page).getByRole("link", { name: "Documents", exact: true })).toHaveAttribute("aria-current", "page");
+    await expect(page.getByRole("heading", { name: "E-Files", exact: true })).toBeVisible();
+    await expect(nav(page).getByRole("link", { name: "E-Files", exact: true })).toHaveAttribute("aria-current", "page");
     await expect(nav(page)).toBeVisible();
   });
 
@@ -81,12 +81,12 @@ test.describe("module sidebar on a wide screen", () => {
   test("Documents is only highlighted on its own page", async ({ page }) => {
     await page.goto("/app");
     await expect(page.getByText("Preview", { exact: true })).toBeVisible();
-    await expect(nav(page).getByRole("link", { name: "Documents", exact: true })).toHaveAttribute("aria-current", "page");
+    await expect(nav(page).getByRole("link", { name: "E-Files", exact: true })).toHaveAttribute("aria-current", "page");
     await expect(nav(page).getByRole("link", { name: "Dashboard", exact: true })).toHaveAttribute("href", "/app/overview");
     await nav(page).getByRole("link", { name: "Licenses & Renewals", exact: true }).click();
     await expect(page).toHaveURL(/\/app\/licenses$/);
     await expect(nav(page).getByRole("link", { name: "Licenses & Renewals", exact: true })).toHaveAttribute("aria-current", "page");
-    await expect(nav(page).getByRole("link", { name: "Documents", exact: true })).not.toHaveAttribute("aria-current", "page");
+    await expect(nav(page).getByRole("link", { name: "E-Files", exact: true })).not.toHaveAttribute("aria-current", "page");
   });
 });
 

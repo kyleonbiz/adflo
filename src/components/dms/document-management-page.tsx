@@ -12,7 +12,7 @@ import { DocumentGrid } from "./document-grid";
 import { DocumentToolbar } from "./document-toolbar";
 import { DocumentsBulkBar } from "./documents-bulk-bar";
 import { ExpiringDocuments } from "./expiring-documents";
-import { useSelection } from "@/components/ui/bulk-bar";
+import { SelectAllRow, useSelection } from "@/components/ui/bulk-bar";
 import { FolderGrid } from "./folder-grid";
 import { EmptyState, ErrorState, LoadingSkeleton } from "./states";
 import { Toaster } from "./toaster";
@@ -137,6 +137,9 @@ export function DocumentManagementPage({ api, startUpload, initialSearch }: { ap
                 />
               )}
               {m.listState === "ready" && m.items.length > 0 && query.view !== "trash" && m.perms.write && (
+                <SelectAllRow count={sel.size} total={m.items.length} noun="documents" onSelectAll={() => sel.set(m.items.map((d) => d.id))} onClear={sel.clear} />
+              )}
+              {m.listState === "ready" && m.items.length > 0 && query.view !== "trash" && m.perms.write && (
                 <DocumentsBulkBar
                   selected={m.items.filter((d) => sel.has(d.id))}
                   total={m.items.length}
@@ -153,6 +156,11 @@ export function DocumentManagementPage({ api, startUpload, initialSearch }: { ap
                     const picked = m.items.filter((d) => sel.has(d.id));
                     for (const d of picked) if (!d.tags.includes(tag)) await m.update(d.id, { tags: [...d.tags, tag] });
                     m.notify("success", `Tag “${tag}” added to ${picked.length} document${picked.length === 1 ? "" : "s"}.`);
+                  }}
+                  onStar={async (starred) => {
+                    const picked = m.items.filter((d) => sel.has(d.id));
+                    for (const d of picked) if (!!d.starred !== starred) await m.update(d.id, { starred });
+                    m.notify("success", `${picked.length} document${picked.length === 1 ? "" : "s"} ${starred ? "starred" : "unstarred"}.`);
                   }}
                   onTrash={async () => {
                     const picked = m.items.filter((d) => sel.has(d.id));

@@ -3,7 +3,7 @@
  * (such as "standard") means "everything", so existing clients lose nothing until they are moved onto a tier.
  */
 export const FEATURES = [
-  { key: "documents", label: "Documents", group: "Modules" },
+  { key: "documents", label: "E-Files", group: "Modules" },
   { key: "contacts", label: "Contacts", group: "Modules" },
   { key: "tasks", label: "Tasks & calendar", group: "Modules" },
   { key: "setup", label: "Guided industry setup", group: "Modules" },

@@ -14,20 +14,37 @@ export function SaveModeProvider({ preview, children }: { preview: boolean; chil
 }
 
 /**
- * Returns `save(title, pdf, fileName)`: files the PDF in the workspace's Documents and records it in the activity log.
- * The preview has no shared Documents, so there it says the record stays in this browser instead.
+ * Returns `save(title, pdf, fileName)`: files the PDF in the workspace's E-Files and records it in the activity log.
+ * The preview has no shared E-Files, so there it says the record stays in this browser instead.
  */
 export function useSaveToDocuments(area: AuditArea, href: string) {
   const preview = useContext(PreviewContext);
   const audit = useAudit();
   return useCallback(async (title: string, pdf: Uint8Array, fileName: string): Promise<SaveResult> => {
-    if (preview) return { ok: true, message: `${title} is kept in this browser. Connect a workspace to file PDFs in Documents.` };
+    if (preview) return { ok: true, message: `${title} is kept in this browser. Connect a workspace to file PDFs in E-Files.` };
     try {
       await savePdfToDocuments(pdf, fileName);
-      audit("saved to Documents", title, area, href);
-      return { ok: true, message: `${title} saved to Documents.` };
+      audit("saved to E-Files", title, area, href);
+      return { ok: true, message: `${title} saved to E-Files.` };
     } catch (e) {
       return { ok: false, message: `Could not save ${title}: ${toDmsError(e).message}` };
     }
   }, [preview, audit, area, href]);
+}
+
+/** File names already filed automatically in this visit, so downloading the same document twice does not file it twice. */
+const filedAutomatically = new Set<string>();
+
+/**
+ * Returns `autoSave(title, pdf, fileName)`: files a document that was just made in the workspace's E-Files without being asked,
+ * once per file name per visit. It does nothing in the preview, and a failure is quiet (the document was still made and downloaded).
+ */
+export function useAutoSaveToDocuments(area: AuditArea, href: string) {
+  const preview = useContext(PreviewContext);
+  const save = useSaveToDocuments(area, href);
+  return useCallback((title: string, pdf: Uint8Array, fileName: string): void => {
+    if (preview || filedAutomatically.has(fileName)) return;
+    filedAutomatically.add(fileName);
+    void save(title, pdf, fileName).then((r) => { if (!r.ok) filedAutomatically.delete(fileName); });
+  }, [preview, save]);
 }

@@ -19,7 +19,7 @@ const rid = () => `pk-${Math.random().toString(36).slice(2, 10)}`;
 const ICON: Record<ItemKind, typeof FileText> = { form: ScrollText, document: FileText, signature: PenLine };
 
 /** Packets of paperwork for a new hire, vendor or client: start one for a person and tick items off as they arrive. */
-export function Packets({ today, onFillForm, onSave }: { today: string; onFillForm: (formId: string) => void; onSave: (title: string, pdf: Uint8Array, fileName: string) => void }) {
+export function Packets({ today, onFillForm, onSave, onAutoSave }: { today: string; onFillForm: (formId: string) => void; onSave: (title: string, pdf: Uint8Array, fileName: string) => void; /** Files a PDF that was just downloaded in E-Files without asking. */ onAutoSave?: (title: string, pdf: Uint8Array, fileName: string) => void }) {
   const list = useAssignments();
   const [starting, setStarting] = useState(false);
   const [templateId, setTemplateId] = useState(PACKETS[0].id);
@@ -83,7 +83,9 @@ export function Packets({ today, onFillForm, onSave }: { today: string; onFillFo
                     <Button size="sm" variant="outline" aria-label={`Save checklist for ${a.recipient}`} onClick={() => onSave(`${a.templateName} packet for ${a.recipient}`, textToPdf(packetText(a)), `${a.templateName.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${a.recipient.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.pdf`)}><Save /> Save</Button>
                     <Button size="sm" variant="outline" aria-label={`Print checklist for ${a.recipient}`} onClick={() => printText(`${a.templateName} packet`, packetText(a))}><Printer /> Print</Button>
                     <Button size="sm" variant="outline" aria-label={`Download PDF for ${a.recipient}`} onClick={() => {
-                      const url = URL.createObjectURL(new Blob([textToPdf(packetText(a)) as BlobPart], { type: "application/pdf" }));
+                      const pdf = textToPdf(packetText(a));
+                      onAutoSave?.(`${a.templateName} packet for ${a.recipient}`, pdf, `${a.templateName.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${a.recipient.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.pdf`);
+                      const url = URL.createObjectURL(new Blob([pdf as BlobPart], { type: "application/pdf" }));
                       const link = document.createElement("a");
                       link.href = url;
                       link.download = `${a.templateName.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${a.recipient.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.pdf`;

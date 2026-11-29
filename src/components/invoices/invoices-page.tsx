@@ -1,6 +1,6 @@
 "use client";
 
-import { BulkBar, useSelection } from "@/components/ui/bulk-bar";
+import { BulkBar, SelectAllRow, useSelection } from "@/components/ui/bulk-bar";
 import { readParam, useUrlFilters } from "@/lib/url-filters";
 import { createHttpApi } from "@/lib/dms/client/http-api";
 import type { DmsApi } from "@/lib/dms/client/api";
@@ -82,7 +82,7 @@ export interface InvoicesViewProps {
   startNew?: boolean;
   draft?: InvoiceDraft;
   initialQuery?: string;
-  /** Signed in: lets an invoice be saved to Documents as a PDF. Leave out where there are no Documents (preview, Control center billing). */
+  /** Signed in: lets an invoice be saved to E-Files as a PDF. Leave out where there are no Documents (preview, Control center billing). */
   documentsApi?: DmsApi;
   /** Control center: the clients invoices can be addressed to, "From" details and where they are remembered. */
   clients?: BillableClient[];
@@ -135,23 +135,23 @@ export function InvoicesView({
   const update = (fn: (all: Invoice[]) => Invoice[]) => emit(fn(latest.current));
   const patch = (id: string, change: (i: Invoice) => Invoice) => update((all) => all.map((i) => (i.id === id ? change(i) : i)));
 
-  /** Saves a PDF copy of the invoice to Documents and remembers the day on the invoice. */
+  /** Saves a PDF copy of the invoice to E-Files and remembers the day on the invoice. */
   const saveCopy = async (i: Invoice): Promise<string> => {
-    // The browser-only preview has no shared Documents, so there it says where the invoice stays.
+    // The browser-only preview has no shared E-Files, so there it says where the invoice stays.
     if (!documentsApi) {
-      const kept = `${i.number} is kept in this browser. Connect a workspace to file PDFs in Documents.`;
+      const kept = `${i.number} is kept in this browser. Connect a workspace to file PDFs in E-Files.`;
       setNotice(kept);
       return kept;
     }
-    setNotice(`Saving ${i.number} to Documents…`);
+    setNotice(`Saving ${i.number} to E-Files…`);
     let message: string;
     try {
       const r = await saveInvoiceToDocuments(documentsApi, i);
       emit(latest.current.map((x) => (x.id === i.id ? { ...x, savedToDocumentsOn: today } : x)));
-      audit("saved to Documents", `invoice ${i.number}`);
-      message = `${i.number} saved to Documents as ${r.fileName} (${r.folder}).`;
+      audit("saved to E-Files", `invoice ${i.number}`);
+      message = `${i.number} saved to E-Files as ${r.fileName} (${r.folder}).`;
     } catch (e) {
-      message = `${i.number} could not be saved to Documents: ${e instanceof Error ? e.message : "try again"}.`;
+      message = `${i.number} could not be saved to E-Files: ${e instanceof Error ? e.message : "try again"}.`;
     }
     setNotice(message);
     return message;
@@ -321,9 +321,11 @@ export function InvoicesView({
           </div>
         </div>
 
+        <SelectAllRow count={sel.size} total={shownIds.length} noun="invoices" onSelectAll={() => sel.set(shownIds)} onClear={sel.clear} />
         <BulkBar count={sel.size} total={shownIds.length} onSelectAll={() => sel.set(shownIds)} onClear={sel.clear}>
           <Button size="sm" variant="outline" onClick={() => bulkPatch(markSent, "marked as sent", (i) => i.status === "draft")}>Mark sent</Button>
           <Button size="sm" variant="outline" onClick={() => bulkPatch((i) => markPaid(i, today), "marked as paid", (i) => i.status === "sent")}>Mark paid today</Button>
+          <Button size="sm" variant="outline" onClick={() => bulkPatch(voidInvoice, "voided", (i) => i.status === "draft" || i.status === "sent")}>Void</Button>
           <Button size="sm" variant="outline" onClick={() => downloadCsv(invoicesToCsv(chosen, today), `invoices-selected-${today}.csv`)}><Download /> Export</Button>
           <Button size="sm" variant="destructive" onClick={() => setBulkDelete(true)}>Delete</Button>
         </BulkBar>

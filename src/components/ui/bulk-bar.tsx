@@ -21,6 +21,26 @@ export function SelectBox({ checked, onChange, label }: { checked: boolean; onCh
   );
 }
 
+/**
+ * A "Select all" box above a list, always visible so it is clear that rows can be selected together. It shows how many are
+ * selected once some are, and unticks everything when pressed again.
+ */
+export function SelectAllRow({ count, total, onSelectAll, onClear, noun }: { count: number; total: number; onSelectAll: () => void; onClear: () => void; noun: string }) {
+  if (total < 1) return null;
+  const all = count === total;
+  return (
+    <label className="flex w-fit cursor-pointer items-center gap-2 text-sm text-muted-foreground" data-testid="select-all">
+      <input
+        type="checkbox" checked={all} aria-label={`Select all ${total} ${noun}`}
+        ref={(el) => { if (el) el.indeterminate = count > 0 && !all; }}
+        onChange={() => (all ? onClear() : onSelectAll())}
+        className="size-4 shrink-0 rounded border-input accent-primary focus-visible:ring-2 focus-visible:ring-ring"
+      />
+      {count > 0 ? `${count} of ${total} ${noun} selected` : `Select all ${total}`}
+    </label>
+  );
+}
+
 /** "3 selected" with the actions that apply to them. Shown only while something is selected. */
 export function BulkBar({ count, total, onSelectAll, onClear, children, noun = "selected" }: {
   count: number; total: number; onSelectAll: () => void; onClear: () => void; children: React.ReactNode; noun?: string;

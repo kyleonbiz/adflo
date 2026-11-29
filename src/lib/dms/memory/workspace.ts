@@ -16,6 +16,7 @@ const SYSTEM_FOLDERS: { n: number; name: string; color: FolderColor; category: C
   { n: 13, name: "Contracts", color: "blue", category: "contract" },
   { n: 14, name: "HR Documents", color: "rose", category: "hr" },
   { n: 15, name: "Insurance", color: "sky", category: "insurance" },
+  { n: 16, name: "Licenses", color: "orange", category: "license" },
 ];
 
 /** A fresh, empty workspace: the standard folders and its owner, and no documents. */

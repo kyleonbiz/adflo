@@ -41,17 +41,17 @@ test.describe("back office setup module", () => {
     await next(page).click();
     const list = page.getByTestId("module-choices");
     await expect(list.getByText("Recommended", { exact: true })).toHaveCount(6);
-    for (const name of ["Documents", "Invoices", "Tasks", "Forms & Paperwork", "Contacts", "Licenses & Renewals"]) {
+    for (const name of ["E-Files", "Invoices", "Tasks", "Forms & Paperwork", "Contacts", "Licenses & Renewals"]) {
       await expect(moduleBox(page, name)).toBeChecked();
     }
     for (const name of ["Vendors", "Reporting"]) await expect(moduleBox(page, name)).not.toBeChecked();
     await expect(list).toContainText("Client work needs tasks, deadlines and status reports.");
 
-    await moduleBox(page, "Documents").uncheck();
+    await moduleBox(page, "E-Files").uncheck();
     await page.getByRole("button", { name: "Use recommended" }).click();
-    await expect(moduleBox(page, "Documents")).toBeChecked();
+    await expect(moduleBox(page, "E-Files")).toBeChecked();
 
-    for (const name of ["Documents", "Invoices", "Tasks", "Forms & Paperwork", "Contacts", "Licenses & Renewals"]) await moduleBox(page, name).uncheck();
+    for (const name of ["E-Files", "Invoices", "Tasks", "Forms & Paperwork", "Contacts", "Licenses & Renewals"]) await moduleBox(page, name).uncheck();
     await expect(next(page)).toBeDisabled();
   });
 

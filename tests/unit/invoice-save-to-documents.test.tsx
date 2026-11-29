@@ -39,7 +39,7 @@ describe("saveInvoiceToDocuments", () => {
   });
   it("falls back to the top level when there is no Invoices folder, and reports a failure in plain words", async () => {
     const { api, uploadFile } = fakeApi([]);
-    expect((await saveInvoiceToDocuments(api, inv())).folder).toBe("Documents");
+    expect((await saveInvoiceToDocuments(api, inv())).folder).toBe("E-Files");
     expect((uploadFile.mock.calls[0]![0] as { folderId: unknown }).folderId).toBeNull();
     const bad = { bootstrap: async () => { throw new Error("offline"); } } as unknown as DmsApi;
     await expect(saveInvoiceToDocuments(bad, inv())).rejects.toBeInstanceOf(Error);
@@ -49,56 +49,53 @@ describe("saveInvoiceToDocuments", () => {
 describe("Invoices screen", () => {
   beforeEach(() => window.localStorage.clear());
 
-  it("offers Save to Documents on an invoice and marks it as saved", async () => {
+  it("offers Save to E-Files on an invoice and marks it as saved", async () => {
     const { api, uploadFile } = fakeApi();
     render(<Harness api={api} start={[inv()]} />);
     const user = userEvent.setup();
-    await user.click(await screen.findByRole("button", { name: /^Save INV-7 \/ A to Documents$/ }));
+    await user.click(await screen.findByRole("button", { name: /^Save INV-7 \/ A to E-Files$/ }));
     await waitFor(() => expect(uploadFile).toHaveBeenCalledTimes(1));
-    expect(await screen.findByText("In Documents")).toBeTruthy();
+    expect(await screen.findByText("In E-Files")).toBeTruthy();
   });
 
   it("in the preview, Save says the invoice is kept in this browser and files nothing", async () => {
     render(<InvoicesView invoices={[inv()]} onChange={() => {}} audit={() => {}} preview="Records are saved in this browser only." />);
     const user = userEvent.setup();
-    await user.click(await screen.findByRole("button", { name: /^Save INV-7 \/ A to Documents$/ }));
+    await user.click(await screen.findByRole("button", { name: /^Save INV-7 \/ A to E-Files$/ }));
     expect(await screen.findByText(/INV-7 \/ A is kept in this browser/)).toBeTruthy();
   });
 
-  it("creating a new invoice with the box ticked saves a copy to Documents, and unticked does not", async () => {
-    const fill = async (client: string, tick: boolean) => {
-      const { api, uploadFile } = fakeApi();
-      let list: Invoice[] = [];
-      const { unmount } = render(<Harness api={api} startNew onList={(l) => { list = l; }} />);
-      const user = userEvent.setup();
-      const dialog = await screen.findByRole("dialog");
-      await user.type(within(dialog).getByLabelText("Business name"), "Sample Co");
-      await user.type(within(dialog).getByLabelText("Client", { exact: true }), client);
-      await user.type(within(dialog).getByLabelText("Description", { exact: true }), "Setup");
-      await user.type(within(dialog).getByLabelText("Rate", { exact: true }), "100");
-      if (!tick) await user.click(within(dialog).getByRole("checkbox", { name: /save a PDF copy to Documents/i }));
-      await user.click(within(dialog).getByRole("button", { name: "Create invoice" }));
-      await waitFor(() => expect(list).toHaveLength(1));
-      await new Promise((r) => setTimeout(r, 100));
-      expect(list).toHaveLength(1); // saving the copy must not drop the new invoice
-      unmount();
-      return uploadFile.mock.calls.length;
-    };
-    expect(await fill("Globex", true)).toBe(1);
-    expect(await fill("Initech", false)).toBe(0);
+  it("creating a new invoice saves a PDF copy to E-Files automatically, with nothing to tick", async () => {
+    const { api, uploadFile } = fakeApi();
+    let list: Invoice[] = [];
+    render(<Harness api={api} startNew onList={(l) => { list = l; }} />);
+    const user = userEvent.setup();
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).queryByRole("checkbox", { name: /save a PDF copy/i })).toBeNull();
+    expect(within(dialog).getByText(/PDF copy is saved to your E-Files/)).toBeTruthy();
+    await user.type(within(dialog).getByLabelText("Business name"), "Sample Co");
+    await user.type(within(dialog).getByLabelText("Client", { exact: true }), "Globex");
+    await user.type(within(dialog).getByLabelText("Description", { exact: true }), "Setup");
+    await user.type(within(dialog).getByLabelText("Rate", { exact: true }), "100");
+    await user.click(within(dialog).getByRole("button", { name: "Create invoice" }));
+    await waitFor(() => expect(list).toHaveLength(1));
+    await waitFor(() => expect(uploadFile).toHaveBeenCalledTimes(1));
+    expect(list).toHaveLength(1); // saving the copy must not drop the new invoice
   });
 
-  it("does not offer it without a Documents connection", async () => {
+  it("does not offer it without an E-Files connection", async () => {
     render(<InvoicesView invoices={[inv()]} onChange={() => {}} audit={() => {}} />);
     const user = userEvent.setup();
     await user.click(await screen.findByRole("button", { name: /^More actions for / }));
-    expect(screen.queryByRole("menuitem", { name: /to Documents/ })).toBeNull();
+    expect(screen.queryByRole("menuitem", { name: /to E-Files/ })).toBeNull();
   });
 
-  it("the new-invoice form has the checkbox, on by default, only when Documents is connected", async () => {
+  it("the new-invoice form says the copy is saved automatically, only when E-Files is connected", async () => {
     const { api } = fakeApi();
-    render(<InvoicesView invoices={[]} onChange={() => {}} audit={() => {}} documentsApi={api} startNew />);
-    const dialog = await screen.findByRole("dialog");
-    expect((within(dialog).getByRole("checkbox", { name: /save a PDF copy to Documents/i }) as HTMLInputElement).checked).toBe(true);
+    const { unmount } = render(<InvoicesView invoices={[]} onChange={() => {}} audit={() => {}} documentsApi={api} startNew />);
+    expect(within(await screen.findByRole("dialog")).getByText(/saved to your E-Files/)).toBeTruthy();
+    unmount();
+    render(<InvoicesView invoices={[]} onChange={() => {}} audit={() => {}} startNew />);
+    expect(within(await screen.findByRole("dialog")).queryByText(/saved to your E-Files/)).toBeNull();
   });
 });

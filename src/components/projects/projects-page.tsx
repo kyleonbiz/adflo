@@ -27,7 +27,7 @@ import { addRoutine } from "@/lib/projects/routines";
 import { ProjectCard, type ProjectActions, type ReportFormat } from "./project-card";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { downloadFile } from "@/lib/download";
-import { useSaveToDocuments } from "@/components/save-to-documents";
+import { useAutoSaveToDocuments, useSaveToDocuments } from "@/components/save-to-documents";
 import { textToPdf } from "@/lib/forms/pdf";
 import { ProjectFormDialog, type ProjectDraft } from "./project-form-dialog";
 import { STATUS_LABEL, TASK_BADGE } from "./status";
@@ -38,8 +38,12 @@ import { useRecordsLoading, useRecordsState } from "@/lib/records/storage";
 const rid = (prefix: string) => `${prefix}-${Math.random().toString(36).slice(2, 10)}`;
 
 /** Saves a status report in the chosen format: PDF, plain text or a CSV spreadsheet. */
-function downloadReport(projects: Project[], today: string, format: ReportFormat, name: string) {
-  if (format === "pdf") downloadFile(`${name}.pdf`, textToPdf(projectsReport(projects, today)) as BlobPart, "application/pdf");
+function downloadReport(projects: Project[], today: string, format: ReportFormat, name: string, onPdf?: (pdf: Uint8Array, fileName: string) => void) {
+  if (format === "pdf") {
+    const pdf = textToPdf(projectsReport(projects, today));
+    onPdf?.(pdf, `${name}.pdf`);
+    downloadFile(`${name}.pdf`, pdf as BlobPart, "application/pdf");
+  }
   else if (format === "csv") downloadFile(`${name}.csv`, projectsReportCsv(projects, today), "text/csv;charset=utf-8");
   else downloadFile(`${name}.txt`, projectsReport(projects, today), "text/plain;charset=utf-8");
 }
@@ -106,6 +110,8 @@ function ProjectsView({ today, preview, initialQuery, initialView, startNew, dra
   const [focus, setFocus] = useState<{ id: string; n: number } | null>(null);
   const [routinesOpen, setRoutinesOpen] = useState(false);
   const saveToDocuments = useSaveToDocuments("Tasks", "/app/projects");
+  const autoSave = useAutoSaveToDocuments("Tasks", "/app/projects");
+  const filePdf = (pdf: Uint8Array, fileName: string) => autoSave("Status report", pdf, fileName);
 
   const setNotice = (text: string, undo?: () => void) => setNoticeState((prev) => ({ n: (prev?.n ?? 0) + 1, text, undo }));
 
@@ -161,7 +167,7 @@ function ProjectsView({ today, preview, initialQuery, initialView, startNew, dra
       if (status === "completed" && p.tasks.some((t) => !t.done)) setCompleting(p);
       else applyStatus(p, status);
     },
-    onReport: (p, format) => downloadReport([p], today, format, `status-${slug(p.name)}-${today}`),
+    onReport: (p, format) => downloadReport([p], today, format, `status-${slug(p.name)}-${today}`, filePdf),
     onToggleTask: (p, t: Task) => {
       if (t.done) {
         patch(p.id, (x) => ({ ...x, tasks: reopenTask(x.tasks, t.id) }));
@@ -294,8 +300,8 @@ function ProjectsView({ today, preview, initialQuery, initialView, startNew, dra
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuItem onSelect={async () => setNotice((await saveToDocuments("Status report", textToPdf(projectsReport(visible, today)), `status-report-${today}.pdf`)).message)}><Save /> Save to Documents</DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => downloadReport(visible, today, "pdf", `status-report-${today}`)}>Download as PDF</DropdownMenuItem>
+                <DropdownMenuItem onSelect={async () => setNotice((await saveToDocuments("Status report", textToPdf(projectsReport(visible, today)), `status-report-${today}.pdf`)).message)}><Save /> Save to E-Files</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => downloadReport(visible, today, "pdf", `status-report-${today}`, filePdf)}>Download as PDF</DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => downloadReport(visible, today, "txt", `status-report-${today}`)}>Download as TXT</DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => downloadReport(visible, today, "csv", `status-report-${today}`)}>Download as CSV</DropdownMenuItem>
               </DropdownMenuContent>

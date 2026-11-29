@@ -73,12 +73,18 @@ insert into public.workspace_members (workspace_id, user_id, role, display_name,
 
 select id as folder_a from public.document_folders where workspace_id = :'wsa' limit 1 \gset
 select t.as_user(:alice);
-select t.ok('create_workspace seeds 6 system folders, including Insurance',
-  (select count(*) from public.document_folders where workspace_id = :'wsa' and is_system) = 6
-  and (select default_category from public.document_folders where workspace_id = :'wsa' and name = 'Insurance' and is_system) = 'insurance');
+select t.ok('create_workspace seeds 7 system folders, including Insurance and Licenses',
+  (select count(*) from public.document_folders where workspace_id = :'wsa' and is_system) = 7
+  and (select default_category from public.document_folders where workspace_id = :'wsa' and name = 'Insurance' and is_system) = 'insurance'
+  and (select default_category from public.document_folders where workspace_id = :'wsa' and name = 'Licenses' and is_system) = 'license');
 select t.ok('folders and documents accept the insurance category',
   (select pg_get_constraintdef(oid) from pg_constraint where conname = 'document_folders_default_category_check') like '%insurance%'
   and (select pg_get_constraintdef(oid) from pg_constraint where conname = 'documents_category_check') like '%insurance%');
+select t.ok('folders and documents accept the license category',
+  (select pg_get_constraintdef(oid) from pg_constraint where conname = 'document_folders_default_category_check') like '%license%'
+  and (select pg_get_constraintdef(oid) from pg_constraint where conname = 'documents_category_check') like '%license%');
+select t.ok('document search knows the word license',
+  pg_get_functiondef('public.dms_query_documents'::regproc) like '%when ''license'' then ''license''%');
 select t.ok('document search knows the word insurance',
   pg_get_functiondef('public.dms_query_documents'::regproc) like '%when ''insurance'' then ''insurance''%');
 select t.ok('owner sees only own workspace', (select count(*) from public.workspaces) = 1);

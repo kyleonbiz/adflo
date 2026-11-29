@@ -109,6 +109,8 @@ export function TasksView({ projects, today, query, filter, onFilter, showDone, 
   const [editing, setEditing] = useState<string | null>(null);
   const [who, setWho] = useState("all");
   const sel = useSelection();
+  // Each row has one box: the done checkbox. "Select" swaps it for a selection box, so several tasks can be acted on at once.
+  const [selecting, setSelecting] = useState(false);
   const all = useMemo(() => taskList(projects, today, showDone), [projects, today, showDone]);
   const assignees = useMemo(() => [...new Set(all.map((i) => i.task.assignee.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b)), [all]);
   const items = useMemo(() => all.filter((i) => matches(i, filter, query, today)).filter((i) => who === "all" || (who === "none" ? !i.task.assignee.trim() : i.task.assignee.trim() === who)), [all, filter, query, today, who]);
@@ -141,8 +143,9 @@ export function TasksView({ projects, today, query, filter, onFilter, showDone, 
         className="flex cursor-pointer flex-wrap items-center gap-x-2 gap-y-1 py-2 hover:bg-muted/30"
       >
         <div className="flex min-w-0 flex-1 basis-56 items-center gap-2 text-sm">
-          <SelectBox checked={sel.has(task.id)} onChange={() => sel.toggle(task.id)} label={`Select task ${task.title}`} />
-          <input type="checkbox" aria-labelledby={`task-title-${task.id}`} checked={task.done} onChange={() => actions.onToggleTask(project, task)} className="size-4 shrink-0 cursor-pointer rounded border-input accent-primary" />
+          {selecting
+            ? <SelectBox checked={sel.has(task.id)} onChange={() => sel.toggle(task.id)} label={`Select task ${task.title}`} />
+            : <input type="checkbox" aria-labelledby={`task-title-${task.id}`} checked={task.done} onChange={() => actions.onToggleTask(project, task)} className="size-4 shrink-0 cursor-pointer rounded border-input accent-primary" />}
           <span id={`task-title-${task.id}`} className={cn("break-words", task.done && "text-muted-foreground line-through")}>
             {task.title}
             {task.dueOn && <span className="sr-only">, {dueText(task, today)}</span>}
@@ -168,6 +171,12 @@ export function TasksView({ projects, today, query, filter, onFilter, showDone, 
             {filtered ? `Tasks (${items.length} of ${all.length})` : `Tasks (${all.length})`}
           </h2>
           <div className="flex flex-wrap items-center gap-3">
+            {items.length > 1 && (
+              <Button size="sm" variant={selecting ? "default" : "outline"} aria-pressed={selecting} onClick={() => { if (selecting) sel.clear(); setSelecting(!selecting); }}>
+                {selecting ? "Done selecting" : "Select"}
+              </Button>
+            )}
+            {selecting && sel.size === 0 && <Button size="sm" variant="ghost" onClick={() => sel.set(items.map((i) => i.task.id))}>Select all {items.length}</Button>}
             <label className="flex cursor-pointer items-center gap-2 text-sm">
               <input type="checkbox" checked={showDone} onChange={(e) => onShowDone(e.target.checked)} className="size-4 rounded border-input accent-primary" />
               Show completed

@@ -6,7 +6,7 @@ import { Download, FileSpreadsheet, FileText, Play, Save, SearchX, Table2 } from
 import { downloadText } from "@/components/import/csv-source";
 import { IconSquare } from "@/components/modules/icon-square";
 import { MODULE_ICONS } from "@/components/modules/module-icons";
-import { useSaveToDocuments } from "@/components/save-to-documents";
+import { useAutoSaveToDocuments, useSaveToDocuments } from "@/components/save-to-documents";
 import { Button } from "@/components/ui/button";
 import { ExportMenu } from "@/components/ui/split-button";
 import { toCsv } from "@/lib/csv";
@@ -41,6 +41,7 @@ export function ModuleReportView({ report, today }: { report: ModuleReport; toda
   const [lastRun, setLastRun] = useState<string | null>(null);
   const [sheetsNote, setSheetsNote] = useState("");
   const saveToDocuments = useSaveToDocuments("Reports", "/app/reporting");
+  const autoSave = useAutoSaveToDocuments("Reports", "/app/reporting");
 
   /** Rebuilds the report from the latest records and stamps when it was run. */
   const run = () => setLastRun(new Date().toLocaleString([], { dateStyle: "medium", timeStyle: "short" }));
@@ -80,7 +81,7 @@ export function ModuleReportView({ report, today }: { report: ModuleReport; toda
           <Button size="sm" onClick={run}><Play /> Run report</Button>
           <Button size="sm" variant="outline" onClick={async () => setSheetsNote((await saveToDocuments(`${report.name} report`, textToPdf(reportText(report, today)), `${file}.pdf`)).message)}><Save /> Save</Button>
           <ExportMenu label="Download" actions={[
-            { label: "PDF", icon: <FileText />, onSelect: () => downloadFile(`${file}.pdf`, textToPdf(reportText(report, today)) as BlobPart, "application/pdf") },
+            { label: "PDF", icon: <FileText />, onSelect: () => { const pdf = textToPdf(reportText(report, today)); autoSave(`${report.name} report`, pdf, `${file}.pdf`); downloadFile(`${file}.pdf`, pdf as BlobPart, "application/pdf"); } },
             { label: "Excel", icon: <FileSpreadsheet />, onSelect: () => downloadXlsx(report, `${file}.xlsx`) },
             { label: "Google Sheets", icon: <Table2 />, onSelect: () => void toSheets() },
             { label: "CSV", icon: <Download />, onSelect: () => downloadText(toCsv([report.table.headers, ...report.table.rows]), `${file}.csv`) },

@@ -7,7 +7,7 @@ import { EmptyState } from "@/components/modules/empty-state";
 import { SummaryTile } from "@/components/modules/summary-tile";
 import { useToday } from "@/components/modules/use-today";
 import { Badge } from "@/components/ui/badge";
-import { BulkBar, SelectBox, useSelection } from "@/components/ui/bulk-bar";
+import { BulkBar, SelectAllRow, SelectBox, useSelection } from "@/components/ui/bulk-bar";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -19,9 +19,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { downloadText } from "@/components/import/csv-source";
 import { EquipmentHistory } from "@/components/equipment/equipment-history";
 import { recordChanges, withEvent } from "@/lib/equipment/history";
-import { equipmentAlerts, equipmentToCsv, logService, statusLabel, summarize, typeLabel, validateEquipment } from "@/lib/equipment/logic";
+import { DEFAULT_REMINDER_DAYS, REMINDER_PRESETS, equipmentAlerts, equipmentReminderDays, equipmentToCsv, logService, nextEquipmentReminder, parseReminderDays, statusLabel, summarize, typeLabel, validateEquipment } from "@/lib/equipment/logic";
 import { EQUIPMENT_STATUSES, EQUIPMENT_TYPES, type Equipment, type EquipmentStatus, type EquipmentType } from "@/lib/equipment/types";
 import { formatDayLong } from "@/lib/dates";
+import { cn } from "@/lib/utils";
 import { useRecordsLoading, useRecordsState } from "@/lib/records/storage";
 
 const rid = () => `eq-${Math.random().toString(36).slice(2, 10)}`;
@@ -29,13 +30,13 @@ const SEVERITY_BADGE = { critical: "danger", warning: "warning", info: "muted" }
 
 interface FormState {
   name: string; type: EquipmentType; identifier: string; location: string; assignedTo: string; status: EquipmentStatus;
-  purchasedOn: string; warrantyEndsOn: string; nextServiceOn: string; serviceEveryDays: string; nextInspectionOn: string; serviceVendor: string; notes: string;
+  purchasedOn: string; warrantyEndsOn: string; nextServiceOn: string; serviceEveryDays: string; nextInspectionOn: string; reminderDays: string; serviceVendor: string; notes: string;
 }
-const EMPTY: FormState = { name: "", type: "tool", identifier: "", location: "", assignedTo: "", status: "in_service", purchasedOn: "", warrantyEndsOn: "", nextServiceOn: "", serviceEveryDays: "", nextInspectionOn: "", serviceVendor: "", notes: "" };
+const EMPTY: FormState = { name: "", type: "tool", identifier: "", location: "", assignedTo: "", status: "in_service", purchasedOn: "", warrantyEndsOn: "", nextServiceOn: "", serviceEveryDays: "", nextInspectionOn: "", reminderDays: DEFAULT_REMINDER_DAYS.join(", "), serviceVendor: "", notes: "" };
 const fromEquipment = (e: Equipment): FormState => ({
   name: e.name, type: e.type, identifier: e.identifier, location: e.location, assignedTo: e.assignedTo, status: e.status,
   purchasedOn: e.purchasedOn ?? "", warrantyEndsOn: e.warrantyEndsOn ?? "", nextServiceOn: e.nextServiceOn ?? "", serviceEveryDays: e.serviceEveryDays ? String(e.serviceEveryDays) : "",
-  nextInspectionOn: e.nextInspectionOn ?? "", serviceVendor: e.serviceVendor, notes: e.notes,
+  nextInspectionOn: e.nextInspectionOn ?? "", reminderDays: equipmentReminderDays(e).join(", "), serviceVendor: e.serviceVendor, notes: e.notes,
 });
 
 function EquipmentDialog({ open, item, draft, onClose, onSave }: { open: boolean; draft?: Record<string, string>; item: Equipment | null; onClose: () => void; onSave: (v: FormState) => void }) {
@@ -86,6 +87,23 @@ function EquipmentDialog({ open, item, draft, onClose, onSave }: { open: boolean
             {field("serviceEveryDays", "Repeat service every (days)", { inputMode: "numeric", placeholder: "Optional, like 90" })}
             {field("nextInspectionOn", "Next inspection", { type: "date" })}
             {field("serviceVendor", "Serviced by", { maxLength: 80, placeholder: "Shop or vendor" })}
+            <div className="space-y-1.5 sm:col-span-2">
+              <Label htmlFor="eq-reminderDays">Remind me (days before a service, inspection or warranty end)</Label>
+              <Input id="eq-reminderDays" value={form.reminderDays} onChange={(e) => set("reminderDays", e.target.value)} placeholder="30, 7" aria-invalid={!!errors.reminderDays} />
+              <div className="flex flex-wrap gap-1.5 pt-1" role="group" aria-label="Common reminder times">
+                {REMINDER_PRESETS.map((d) => {
+                  const chosen = new Set(parseReminderDays(form.reminderDays).days);
+                  const toggle = () => { const next = new Set(parseReminderDays(form.reminderDays).days); if (next.has(d)) next.delete(d); else next.add(d); set("reminderDays", [...next].sort((a, b) => b - a).join(", ")); };
+                  return (
+                    <button key={d} type="button" aria-pressed={chosen.has(d)} onClick={toggle}
+                      className={cn("rounded-full border px-2.5 py-0.5 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring", chosen.has(d) ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted")}>
+                      {d} {d === 1 ? "day" : "days"}
+                    </button>
+                  );
+                })}
+              </div>
+              {errors.reminderDays && <p role="alert" className="text-xs text-destructive">{errors.reminderDays}</p>}
+            </div>
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="eq-notes">Notes</Label>
@@ -136,6 +154,7 @@ export function EquipmentPage({ preview, draft, startNew, initialQuery = "" }: {
       name: v.name.trim(), type: v.type, identifier: v.identifier.trim(), location: v.location.trim(), assignedTo: v.assignedTo.trim(), status: v.status,
       purchasedOn: v.purchasedOn || null, warrantyEndsOn: v.warrantyEndsOn || null, nextServiceOn: v.nextServiceOn || null,
       serviceEveryDays: v.serviceEveryDays ? Number(v.serviceEveryDays) : null, nextInspectionOn: v.nextInspectionOn || null, serviceVendor: v.serviceVendor.trim(), notes: v.notes.trim(),
+      reminderDays: parseReminderDays(v.reminderDays).days,
     };
     if (editing && editing !== "new") {
       // Where it is kept, who has it and its status are written into its history when they change.
@@ -213,6 +232,7 @@ export function EquipmentPage({ preview, draft, startNew, initialQuery = "" }: {
               </div>
             </div>
 
+            <SelectAllRow count={sel.size} total={visible.length} noun="items" onSelectAll={() => sel.set(visible.map((e) => e.id))} onClear={sel.clear} />
             <BulkBar count={sel.size} total={visible.length} onSelectAll={() => sel.set(visible.map((e) => e.id))} onClear={sel.clear}>
               <Button size="sm" variant="outline" onClick={() => downloadText(equipmentToCsv(list.filter((e) => sel.has(e.id)), today), `equipment-selected-${today}.csv`, "text/csv")}><Download /> Export</Button>
               <Button size="sm" variant="destructive" onClick={() => setBulkDelete(true)}>Delete</Button>
@@ -237,6 +257,7 @@ export function EquipmentPage({ preview, draft, startNew, initialQuery = "" }: {
                         <p className="truncate text-sm text-muted-foreground">
                           {[e.identifier, e.location && `Kept at ${e.location}`, e.assignedTo && `With ${e.assignedTo}`, e.nextServiceOn && `Next service ${formatDayLong(e.nextServiceOn)}`].filter(Boolean).join(" · ") || "No details yet"}
                         </p>
+                        {(() => { const r = nextEquipmentReminder(e, today); return r ? <p className="truncate text-sm text-muted-foreground" data-testid="equipment-reminder">Next reminder {formatDayLong(r.on)} ({r.label.toLowerCase()} in {r.daysBefore} {r.daysBefore === 1 ? "day" : "days"})</p> : null; })()}
                         {e.warrantyEndsOn && (
                           <p className="truncate text-sm text-muted-foreground" data-testid="equipment-warranty">
                             Warranty {e.warrantyEndsOn < today ? "ended" : "ends"} {formatDayLong(e.warrantyEndsOn)}

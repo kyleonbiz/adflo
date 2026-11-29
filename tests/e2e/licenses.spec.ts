@@ -201,8 +201,8 @@ test.describe("platform modules", () => {
     await page.goto("/app/licenses");
     await expect(page.getByRole("navigation", { name: "Services" })).toBeVisible();
     await expect(page.getByRole("heading", { level: 1, name: "Licenses & Renewals" })).toBeVisible();
-    await page.getByRole("link", { name: "Documents", exact: true }).click();
-    await expect(page.getByRole("heading", { name: "Documents", exact: true })).toBeVisible();
+    await page.getByRole("link", { name: "E-Files", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "E-Files", exact: true })).toBeVisible();
   });
 
   test("licenses: the renewals can be added to a calendar", async ({ page }) => {

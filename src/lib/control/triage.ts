@@ -59,4 +59,4 @@ function urgentTopic(reason: string): TicketTopic {
   return reason === "cannot sign in" ? "sign_in" : reason === "billing problem" ? "billing" : "other";
 }
 
-export const TOPIC_LABEL: Record<TicketTopic, string> = { sign_in: "Signing in", billing: "Billing", data: "Import and export", documents: "Documents", invoices: "Invoices", licenses: "Licenses", vendors: "Vendors", other: "General" };
+export const TOPIC_LABEL: Record<TicketTopic, string> = { sign_in: "Signing in", billing: "Billing", data: "Import and export", documents: "E-Files", invoices: "Invoices", licenses: "Licenses", vendors: "Vendors", other: "General" };

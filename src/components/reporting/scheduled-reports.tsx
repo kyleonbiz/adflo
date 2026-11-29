@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { formatDayLong } from "@/lib/dates";
-import { useSaveToDocuments } from "@/components/save-to-documents";
+import { useAutoSaveToDocuments, useSaveToDocuments } from "@/components/save-to-documents";
 import { textToPdf } from "@/lib/forms/pdf";
 import { printText } from "@/lib/forms/print";
 import type { ModuleReport } from "@/lib/reporting/logic";
@@ -39,6 +39,7 @@ export function ScheduledReports({ reports, today }: { reports: ModuleReport[]; 
   const [error, setError] = useState("");
   const due = dueSchedules(list, today);
   const saveToDocuments = useSaveToDocuments("Reports", "/app/reporting");
+  const autoSave = useAutoSaveToDocuments("Reports", "/app/reporting");
   const [notice, setNotice] = useState("");
 
   const create = (e: React.FormEvent) => {
@@ -59,7 +60,11 @@ export function ScheduledReports({ reports, today }: { reports: ModuleReport[]; 
       setNotice(result.message);
       if (!result.ok) return;
     } else if (how === "print") printText(name, text);
-    else downloadBlob(textToPdf(text), `${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${today}.pdf`, "application/pdf");
+    else {
+      const pdf = textToPdf(text), pdfName = `${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${today}.pdf`;
+      autoSave(name, pdf, pdfName);
+      downloadBlob(pdf, pdfName, "application/pdf");
+    }
     if (s.nextOn <= today) saveSchedules(markDelivered(list, s.id, today));
   };
 

@@ -35,7 +35,7 @@ test.describe("reporting module", () => {
     await expect(rows).toHaveCount(8);
     await expect(row("Invoices")).toContainText("Outstanding");
     await expect(row("Contacts")).toContainText("Contacts");
-    await expect(row("Documents")).toContainText("No records yet"); // documents are not seeded
+    await expect(row("E-Files")).toContainText("No records yet"); // documents are not seeded
   });
 
   test("every service has a report, opened from the card or the tab, with a shareable address", async ({ page }) => {
@@ -80,10 +80,10 @@ test.describe("reporting module", () => {
     await page.getByRole("button", { name: "Save", exact: true }).click();
     await expect(page.getByRole("status").filter({ hasText: "Vendors report is kept in this browser" })).toBeVisible();
 
-    await page.getByRole("tab", { name: "Documents" }).click();
+    await page.getByRole("tab", { name: "E-Files" }).click();
     const empty = page.getByTestId("report-empty");
     await expect(empty).toContainText("No documents to report on yet");
-    await expect(empty.getByRole("link", { name: "Open Documents" })).toHaveAttribute("href", "/app");
+    await expect(empty.getByRole("link", { name: "Open E-Files" })).toHaveAttribute("href", "/app");
   });
 
   test("an unknown view falls back to the overview", async ({ page }) => {

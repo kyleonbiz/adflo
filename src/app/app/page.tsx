@@ -3,7 +3,7 @@ import { LiveWorkspace } from "@/components/dms/live-workspace";
 import { DemoWorkspace } from "@/components/marketing/demo-workspace";
 import { renderAppShell } from "@/lib/app-shell";
 
-export const metadata: Metadata = { title: "Documents" };
+export const metadata: Metadata = { title: "E-Files" };
 export const dynamic = "force-dynamic";
 
 export default async function AppPage({ searchParams }: PageProps<"/app">) {

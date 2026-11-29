@@ -38,7 +38,7 @@ import { FormCard, type FormActions } from "./form-card";
 import { SendFormDialog } from "./send-form-dialog";
 import { Packets } from "./packets";
 import { Signatures } from "./signatures";
-import { useSaveToDocuments } from "@/components/save-to-documents";
+import { useAutoSaveToDocuments, useSaveToDocuments } from "@/components/save-to-documents";
 import { DocumentReadyDialog } from "./document-ready-dialog";
 import { PaperworkDialog } from "./paperwork-dialog";
 
@@ -63,6 +63,7 @@ export function FormsPage({ preview, initialQuery = "", initialFill }: { preview
   const today = useToday();
   const audit = useAudit();
   const saveToDocuments = useSaveToDocuments("Forms", "/app/forms");
+  const autoSave = useAutoSaveToDocuments("Forms", "/app/forms");
   // Saved like the other services (in this browser, or the workspace database once signed in), so a deleted form stays deleted.
   const loading = useRecordsLoading();
   const [editedForms, setEditedForms] = useRecordsState<FormTemplate>("forms");
@@ -120,7 +121,7 @@ export function FormsPage({ preview, initialQuery = "", initialFill }: { preview
     },
     onDocument: (f, s) => download(generateDocument(f, s), fileName(f, s, "txt"), "text/plain"),
     onSave: (f, s) => void saveAndTell(`${f.name}, ${s.submittedBy}`, docToPdf(formDocument(f, s, docBusiness())), fileName(f, s, "pdf")),
-    onPdf: (f, s) => download(docToPdf(formDocument(f, s, docBusiness())), fileName(f, s, "pdf"), "application/pdf"),
+    onPdf: (f, s) => { const pdf = docToPdf(formDocument(f, s, docBusiness())); autoSave(`${f.name}, ${s.submittedBy}`, pdf, fileName(f, s, "pdf")); download(pdf, fileName(f, s, "pdf"), "application/pdf"); },
     onPrint: (f, s) => printDoc(formDocument(f, s, docBusiness())),
     onExport: (f, list) => download(submissionsToCsv(f, list), `${slug(f.name)}-submissions-${today}.csv`, "text/csv"),
     onDeleteSubmission: (_f, s) => {
@@ -226,6 +227,7 @@ export function FormsPage({ preview, initialQuery = "", initialFill }: { preview
       <Packets
         today={today}
         onSave={(t, pdf, n) => void saveAndTell(t, pdf, n)}
+        onAutoSave={autoSave}
         onFillForm={(formId) => {
           const form = forms.find((x) => x.id === formId) ?? PAPERWORK.find((p) => p.form.id === formId)?.form;
           if (!form) return;
@@ -237,6 +239,7 @@ export function FormsPage({ preview, initialQuery = "", initialFill }: { preview
       <Signatures
         today={today}
         onSave={(t, pdf, n) => void saveAndTell(t, pdf, n)}
+        onAutoSave={autoSave}
         by="You"
         submissions={subs.flatMap((s) => {
           const f = forms.find((x) => x.id === s.formId);
@@ -263,7 +266,7 @@ export function FormsPage({ preview, initialQuery = "", initialFill }: { preview
         onOpenChange={(o) => !o && setReady(null)}
         onSave={() => (ready ? saveToDocuments(ready.form.name, docToPdf(formDocument(ready.form, ready.sub, docBusiness())), fileName(ready.form, ready.sub, "pdf")) : Promise.resolve({ ok: false, message: "Nothing to save." }))}
         onPrint={() => ready && printDoc(formDocument(ready.form, ready.sub, docBusiness()))}
-        onPdf={() => ready && download(docToPdf(formDocument(ready.form, ready.sub, docBusiness())), fileName(ready.form, ready.sub, "pdf"), "application/pdf")}
+        onPdf={() => { if (!ready) return; const pdf = docToPdf(formDocument(ready.form, ready.sub, docBusiness())); autoSave(ready.form.name, pdf, fileName(ready.form, ready.sub, "pdf")); download(pdf, fileName(ready.form, ready.sub, "pdf"), "application/pdf"); }}
         onText={() => ready && download(generateDocument(ready.form, ready.sub), fileName(ready.form, ready.sub, "txt"), "text/plain")}
       />
 

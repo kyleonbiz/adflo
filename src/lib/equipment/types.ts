@@ -61,6 +61,8 @@ export interface Equipment {
   lastServiceOn?: string | null;
   /** The next inspection or certification date. */
   nextInspectionOn: string | null;
+  /** Days before a service, inspection or the end of the warranty at which a reminder fires, like licenses. Absent: 30 and 7. */
+  reminderDays?: number[];
   /** The vendor or shop that services it. */
   serviceVendor: string;
   notes: string;

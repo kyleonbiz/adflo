@@ -43,7 +43,7 @@ function DialogContent({
           variant === "float" &&
             "inset-x-0 bottom-0 top-8 animate-sheet-in rounded-t-2xl sm:inset-auto sm:left-1/2 sm:top-1/2 sm:max-h-[calc(100dvh-3rem)] sm:w-[calc(100vw-2rem)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:animate-pop-in sm:rounded-2xl",
           variant === "upload" &&
-            "inset-x-0 bottom-0 top-8 animate-sheet-in rounded-t-2xl sm:inset-auto sm:left-1/2 sm:top-1/2 sm:max-h-[calc(100dvh-3rem)] sm:w-[calc(100vw-2rem)] sm:max-w-[440px] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl lg:bottom-8 lg:left-8 lg:top-auto lg:translate-x-0 lg:translate-y-0",
+            "inset-x-0 bottom-0 top-8 animate-sheet-in rounded-t-2xl sm:inset-auto sm:left-1/2 sm:top-1/2 sm:max-h-[calc(100dvh-3rem)] sm:w-[calc(100vw-2rem)] sm:max-w-[440px] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:animate-pop-in",
           variant === "details" &&
             "inset-x-0 bottom-0 top-8 animate-sheet-in rounded-t-2xl sm:inset-auto sm:left-1/2 sm:top-1/2 sm:h-[min(760px,calc(100dvh-3rem))] sm:w-[calc(100vw-2rem)] sm:max-w-5xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl lg:left-auto lg:right-8 lg:top-1/2 lg:w-[min(1000px,calc(100vw-4rem))] lg:translate-x-0",
           variant === "alert" &&

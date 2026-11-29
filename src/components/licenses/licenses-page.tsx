@@ -1,6 +1,7 @@
 "use client";
 
-import { BulkBar, useSelection } from "@/components/ui/bulk-bar";
+import { BulkBar, SelectAllRow, useSelection } from "@/components/ui/bulk-bar";
+import { parseReminderDays } from "@/lib/reminders/days";
 import { licenseSummaryText, licensesToCsv } from "@/lib/licenses/summary";
 import { printText } from "@/lib/forms/print";
 import { readParam, useUrlFilters } from "@/lib/url-filters";
@@ -67,6 +68,8 @@ export function LicensesPage({ preview, initialQuery = "", startNew, draft }: { 
   const [focus, setFocus] = useState<{ id: string; token: number }>({ id: "", token: 0 });
   const sel = useSelection();
   const [bulkDelete, setBulkDelete] = useState(false);
+  const [bulkDays, setBulkDays] = useState("");
+  const [bulkDaysError, setBulkDaysError] = useState("");
   const [notice, setNotice] = useState<{ id: number; text: string; undo?: () => void } | null>(null);
 
   const setup = useSetupConfig();
@@ -363,7 +366,21 @@ export function LicensesPage({ preview, initialQuery = "", startNew, draft }: { 
           )
         ) : (
           <>
+          <SelectAllRow count={sel.size} total={visible.length} noun="licenses" onSelectAll={() => sel.set(visible.map((l) => l.id))} onClear={sel.clear} />
           <BulkBar count={sel.size} total={visible.length} onSelectAll={() => sel.set(visible.map((l) => l.id))} onClear={sel.clear}>
+            <form className="flex items-center gap-1" onSubmit={(e) => {
+              e.preventDefault();
+              const r = parseReminderDays(bulkDays);
+              if (r.error) { setBulkDaysError(r.error); return; }
+              const ids = new Set(sel.ids);
+              commit(licenses.map((l) => (ids.has(l.id) ? { ...l, reminderDays: r.days } : l)), `Reminders set to ${r.days.join(", ")} days for ${sel.size} license${sel.size === 1 ? "" : "s"}.`);
+              audit("set reminders for", `${sel.size} licenses`, "Licenses", "/app/licenses");
+              setBulkDays(""); setBulkDaysError("");
+            }}>
+              <Input value={bulkDays} onChange={(e) => { setBulkDays(e.target.value); setBulkDaysError(""); }} placeholder="Remind me: 60, 30, 7" aria-label="Reminder days to set on selected" aria-invalid={!!bulkDaysError} className="h-8 w-40 text-xs" />
+              <Button type="submit" size="sm" variant="outline" disabled={!bulkDays.trim()}>Set reminders</Button>
+            </form>
+            {bulkDaysError && <span role="alert" className="text-xs text-destructive">{bulkDaysError}</span>}
             <Button size="sm" variant="outline" onClick={() => { const ids = new Set(sel.ids); commit(licenses.map((l) => (ids.has(l.id) && !l.verifiedOn ? { ...l, verifiedOn: today } : l)), `${sel.size} marked as reviewed.`); audit("marked as reviewed", `${sel.size} licenses`, "Licenses", "/app/licenses"); sel.clear(); }}>Mark reviewed</Button>
             <Button size="sm" variant="outline" onClick={() => downloadText(licensesToCsv(licenses.filter((l) => sel.has(l.id)), today), `licenses-selected-${today}.csv`, "text/csv")}><Download /> Export</Button>
             <Button size="sm" variant="destructive" onClick={() => setBulkDelete(true)}>Delete</Button>

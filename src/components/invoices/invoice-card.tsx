@@ -25,7 +25,7 @@ export interface InvoiceActions {
   onChase: (invoice: Invoice) => void;
   onReopen: (invoice: Invoice) => void;
   onCopyLink: (invoice: Invoice) => void;
-  /** Signed in only: save a PDF copy to Documents. */
+  /** Signed in only: save a PDF copy to E-Files. */
   onSaveToDocuments?: (invoice: Invoice) => void;
 }
 
@@ -48,7 +48,7 @@ export function InvoiceCard({ invoice, today, actions, selected, onSelect }: { i
           <span className="flex items-center gap-2">
             <span className="font-semibold">{invoice.number}</span>
             <Badge variant={STATE_BADGE[state]}>{STATE_LABEL[state]}</Badge>
-            {invoice.savedToDocumentsOn && <span className="text-xs text-muted-foreground">In Documents</span>}
+            {invoice.savedToDocumentsOn && <span className="text-xs text-muted-foreground">In E-Files</span>}
             {invoice.autoCreatedOn && <span className="text-xs text-muted-foreground">Created automatically</span>}
             {!!invoice.remindersSent?.length && <span className="text-xs text-muted-foreground">Reminded {invoice.remindersSent.length} {invoice.remindersSent.length === 1 ? "time" : "times"}</span>}
             {invoice.recurrence !== "none" && (
@@ -84,7 +84,7 @@ export function InvoiceCard({ invoice, today, actions, selected, onSelect }: { i
         {invoice.status === "sent" && (
           <Button size="sm" onClick={() => actions.onPay(invoice)}><CheckCircle2 /> Mark paid</Button>
         )}
-        {actions.onSaveToDocuments && <Button size="sm" variant="outline" aria-label={invoice.savedToDocumentsOn ? `Save another copy of ${invoice.number} to Documents` : `Save ${invoice.number} to Documents`} onClick={() => actions.onSaveToDocuments?.(invoice)}><Save /> Save</Button>}
+        {actions.onSaveToDocuments && <Button size="sm" variant="outline" aria-label={invoice.savedToDocumentsOn ? `Save another copy of ${invoice.number} to E-Files` : `Save ${invoice.number} to E-Files`} onClick={() => actions.onSaveToDocuments?.(invoice)}><Save /> Save</Button>}
         <Button size="sm" variant="outline" onClick={() => downloadInvoice(invoice)}><Download /> Download</Button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
