@@ -25,6 +25,12 @@ test.describe("vendors module", () => {
     await expect(card(page, "Hooli Logistics")).toBeVisible();
   });
 
+  test("saves the compliance summary", async ({ page }) => {
+    await page.goto("/app/vendors");
+    await page.getByRole("button", { name: "Save summary" }).click();
+    await expect(page.getByText("Vendor compliance summary is kept in this browser")).toBeVisible();
+  });
+
   test("onboarding: collect documents, then activate", async ({ page }) => {
     await page.goto("/app/vendors");
     const initech = card(page, "Initech Staffing LLC");

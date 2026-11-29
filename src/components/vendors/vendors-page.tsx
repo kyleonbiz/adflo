@@ -2,10 +2,12 @@
 
 import { BulkBar, useSelection } from "@/components/ui/bulk-bar";
 import { vendorSummaryText } from "@/lib/vendors/summary";
+import { useSaveToDocuments } from "@/components/save-to-documents";
+import { textToPdf } from "@/lib/forms/pdf";
 import { printText } from "@/lib/forms/print";
 import { PreviewNote } from "@/components/ui/preview-note";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, BellRing, CheckCircle2, Copy, Download, FileWarning, Merge, Plus, Printer, Search, Store, X } from "lucide-react";
+import { AlertTriangle, BellRing, CheckCircle2, Copy, Download, FileWarning, Merge, Plus, Printer, Save, Search, Store, X } from "lucide-react";
 import { useAudit } from "@/components/audit/use-audit";
 import { useCurrentUserName } from "@/components/current-user";
 import { Badge } from "@/components/ui/badge";
@@ -78,6 +80,7 @@ export function VendorsPage({ preview, startNew, draft }: { preview?: string; st
   const today = useToday();
   const loading = useRecordsLoading(); // saved vendors are still arriving from the database
   const audit = useAudit();
+  const saveToDocuments = useSaveToDocuments("Vendors", "/app/vendors");
   const me = useCurrentUserName();
   const [edited, setEdited] = useRecordsState<Vendor>("vendors");
   const [initial] = useState(readFilters);
@@ -252,6 +255,7 @@ export function VendorsPage({ preview, startNew, draft }: { preview?: string; st
           <p className="text-sm text-muted-foreground">Onboard suppliers, collect their documents and catch expiries and duplicates.</p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Button variant="outline" disabled={vendors.length === 0} onClick={async () => say((await saveToDocuments("Vendor compliance summary", textToPdf(vendorSummaryText(vendors, today)), `vendor-compliance-summary-${today}.pdf`)).message)}><Save /> Save summary</Button>
           <Button variant="outline" disabled={vendors.length === 0} onClick={() => printText("Vendor compliance summary", vendorSummaryText(vendors, today))}><Printer /> Print summary</Button>
           <Button variant="outline" disabled={visible.length === 0} onClick={() => downloadCsv(vendorsToCsv(visible, today), `vendors-${today}.csv`)}>
             <Download /> Export CSV
