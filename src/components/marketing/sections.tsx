@@ -4,6 +4,7 @@ import {
   BadgeCheck, BarChart3, CalendarDays, Check, FileSignature, FolderKanban, Receipt, Sparkles, Store, Users, Layers, Eye,
   AlertTriangle, Clock, Target, Workflow,
 } from "lucide-react";
+import { ProductTour } from "@/components/marketing/product-tour";
 import { DemoRequestForm } from "@/components/marketing/demo-request-form";
 import { ONBOARDING_MAX_CENTS, ONBOARDING_MIN_CENTS, PRICE_CENTS, SEAT_CENTS, TIERS } from "@/lib/control/tiers";
 import { TRIAL_DAYS } from "@/lib/billing/trial";
@@ -186,6 +187,8 @@ export function LandingSections() {
           ))}
         </div>
       </section>
+
+      <ProductTour />
 
       {WALKTHROUGH_VIDEO_URL ? (
         <section id="walkthrough" className={`${container} scroll-mt-4 pb-14 sm:pb-20`} aria-labelledby="walkthrough-title">

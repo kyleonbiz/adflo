@@ -28,6 +28,17 @@ test.describe("Landing page and the app", () => {
     }
   });
 
+  test("the product tour steps through the workflows and ends on the trial link", async ({ page }) => {
+    await page.goto("/");
+    const tour = page.getByRole("group", { name: "Product tour" });
+    await tour.scrollIntoViewIfNeeded();
+    await expect(tour.getByRole("button", { name: /See what needs attention/ })).toHaveAttribute("aria-current", "step");
+    await tour.getByRole("button", { name: "Next" }).click();
+    await expect(tour.getByRole("button", { name: /Stay ahead of renewals/ })).toHaveAttribute("aria-current", "step");
+    await tour.getByRole("button", { name: /Keep invoices in view/ }).click();
+    await expect(tour.getByRole("link", { name: "Start your free trial" })).toHaveAttribute("href", "/signup");
+  });
+
   test("the landing page shows the one plan and its price", async ({ page }) => {
     await page.goto("/");
     const pricing = page.locator("#pricing");
