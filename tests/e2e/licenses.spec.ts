@@ -42,6 +42,12 @@ test.describe("platform modules", () => {
     await expect(page.getByText("Renew City Operating Permit")).toBeVisible();
   });
 
+  test("licenses: the summary can be saved", async ({ page }) => {
+    await page.goto("/app/licenses");
+    await page.getByRole("button", { name: "Save summary" }).click();
+    await expect(page.getByText("Licenses and renewals summary is kept in this browser")).toBeVisible();
+  });
+
   test("licenses: summary tiles filter the list and tasks start a renewal", async ({ page }) => {
     await page.goto("/app/licenses");
     await page.getByRole("region", { name: "Summary" }).getByRole("button", { name: /Expired/ }).click();

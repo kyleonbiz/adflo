@@ -273,6 +273,13 @@ test.describe("Contacts module", () => {
     await expect(dialog.getByRole("alert")).toContainText("larger than 2 MB");
   });
 
+  test("saves the filtered contact list", async ({ page }) => {
+    await page.goto("/app/contacts");
+    await page.getByRole("textbox", { name: "Search contacts" }).fill("northwind");
+    await page.getByRole("button", { name: "Save list" }).click();
+    await expect(page.getByRole("status")).toContainText("Contact list (filtered) is kept in this browser");
+  });
+
   test("exports the filtered contacts as CSV", async ({ page }) => {
     await page.goto("/app/contacts");
     await page.getByRole("textbox", { name: "Search contacts" }).fill("northwind");

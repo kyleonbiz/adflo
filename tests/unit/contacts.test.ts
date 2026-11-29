@@ -3,7 +3,7 @@ import { mapRows, missingRequired, suggestMapping } from "@/lib/import/mapping";
 import { parseCsv } from "@/lib/import/csv";
 import { runImport } from "@/lib/import/run";
 import {
-  IMPORT_FIELDS, TEMPLATE_CSV, STALE_DAYS, applyCategoryMap, applyImport, contactDuplicates, contactKeys, contactsToCsv, findMatches, isStale, keyIndex,
+  IMPORT_FIELDS, TEMPLATE_CSV, STALE_DAYS, applyCategoryMap, applyImport, contactDuplicates, contactKeys, contactsListText, contactsToCsv, findMatches, isStale, keyIndex,
   mergeContacts, parseContact, summarize, tidyName, tidyPhone, unknownCategories, updateChanges,
 } from "@/lib/contacts/logic";
 import { sampleContacts } from "../support/contacts-sample-data";
@@ -127,6 +127,16 @@ describe("importing contacts end to end", () => {
     const out = run(exported);
     expect(out.rejected).toEqual([]);
     expect(out.accepted.length + out.duplicates.length).toBe(sample.length);
+  });
+});
+
+describe("contact list document", () => {
+  it("lists each person with only the details they have", () => {
+    const text = contactsListText(sampleContacts(TODAY).slice(0, 2), TODAY);
+    expect(text).toContain("CONTACT LIST");
+    expect(text).toContain("2 contacts");
+    expect(text).toContain("(Customer)");
+    expect(contactsListText([], TODAY)).toContain("0 contacts");
   });
 });
 

@@ -3,8 +3,9 @@
 import { PreviewNote } from "@/components/ui/preview-note";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { ChevronDown, Clock, Download, FileText, GitMerge, Mail, Pencil, Phone, Plus, Search, Trash2, Upload, Users, X } from "lucide-react";
+import { ChevronDown, Clock, Download, FileText, GitMerge, Mail, Pencil, Phone, Plus, Save, Search, Trash2, Upload, Users, X } from "lucide-react";
 import { useAudit } from "@/components/audit/use-audit";
+import { useSaveToDocuments } from "@/components/save-to-documents";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SplitButton } from "@/components/ui/split-button";
@@ -17,7 +18,8 @@ import { SummaryTile } from "@/components/modules/summary-tile";
 import { useToday } from "@/components/modules/use-today";
 import { downloadText } from "@/components/import/csv-source";
 import { daysBetween, formatDayShort } from "@/lib/dates";
-import { applyImport, contactDuplicates, contactsToCsv, isStale, STALE_DAYS, summarize } from "@/lib/contacts/logic";
+import { textToPdf } from "@/lib/forms/pdf";
+import { applyImport, contactDuplicates, contactsListText, contactsToCsv, isStale, STALE_DAYS, summarize } from "@/lib/contacts/logic";
 import { e2eSeed } from "@/lib/e2e-seed";
 import { CONTACT_CATEGORIES, type Contact, type ContactCategory, type ContactInput } from "@/lib/contacts/types";
 import type { ImportOutcome } from "@/lib/import/run";
@@ -55,6 +57,7 @@ export function ContactsPage({ preview, initialQuery = "", initialAdd }: { previ
   const today = useToday();
   const loading = useRecordsLoading(); // saved contacts are still arriving from the database
   const audit = useAudit();
+  const saveToDocuments = useSaveToDocuments("Contacts", "/app/contacts");
   const [edited, setEdited] = useRecordsState<Contact>("contacts");
   const [query, setQuery] = useState(initialQuery);
   const [category, setCategory] = useState<"all" | ContactCategory>("all");
@@ -159,6 +162,12 @@ export function ContactsPage({ preview, initialQuery = "", initialAdd }: { previ
     setUndo(null);
   };
 
+  const saveList = async () => {
+    const result = await saveToDocuments(filtered ? "Contact list (filtered)" : "Contact list", textToPdf(contactsListText(visible, today)), `contact-list-${today}.pdf`);
+    setNotice(result.message);
+    setUndo(null);
+  };
+
   const rows = visible.slice(0, shown);
   const pairRows = allPairs ? pairs : pairs.slice(0, PAIRS_SHOWN);
 
@@ -171,6 +180,7 @@ export function ContactsPage({ preview, initialQuery = "", initialAdd }: { previ
           <p className="text-sm text-muted-foreground">Keep your contacts in one place: import lists, clean them up, merge duplicates, track who needs a follow-up and export tidy data.</p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Button variant="outline" disabled={visible.length === 0} onClick={() => void saveList()}><Save /> Save list</Button>
           <Button variant="outline" disabled={visible.length === 0} onClick={exportCsv}>
             <Download /> Export CSV{filtered && visible.length > 0 ? ` (${visible.length} shown)` : ""}
           </Button>

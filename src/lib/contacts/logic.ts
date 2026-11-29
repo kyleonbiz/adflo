@@ -258,5 +258,19 @@ export function contactsToCsv(contacts: Contact[]): string {
   ]);
 }
 
+/** The contact list as a plain document, for printing or filing as a PDF: one block per person, in the order given. */
+export function contactsListText(contacts: Contact[], today: string): string {
+  const out = ["CONTACT LIST", `As of ${today}`, `${contacts.length} contact${contacts.length === 1 ? "" : "s"}`, ""];
+  for (const c of contacts) {
+    out.push(`${c.name.toUpperCase()}${c.company ? `, ${c.company}` : ""} (${c.category})`);
+    if (c.email) out.push(`  Email: ${c.email}`);
+    if (c.phone) out.push(`  Phone: ${c.phone}`);
+    if (c.lastContacted) out.push(`  Last contacted: ${c.lastContacted}`);
+    if (c.notes) out.push(`  Notes: ${c.notes}`);
+    out.push("");
+  }
+  return out.join("\n");
+}
+
 /** A header-only CSV the user can fill in. */
 export const TEMPLATE_CSV = toCsv([IMPORT_FIELDS.map((f) => f.label)]);
