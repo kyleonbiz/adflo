@@ -2,7 +2,7 @@
 
 **Goal:** in 6 weeks, learn whether contractors keep using AdFlo after the first week, and whether 3 or more of them will pay.
 
-AdFlo is an administrative operations platform for contractors: records, compliance deadlines, equipment and paperwork in one place, alongside the accounting, payroll and project software they already use.
+AdFlo is an Administrative Operations Platform for contractors: records, compliance deadlines, equipment and paperwork in one place, alongside the accounting, payroll and project software they already use.
 
 ## Who to recruit (3 to 5 pilots)
 

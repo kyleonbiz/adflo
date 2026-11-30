@@ -64,7 +64,7 @@ export function welcomeMessage(o: { clientName: string; ownerName: string; login
     "2. Open Settings, then Guided setup. A few short questions pick the right services and templates for your business.",
     "3. Add your business details under Business profile, and invite your team under Team.",
     "4. Add your first records: licenses, vendors, projects, equipment and documents.", "",
-    "AdFlo is your administrative operations platform. Records, deadlines, compliance and equipment live in one place, so the paperwork takes less of your time.", "",
+    "AdFlo is your Administrative Operations Platform. Records, deadlines, compliance and equipment live in one place, so the paperwork takes less of your time.", "",
     "If anything is unclear, just reply to this email.",
     "", "Thank you,", "AdFlo",
   ].join("\n");
@@ -75,7 +75,7 @@ export function welcomeHtml(o: { clientName: string; ownerName: string; loginUrl
   return brandedEmail({
     preheader: `The ${oneLine(o.clientName)} workspace is ready.`,
     headline: "Welcome to AdFlo",
-    intro: [firstName(o.ownerName), `The ${oneLine(o.clientName)} workspace is ready. AdFlo is your administrative operations platform: records, deadlines, compliance and equipment live in one place, so the paperwork takes less of your time. Here is how to get started.`],
+    intro: [firstName(o.ownerName), `The ${oneLine(o.clientName)} workspace is ready. AdFlo is your Administrative Operations Platform: records, deadlines, compliance and equipment live in one place, so the paperwork takes less of your time. Here is how to get started.`],
     steps: ["Open Settings, then Guided setup. A few short questions pick the right services and templates for your business.", "Add your business details under Business profile, and invite your team under Team.", "Add your first records: licenses, vendors, projects, equipment and documents."],
     buttons: [{ label: "Sign in to AdFlo", url: o.loginUrl }],
   });

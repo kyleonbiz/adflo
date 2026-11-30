@@ -41,7 +41,7 @@ export function trialNudgeEmail(kind: TrialNudge, d: { company: string; ownerNam
   const intro = ending
     ? [`Hi ${who},`, `Your free AdFlo trial for ${company} ends soon. When it does, the account is paused until you subscribe.`, "Subscribe now and AdFlo sets up your real workspace straight away, ready for your own records."]
     : [`Hi ${who},`, `Your free AdFlo trial for ${company} has ended, so the account is paused.`, "When you subscribe, AdFlo sets up your real workspace straight away. Questions first? Just reply to this email."];
-  const fine = "AdFlo is an administrative operations platform for contractors and property managers: records, paperwork, compliance deadlines and equipment in one place, alongside your accounting and payroll software.";
+  const fine = "AdFlo is an Administrative Operations Platform for contractors and property managers: records, paperwork, compliance deadlines and equipment in one place, alongside your accounting and payroll software.";
   return {
     subject,
     text: [...intro, "", `Continue with AdFlo: ${d.continueUrl}`, "", fine].join("\n"),

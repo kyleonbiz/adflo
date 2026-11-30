@@ -6,7 +6,7 @@ import { EarlyAccessForm } from "@/components/marketing/early-access-form";
 
 export const metadata: Metadata = {
   title: "Free pre-release sign-up",
-  description: "Sign up free for the AdFlo pre-release. AdFlo is the administrative operations platform for contractors and property managers.",
+  description: "Sign up free for the AdFlo pre-release. AdFlo is the Administrative Operations Platform for contractors and property managers.",
 };
 
 const GET = [
@@ -27,7 +27,7 @@ export default function EarlyAccessPage() {
         <p className="text-sm font-semibold text-primary">Free pre-release</p>
         <h1 className="mt-2 max-w-3xl text-3xl font-semibold tracking-tight sm:text-4xl">Be among the first to organize your administrative side with AdFlo.</h1>
         <p className="mt-4 max-w-2xl leading-relaxed text-muted-foreground">
-          AdFlo is the administrative operations platform for contractors and property managers. It sits alongside your accounting,
+          AdFlo is the Administrative Operations Platform for contractors and property managers. It sits alongside your accounting,
           payroll and project software and organizes the paperwork those tools do not specialize in. Sign up free and we will invite
           you as pre-release access opens.
         </p>

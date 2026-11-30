@@ -17,7 +17,7 @@ export function cutoffEmail(kind: CutoffEmailKind, d: { company: string; ownerNa
   const intro = warning
     ? [`Hi ${who},`, `We could not collect your latest AdFlo payment for ${company}. Service is switched off automatically after ${CUTOFF_HOURS} hours without payment.`, "Update your card or pay the open invoice from Manage billing to keep everything on. Nothing is deleted either way."]
     : [`Hi ${who},`, `Your AdFlo account for ${company} has been paused because payment was not received within ${CUTOFF_HOURS} hours.`, "Pay the open invoice from Manage billing and your workspace comes back on automatically. Nothing has been deleted. Questions first? Just reply to this email."];
-  const fine = "AdFlo is an administrative operations platform for contractors and property managers: records, paperwork, compliance deadlines and equipment in one place, alongside your accounting and payroll software.";
+  const fine = "AdFlo is an Administrative Operations Platform for contractors and property managers: records, paperwork, compliance deadlines and equipment in one place, alongside your accounting and payroll software.";
   return {
     subject,
     text: [...intro, "", `Manage billing: ${d.billingUrl}`, "", fine].join("\n"),
