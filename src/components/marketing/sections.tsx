@@ -313,9 +313,9 @@ export function LandingSections() {
       <section id="demo" className={`${container} scroll-mt-4 pb-14 sm:pb-20`} aria-labelledby="cta-title">
         <div className="grid gap-10 lg:grid-cols-2 lg:items-start">
           <div>
-            <h2 id="cta-title" className={h2}>Keep the administrative side organized.</h2>
+            <h2 id="cta-title" className={h2}>Stop letting paperwork hold up the work.</h2>
             <p className="mt-3 text-foreground/80">
-              Discover how AdFlo can help your organization simplify administrative work, streamline workflows and operate more efficiently. Sign up and start on your own, with no meeting required.
+              Start a free trial and add your licenses, insurance and equipment records. AdFlo shows you what is expiring, overdue or missing, and reminds you before it holds up a job. Sign up on your own, with no meeting required.
             </p>
             <p className="mt-3 text-sm text-muted-foreground">A personal walkthrough is optional. It is there for larger teams, multiple locations, partners and organizations with a formal purchasing process.</p>
             <div className="mt-6 flex flex-wrap gap-3">
