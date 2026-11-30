@@ -12,12 +12,12 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "AdFlo",
-    title: "AdFlo · Administrative operations platform",
+    title: "AdFlo · The Administrative Operations Platform",
     description: "Records, compliance deadlines, and equipment and asset tracking for contractors and property managers, in one place.",
   },
   twitter: { card: "summary_large_image" },
   title: {
-    default: "AdFlo · Administrative operations platform",
+    default: "AdFlo · The Administrative Operations Platform",
     template: "%s · AdFlo",
   },
   description:

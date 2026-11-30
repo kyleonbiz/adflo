@@ -50,7 +50,7 @@ export default function HomePage() {
       <div className="landing-light relative flex-1 text-foreground">
         <LandingSections />
         <footer className="border-t bg-white py-4 text-center text-sm text-muted-foreground">
-          © {new Date().getFullYear()} AdFlo · Administrative operations platform ·{" "}
+          © {new Date().getFullYear()} AdFlo · The Administrative Operations Platform ·{" "}
           <a href="#pricing" className="inline-block px-1.5 py-2.5 underline underline-offset-2 hover:text-foreground">Pricing</a> ·{" "}
           <Link href="/early-access" className="inline-block px-1.5 py-2.5 underline underline-offset-2 hover:text-foreground">Free pre-release</Link> ·{" "}
           <Link href="/partners" className="inline-block px-1.5 py-2.5 underline underline-offset-2 hover:text-foreground">Partners</Link> ·{" "}

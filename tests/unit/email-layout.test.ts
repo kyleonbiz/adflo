@@ -8,7 +8,7 @@ import { signupReminderEmail } from "@/lib/control/reminder-emails";
 describe("branded email layout", () => {
   it("has the AdFlo banner, headline, details panel, button and footer", () => {
     const html = brandedEmail({ headline: "Hello there", intro: ["Body text"], panel: [["Client", "Acme"]], buttons: [{ label: "Go", url: "https://www.adflo.pro/x" }] });
-    for (const part of ["logo-wordmark-light.png", "Hello there", "Body text", "Acme", ">Go<", "https://www.adflo.pro/x", "administrative operations platform"]) expect(html).toContain(part);
+    for (const part of ["logo-wordmark-light.png", "Hello there", "Body text", "Acme", ">Go<", "https://www.adflo.pro/x", "The Administrative Operations Platform"]) expect(html).toContain(part);
   });
   it("escapes everything it is given and never makes a non-web link", () => {
     const html = brandedEmail({ headline: "<script>x</script>", intro: ['a "quote" & <b>'], panel: [["<k>", "<v>"]], buttons: [{ label: "<go>", url: "javascript:alert(1)" }] });

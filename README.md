@@ -1,6 +1,6 @@
 # AdFlo
 
-**The administrative operations platform**, built for contractors and property managers and ready for other industries.
+**The Administrative Operations Platform**, built for contractors and property managers and ready for other industries.
 
 Running a business shouldn't mean managing endless administrative work. AdFlo gives a business one organized place for
 its records and paperwork, its licenses, insurance and deadlines, and its invoices, vendors and projects, with reminders so

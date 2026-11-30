@@ -22,5 +22,5 @@ Positioning to keep: AdFlo is an administrative operations platform. It sits alo
 - Use sample data only. No real customer names, license numbers or addresses.
 - Keep the cursor slow and deliberate. Zoom in on the element being described (the expiry date, the flagged service date).
 - Only show screens that are live and verified, and keep the price and trial length in step 8 matching the pricing section (check the page before recording; the trial length comes from `TRIAL_DAYS`).
-- End card: the AdFlo logo, "Administrative operations platform", and the page URL.
+- End card: the AdFlo logo, "The Administrative Operations Platform", and the page URL.
 - Write the same text out as captions (WebVTT) and keep a transcript on the page for accessibility if the video is hosted separately.
