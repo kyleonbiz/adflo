@@ -153,7 +153,10 @@ export function LandingSections() {
         <div className="mt-8 grid gap-6 md:grid-cols-2">
           {SHOTS.map((sh) => (
             <figure key={sh.file}>
-              <Image src={`/screenshots/${sh.file}.png`} alt={`The ${sh.title} screen in AdFlo, with sample data`} width={1440} height={900} sizes="(min-width: 768px) 560px, 100vw" className="w-full rounded-lg border shadow-sm" />
+              <a href={`/screenshots/${sh.file}.png`} target="_blank" rel="noopener" aria-label={`Open the ${sh.title} screenshot full size`} className="block">
+                <Image src={`/screenshots/${sh.file}.png`} alt={`The ${sh.title} screen in AdFlo, with sample data`} width={1440} height={900} sizes="(min-width: 768px) 560px, 100vw" className="w-full rounded-lg border shadow-sm" />
+              </a>
+              <a href={`/screenshots/${sh.file}.png`} target="_blank" rel="noopener" className="mt-2 inline-block py-1.5 text-sm font-medium text-primary md:hidden">View full size</a>
               <figcaption className="mt-3 text-sm"><span className="font-semibold">{sh.title}.</span> <span className="text-muted-foreground">{sh.text}</span></figcaption>
             </figure>
           ))}

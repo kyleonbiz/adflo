@@ -50,13 +50,13 @@ export default function HomePage() {
       {/* Below the demo the page switches to the app's own look: a quiet grey page with flat white cards. */}
       <div className="landing-light relative flex-1 text-foreground">
         <LandingSections />
-        <footer className="border-t bg-white py-6 text-center text-xs text-muted-foreground">
+        <footer className="border-t bg-white py-4 text-center text-sm text-muted-foreground">
           © {new Date().getFullYear()} AdFlo · Administrative management platform ·{" "}
-          <a href="#pricing" className="underline underline-offset-2 hover:text-foreground">Pricing</a> ·{" "}
-          <Link href="/early-access" className="underline underline-offset-2 hover:text-foreground">Free pre-release</Link> ·{" "}
-          <Link href="/partners" className="underline underline-offset-2 hover:text-foreground">Partners</Link> ·{" "}
-          <Link href="/security" className="underline underline-offset-2 hover:text-foreground">Security</Link> ·{" "}
-          <Link href="/privacy" className="underline underline-offset-2 hover:text-foreground">Privacy</Link>
+          <a href="#pricing" className="inline-block px-1.5 py-2.5 underline underline-offset-2 hover:text-foreground">Pricing</a> ·{" "}
+          <Link href="/early-access" className="inline-block px-1.5 py-2.5 underline underline-offset-2 hover:text-foreground">Free pre-release</Link> ·{" "}
+          <Link href="/partners" className="inline-block px-1.5 py-2.5 underline underline-offset-2 hover:text-foreground">Partners</Link> ·{" "}
+          <Link href="/security" className="inline-block px-1.5 py-2.5 underline underline-offset-2 hover:text-foreground">Security</Link> ·{" "}
+          <Link href="/privacy" className="inline-block px-1.5 py-2.5 underline underline-offset-2 hover:text-foreground">Privacy</Link>
         </footer>
       </div>
     </div>
