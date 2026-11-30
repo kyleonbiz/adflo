@@ -65,6 +65,8 @@ const equipment = [
     await page.screenshot({ path: out("invoices") });
   }
   if (want("search")) {
+    await page.goto(`${base}/app/overview`, { waitUntil: "networkidle" }); // a clean page behind the results
+    await settle();
     const box = page.getByRole("combobox", { name: "Search AdFlo" }).first();
     await box.click();
     await box.fill("expiring");
