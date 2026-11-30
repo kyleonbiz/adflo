@@ -74,16 +74,10 @@ const PLAN_INCLUDES = [
   "Addy, the built-in assistant, and OCR for photos and scans of licenses and certificates",
   "Renewal and deadline emails, so an expiring license reaches your inbox instead of waiting in the app",
   "Your whole team: every extra seat is the same $10 a month, with no tiers to climb",
-  "Priority support. Setup is self-service, and guided onboarding is there if you would like help loading your first records (optional, a one-time fee, below)",
+  "Priority support, and guided setup that gets your first records loaded",
 ];
 
 const ADDY_NEVER = ["Delete anything", "Approve or pay", "Send or sign for you", "Finalize anything without your say-so"];
-
-const APPROACH = [
-  { icon: Layers, step: "Organize", text: "Bring business information and administrative responsibilities into one platform." },
-  { icon: Sparkles, step: "Automate", text: "Let the built-in assistant take on repetitive work such as to-dos and reminders, and prepare drafts." },
-  { icon: Eye, step: "Oversee", text: "Your people review, approve and decide. Drafts open for review and nothing is saved, sent or signed without you." },
-];
 
 const HOW = [
   { n: "1", title: "Start your free trial", text: "Create your account and try AdFlo free. No credit card needed." },
@@ -98,15 +92,6 @@ const AUDIENCE = [
   "Business owners", "Professional service organizations", "Multi-department organizations",
 ];
 
-const VALUE = [
-  "Reduce repetitive administrative work",
-  "Improve operational visibility",
-  "Centralize important business information",
-  "Create more consistent workflows",
-  "Improve team productivity",
-  "Scale administrative operations without scaling the workload to match",
-];
-
 const TRUST = [
   { title: "Roles and permissions", text: "Invite your team and give each person a role: Read-only, Employee, Administrator or Owner. Only owners can close the workspace." },
   { title: "Activity you can review", text: "An activity log and audit trail show what changed in your records." },
@@ -116,6 +101,12 @@ const TRUST = [
 
 /** Set NEXT_PUBLIC_WALKTHROUGH_VIDEO_URL to the 60 to 90 second walkthrough (mp4 or webm) and the section appears; unset, it stays hidden. */
 const WALKTHROUGH_VIDEO_URL = process.env.NEXT_PUBLIC_WALKTHROUGH_VIDEO_URL;
+
+const DIFFERENT = [
+  { title: "Works alongside your software", text: "AdFlo sits next to your accounting, payroll and construction or property management software. It does not replace them." },
+  { title: "Handles the paperwork they do not", text: "Documents, licenses and renewals, vendors, forms and signing, invoices and equipment records, kept in one place." },
+  { title: "Not a CRM, ERP or accounting tool", text: "It does not run job scheduling, bookkeeping or accounting. AdFlo helps you stay organized and aware of important dates. You remain responsible for verifying requirements and completing renewals." },
+];
 
 const FAQS = [
   { q: "Who is AdFlo for?", a: "Contractors and skilled trades are our initial focus, and AdFlo is also built for property managers and other businesses that carry a lot of paperwork. It is not limited to one trade or industry." },
@@ -133,28 +124,7 @@ const FAQS = [
 export function LandingSections() {
   return (
     <div className="text-foreground">
-      <section className={`${container} pt-12 sm:pt-16`} aria-labelledby="usecase-title">
-        <p className={eyebrow}>Ready for your business</p>
-        <h2 id="usecase-title" className={h2}>Set up for the paperwork your business actually has</h2>
-        <p className="mt-2 max-w-2xl text-muted-foreground">Start from what is already built for your line of work, then make it yours.</p>
-        <div className="mt-8 grid gap-4 md:grid-cols-2">
-          {USE_CASES.map((u) => (
-            <div key={u.title} className={card}>
-              <div className="flex items-center justify-between gap-3">
-                <h3 className="text-lg font-semibold">{u.title}</h3>
-                <span className="rounded-md border px-2 py-0.5 text-xs font-medium text-muted-foreground">{u.tag}</span>
-              </div>
-              <ul className="mt-3 grid gap-2 text-sm text-foreground/85 sm:grid-cols-2">
-                {u.items.map((i) => <li key={i} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />{i}</li>)}
-              </ul>
-            </div>
-          ))}
-        </div>
-        <p className="mt-4 text-sm text-foreground/70">AdFlo is not a CRM, not an ERP, and not accounting, bookkeeping or payroll software. It is the administrative layer alongside them and does not replace them. AdFlo helps you stay organized and aware of important dates. You remain responsible for verifying requirements and completing renewals.</p>
-        <Link href="/signup" className={`mt-5 inline-block rounded-lg px-5 py-3 font-medium ${primaryBtn}`}>Start your free trial</Link>
-      </section>
-
-      <section id="platform" className={`${container} scroll-mt-4 py-14 sm:py-20`} aria-labelledby="problem-title">
+      <section id="platform" className={`${container} scroll-mt-4 pb-14 pt-12 sm:pb-20 sm:pt-16`} aria-labelledby="problem-title">
         <div className="grid gap-10 lg:grid-cols-2 lg:items-start">
           <div>
             <p className={eyebrow}>The problem</p>
@@ -249,26 +219,6 @@ export function LandingSections() {
         </ul>
       </section>
 
-      <section id="approach" className="scroll-mt-4 border-y border-brand-blue/10 bg-white/40" aria-labelledby="approach-title">
-        <div className={`${container} py-14 sm:py-20`}>
-          <p className={eyebrow}>Tech-led, human-managed</p>
-          <h2 id="approach-title" className={`${h2} max-w-3xl`}>Automation and AI lead. Your people manage.</h2>
-          <p className="mt-3 max-w-2xl text-muted-foreground">AdFlo doesn’t remove the need for people. It makes their work more efficient.</p>
-          <ol className="mt-8 grid gap-4 md:grid-cols-3">
-            {APPROACH.map(({ icon: Icon, step, text }, i) => (
-              <li key={step} className={card}>
-                <div className="flex items-center gap-3">
-                  <span className="flex size-9 items-center justify-center rounded-full bg-primary text-sm font-semibold text-white">{i + 1}</span>
-                  <Icon className="size-5 text-primary" aria-hidden="true" />
-                </div>
-                <h3 className="mt-3 text-sm font-semibold uppercase tracking-wider">{step}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">{text}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
       <section id="how-it-works" className={`${container} scroll-mt-4 py-14 sm:py-20`} aria-labelledby="how-title">
         <p className={eyebrow}>How it works</p>
         <h2 id="how-title" className={h2}>From sign-up to organized in five steps</h2>
@@ -283,6 +233,39 @@ export function LandingSections() {
         <Link href="/signup" className={`mt-8 inline-block rounded-lg px-5 py-3 font-medium ${primaryBtn}`}>Get Started</Link>
       </section>
 
+      <section id="solutions" className={`${container} scroll-mt-4 pb-14 sm:pb-20`} aria-labelledby="usecase-title">
+        <p className={eyebrow}>Ready for your business</p>
+        <h2 id="usecase-title" className={h2}>Set up for the paperwork your business actually has</h2>
+        <p className="mt-2 max-w-2xl text-muted-foreground">Start from what is already built for your line of work, then make it yours.</p>
+        <div className="mt-8 grid gap-4 md:grid-cols-2">
+          {USE_CASES.map((u) => (
+            <div key={u.title} className={card}>
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="text-lg font-semibold">{u.title}</h3>
+                <span className="rounded-md border px-2 py-0.5 text-xs font-medium text-muted-foreground">{u.tag}</span>
+              </div>
+              <ul className="mt-3 grid gap-2 text-sm text-foreground/85 sm:grid-cols-2">
+                {u.items.map((i) => <li key={i} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />{i}</li>)}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <Link href="/signup" className={`mt-5 inline-block rounded-lg px-5 py-3 font-medium ${primaryBtn}`}>Get Started</Link>
+      </section>
+
+      <section id="different" className={`${container} scroll-mt-4 pb-14 sm:pb-20`} aria-labelledby="different-title">
+        <p className={eyebrow}>What makes AdFlo different</p>
+        <h2 id="different-title" className={`${h2} max-w-3xl`}>An administrative layer, not another system to replace</h2>
+        <ul className="mt-8 grid gap-4 md:grid-cols-3">
+          {DIFFERENT.map((d) => (
+            <li key={d.title} className={card}>
+              <h3 className="font-semibold">{d.title}</h3>
+              <p className="mt-1 text-sm text-muted-foreground">{d.text}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <section id="who" className={`${container} scroll-mt-4 pb-14 sm:pb-20`} aria-labelledby="who-title">
         <div className="grid gap-10 lg:grid-cols-2">
           <div>
@@ -293,20 +276,6 @@ export function LandingSections() {
           <ul className="flex flex-wrap content-start gap-2.5" aria-label="Who AdFlo is for">
             {AUDIENCE.map((a) => (
               <li key={a} className="rounded-md border bg-white px-3 py-1.5 text-sm text-foreground">{a}</li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section className="border-y border-brand-blue/10 bg-white/40" aria-labelledby="value-title">
-        <div className={`${container} py-14 sm:py-20`}>
-          <p className={eyebrow}>Business value</p>
-          <h2 id="value-title" className={h2}>More organization. Less administrative overhead.</h2>
-          <ul className="mt-8 grid gap-3 sm:grid-cols-2">
-            {VALUE.map((v) => (
-              <li key={v} className="flex gap-3 rounded-xl border border-white/80 bg-white/70 p-4 text-foreground/85 shadow-sm">
-                <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />{v}
-              </li>
             ))}
           </ul>
         </div>
@@ -385,9 +354,7 @@ export function LandingSections() {
             <p className="mt-3 text-sm text-muted-foreground">A personal walkthrough is optional. It is there for larger teams, multiple locations, partners and organizations with a formal purchasing process.</p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link href="/signup" className={`rounded-lg px-5 py-3 font-medium ${primaryBtn}`}>Get Started</Link>
-              <Link href="/early-access" className="rounded-lg border border-brand-blue/30 bg-white/70 px-5 py-3 font-medium text-foreground transition hover:bg-white">Free pre-release sign-up</Link>
-              <a href="#demo-form" className="rounded-lg border border-brand-blue/30 bg-white/70 px-5 py-3 font-medium text-foreground transition hover:bg-white">Larger team? Talk to us</a>
-              <Link href="/login" className="rounded-lg border border-brand-blue/30 bg-white/70 px-5 py-3 font-medium text-foreground transition hover:bg-white">Log in</Link>
+              <a href="#demo-form" className="rounded-lg border border-brand-blue/30 bg-white/70 px-5 py-3 font-medium text-foreground transition hover:bg-white">Talk to us about a larger team</a>
             </div>
           </div>
           <div id="demo-form" className="scroll-mt-4"><DemoRequestForm /></div>

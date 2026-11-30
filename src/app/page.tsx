@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Menu } from "lucide-react";
 import { Brand } from "@/components/brand";
 import { AuthBackdrop } from "@/components/auth/auth-backdrop";
 import { Button } from "@/components/ui/button";
@@ -18,12 +19,23 @@ export default function HomePage() {
           <Brand wordmark light className="w-28 sm:w-32" />
           <div className="flex items-center gap-2">
           <a href="#platform" className="hidden rounded-md px-3 py-1.5 text-sm font-medium text-white/90 hover:text-white sm:block">Platform</a>
-          <a href="#who" className="hidden rounded-md px-3 py-1.5 text-sm font-medium text-white/90 hover:text-white sm:block">Solutions</a>
+          <a href="#solutions" className="hidden rounded-md px-3 py-1.5 text-sm font-medium text-white/90 hover:text-white sm:block">Solutions</a>
           <a href="#faq" className="hidden rounded-md px-3 py-1.5 text-sm font-medium text-white/90 hover:text-white sm:block">Resources</a>
           <Link href="/login" className="px-2 py-1.5 text-sm font-medium text-white/90 hover:text-white">Sign In</Link>
           <Button asChild size="sm" className="px-4">
             <Link href="/signup">Get Started</Link>
           </Button>
+          <details className="relative sm:hidden">
+            <summary aria-label="Menu" className="flex size-9 cursor-pointer list-none items-center justify-center rounded-md text-white/90 hover:text-white [&::-webkit-details-marker]:hidden">
+              <Menu className="size-5" aria-hidden="true" />
+            </summary>
+            <div className="absolute right-0 z-20 mt-2 w-44 rounded-lg border border-white/15 bg-[#0b1530] p-1.5 shadow-lg">
+              <a href="#platform" className="block rounded-md px-3 py-2.5 text-sm font-medium text-white/90 hover:bg-white/10">Platform</a>
+              <a href="#solutions" className="block rounded-md px-3 py-2.5 text-sm font-medium text-white/90 hover:bg-white/10">Solutions</a>
+              <a href="#faq" className="block rounded-md px-3 py-2.5 text-sm font-medium text-white/90 hover:bg-white/10">Resources</a>
+              <a href="#pricing" className="block rounded-md px-3 py-2.5 text-sm font-medium text-white/90 hover:bg-white/10">Pricing</a>
+            </div>
+          </details>
           </div>
         </nav>
         <main>
