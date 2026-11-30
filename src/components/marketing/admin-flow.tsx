@@ -78,7 +78,7 @@ function Chip({ x, y, w, h = 34, label, tone, size = 19 }: { x: number; y: numbe
   return (
     <g>
       <rect x={x} y={y} width={w} height={h} rx={7} fill={FILL[tone]} style={T} />
-      <text x={x + w / 2} y={y + h / 2} textAnchor="middle" dominantBaseline="central" fill="#fff" fontSize={size} fontWeight={800}>{label}</text>
+      <text x={x + w / 2} y={y + h / 2} textAnchor="middle" dominantBaseline="central" fill="#fff" fontSize={size} fontWeight={900} stroke="#fff" strokeWidth={0.7} strokeLinejoin="round">{label}</text>
     </g>
   );
 }
@@ -138,8 +138,8 @@ function Diagram({ step }: { step: Step }) {
       {hub.tone === "amber" && <rect x={420} y={216} width={160} height={96} rx={14} fill="#f59e0b" opacity={0.45} filter="url(#hub-glow)" />}
       {hub.tone === "brand" && <rect x={420} y={216} width={160} height={96} rx={14} fill="#4f3df5" opacity={0.5} filter="url(#hub-glow)" />}
       <rect x={420} y={216} width={160} height={96} rx={14} fill={HUB_FILL[hub.tone]} stroke="#ffffff22" style={T} />
-      <text x={500} y={256} textAnchor="middle" fill="#fff" fontSize={hub.label.length > 6 ? 26 : 38} fontWeight={900}>{hub.label}</text>
-      <text x={500} y={289} textAnchor="middle" fill="#ffffffee" fontSize={18} fontWeight={800}>{hub.sub}</text>
+      <text x={500} y={256} textAnchor="middle" fill="#fff" fontSize={hub.label.length > 6 ? 26 : 38} fontWeight={900} stroke="#fff" strokeWidth={1} strokeLinejoin="round">{hub.label}</text>
+      <text x={500} y={289} textAnchor="middle" fill="#ffffffee" fontSize={18} fontWeight={900} stroke="#ffffffee" strokeWidth={0.6}>{hub.sub}</text>
 
       <Chip x={430} y={339} w={140} h={34} label="Workflow" tone="brand" size={19} />
       <Group x={100} y={396} w={800} h={64} caption={step.bottomTitle} />
