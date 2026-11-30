@@ -16,6 +16,7 @@ const path = require("node:path");
 const base = process.argv[2] || "http://localhost:3113";
 const only = new Set(process.argv.slice(3));
 const phone = Boolean(process.env.PHONE);
+const heroOut = (name) => path.join(__dirname, "..", "public", "screenshots", `hero-${name}${phone ? "-phone" : ""}.png`);
 const out = (name) => path.join(__dirname, "..", "public", "screenshots", `${name}${phone ? "-phone" : ""}.png`);
 const day = (n) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
 
@@ -37,7 +38,7 @@ const equipment = [
   const browser = await chromium.launch();
   const page = await browser.newPage(phone ? { viewport: { width: 390, height: 760 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true } : { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
   await page.addInitScript(() => { const hide = () => { const st = document.createElement("style"); st.textContent = "nextjs-portal{display:none!important}"; document.documentElement.appendChild(st); }; document.addEventListener("DOMContentLoaded", hide); });
-  const want = (n) => only.size === 0 || only.has(n);
+  const want = (n) => only.size === 0 ? n !== "hero" : only.has(n);
   const settle = () => page.waitForTimeout(700);
 
   await page.goto(`${base}/app/setup?tab=demo`, { waitUntil: "networkidle" });
@@ -104,6 +105,41 @@ const equipment = [
     }
     await settle();
     await page.screenshot({ path: out("routines") });
+  }
+  // The rotating hero on the landing page: the app's strongest screens. Run with the name "hero".
+  if (only.has("hero")) {
+    await page.goto(`${base}/app/overview`, { waitUntil: "networkidle" });
+    await settle();
+    await page.screenshot({ path: heroOut("dashboard") });
+
+    await page.goto(`${base}/app/assistant`, { waitUntil: "networkidle" });
+    const box = page.getByPlaceholder("Type a message");
+    await box.fill("Invoice Acme $1,200 due Friday"); // rules-based Addy turns this into a draft invoice to approve
+    await page.getByRole("button", { name: "Send" }).click();
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: heroOut("addy") });
+
+    await page.goto(`${base}/app/licenses`, { waitUntil: "networkidle" });
+    await settle();
+    await page.screenshot({ path: heroOut("licenses") });
+
+    await page.goto(`${base}/app/reporting`, { waitUntil: "networkidle" });
+    await settle();
+    await page.screenshot({ path: heroOut("reporting") });
+
+    await page.goto(`${base}/app/equipment`, { waitUntil: "networkidle" });
+    if (phone) {
+      await page.getByTestId("equipment-row").first().evaluate((el) => el.scrollIntoView({ block: "start" }));
+      await page.evaluate(() => window.scrollBy(0, -80));
+    } else {
+      await page.getByTestId("equipment-row").first().evaluate((el) => el.scrollIntoView({ block: "center" }));
+    }
+    await settle();
+    await page.screenshot({ path: heroOut("equipment") });
+
+    await page.goto(`${base}/app/invoices`, { waitUntil: "networkidle" });
+    await settle();
+    await page.screenshot({ path: heroOut("invoices") });
   }
   await browser.close();
 })();

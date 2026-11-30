@@ -7,7 +7,7 @@ const FEATURES = ["Licenses & insurance", "Vendors, forms & signing", "Invoices 
 export function Hero() {
   return (
     <section className="relative text-white" aria-labelledby="hero-title">
-      <div className="relative mx-auto max-w-4xl px-4 pb-10 pt-8 text-center sm:px-6 sm:pb-12 sm:pt-12">
+      <div className="relative mx-auto max-w-4xl px-4 pb-6 pt-6 text-center sm:px-6 sm:pb-8 sm:pt-8">
         <Link href="/early-access" className="mb-4 inline-flex min-h-9 items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-sm font-medium text-white transition-colors hover:bg-white/20">
           <span className="rounded-full bg-white px-2 py-0.5 text-xs font-semibold text-[#0b1530]">New</span>
           Free pre-release sign-up is open <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -35,7 +35,7 @@ export function Hero() {
           </a>
         </div>
         <p className="mt-3 text-sm text-white/80">Try AdFlo free for {TRIAL_DAYS} days. No credit card needed.</p>
-        <ul className="mt-8 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:justify-center sm:gap-2.5" aria-label="What AdFlo covers">
+        <ul className="mt-6 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:justify-center sm:gap-2.5" aria-label="What AdFlo covers">
           {FEATURES.map((label) => (
             <li key={label} className="rounded-md border border-white/20 px-2 py-1.5 text-center text-xs font-medium sm:px-3 sm:py-1 sm:text-sm">
               {label}

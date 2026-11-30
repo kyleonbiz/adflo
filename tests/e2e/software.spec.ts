@@ -111,10 +111,17 @@ test.describe("Landing page and the app", () => {
     expect(posted).toMatchObject({ name: "Pat Lee", email: "pat@example.com", type: "Contractor or skilled trade" });
   });
 
-  test("the hero shows a real product screenshot, and the live demo opens on request", async ({ page }) => {
+  test("the hero rotates through real product screenshots with arrows, and the live demo opens on request", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("img", { name: /The AdFlo Dashboard, with sample data/ })).toBeVisible();
+    const hero = page.getByRole("region", { name: "Product screenshots" });
+    await expect(hero.getByRole("img", { name: /The AdFlo Dashboard, with sample data/ })).toBeVisible();
     await expect(page.getByText("No documents yet")).toHaveCount(0);
+    await hero.getByRole("button", { name: "Next screenshot" }).click();
+    await expect(hero.getByRole("img", { name: /Addy, the AdFlo assistant, preparing a draft invoice/ })).toBeVisible();
+    await expect(hero.getByText("Ask Addy to prepare it. You approve.")).toBeVisible();
+    await hero.getByRole("button", { name: "Previous screenshot" }).click();
+    await hero.getByRole("button", { name: "Previous screenshot" }).click();
+    await expect(hero.getByRole("img", { name: /Invoices in AdFlo/ })).toBeVisible(); // wraps round to the last one
     await page.locator("#live-demo").getByRole("button", { name: "Open the live demo" }).click();
     await expect(page.locator("#live-demo").getByRole("heading", { name: "E-Files" })).toBeVisible();
   });
