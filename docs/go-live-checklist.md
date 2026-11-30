@@ -36,7 +36,9 @@ Tick items as you finish them. The technical setup is detailed in the README ([G
 - [x] Create the products and prices: $99/month, $990/year, $10/month per extra seat, plus the annual seat price.
 - [x] Set `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_MONTHLY`, `STRIPE_PRICE_ANNUAL` and `STRIPE_PRICE_EXTRA_SEAT` (Vercel, production, live keys).
 - [x] Point a Stripe webhook at `https://www.adflo.pro/api/stripe/webhook`, sending `checkout.session.completed` and `customer.subscription.created`, `.updated` and `.deleted`.
-- [ ] Add a seat and use the billing portal on a live test subscription. Confirm the workspace's seat limit changes. (Checkout and cancellation are confirmed; seat changes are not yet.)
+- [x] Add a seat and use the billing portal on a live test subscription (adding an extra-seat line raised the seat limit from 1 to 2; the portal opens). Seats must be a line on the AdFlo subscription, not a separate subscription.
+- [ ] Rename the Stripe product "AdFlo Core +" to "AdFlo" (customers see it on invoices and the portal).
+- [ ] Tax: Stripe added sales tax to a test invoice while tax location is "Not registered". Confirm with your accountant whether to collect tax and set up Stripe Tax accordingly.
 - [x] Live purchase and refund: a real $0.50 charge through checkout (coupon taking $98.50 off the $99 price), then cancelled and refunded. The webhook set the Stripe customer, subscription and status, and the cancellation reached the client record. Note: stripe test cards are declined on live, so test with a real card and a coupon.
 - [x] Confirm the 3-day trial ends as intended (pause, then pay to continue). An expired trial is stopped at "Your free trial has ended", and paying creates the workspace and clears the trial date.
 
