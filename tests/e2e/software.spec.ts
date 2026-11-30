@@ -58,6 +58,7 @@ test.describe("Landing page and the app", () => {
     await tour.getByRole("button", { name: "Next" }).click();
     await expect(tour.getByRole("button", { name: /Stay ahead of renewals/ })).toHaveAttribute("aria-current", "step");
     await tour.getByRole("button", { name: /Keep invoices in view/ }).click();
+    await expect(tour.getByRole("button", { name: /Keep invoices in view/ })).toHaveAttribute("aria-current", "step");
     await expect(tour.getByRole("link", { name: "Start your free trial" })).toHaveAttribute("href", "/signup");
   });
 
@@ -110,19 +111,21 @@ test.describe("Landing page and the app", () => {
     expect(posted).toMatchObject({ name: "Pat Lee", email: "pat@example.com", type: "Contractor or skilled trade" });
   });
 
-  test("the landing page shows real product screenshots", async ({ page }) => {
+  test("the hero shows a real product screenshot, and the live demo opens on request", async ({ page }) => {
     await page.goto("/");
-    const shots = page.locator("#screens");
-    await expect(shots.getByRole("heading", { name: "See AdFlo in use" })).toBeVisible();
-    await expect(shots.getByRole("img")).toHaveCount(6);
+    await expect(page.getByRole("img", { name: /The AdFlo Dashboard, with sample data/ })).toBeVisible();
+    await expect(page.getByText("No documents yet")).toHaveCount(0);
+    await page.locator("#live-demo").getByRole("button", { name: "Open the live demo" }).click();
+    await expect(page.locator("#live-demo").getByRole("heading", { name: "E-Files" })).toBeVisible();
   });
 
-  test("on a phone the screenshots are phone-sized, swipeable, and the page does not scroll sideways", async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 800 });
+  test("the tour shows six real screens, and on a phone they are phone-sized without sideways scrolling", async ({ page }) => {
     await page.goto("/");
-    const row = page.locator("#screens").getByLabel("Screenshots, swipe to see more");
-    await expect(row.getByRole("img")).toHaveCount(6);
-    await expect(row.getByRole("img").first()).toHaveAttribute("alt", /on a phone/);
+    const tour = page.getByRole("group", { name: "Product tour" });
+    await expect(tour.getByRole("listitem")).toHaveCount(6);
+    await expect(tour.getByRole("img")).toHaveCount(1);
+    await page.setViewportSize({ width: 390, height: 800 });
+    await expect(tour.getByRole("img")).toHaveAttribute("alt", /on a phone/);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(0);
   });

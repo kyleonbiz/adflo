@@ -1,10 +1,10 @@
-import Image from "next/image";
 import Link from "next/link";
 import {
   BadgeCheck, BarChart3, CalendarDays, Check, FileSignature, FolderKanban, Receipt, Sparkles, Store, Users, Layers, Eye,
   AlertTriangle, Clock, Target, Workflow,
 } from "lucide-react";
 import { AdminFlow } from "@/components/marketing/admin-flow";
+import { LiveDemo } from "@/components/marketing/live-demo";
 import { ProductTour } from "@/components/marketing/product-tour";
 import { DemoRequestForm } from "@/components/marketing/demo-request-form";
 import { PRICE_CENTS, SEAT_CENTS, TIERS } from "@/lib/control/tiers";
@@ -48,15 +48,6 @@ const CAPABILITIES = [
     time: "Due dates, expiries and reminders on one month grid.", money: "Deadlines are easier to see early.", flow: "One view replaces five separate calendars." },
   { icon: BarChart3, name: "Reporting", best: "Answering “how are we doing?” without building a report.",
     time: "Headline numbers ready, plus scheduled reports.", money: "Overdue and expiring items are easy to spot.", flow: "CSV and Excel export for your accountant or board." },
-];
-
-const SHOTS = [
-  { file: "dashboard", title: "Administrative health", text: "What AdFlo is holding and what needs attention first, with days left: a lapsed city license, a subcontractor with an expired insurance certificate, records still missing." },
-  { file: "licenses", title: "Licenses & Renewals", text: "Expiry dates, follow-ups and renewal tasks, organized with reminders." },
-  { file: "search", title: "One search box", text: "Type “expiring” and see everything ending soon across licenses, vendors and equipment." },
-  { file: "equipment", title: "Equipment records", text: "Trucks, tools and keys with service dates flagged before they are missed. Open one for every service, repair, move and hand-over, and what upkeep has cost." },
-  { file: "routines", title: "Recurring routines", text: "A monthly document review, an annual license check and a quarterly equipment check, added in one click and repeating on their own." },
-  { file: "invoices", title: "Invoices", text: "What is open, overdue and paid, with reminders." },
 ];
 
 const ADDY_DOES = [
@@ -149,32 +140,9 @@ export function LandingSections() {
 
       <AdminFlow />
 
-      <section id="screens" className={`${container} scroll-mt-4 pb-14 sm:pb-20`} aria-labelledby="screens-title">
-        <p className={eyebrow}>The product</p>
-        <h2 id="screens-title" className={h2}>See AdFlo in use</h2>
-        <p className="mt-2 max-w-2xl text-muted-foreground">Screens from the app, shown with sample data.</p>
-        <div className="mt-8 hidden gap-6 md:grid md:grid-cols-2">
-          {SHOTS.map((sh) => (
-            <figure key={sh.file}>
-              <a href={`/screenshots/${sh.file}.png`} target="_blank" rel="noopener" aria-label={`Open the ${sh.title} screenshot full size`} className="block">
-                <Image src={`/screenshots/${sh.file}.png`} alt={`The ${sh.title} screen in AdFlo, with sample data`} width={1440} height={900} sizes="560px" className="w-full rounded-lg border shadow-sm" />
-              </a>
-              <figcaption className="mt-3 text-sm"><span className="font-semibold">{sh.title}.</span> <span className="text-muted-foreground">{sh.text}</span></figcaption>
-            </figure>
-          ))}
-        </div>
-        {/* On phones: the app's own phone layout, in a row you swipe through. */}
-        <div className="-mx-5 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-3 md:hidden" tabIndex={0} aria-label="Screenshots, swipe to see more">
-          {SHOTS.map((sh) => (
-            <figure key={sh.file} className="w-[74%] shrink-0 snap-center">
-              <Image src={`/screenshots/${sh.file}-phone.png`} alt={`The ${sh.title} screen in AdFlo on a phone, with sample data`} width={780} height={1520} sizes="300px" className="w-full rounded-lg border shadow-sm" />
-              <figcaption className="mt-3 text-sm"><span className="font-semibold">{sh.title}.</span> <span className="text-muted-foreground">{sh.text}</span></figcaption>
-            </figure>
-          ))}
-        </div>
-      </section>
-
       <ProductTour />
+
+      <LiveDemo />
 
       {WALKTHROUGH_VIDEO_URL ? (
         <section id="walkthrough" className={`${container} scroll-mt-4 pb-14 sm:pb-20`} aria-labelledby="walkthrough-title">

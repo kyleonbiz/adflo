@@ -1,9 +1,9 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Menu } from "lucide-react";
 import { Brand } from "@/components/brand";
 import { AuthBackdrop } from "@/components/auth/auth-backdrop";
 import { Button } from "@/components/ui/button";
-import { DemoWorkspace } from "@/components/marketing/demo-workspace";
 import { Hero } from "@/components/marketing/hero";
 import { LandingSections } from "@/components/marketing/sections";
 
@@ -42,7 +42,8 @@ export default function HomePage() {
           <Hero />
           <div className="mx-auto max-w-5xl px-3 pb-16 sm:px-6">
             <div className="glass-frame rounded-xl p-2.5 sm:p-5">
-              <DemoWorkspace />
+              <Image src="/screenshots/dashboard.png" alt="The AdFlo Dashboard, with sample data: open invoices, upcoming renewals and what needs attention first" width={1440} height={900} priority sizes="(min-width: 1024px) 960px, 100vw" className="hidden w-full rounded-lg md:block" />
+              <Image src="/screenshots/dashboard-phone.png" alt="The AdFlo Dashboard on a phone, with sample data" width={780} height={1520} priority sizes="300px" className="mx-auto w-full max-w-[300px] rounded-lg md:hidden" />
             </div>
           </div>
         </main>

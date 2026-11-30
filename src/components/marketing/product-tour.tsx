@@ -6,9 +6,11 @@ import { useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 
 const STEPS = [
-  { file: "dashboard", title: "See what needs attention", text: "The Dashboard gathers open invoices, tasks and upcoming renewals, so you start the day knowing what is due." },
+  { file: "dashboard", title: "See what needs attention", text: "The Dashboard shows what AdFlo is holding and what needs attention first, with days left: a lapsed city license, a subcontractor with an expired insurance certificate, records still missing." },
   { file: "licenses", title: "Stay ahead of renewals", text: "Licenses, insurance and certificates are listed with expiry dates. Reminders and renewal tasks are created for you." },
-  { file: "equipment", title: "Track tools, vehicles and keys", text: "Each piece of equipment has its own record, with service dates that are flagged before they are missed." },
+  { file: "search", title: "Find anything in one search", text: "Type “expiring” and see everything ending soon across licenses, vendors and equipment." },
+  { file: "equipment", title: "Track tools, vehicles and keys", text: "Each piece of equipment has its own record, with service dates flagged before they are missed. Open one for every service, repair, move and hand-over, and what upkeep has cost." },
+  { file: "routines", title: "Repeat the chores on their own", text: "A monthly document review, an annual license check and a quarterly equipment check, added in one click and repeating on their own." },
   { file: "invoices", title: "Keep invoices in view", text: "See what is open, overdue and paid, with reminders. AdFlo sits alongside your accounting software and does not replace it." },
 ] as const;
 
@@ -21,7 +23,7 @@ export function ProductTour() {
     <section id="tour" className="mx-auto w-full max-w-6xl scroll-mt-4 px-5 pb-14 sm:px-8 sm:pb-20" aria-labelledby="tour-title">
       <p className="text-sm font-semibold text-primary">Take the tour</p>
       <h2 id="tour-title" className="mt-2 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">Explore AdFlo at your own pace</h2>
-      <p className="mt-2 max-w-2xl text-muted-foreground">Four steps through the main workflows, with sample data. No account needed.</p>
+      <p className="mt-2 max-w-2xl text-muted-foreground">Six screens from the app, with sample data. No account needed.</p>
       <div role="group" aria-label="Product tour" className="mt-8 grid gap-6 lg:grid-cols-[18rem_1fr]">
         <div className="flex flex-col gap-4">
           <ol className="grid gap-2" aria-label="Tour steps">
