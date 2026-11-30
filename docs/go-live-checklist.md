@@ -24,11 +24,21 @@ Tick items as you finish them. The technical setup is detailed in the README ([G
 - [ ] Leave `DMS_ALLOW_DEV_MODE` unset (it must never be on with real client data).
 - [ ] Set `NEXT_PUBLIC_SITE_URL` only if the live address is not `https://www.adflo.pro`.
 - [ ] Confirm `adflo.pro` redirects to `www.adflo.pro` and HTTPS works on both.
-- [ ] Confirm the nightly cron in `vercel.json` runs (03:17 UTC upload cleanup).
+- [ ] Confirm the crons in `vercel.json` run. Every job records its last run, and Control center > Monitoring lists each one with when it last ran (the list in `src/lib/control/jobs.ts`).
 - [ ] Production build passes: `npm run build`.
 
 **Addy (assistant)**
 - [ ] Set `ANTHROPIC_API_KEY` on the host (never in chat or the repo) and set a spending limit on the Anthropic account.
+
+**Automations (first live run)**
+
+Every automation is off until a workspace switches it on (Settings > Automations, Notifications), so none of these emails anyone until you decide. Each job can be tried safely first: call it with `?dry=1` and the cron secret (`curl -H "Authorization: Bearer $CRON_SECRET" "https://www.adflo.pro/api/maintenance/<job>?dry=1"`); a dry run counts what it would do and changes nothing.
+- [ ] `CRON_SECRET` is set (16 or more characters) and the email settings in section B are done. Monitoring shows "Reminder email" and "Onboarding email" green.
+- [ ] Dry-run each job once and read the counts: `renewal-reminders`, `invoice-automation`, `vendor-chase`, `packet-reminders`, `vendor-packets`, `auto-tasks`, `scheduled-reports`, `week-ahead`, `trial-nudges`, `monthly-billing`. `week-ahead` only runs on Mondays and `monthly-billing` only on the 1st to 3rd unless called with `&force=1`.
+- [ ] In a test workspace of your own, switch on one automation at a time and confirm the first email arrives, reads well, and its reply goes to the address you expect. Check the Activity log shows a line from "AdFlo" for each thing it did.
+- [ ] Before the 1st of the next month: if anyone created billing invoices in their browser, have them press "Move to the database" on Control center > Billing, so `monthly-billing` does not duplicate them. After the 1st, check Billing for the new drafts and the notice email.
+- [ ] After the first scheduled day of each job, Monitoring shows it green with its counts. A job that shows "has not run yet" a day after its time means the cron is not set up in Vercel.
+- [ ] Decide when to switch each automation on for real customers. Recommended order: renewal emails and week-ahead first (they only email the owner), then invoice reminders, vendor chase, and packets last (they email people outside the business).
 
 ## B. Money and email
 
@@ -70,7 +80,7 @@ Tick items as you finish them. The technical setup is detailed in the README ([G
 - [ ] Terms of Service page (liability, refunds, cancellation, acceptable use). Have a lawyer or a vetted template review it. There is only a Privacy page today.
 - [ ] Privacy policy reviewed against what you really collect (Supabase, Stripe, Anthropic, email providers).
 - [ ] Make sure the compliance disclaimer matches the terms: AdFlo helps customers stay organized and aware of dates, it does not guarantee compliance.
-- [ ] Add a short security and data-handling page (backups, access controls, deletion). Only claim what is implemented.
+- [x] Add a short security and data-handling page (backups, access controls, deletion). Only claim what is implemented. Done: `/security`. It deliberately says nothing about backup frequency; add a statement once the Pro plan's backups are confirmed (see section A).
 - [ ] Check the name and trademark (AdFlo/Adflo) before spending on marketing.
 - [ ] Business basics: business bank account for Stripe payouts, tax setup for sales tax or VAT if it applies.
 
