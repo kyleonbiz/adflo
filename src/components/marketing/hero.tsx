@@ -15,8 +15,8 @@ export function Hero({ children }: { children?: React.ReactNode }) {
           Free pre-release sign-up is open <ArrowRight className="size-3.5" aria-hidden="true" />
         </Link>
         <p className="text-sm font-medium text-white/70">The administrative operations platform for contractors and skilled trades</p>
-        <h1 id="hero-title" className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl lg:text-4xl xl:text-5xl">
-          Admin is the bottleneck in your business.
+        <h1 id="hero-title" className="mt-3 text-balance text-3xl font-semibold tracking-tight sm:text-4xl lg:text-4xl xl:text-5xl">
+          When the admin falls behind, the work stops.
         </h1>
         <p className="mt-3 text-lg font-medium text-white/90 sm:text-xl">Expired licenses, missing certificates and overdue invoices hold up the work.</p>
         <p className="mx-auto mt-4 max-w-2xl text-base text-white/90 sm:text-lg lg:mx-0">
