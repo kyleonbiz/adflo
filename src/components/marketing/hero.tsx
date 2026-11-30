@@ -7,7 +7,7 @@ import { TRIAL_DAYS } from "@/lib/billing/trial";
 export function Hero({ children }: { children?: React.ReactNode }) {
   return (
     <section className="relative text-white" aria-labelledby="hero-title">
-      <div className="relative mx-auto grid max-w-7xl items-center gap-8 px-4 pb-12 pt-6 sm:px-6 sm:pt-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-10 lg:pb-14">
+      <div className="relative mx-auto grid max-w-[88rem] items-center 2xl:max-w-[100rem] gap-8 px-4 pb-12 pt-6 sm:px-6 sm:pt-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,5fr)] lg:gap-10 lg:pb-14">
       <div className="mx-auto max-w-3xl text-center lg:mx-0 lg:max-w-none lg:text-left">
         <Link href="/early-access" className="mb-4 inline-flex min-h-9 items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-sm font-medium text-white transition-colors hover:bg-white/20">
           <span className="rounded-full bg-white px-2 py-0.5 text-xs font-semibold text-[#0b1530]">New</span>
