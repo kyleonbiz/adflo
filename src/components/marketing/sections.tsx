@@ -150,13 +150,21 @@ export function LandingSections() {
         <p className={eyebrow}>The product</p>
         <h2 id="screens-title" className={h2}>See AdFlo in use</h2>
         <p className="mt-2 max-w-2xl text-muted-foreground">Screens from the app, shown with sample data.</p>
-        <div className="mt-8 grid gap-6 md:grid-cols-2">
+        <div className="mt-8 hidden gap-6 md:grid md:grid-cols-2">
           {SHOTS.map((sh) => (
             <figure key={sh.file}>
               <a href={`/screenshots/${sh.file}.png`} target="_blank" rel="noopener" aria-label={`Open the ${sh.title} screenshot full size`} className="block">
-                <Image src={`/screenshots/${sh.file}.png`} alt={`The ${sh.title} screen in AdFlo, with sample data`} width={1440} height={900} sizes="(min-width: 768px) 560px, 100vw" className="w-full rounded-lg border shadow-sm" />
+                <Image src={`/screenshots/${sh.file}.png`} alt={`The ${sh.title} screen in AdFlo, with sample data`} width={1440} height={900} sizes="560px" className="w-full rounded-lg border shadow-sm" />
               </a>
-              <a href={`/screenshots/${sh.file}.png`} target="_blank" rel="noopener" className="mt-2 inline-block py-1.5 text-sm font-medium text-primary md:hidden">View full size</a>
+              <figcaption className="mt-3 text-sm"><span className="font-semibold">{sh.title}.</span> <span className="text-muted-foreground">{sh.text}</span></figcaption>
+            </figure>
+          ))}
+        </div>
+        {/* On phones: the app's own phone layout, in a row you swipe through. */}
+        <div className="-mx-5 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-3 md:hidden" tabIndex={0} aria-label="Screenshots, swipe to see more">
+          {SHOTS.map((sh) => (
+            <figure key={sh.file} className="w-[74%] shrink-0 snap-center">
+              <Image src={`/screenshots/${sh.file}-phone.png`} alt={`The ${sh.title} screen in AdFlo on a phone, with sample data`} width={780} height={1520} sizes="300px" className="w-full rounded-lg border shadow-sm" />
               <figcaption className="mt-3 text-sm"><span className="font-semibold">{sh.title}.</span> <span className="text-muted-foreground">{sh.text}</span></figcaption>
             </figure>
           ))}

@@ -52,10 +52,10 @@ export function ProductTour() {
           </div>
         </div>
         <div>
-        <a href={`/screenshots/${step.file}.png`} target="_blank" rel="noopener" aria-label={`Open the ${step.title} screenshot full size`} className="block">
-        <Image key={step.file} src={`/screenshots/${step.file}.png`} alt={`The ${step.title} screen in AdFlo, with sample data`} width={1440} height={900} sizes="(min-width: 1024px) 800px, 100vw" className="w-full rounded-lg border shadow-sm" />
-        </a>
-        <a href={`/screenshots/${step.file}.png`} target="_blank" rel="noopener" className="mt-2 inline-block py-1.5 text-sm font-medium text-primary lg:hidden">View full size</a>
+          <a href={`/screenshots/${step.file}.png`} target="_blank" rel="noopener" aria-label={`Open the ${step.title} screenshot full size`} className="hidden md:block">
+            <Image key={step.file} src={`/screenshots/${step.file}.png`} alt={`The ${step.title} screen in AdFlo, with sample data`} width={1440} height={900} sizes="(min-width: 1024px) 800px, 100vw" className="w-full rounded-lg border shadow-sm" />
+          </a>
+          <Image key={`${step.file}-phone`} src={`/screenshots/${step.file}-phone.png`} alt={`The ${step.title} screen in AdFlo on a phone, with sample data`} width={780} height={1520} sizes="320px" className="mx-auto w-full max-w-[320px] rounded-lg border shadow-sm md:hidden" />
         </div>
       </div>
     </section>

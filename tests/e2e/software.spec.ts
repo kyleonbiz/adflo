@@ -95,6 +95,16 @@ test.describe("Landing page and the app", () => {
     await expect(shots.getByRole("img")).toHaveCount(6);
   });
 
+  test("on a phone the screenshots are phone-sized, swipeable, and the page does not scroll sideways", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.goto("/");
+    const row = page.locator("#screens").getByLabel("Screenshots, swipe to see more");
+    await expect(row.getByRole("img")).toHaveCount(6);
+    await expect(row.getByRole("img").first()).toHaveAttribute("alt", /on a phone/);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
   test("without a database it says so plainly and still works", async ({ page }) => {
     await page.goto("/app/overview");
     await expect(page.getByText("Preview", { exact: true })).toBeVisible();

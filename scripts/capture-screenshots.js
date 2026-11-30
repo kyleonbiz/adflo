@@ -4,6 +4,7 @@
  *
  *   npm run build && npx next start -p 3113
  *   node scripts/capture-screenshots.js http://localhost:3113 [dashboard|licenses|search|equipment|routines|invoices ...]
+ *   PHONE=1 node scripts/capture-screenshots.js http://localhost:3113 [...]   # phone-sized versions, saved as <name>-phone.png
  *
  * The app is the real one, in its browser-only preview, filled with the contractor sample set and a few equipment records written the
  * way the app writes them. Nothing here is a mock-up: every screen is the product itself.
@@ -14,7 +15,8 @@ const path = require("node:path");
 
 const base = process.argv[2] || "http://localhost:3113";
 const only = new Set(process.argv.slice(3));
-const out = (name) => path.join(__dirname, "..", "public", "screenshots", `${name}.png`);
+const phone = Boolean(process.env.PHONE);
+const out = (name) => path.join(__dirname, "..", "public", "screenshots", `${name}${phone ? "-phone" : ""}.png`);
 const day = (n) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
 
 const equipment = [
@@ -33,7 +35,8 @@ const equipment = [
 
 (async () => {
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+  const page = await browser.newPage(phone ? { viewport: { width: 390, height: 760 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true } : { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+  await page.addInitScript(() => { const hide = () => { const st = document.createElement("style"); st.textContent = "nextjs-portal{display:none!important}"; document.documentElement.appendChild(st); }; document.addEventListener("DOMContentLoaded", hide); });
   const want = (n) => only.size === 0 || only.has(n);
   const settle = () => page.waitForTimeout(700);
 
