@@ -1,4 +1,4 @@
-import { ADD_ONS, ONBOARDING_MAX_CENTS, ONBOARDING_MIN_CENTS, TIERS, type PlanLimits } from "@/lib/control/tiers";
+import { ADD_ONS, TIERS, type PlanLimits } from "@/lib/control/tiers";
 import { TRIAL_DAYS } from "@/lib/billing/trial";
 
 const money = (cents: number) => `$${(cents / 100).toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
@@ -11,7 +11,6 @@ export function limitRows(t: (typeof TIERS)[number]): { label: string; value: st
   return [
     { label: "Price", value: `${money(l.priceCents)}/month with your seat, plus ${money(l.seatCents)}/month per extra seat` },
     { label: "Annual", value: `${money(l.annualCents)}/year plus ${money(l.seatAnnualCents)}/year per extra seat (two months free)` },
-    { label: "Onboarding help (optional, one time)", value: `${money(ONBOARDING_MIN_CENTS)} to ${money(ONBOARDING_MAX_CENTS)}, only if you want us to load your records` },
     { label: "Seats", value: `${l.seats} included, more at ${money(l.seatCents)}/month each` },
     { label: "Storage", value: `${l.storageGb} GB` },
     { label: "Max file size", value: `${l.maxFileMb} MB` },

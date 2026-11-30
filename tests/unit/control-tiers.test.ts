@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TIERS, CORE, FEATURE_KEYS, cleanFeatures, hasFeature, limitsFor, ADD_ONS, PRICE_CENTS, SEAT_CENTS, ONBOARDING_MIN_CENTS, ONBOARDING_MAX_CENTS, monthlyCents } from "@/lib/control/tiers";
+import { TIERS, CORE, FEATURE_KEYS, cleanFeatures, hasFeature, limitsFor, ADD_ONS, PRICE_CENTS, SEAT_CENTS, monthlyCents } from "@/lib/control/tiers";
 import { parsePlanInput } from "@/lib/control/validation";
 
 describe("tiers", () => {
@@ -24,10 +24,6 @@ describe("tiers", () => {
   });
   it("bills a year as ten months (two free), seats included", () => {
     expect(limitsFor("adflo")).toMatchObject({ annualCents: 99000, seatAnnualCents: 10000 });
-  });
-  it("quotes a one-time onboarding fee of $300 to $500", () => {
-    expect(ONBOARDING_MIN_CENTS).toBe(30000);
-    expect(ONBOARDING_MAX_CENTS).toBe(50000);
   });
   it("keeps the extra-seat add-on at the plan's seat price", () => {
     expect(ADD_ONS[0].priceCents).toBe(SEAT_CENTS);

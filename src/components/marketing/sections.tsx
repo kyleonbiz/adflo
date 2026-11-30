@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 import { ProductTour } from "@/components/marketing/product-tour";
 import { DemoRequestForm } from "@/components/marketing/demo-request-form";
-import { ONBOARDING_MAX_CENTS, ONBOARDING_MIN_CENTS, PRICE_CENTS, SEAT_CENTS, TIERS } from "@/lib/control/tiers";
+import { PRICE_CENTS, SEAT_CENTS, TIERS } from "@/lib/control/tiers";
 import { TRIAL_DAYS } from "@/lib/billing/trial";
 
 const container = "mx-auto w-full max-w-6xl px-5 sm:px-8";
@@ -339,7 +339,6 @@ export function LandingSections() {
               <p className="mt-2 text-sm font-medium text-foreground">Includes your seat. Add teammates for ${SEAT_CENTS / 100} a month each.</p>
               <p className="mt-1 text-sm text-foreground/80">Or ${TIERS[0].limits.annualCents / 100} a year, plus ${TIERS[0].limits.seatAnnualCents / 100} a year per extra seat: two months free.</p>
               <p className="mt-1 text-sm text-foreground/80">A team of 5 pays ${(PRICE_CENTS + 4 * SEAT_CENTS) / 100} a month.</p>
-              <p className="mt-3 text-sm text-foreground/80">Optional onboarding help, only if you want it: ${ONBOARDING_MIN_CENTS / 100} to ${ONBOARDING_MAX_CENTS / 100} one time, depending on how much we load for you.</p>
               <Link href="/signup" className={`mt-5 block rounded-lg px-5 py-3 text-center font-medium ${primaryBtn}`}>Start your free {TRIAL_DAYS}-day trial</Link>
             </div>
             <ul className="grid gap-3" aria-label="What the plan includes">

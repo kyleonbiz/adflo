@@ -21,7 +21,7 @@ The pilot lasts **6 weeks** from the effective date unless extended in writing. 
 
 - **Trial:** free for the first 3 days.
 - **Pilot rate:** after the trial, **$99 per month plus $10 per additional seat**, prorated for the 6-week period.
-- **Onboarding fee:** waived for the first 5 pilot participants.
+- **No onboarding fee.** AdFlo does not charge one.
 - Seats are added or removed on request, and billing follows the seats in use.
 - The Participant may cancel at any time (section 9). Charges stop at the end of the period already billed.
 
