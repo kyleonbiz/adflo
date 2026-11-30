@@ -1,6 +1,6 @@
 # AdFlo
 
-**The administrative management platform**, built for contractors and property managers and ready for other industries.
+**The administrative operations platform**, built for contractors and property managers and ready for other industries.
 
 Running a business shouldn't mean managing endless administrative work. AdFlo gives a business one organized place for
 its records and paperwork, its licenses, insurance and deadlines, and its invoices, vendors and projects, with reminders so
@@ -35,7 +35,7 @@ The site address (`/`) is the landing page (`src/app/page.tsx`; the old `/landin
 
 ## About this app (read this first if you are reviewing it)
 
-**What it is.** An administrative management platform: one place for documents and records, invoices, licenses and
+**What it is.** An administrative operations platform: one place for documents and records, invoices, licenses and
 renewals, vendors, contacts, projects and tasks, forms and signing, the calendar and reporting, with the Addy assistant on
 top. It is built to remove administrative busywork: reminders, duplicate checks and expiry tracking happen for you, and the
 Dashboard, the notification bell and Reporting all read the same records.

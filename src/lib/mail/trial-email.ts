@@ -11,7 +11,7 @@ export function trialWelcomeEmail(d: { name: string; company: string; endsOn: st
   const company = oneLine(d.company);
   const text = [
     `Hi ${first},`, "",
-    `Welcome to AdFlo, the administrative management platform. Your ${d.days}-day free trial for ${company} is under way and runs until ${d.endsOn}.`, "",
+    `Welcome to AdFlo, the administrative operations platform. Your ${d.days}-day free trial for ${company} is under way and runs until ${d.endsOn}.`, "",
     "While you try it, the app is filled with sample data so you can look around: licenses and insurance, vendors, invoices, projects, equipment and documents.", "",
     `Open AdFlo: ${d.appUrl}`, "",
     "To keep going after the trial, subscribe for $99 a month. We then set up your own workspace and you carry on.", "",
@@ -20,7 +20,7 @@ export function trialWelcomeEmail(d: { name: string; company: string; endsOn: st
   const html = brandedEmail({
     preheader: `Your ${d.days}-day AdFlo trial runs until ${d.endsOn}.`,
     headline: "Your free trial has started",
-    intro: [`Hi ${first},`, `Welcome to AdFlo, the administrative management platform. Your ${d.days}-day free trial for ${company} runs until ${d.endsOn}. The app is filled with sample data so you can look around.`],
+    intro: [`Hi ${first},`, `Welcome to AdFlo, the administrative operations platform. Your ${d.days}-day free trial for ${company} runs until ${d.endsOn}. The app is filled with sample data so you can look around.`],
     panel: [["Company", company], ["Trial ends", d.endsOn]],
     steps: ["Open AdFlo and explore the sample records.", "Try Addy, your assistant, and the Dashboard.", "To keep going, subscribe for $99 a month. We set up your own workspace and you carry on."],
     buttons: [{ label: "Open AdFlo", url: d.appUrl }],

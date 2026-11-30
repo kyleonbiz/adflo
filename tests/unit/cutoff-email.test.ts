@@ -12,7 +12,7 @@ describe("payment emails", () => {
     expect(m.text).toContain("72 hours");
     expect(m.html).toContain("Manage billing");
     expect(m.html).toContain("https://www.adflo.pro/app/help");
-    expect(m.html).toContain("administrative management platform");
+    expect(m.html).toContain("administrative operations platform");
   });
   it("tells a paused client that nothing was deleted and how to come back", () => {
     const m = cutoffEmail("paused", d);

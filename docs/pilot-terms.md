@@ -9,7 +9,7 @@
 
 ## 1. Purpose
 
-This Agreement sets the terms under which the Participant may use AdFlo, an administrative management platform for contractors. AdFlo centralizes the administrative side of running a business: records and documentation, compliance requirements and deadlines, and equipment and assets. It works alongside the Participant's accounting, payroll and job or project software and does not replace them.
+This Agreement sets the terms under which the Participant may use AdFlo, an administrative operations platform for contractors. AdFlo centralizes the administrative side of running a business: records and documentation, compliance requirements and deadlines, and equipment and assets. It works alongside the Participant's accounting, payroll and job or project software and does not replace them.
 
 The purpose of the pilot is to evaluate AdFlo in a real business, gather feedback, and learn how useful the platform is.
 

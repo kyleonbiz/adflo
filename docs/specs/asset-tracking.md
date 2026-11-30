@@ -4,7 +4,7 @@ Status: agreed in discussion, not built. Positioning: see `CLAUDE.md`.
 
 ## Purpose
 
-AdFlo is an administrative management platform with compliance and individual equipment and asset tracking built in.
+AdFlo is an administrative operations platform with compliance and individual equipment and asset tracking built in.
 Asset tracking answers three questions for a business owner:
 
 1. **What do we own, and where is it?** (tools, vehicles, appliances, HVAC units, keys)

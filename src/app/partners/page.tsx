@@ -6,7 +6,7 @@ import { PartnerRequestForm } from "@/components/marketing/partner-request-form"
 
 export const metadata: Metadata = {
   title: "Partners",
-  description: "Work with AdFlo, the administrative management platform for contractors and property managers. For associations, trade schools, insurance agencies, consultants and suppliers who serve them.",
+  description: "Work with AdFlo, the administrative operations platform for contractors and property managers. For associations, trade schools, insurance agencies, consultants and suppliers who serve them.",
 };
 
 const PARTNERS = [
@@ -39,7 +39,7 @@ export default function PartnersPage() {
         <p className="text-sm font-semibold text-primary">Partners</p>
         <h1 className="mt-2 max-w-3xl text-3xl font-semibold tracking-tight sm:text-4xl">Help the businesses you serve get their administration organized.</h1>
         <p className="mt-4 max-w-2xl leading-relaxed text-muted-foreground">
-          AdFlo is the administrative management platform for contractors and property managers. It sits alongside their accounting,
+          AdFlo is the administrative operations platform for contractors and property managers. It sits alongside their accounting,
           payroll and project software and organizes the paperwork those tools do not specialize in. If your members, students,
           clients or customers run small businesses, AdFlo may be a useful introduction.
         </p>

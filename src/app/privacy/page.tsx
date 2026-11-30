@@ -25,7 +25,7 @@ export default function PrivacyPage() {
         <p className="mt-2 text-sm text-muted-foreground">Last updated: {UPDATED}</p>
         <p className={P}>
           This policy explains how AdFlo (&ldquo;AdFlo,&rdquo; &ldquo;we,&rdquo; &ldquo;us&rdquo;) collects, uses and shares personal
-          information when you use AdFlo, our administrative management platform for contractors and property managers, including
+          information when you use AdFlo, our administrative operations platform for contractors and property managers, including
           records and documentation, compliance tracking, and equipment and asset tracking.
         </p>
 

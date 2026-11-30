@@ -37,6 +37,6 @@ describe("trialNudgeEmail", () => {
     expect(m.text).toContain("https://www.adflo.pro/trial/continue");
     expect(m.text).not.toMatch(/\r/);
     expect(trialNudgeEmail("ended", { company: "Acme", ownerName: "", continueUrl: "https://x.test/c" }).subject).toBe("Your AdFlo trial has ended");
-    expect(m.text).toContain("administrative management platform");
+    expect(m.text).toContain("administrative operations platform");
   });
 });

@@ -12,16 +12,16 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "AdFlo",
-    title: "AdFlo · Administrative management platform",
+    title: "AdFlo · Administrative operations platform",
     description: "Records, compliance deadlines, and equipment and asset tracking for contractors and property managers, in one place.",
   },
   twitter: { card: "summary_large_image" },
   title: {
-    default: "AdFlo · Administrative management platform",
+    default: "AdFlo · Administrative operations platform",
     template: "%s · AdFlo",
   },
   description:
-    "AdFlo is the administrative management platform for contractors and property managers, ready for other industries. It sits alongside your accounting, payroll and construction management software and handles the paperwork they don't specialize in: records, licenses, insurance, vendors, invoices and projects, with reminders so nothing slips.",
+    "AdFlo is the administrative operations platform for contractors and property managers, ready for other industries. It sits alongside your accounting, payroll and construction management software and handles the paperwork they don't specialize in: records, licenses, insurance, vendors, invoices and projects, with reminders so nothing slips.",
   robots: { index: true, follow: true },
 };
 

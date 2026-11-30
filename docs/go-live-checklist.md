@@ -114,4 +114,4 @@ Follows `docs/pilot-plan.md`.
 ## Notes
 
 - **Running e2e in a slow container:** the dev server compiles each page on first visit, which can take ~30 seconds and time tests out. Request each route once before running the suite.
-- **Copy rules:** use "administrative management platform". Say plainly that AdFlo is not a CRM, not an ERP, and not accounting, bookkeeping or payroll software. Make no guarantees about compliance or savings.
+- **Copy rules:** use "administrative operations platform". Say plainly that AdFlo is not a CRM, not an ERP, and not accounting, bookkeeping or payroll software. Make no guarantees about compliance or savings.

@@ -44,7 +44,7 @@ describe("welcomeMessage", () => {
     expect(m).toContain("Welcome to AdFlo");
     expect(m).toContain("https://app.test/login");
     expect(m).toContain("Guided setup");
-    expect(m).toContain("administrative management platform");
+    expect(m).toContain("administrative operations platform");
     expect(m).not.toMatch(/confirm your invitation|\/invite\/|create your account/i);
   });
   it("copes with no owner name", () => expect(welcomeMessage({ ...base, ownerName: "" }).startsWith("Hi,")).toBe(true));
