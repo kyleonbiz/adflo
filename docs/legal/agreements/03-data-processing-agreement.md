@@ -6,13 +6,13 @@ Depending on applicable privacy law and the processing activity, Customer acts a
 
 ## 2. Documented instructions and purpose
 
-AdFlo will process personal data to provide, maintain, secure, support, and improve the Service in accordance with Customer's documented instructions, this DPA, and applicable law. AdFlo may process data as required by law and will inform Customer of that requirement unless prohibited.
+AdFlo will process personal data to provide, maintain, secure, and support the Service for Customer in accordance with Customer's documented instructions, this DPA, and applicable law. AdFlo may process data as required by law and will inform Customer of that requirement unless prohibited.
 
 ## 3. Processing details
 
 Subject matter: provision of AdFlo administrative management software.
 
-Duration: the subscription term plus the period reasonably required for export, deletion, backup rotation, legal compliance, and dispute resolution.
+Duration: the subscription term plus 30 days after the subscription is canceled or no longer active, and the period reasonably required for backup rotation, legal compliance, and dispute resolution.
 
 Nature and purpose: hosting, storage, organization, retrieval, display, authentication, administrative workflow support, notifications, customer support, security, and deletion.
 
@@ -52,9 +52,11 @@ Taking into account the nature of processing and information reasonably availabl
 
 ## 10. Return and deletion
 
-At the end of the Service, Customer may export available Customer Data using the tools provided or by contacting [Privacy Contact Email]. AdFlo will delete or render personal data inaccessible after [export window, e.g. 30 days] except to the extent retention is required by law or data remains in routine backups until overwritten under the documented backup schedule.
+While the workspace is active, Customer's owners and administrators may export Customer Data using the tools provided. When a subscription is canceled or is otherwise no longer active, AdFlo will keep Customer Data for 30 days, during which Customer may request an export by contacting [Privacy Contact Email]. After those 30 days AdFlo will delete Customer Data, except to the extent retention is required by law or data remains in routine backups until overwritten under the documented backup schedule.
 
-[DRAFTING NOTE - remove before sending: before publication, AdFlo must implement and document the export window, deletion process, backup lifecycle, and exceptions. Do not publish a fixed timeline until verified.]
+If Customer closes its workspace in Settings, the workspace is kept for 30 days, during which the closing can be canceled, and is then erased.
+
+[DRAFTING NOTE - remove before sending: deletion after a canceled subscription is the intended policy but is not yet automated in the application, and the backup lifecycle must be implemented and documented before publication.]
 
 ## 11. Audits, transfers, and precedence
 

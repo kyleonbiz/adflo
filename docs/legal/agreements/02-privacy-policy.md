@@ -16,7 +16,7 @@ Technical and usage data: IP address, device and browser information, logs, auth
 
 ## 3. How we use information
 
-We use information to create and manage accounts; provide E-Files, asset, workforce, credential, permit, and administrative features; send service notifications and reminders; process subscriptions; provide support; secure and troubleshoot the Service; prevent fraud and abuse; improve functionality; and comply with legal obligations.
+We use information to create and manage accounts; provide E-Files, asset, workforce, credential, permit, and administrative features; send service notifications and reminders; process subscriptions; provide support; secure and troubleshoot the Service; prevent fraud and abuse; improve functionality using technical and usage data (not the content of Customer Data); and comply with legal obligations. We do not sell personal information or use Customer Data for advertising.
 
 ## 4. Service providers and data recipients
 
@@ -40,9 +40,13 @@ The Service may use essential cookies or similar technologies for authentication
 
 ## 7. Retention and deletion
 
-We retain information for as long as reasonably necessary to provide the Service, maintain accounts, meet legal and accounting requirements, resolve disputes, enforce agreements, and protect the Service. [DRAFTING NOTE - remove before sending: specific retention periods for active data, deleted accounts, logs, and backups must be set and documented before launch.]
+We retain information for as long as reasonably necessary to provide the Service, maintain accounts, meet legal and accounting requirements, resolve disputes, enforce agreements, and protect the Service.
 
-When a customer account ends, Customer Data will be made available for export for the period described in the DPA or the account interface, then deleted or de-identified according to documented retention and backup procedures, unless law or legitimate security needs require retention.
+When a subscription is canceled or is otherwise no longer active, we keep the workspace's Customer Data for 30 days, during which the customer may ask us to export it. After 30 days it is deleted, except where law requires retention or it remains in routine backups until they are overwritten.
+
+The owner of a workspace can also close it at any time under Settings, Data and account. A closed workspace is kept for 30 days in case the owner changes their mind, and the closing can be canceled during that time. After 30 days everything in it, including documents and records, is erased. Owners and administrators can download a full export of an active workspace at any time.
+
+[DRAFTING NOTE - remove before sending: deletion after a canceled subscription is the intended policy but is not yet automated in the application. Retention periods for logs, support records, and backups must still be set and documented before launch.]
 
 ## 8. Security and incidents
 
@@ -58,6 +62,6 @@ AdFlo will respond within the time required by applicable law. For example, the 
 
 ## 10. Children, changes, and contact
 
-The Service is intended for business use and is not directed to children under 13. We do not knowingly collect personal information directly from children under 13. [DRAFTING NOTE - remove before sending: the live /privacy page currently says under 18; align the two.]
+The Service is intended for business use and is not directed to anyone under 18. We do not knowingly collect personal information from anyone under 18.
 
 We may update this Policy and will post the current version at https://www.adflo.pro/privacy. Contact: Kyle Fulwood Jr., doing business as AdFlo - [Physical Mailing Address] - [Privacy Contact Email].

@@ -6,9 +6,9 @@ By creating an account, accepting these Terms, purchasing a subscription, or usi
 
 ## 2. Service description
 
-AdFlo is an administrative management platform for businesses. Depending on the plan and features made available, the Service may support compliance and permit records, asset and equipment records, workforce and credential management, employee records and certifications, credential expiration reminders, E-Files, digital document organization, and administrative workflows.
+AdFlo is an administrative management platform for businesses. Depending on the plan and features made available, the Service may support records and document organization (E-Files), administrative workflows, license, permit, and credential records with expiration reminders, workforce and employee records, and equipment and asset tracking.
 
-AdFlo is designed to serve businesses generally, with an initial go-to-market focus on contractors. AdFlo is an administrative support platform; it is not a CRM, ERP, accounting service, bookkeeping service, payroll provider, legal service, or professional compliance consultancy.
+AdFlo is designed to serve businesses generally, with an initial go-to-market focus on contractors. AdFlo is an administrative management platform that works alongside your accounting, payroll, and construction or property management software and does not replace them. It is not a CRM, ERP, accounting service, bookkeeping service, payroll provider, legal service, or professional compliance consultancy.
 
 ## 3. Accounts and authorized users
 
@@ -18,7 +18,7 @@ You may authorize employees or other personnel to use your account subject to yo
 
 ## 4. Customer Data and permissions
 
-You retain your rights in information, files, records, and materials that you or your authorized users submit to AdFlo ("Customer Data"). You grant AdFlo a limited, non-exclusive right to host, copy, transmit, display, process, and otherwise use Customer Data only as reasonably necessary to provide, secure, support, and improve the Service, comply with law, and perform our agreement with you.
+You retain your rights in information, files, records, and materials that you or your authorized users submit to AdFlo ("Customer Data"). You grant AdFlo a limited, non-exclusive right to host, copy, transmit, display, and process Customer Data only as necessary to provide, secure, support, and maintain the Service for you, comply with law, and perform our agreement with you. We do not use Customer Data for advertising or sell it.
 
 You are responsible for the legality, accuracy, quality, and source of Customer Data and for having all rights, notices, permissions, and lawful bases needed to submit it and authorize AdFlo to process it. This includes information about employees, contractors, vendors, customers, and other individuals.
 
@@ -54,7 +54,9 @@ You may not copy, resell, sublicense, reverse engineer, decompile, scrape, or ex
 
 You may stop using the Service and cancel as described in the Subscription & Billing Terms. We may suspend or terminate access for nonpayment, material breach, unlawful activity, security risk, abuse, or where required by law. Where reasonable and legally permitted, we will provide notice and an opportunity to address the issue before suspension.
 
-Upon termination, access may end and Customer Data will be handled under the Privacy Policy and DPA, if applicable. You are responsible for exporting data before the end of your access period.
+When a subscription is canceled or is otherwise no longer active, access to the workspace ends, and we keep your Customer Data for 30 days. During those 30 days you may ask us to export it to you at [Privacy Contact Email]. After 30 days your Customer Data is deleted, except where law requires retention or it remains in routine backups until they are overwritten. [DRAFTING NOTE - remove before sending: the 30-day retention and deletion after a canceled subscription is the intended policy but is not yet automated in the application; backup retention is not yet verified.]
+
+You may also close your workspace yourself at any time in Settings, Data and account. A closed workspace is kept for 30 days in case you change your mind, and you can cancel the closing during that time. After 30 days everything in it, including documents and records, is erased. Owners and administrators can download a full export of the workspace at any time while it is active.
 
 ## 11. Disclaimers and limitation of liability
 
