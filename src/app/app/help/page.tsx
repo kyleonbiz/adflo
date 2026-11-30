@@ -38,7 +38,7 @@ export default function HelpRoute() {
       <UsagePanel />
       <section aria-label="Plans and limits" className="rounded-2xl border bg-card p-6 shadow-panel">
         <h2 className="text-base font-semibold">Plans &amp; limits</h2>
-        <p className="mb-3 mt-1 text-sm text-muted-foreground">What each AdFlo plan includes. To add seats, storage or Claude actions, email support@adflo.pro.</p>
+        <p className="mb-3 mt-1 text-sm text-muted-foreground">What each AdFlo plan includes. To add seats, use Request more seats under Your usage. For storage or Claude actions, email support@adflo.pro.</p>
         <PlanLimitsTable />
       </section>
       <section aria-label="Modules" className="rounded-2xl border bg-card p-6 shadow-panel">

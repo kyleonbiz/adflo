@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Meter } from "@/components/control/client-usage";
+import { SeatRequest } from "@/components/seat-request";
 import type { Usage } from "@/lib/control/usage";
 
 interface Data {
@@ -36,7 +37,8 @@ export function UsagePanel() {
         <Meter label="Claude actions this month" used={usage.aiActions} limit={limits?.aiActions ?? null} />
         <Meter label="Photo reads (OCR) this month" used={usage.ocrReads} limit={limits?.ocrPerMonth ?? null} />
       </div>
-      <p className="mt-4 text-xs text-muted-foreground">Need more seats, storage or Claude actions? Use Manage billing above to add seats, or email support@adflo.pro.</p>
+      <p className="mt-4 text-xs text-muted-foreground">Need more storage or Claude actions? Email support@adflo.pro.</p>
+      {seats && <SeatRequest seatsUsed={seats.used} seatsLimit={seats.limit} />}
     </section>
   );
 }

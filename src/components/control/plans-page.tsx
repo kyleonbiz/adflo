@@ -13,17 +13,16 @@ export function PlansPage({ plans, canEdit, sample }: { plans: Plan[]; canEdit: 
   const router = useRouter();
   const current = plans.filter((p) => p.name.toLowerCase() === "adflo");
   const older = plans.filter((p) => p.name.toLowerCase() !== "adflo");
-  const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
   async function call(url: string, method: string, body: unknown) {
-    setBusy(true); setErrors({}); setMessage("");
+    setBusy(true); setMessage("");
     try {
       const res = await fetch(url, { method, headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
       const json = await res.json().catch(() => null);
       if (res.ok) { router.refresh(); return true; }
-      setErrors(json?.error?.fields ?? {}); setMessage(json?.error?.message ?? "Could not save. Try again.");
+      setMessage(json?.error?.message ?? "Could not save. Try again.");
     } catch { setMessage("Could not reach the server. Try again."); } finally { setBusy(false); }
     return false;
   }
