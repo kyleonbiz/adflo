@@ -22,7 +22,7 @@ export type ClientPatch = Partial<{
   plan: string; seats_limit: number; status: "active" | "cancelled";
   stripe_customer_id: string; stripe_subscription_id: string; billing_status: string;
   billing_interval: "month" | "year" | null; current_period_end: string | null; cancel_at_period_end: boolean;
-  past_due_since: string | null; auto_suspended_at: string | null;
+  past_due_since: string | null; auto_suspended_at: string | null; cutoff_warning_sent_at: string | null;
 }>;
 
 /**
@@ -79,6 +79,7 @@ export function applyBillingRules(patch: ClientPatch, current: ClientBilling, no
   } else if (healthy(status)) {
     out.past_due_since = null;
     out.auto_suspended_at = null;
+    out.cutoff_warning_sent_at = null;
     if (current.status === "suspended" && current.auto_suspended_at) out.status = "active";
   }
   return out;
@@ -95,3 +96,12 @@ export function cutoffDue(c: { status: string; billing_status: string | null; pa
 export const BILLING_LABEL: Record<string, string> = {
   active: "Active", trialing: "Trial", past_due: "Payment overdue", unpaid: "Unpaid", canceled: "Cancelled", incomplete: "Waiting for payment", incomplete_expired: "Expired", paused: "Paused",
 };
+
+/** Whether the overdue warning is due: lapsed for the warning period, still inside the cut-off period, and not warned yet. */
+export function warningDue(c: { status: string; billing_status: string | null; past_due_since: string | null; auto_suspended_at: string | null; cutoff_warning_sent_at: string | null }, warnAfterHours: number, now: Date = new Date()): boolean {
+  if (c.status !== "active" || c.auto_suspended_at || c.cutoff_warning_sent_at || !c.past_due_since || !lapsed(c.billing_status ?? "")) return false;
+  const since = Date.parse(c.past_due_since);
+  if (!Number.isFinite(since)) return false;
+  const hours = (now.getTime() - since) / 3_600_000;
+  return hours >= warnAfterHours && hours < CUTOFF_HOURS;
+}
