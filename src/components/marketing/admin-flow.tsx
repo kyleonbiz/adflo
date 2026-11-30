@@ -209,8 +209,8 @@ export function AdminFlow() {
   };
 
   return (
-    <section id="how-admin-flows" ref={root} className="mx-auto w-full max-w-6xl scroll-mt-4 px-5 pb-14 sm:px-8 sm:pb-20" aria-labelledby="admin-flow-title">
-      <div className="overflow-hidden rounded-3xl border border-white/10 bg-[#04081c] p-5 text-white shadow-xl sm:p-10">
+    <section id="how-admin-flows" ref={root} className="mx-auto w-full max-w-6xl scroll-mt-4 px-5 pb-12 sm:px-8 sm:pb-16" aria-labelledby="admin-flow-title">
+      <div className="overflow-hidden rounded-3xl border border-white/10 bg-[#04081c] p-4 text-white shadow-xl sm:p-8">
         <p className="text-sm font-semibold text-[#6f9bff]">How admin flows</p>
         <h2 id="admin-flow-title" className="sr-only">How admin work grows, where it jams, and how AdFlo keeps it moving</h2>
 
@@ -227,11 +227,11 @@ export function AdminFlow() {
         </div>
 
         <div id="admin-flow-panel" role="tabpanel" aria-labelledby={`admin-flow-tab-${step.id}`} aria-live="polite">
-          <p className="mt-6 max-w-3xl text-2xl font-medium leading-snug tracking-tight sm:text-[1.7rem]">
+          <p className="mt-4 max-w-3xl text-lg font-medium leading-snug tracking-tight sm:mt-5 sm:text-2xl">
             <span className="text-white">{step.lead} </span>
             <span className="text-[#7f9be0]">{step.rest}</span>
           </p>
-          <div className="mt-8 rounded-2xl bg-[radial-gradient(rgba(255,255,255,0.07)_1px,transparent_1px)] [background-size:16px_16px] md:p-2">
+          <div className="mt-5 rounded-2xl bg-[radial-gradient(rgba(255,255,255,0.07)_1px,transparent_1px)] [background-size:16px_16px] md:p-2">
             <Diagram step={step} />
             <Stacked step={step} />
           </div>

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import {
   BadgeCheck, BarChart3, CalendarDays, Check, FileSignature, FolderKanban, Receipt, Sparkles, Store, Users, Layers, Eye,
-  AlertTriangle, Clock, Target, Workflow,
+  AlertTriangle, Clock,
 } from "lucide-react";
 import { AdminFlow } from "@/components/marketing/admin-flow";
 import { LiveDemo } from "@/components/marketing/live-demo";
@@ -31,32 +31,30 @@ const PROBLEMS = [
 
 const CAPABILITIES = [
   { icon: Layers, name: "E-Files & records", best: "Finding any contract, certificate or file in seconds.",
-    time: "Search instead of digging through folders and inboxes.", money: "Fewer lost, duplicate and out-of-date files.", flow: "One organized home for every business record." },
+    time: "Search instead of digging through folders and inboxes." },
   { icon: Receipt, name: "Invoices", best: "Knowing exactly what is open, overdue and paid.",
-    time: "Due dates in view, so no more chasing spreadsheets.", money: "Overdue invoices get noticed sooner.", flow: "Everyone works from the same up-to-date status." },
+    time: "Due dates in view, so no more chasing spreadsheets." },
   { icon: Store, name: "Vendors", best: "Keeping suppliers, terms and contracts under control.",
-    time: "Payment terms and tax-form checks in one profile.", money: "Contract end dates are flagged before they renew.", flow: "A dated notes log keeps the whole team in the loop." },
+    time: "Payment terms and tax-form checks in one profile." },
   { icon: BadgeCheck, name: "Licenses & Renewals", best: "Staying aware of license and permit renewal dates.",
-    time: "Expiry dates kept in one place, with reminders ahead of the deadline.", money: "Renewal dates are flagged ahead of time.", flow: "A summary shows which items need attention first." },
+    time: "Expiry dates kept in one place, with reminders ahead of the deadline." },
   { icon: FolderKanban, name: "Projects & tasks", best: "Getting work done with clear owners and deadlines.",
-    time: "Recurring tasks and Remind me on every task.", money: "Clear owners mean fewer dropped tasks.", flow: "Milestones and progress visible without status meetings." },
+    time: "Recurring tasks and Remind me on every task." },
   { icon: FileSignature, name: "Forms & signing", best: "Collecting paperwork and signatures without the back-and-forth.",
-    time: "Ready-made forms replace printing, scanning and emailing.", money: "Less printing, scanning and emailing back and forth.", flow: "Typed-name signatures and signed-copy PDFs, filed automatically." },
+    time: "Ready-made forms replace printing, scanning and emailing." },
   { icon: Users, name: "Contacts", best: "Having every person and vendor one click away.",
-    time: "Drop a contact straight into any form.", money: "Less re-typing and fewer typos.", flow: "People and vendors together, one source of truth." },
+    time: "Drop a contact straight into any form." },
   { icon: CalendarDays, name: "Calendar", best: "Seeing what is coming up before it is urgent.",
-    time: "Due dates, expiries and reminders on one month grid.", money: "Deadlines are easier to see early.", flow: "One view replaces five separate calendars." },
+    time: "Due dates, expiries and reminders on one month grid." },
   { icon: BarChart3, name: "Reporting", best: "Answering “how are we doing?” without building a report.",
-    time: "Headline numbers ready, plus scheduled reports.", money: "Overdue and expiring items are easy to spot.", flow: "CSV and Excel export for your accountant or board." },
+    time: "Headline numbers ready, plus scheduled reports." },
 ];
 
 const ADDY_DOES = [
   { icon: Sparkles, title: "Answers your questions", text: "Ask how something works or what is left to do. Addy will not set up your account for you." },
   { icon: Receipt, title: "Creates invoices", text: "“Invoice Acme $1,200 due Friday.” Addy fills it in, you review it and approve." },
-  { icon: Users, title: "Adds contacts and vendors", text: "Give Addy the details and she prepares the contact or vendor for you to approve." },
-  { icon: FolderKanban, title: "Opens prefilled records", text: "For projects, licenses and equipment, Addy opens the form with your details already in. You check it and press save." },
-  { icon: Check, title: "Keeps your to-do list", text: "“Add call the accountant to my to-do list.” Addy adds it, and ticks items off with you." },
-  { icon: CalendarDays, title: "Sets reminders", text: "“Remind me to renew the permit in 3 days.” It shows up on your calendar." },
+  { icon: FolderKanban, title: "Prepares records for review", text: "Contacts, vendors, projects, licenses and equipment: Addy opens the form with your details already in. You check it and press save." },
+  { icon: CalendarDays, title: "Keeps your to-dos and reminders", text: "“Add call the accountant to my to-do list.” “Remind me to renew the permit in 3 days.” It lands on your list and calendar." },
   { icon: BarChart3, title: "Runs your reports", text: "“How are we doing?” Addy runs the report, explains the numbers and exports them to CSV or Excel." },
   { icon: Store, title: "Finds things in your records", text: "“What expires this month?” “Who owes us money?” “Who has the Ford truck?” Addy looks it up and answers. She reads names, dates, statuses and amounts, never contact details or notes." },
 ];
@@ -157,22 +155,18 @@ export function LandingSections() {
 
       <section className={`${container} pb-14 sm:pb-20`} aria-labelledby="capabilities-title">
         <p className={eyebrow}>Platform</p>
-        <h2 id="capabilities-title" className={h2}>Every module earns its place: saving time, money and effort</h2>
+        <h2 id="capabilities-title" className={h2}>Every module earns its place: saving time and effort</h2>
         <p className="mt-2 max-w-2xl text-muted-foreground">Tools that share one set of records, so the Dashboard, the bell and Reporting always agree. Here is what each one is best at.</p>
         <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {CAPABILITIES.map(({ icon: Icon, name, best, time, money, flow }) => (
+          {CAPABILITIES.map(({ icon: Icon, name, best, time }) => (
             <li key={name} className={card}>
               <span className="flex size-10 items-center justify-center text-primary"><Icon className="size-5" aria-hidden="true" /></span>
               <h3 className="mt-3 font-semibold">{name}</h3>
               <p className="mt-1 text-sm text-foreground/85"><span className="font-medium text-primary">Best for:</span> {best}</p>
-              <dl className="mt-3 space-y-2 border-t border-brand-blue/10 pt-3 text-sm text-muted-foreground">
-                {[{ Ic: Clock, label: "Saves time", v: time }, { Ic: Target, label: "Why it helps", v: money }, { Ic: Workflow, label: "Smoother workflow", v: flow }].map(({ Ic, label, v }) => (
-                  <div key={label} className="flex gap-2.5">
-                    <Ic className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-                    <div><dt className="font-medium text-foreground">{label}</dt><dd>{v}</dd></div>
-                  </div>
-                ))}
-              </dl>
+              <p className="mt-3 flex gap-2.5 border-t border-brand-blue/10 pt-3 text-sm text-muted-foreground">
+                <Clock className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+                <span><span className="font-medium text-foreground">Saves time:</span> {time}</span>
+              </p>
             </li>
           ))}
         </ul>
@@ -215,26 +209,6 @@ export function LandingSections() {
         <Link href="/signup" className={`mt-8 inline-block rounded-lg px-5 py-3 font-medium ${primaryBtn}`}>Get Started</Link>
       </section>
 
-      <section id="solutions" className={`${container} scroll-mt-4 pb-14 sm:pb-20`} aria-labelledby="usecase-title">
-        <p className={eyebrow}>Ready for your business</p>
-        <h2 id="usecase-title" className={h2}>Set up for the paperwork your business actually has</h2>
-        <p className="mt-2 max-w-2xl text-muted-foreground">Start from what is already built for your line of work, then make it yours.</p>
-        <div className="mt-8 grid gap-4 md:grid-cols-2">
-          {USE_CASES.map((u) => (
-            <div key={u.title} className={card}>
-              <div className="flex items-center justify-between gap-3">
-                <h3 className="text-lg font-semibold">{u.title}</h3>
-                <span className="rounded-md border px-2 py-0.5 text-xs font-medium text-muted-foreground">{u.tag}</span>
-              </div>
-              <ul className="mt-3 grid gap-2 text-sm text-foreground/85 sm:grid-cols-2">
-                {u.items.map((i) => <li key={i} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />{i}</li>)}
-              </ul>
-            </div>
-          ))}
-        </div>
-        <Link href="/signup" className={`mt-5 inline-block rounded-lg px-5 py-3 font-medium ${primaryBtn}`}>Get Started</Link>
-      </section>
-
       <section id="different" className={`${container} scroll-mt-4 pb-14 sm:pb-20`} aria-labelledby="different-title">
         <p className={eyebrow}>What makes AdFlo different</p>
         <h2 id="different-title" className={`${h2} max-w-3xl`}>An administrative layer, not another system to replace</h2>
@@ -248,19 +222,29 @@ export function LandingSections() {
         </ul>
       </section>
 
-      <section id="who" className={`${container} scroll-mt-4 pb-14 sm:pb-20`} aria-labelledby="who-title">
-        <div className="grid gap-10 lg:grid-cols-2">
-          <div>
-            <p className={eyebrow}>Who it’s for</p>
-            <h2 id="who-title" className={h2}>Built for businesses that have outgrown disorganized operations.</h2>
-            <p className="mt-3 text-muted-foreground">AdFlo supports businesses that want more organized, efficient and scalable administrative operations.</p>
-          </div>
-          <ul className="flex flex-wrap content-start gap-2.5" aria-label="Who AdFlo is for">
-            {AUDIENCE.map((a) => (
-              <li key={a} className="rounded-md border bg-white px-3 py-1.5 text-sm text-foreground">{a}</li>
-            ))}
-          </ul>
+      <section id="solutions" className={`${container} scroll-mt-4 pb-14 sm:pb-20`} aria-labelledby="who-title">
+        <p className={eyebrow}>Who it’s for</p>
+        <h2 id="who-title" className={`${h2} max-w-3xl`}>Built for contractors and skilled trades. Useful for any business with paperwork to keep on top of.</h2>
+        <p className="mt-3 max-w-2xl text-muted-foreground">Start from what is already built for your line of work, then make it yours. AdFlo is not limited to one trade or industry.</p>
+        <div className="mt-8 grid gap-4 md:grid-cols-2">
+          {USE_CASES.map((u) => (
+            <div key={u.title} className={card}>
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="text-lg font-semibold">{u.title}</h3>
+                <span className="rounded-md border px-2 py-0.5 text-xs font-medium text-muted-foreground">{u.tag}</span>
+              </div>
+              <ul className="mt-3 grid gap-2 text-sm text-foreground/85 sm:grid-cols-2">
+                {u.items.map((i) => <li key={i} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />{i}</li>)}
+              </ul>
+            </div>
+          ))}
         </div>
+        <ul className="mt-5 flex flex-wrap gap-2.5" aria-label="Who AdFlo is for">
+          {AUDIENCE.map((a) => (
+            <li key={a} className="rounded-md border bg-white px-3 py-1.5 text-sm text-foreground">{a}</li>
+          ))}
+        </ul>
+        <Link href="/signup" className={`mt-6 inline-block rounded-lg px-5 py-3 font-medium ${primaryBtn}`}>Get Started</Link>
       </section>
 
       <section id="trust" className={`${container} scroll-mt-4 pb-14 sm:pb-20`} aria-labelledby="trust-title">
