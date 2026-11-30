@@ -26,7 +26,7 @@ test.describe("Landing page and the app", () => {
     await expect(section.getByRole("tabpanel")).toContainText("Then it all lands on one desk.");
     await section.getByRole("tab", { name: /With AdFlo/ }).click();
     await expect(section.getByRole("tabpanel")).toContainText("AdFlo is the administrative layer.");
-    await expect(section.getByTestId("admin-flow-diagram")).toContainText("Works alongside");
+    await expect(section.getByTestId("admin-flow-diagram")).toContainText("Alongside");
   });
 
   test("the landing page keeps its hero and demo, and adds the story and demo request form below", async ({ page }) => {

@@ -20,7 +20,7 @@ describe("the admin diagram on the landing page", () => {
     const panel = screen.getByRole("tabpanel");
     expect(panel).toHaveTextContent("Then it all lands on one desk.");
     const diagram = within(panel).getByTestId("admin-flow-diagram");
-    for (const text of ["You", "the bottleneck", "Not built for paperwork", "Missed renewals", "Lost files", "Waiting on you"]) expect(diagram).toHaveTextContent(text);
+    for (const text of ["You", "bottleneck", "No admin", "Pile-up", "Late renewals", "Lost files", "Waiting"]) expect(diagram).toHaveTextContent(text);
   });
 
   it("shows how AdFlo moves the work: alongside the other systems, remind, collect, file, approve, report", async () => {
@@ -29,7 +29,7 @@ describe("the admin diagram on the landing page", () => {
     const panel = screen.getByRole("tabpanel");
     expect(panel).toHaveTextContent("AdFlo is the administrative layer.");
     const diagram = within(panel).getByTestId("admin-flow-diagram");
-    for (const text of ["Works alongside", "Accounting", "Payroll", "Construction software", "Remind", "Collect", "File", "Approve", "Report", "Renewals on time", "Records in one place", "Less chasing"]) expect(diagram).toHaveTextContent(text);
+    for (const text of ["Alongside", "Accounting", "Payroll", "Construction", "Remind", "Collect", "File", "Approve", "Report", "On time", "One place", "Less chasing"]) expect(diagram).toHaveTextContent(text);
   });
 
   it("describes each step in words for screen readers, and the arrow keys move between the tabs", async () => {
@@ -46,7 +46,7 @@ describe("the admin diagram on the landing page", () => {
   it("has a top-to-bottom version of the same story for phones", () => {
     render(<AdminFlow />);
     const stacked = screen.getByTestId("admin-flow-stacked");
-    expect(stacked).toHaveTextContent("Where the admin comes from");
+    expect(stacked).toHaveTextContent("Where it comes from");
     expect(stacked).toHaveTextContent("Your business");
   });
 });

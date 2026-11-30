@@ -27,43 +27,43 @@ interface Step {
 }
 
 const BRANCHES = ["Licenses", "Insurance", "Vendors", "Invoices", "Equipment", "Forms"];
-const SYSTEMS = ["Accounting", "Payroll", "Construction software"];
+const SYSTEMS = ["Accounting", "Payroll", "Construction"];
 
 const STEPS: Step[] = [
   {
     id: "tree", tab: "The work tree",
     lead: "Admin grows like a tree.",
     rest: "Every part of the business, from licenses and insurance to vendors, invoices, equipment and forms, sends out its own branch of paperwork, deadlines and people to chase.",
-    hub: { label: "Your business", sub: "every branch", tone: "blue" },
+    hub: { label: "Your business", sub: "all branches", tone: "blue" },
     line: "#5d70c7",
-    leftLabel: "Separate tools", leftTone: "muted",
+    leftLabel: "Separate", leftTone: "muted",
     connectors: ["Deadlines", "Documents"],
-    bottomTitle: "The daily routine", bottom: ["Remember", "Chase", "Find the file", "Retype", "Hope"], bottomTone: "muted",
-    outTitle: "What it needs", out: ["Nothing missed", "Records on hand", "Work moving"], outTone: "muted",
+    bottomTitle: "Daily routine", bottom: ["Remember", "Chase", "Find files", "Retype", "Hope"], bottomTone: "muted",
+    outTitle: "Needs", out: ["On time", "Organized", "Moving"], outTone: "muted",
     summary: "Admin branches from licenses, insurance, vendors, invoices, equipment and forms into your business, each with its own deadlines and documents.",
   },
   {
     id: "bottleneck", tab: "The bottleneck",
     lead: "Then it all lands on one desk.",
     rest: "Branches that should be simple become one person remembering, chasing and filing by hand. Accounting, payroll and field software are not built for it, so deadlines slip and work waits.",
-    hub: { label: "You", sub: "the bottleneck", tone: "amber" },
+    hub: { label: "You", sub: "bottleneck", tone: "amber" },
     line: "#f59e0b",
-    leftLabel: "Not built for paperwork", leftTone: "muted",
-    connectors: ["Deadlines pile up", "Files go missing"],
-    bottomTitle: "The daily routine", bottom: ["Remember", "Chase", "Find the file", "Retype", "Hope"], bottomTone: "amber",
-    outTitle: "What happens", out: ["Missed renewals", "Lost files", "Waiting on you"], outTone: "amber",
+    leftLabel: "No admin", leftTone: "muted",
+    connectors: ["Pile-up", "Lost files"],
+    bottomTitle: "Daily routine", bottom: ["Remember", "Chase", "Find files", "Retype", "Hope"], bottomTone: "amber",
+    outTitle: "Result", out: ["Late renewals", "Lost files", "Waiting"], outTone: "amber",
     summary: "All of the admin lands on one person, who remembers, chases and files by hand. The result is missed renewals, lost files and work waiting.",
   },
   {
     id: "flow", tab: "With AdFlo",
     lead: "AdFlo is the administrative layer.",
     rest: "It sits alongside accounting, payroll and construction management software, tracks every branch, and moves the paperwork through remind, collect, file, approve and report, so work flows without a bottleneck.",
-    hub: { label: "AdFlo", sub: "the admin layer", tone: "brand" },
+    hub: { label: "AdFlo", sub: "admin layer", tone: "brand" },
     line: "#6f9bff",
-    leftLabel: "Works alongside", leftTone: "blue",
-    connectors: ["Tracked for you", "Filed for you"],
-    bottomTitle: "How AdFlo moves it", bottom: ["Remind", "Collect", "File", "Approve", "Report"], bottomTone: "brand",
-    outTitle: "What you get", out: ["Renewals on time", "Records in one place", "Less chasing"], outTone: "green",
+    leftLabel: "Alongside", leftTone: "blue",
+    connectors: ["Tracked", "Filed"],
+    bottomTitle: "AdFlo flow", bottom: ["Remind", "Collect", "File", "Approve", "Report"], bottomTone: "brand",
+    outTitle: "Result", out: ["On time", "One place", "Less chasing"], outTone: "green",
     summary: "AdFlo sits alongside accounting, payroll and construction software, tracks every branch, and moves paperwork through remind, collect, file, approve and report. Renewals arrive on time, records live in one place and there is less chasing.",
   },
 ];
@@ -121,18 +121,18 @@ function Diagram({ step }: { step: Step }) {
       <Line d="M570 264 H800" color={step.line} moving={moving} />
       <Line d="M500 312 V396" color={step.line} moving={moving} />
 
-      <Group x={150} y={28} w={700} h={64} caption="Where the admin comes from" />
+      <Group x={150} y={28} w={700} h={64} caption="Where it comes from" />
       {BRANCHES.map((b, i) => <Chip key={b} x={168 + i * 112} y={42} w={100} h={36} label={b} tone="blue" />)}
       <Chip x={272} y={123} w={116} h={30} label={step.connectors[0]} tone="brand" size={11.5} />
       <Chip x={612} y={123} w={116} h={30} label={step.connectors[1]} tone="brand" size={11.5} />
 
-      <Group x={20} y={210} w={180} h={132} caption="Your other systems" />
+      <Group x={20} y={210} w={180} h={132} caption="Other systems" />
       {SYSTEMS.map((s, i) => <Chip key={s} x={36} y={222 + i * 40} w={148} h={32} label={s} tone="muted" size={12} />)}
       <Chip x={245} y={249} w={140} h={30} label={step.leftLabel} tone={step.leftTone === "muted" ? "muted" : "brand"} size={11.5} />
 
       <Group x={800} y={210} w={180} h={132} caption={step.outTitle} />
       {step.out.map((o, i) => <Chip key={o} x={816} y={222 + i * 40} w={148} h={32} label={o} tone={step.outTone} size={12} />)}
-      <Chip x={635} y={249} w={100} h={30} label="Outcome" tone="muted" size={11.5} />
+      <Chip x={635} y={249} w={100} h={30} label="Leads to" tone="muted" size={11.5} />
 
       {/* the hub: the middle of the story */}
       {hub.tone === "amber" && <rect x={430} y={216} width={140} height={96} rx={14} fill="#f59e0b" opacity={0.45} filter="url(#hub-glow)" />}
@@ -161,7 +161,7 @@ function Stacked({ step }: { step: Step }) {
   const arrow = <ArrowDown className="mx-auto size-4 text-[#6f9bff]" aria-hidden />;
   return (
     <div className="space-y-2 md:hidden" data-testid="admin-flow-stacked">
-      {row("Where the admin comes from", BRANCHES, "blue")}
+      {row("Where it comes from", BRANCHES, "blue")}
       {arrow}
       <div className="rounded-xl px-4 py-3 text-center text-white" style={{ background: step.hub.tone === "brand" ? "linear-gradient(135deg,#31a8ff,#4f3df5 55%,#9654f4)" : HUB_FILL[step.hub.tone] }}>
         <p className="text-lg font-bold">{step.hub.label}</p>
