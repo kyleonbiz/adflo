@@ -96,8 +96,8 @@ function Group({ x, y, w, h, caption }: { x: number; y: number; w: number; h: nu
 function Line({ d, color, moving }: { d: string; color: string; moving: boolean }) {
   return (
     <g>
-      <path d={d} fill="none" stroke={color} strokeWidth={1.5} className={moving ? "flow-line" : "flow-static"} style={T} />
-      {moving && <circle r={3.5} fill="#cfe0ff" className="flow-dot"><animateMotion dur="2.6s" repeatCount="indefinite" path={d} /></circle>}
+      <path d={d} fill="none" stroke={color} strokeWidth={3} strokeLinecap="round" className={moving ? "flow-line" : "flow-static"} style={T} />
+      {moving && <circle r={5.5} fill="#e3edff" className="flow-dot"><animateMotion dur="2.6s" repeatCount="indefinite" path={d} /></circle>}
     </g>
   );
 }

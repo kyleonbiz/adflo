@@ -176,9 +176,9 @@
 }
 
 /* The landing page's admin diagram: dotted connectors that move while work is flowing. */
-@keyframes flow-dash { to { stroke-dashoffset: -18; } }
-.flow-static { stroke-dasharray: 3 6; }
-.flow-line { stroke-dasharray: 3 6; animation: flow-dash 0.9s linear infinite; }
+@keyframes flow-dash { to { stroke-dashoffset: -15; } }
+.flow-static { stroke-dasharray: 6 9; }
+.flow-line { stroke-dasharray: 6 9; animation: flow-dash 0.9s linear infinite; }
 @media (prefers-reduced-motion: reduce) {
   .flow-line { animation: none; }
   .flow-dot { display: none; }
