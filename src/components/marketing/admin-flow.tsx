@@ -70,8 +70,8 @@ const STEPS: Step[] = [
 
 const FILL: Record<Tone, string> = { muted: "#243468", blue: "#2f48bd", amber: "#b45309", green: "#0f766e", brand: "#4f3df5" };
 const HUB_FILL: Record<Tone, string> = { muted: "#243468", blue: "#2a3f9c", amber: "#c2570a", green: "#0f766e", brand: "url(#adflo-hub)" };
-const GROUP = "#101c45";
-const GROUP_EDGE = "#26357a";
+const GROUP = "#070d26";
+const GROUP_EDGE = "#1d2b66";
 const T = { transition: "fill .45s ease, stroke .45s ease, opacity .45s ease" } as const;
 
 function Chip({ x, y, w, h = 34, label, tone, size = 15 }: { x: number; y: number; w: number; h?: number; label: string; tone: Tone; size?: number }) {
@@ -151,7 +151,7 @@ function Diagram({ step }: { step: Step }) {
 /** The same story as a top-to-bottom list, for narrow screens where the diagram would be too small to read. */
 function Stacked({ step }: { step: Step }) {
   const row = (title: string, items: string[], tone: Tone) => (
-    <div className="rounded-xl border border-[#26357a] bg-[#101c45] p-3">
+    <div className="rounded-xl border border-[#1d2b66] bg-[#070d26] p-3">
       <p className="mb-2 text-xs font-extrabold uppercase tracking-[0.08em] text-[#8da0e6]">{title}</p>
       <div className="flex flex-wrap gap-2">
         {items.map((i) => <span key={i} className="rounded-md px-3 py-1.5 text-sm font-bold text-white" style={{ background: FILL[tone] }}>{i}</span>)}
@@ -210,7 +210,7 @@ export function AdminFlow() {
 
   return (
     <section id="how-admin-flows" ref={root} className="mx-auto w-full max-w-6xl scroll-mt-4 px-5 pb-14 sm:px-8 sm:pb-20" aria-labelledby="admin-flow-title">
-      <div className="overflow-hidden rounded-3xl border border-white/10 bg-[#0b1535] p-5 text-white shadow-xl sm:p-10">
+      <div className="overflow-hidden rounded-3xl border border-white/10 bg-[#04081c] p-5 text-white shadow-xl sm:p-10">
         <p className="text-sm font-semibold text-[#6f9bff]">How admin flows</p>
         <h2 id="admin-flow-title" className="sr-only">How admin work grows, where it jams, and how AdFlo keeps it moving</h2>
 
@@ -219,7 +219,7 @@ export function AdminFlow() {
             <button
               key={s.id} id={`admin-flow-tab-${s.id}`} role="tab" type="button" aria-selected={index === i} aria-controls="admin-flow-panel" tabIndex={index === i ? 0 : -1}
               onClick={() => choose(i)} onKeyDown={(e) => onKey(e, i)}
-              className={cn("rounded-full px-4 py-1.5 text-sm font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#6f9bff]", index === i ? "bg-white text-[#0b1535]" : "text-white/75 hover:text-white")}
+              className={cn("rounded-full px-4 py-1.5 text-sm font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#6f9bff]", index === i ? "bg-white text-[#04081c]" : "text-white/75 hover:text-white")}
             >
               <span className="mr-1.5 opacity-60">{i + 1}</span>{s.tab}
             </button>
@@ -231,7 +231,7 @@ export function AdminFlow() {
             <span className="text-white">{step.lead} </span>
             <span className="text-[#7f9be0]">{step.rest}</span>
           </p>
-          <div className="mt-8 rounded-2xl bg-[radial-gradient(rgba(255,255,255,0.09)_1px,transparent_1px)] [background-size:16px_16px] md:p-2">
+          <div className="mt-8 rounded-2xl bg-[radial-gradient(rgba(255,255,255,0.07)_1px,transparent_1px)] [background-size:16px_16px] md:p-2">
             <Diagram step={step} />
             <Stacked step={step} />
           </div>
