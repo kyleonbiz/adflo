@@ -12,7 +12,7 @@ interface PlatformModule {
   hidden?: boolean;
 }
 
-/** The ten service modules of the client portal, in catalogue order. */
+/** The service modules of the client portal, in catalogue order. */
 export const MODULES: readonly PlatformModule[] = [
   { id: "documents", number: "01", name: "E-Files", slug: "documents", status: "available",
     summary: "Upload, organize and search your business files; versioning, sharing and an audit trail." },
@@ -26,6 +26,8 @@ export const MODULES: readonly PlatformModule[] = [
     summary: "Customers, vendors and other contacts in one place: import, clean up duplicates, and keep each one's documents and notes together." },
   { id: "equipment", number: "11", name: "Equipment", slug: "equipment", status: "available",
     summary: "Tools, vehicles, appliances, HVAC units and keys, with service, inspection and warranty dates." },
+  { id: "people", number: "12", name: "People", slug: "people", status: "available",
+    summary: "Your team, with the credentials, certifications and training each person holds and the equipment they have, and reminders before anything lapses." },
   { id: "projects", number: "06", name: "Tasks", slug: "projects", status: "available",
     summary: "Tasks, recurring chores, deadlines and projects for bigger jobs." },
   { id: "forms", number: "07", name: "Forms & Paperwork", slug: "forms", status: "available",

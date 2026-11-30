@@ -31,6 +31,10 @@ delete from public.workspace_records where id = 'lic-2';
 select t.fails('the same record id cannot be saved twice', format($$insert into public.workspace_records (workspace_id, kind, id, data) values (%L, 'licenses', 'lic-1', '{}')$$, :'wsa'));
 select t.affected('an editor deletes a record', $$delete from public.workspace_records where id = 'lic-1'$$, 1);
 insert into public.workspace_records (workspace_id, kind, id, data) values (:'wsa', 'projects', 'p-1', '{"name":"Audit","tasks":[]}');
+insert into public.workspace_records (workspace_id, kind, id, data) values (:'wsa', 'people', 'pe-1', '{"name":"Sam Rivera"}');
+select t.ok('an editor saves a person to the team roster', t.count($$select 1 from public.workspace_records where kind = 'people'$$) = 1);
+select t.fails('an unknown kind is still refused', format($$insert into public.workspace_records (workspace_id, kind, id, data) values (%L, 'bogus', 'x', '{}')$$, :'wsa'));
+delete from public.workspace_records where kind = 'people';
 
 -- The app saves with upsert; another editor (here the owner) must be able to update a record someone else created.
 select t.as_user(:ra);

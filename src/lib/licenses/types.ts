@@ -5,6 +5,7 @@ export const LICENSE_CATEGORIES = [
   { value: "insurance", label: "Insurance" },
   { value: "registration", label: "Registration" },
   { value: "certification", label: "Certification" },
+  { value: "training", label: "Training" },
   { value: "policy", label: "Policy" },
   { value: "other", label: "Other" },
 ] as const;
@@ -39,6 +40,8 @@ export interface License {
   issuer: string;
   number: string;
   holder: string;
+  /** The person (in People) this credential belongs to. Absent for company-level records. */
+  personId?: string | null;
   issuedOn: string;
   expiresOn: string;
   renewalTermMonths: number;
@@ -66,6 +69,7 @@ export const DEFAULT_DOCUMENTS: Record<LicenseCategory, string[]> = {
   insurance: ["Updated certificate of insurance"],
   registration: ["Registration certificate"],
   certification: ["Certificate copy"],
+  training: ["Training certificate or sign-in sheet"],
   policy: ["Reviewed policy", "Sign-off record"],
   other: [],
 };

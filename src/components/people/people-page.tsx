@@ -1,0 +1,233 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { AlertTriangle, Download, Pencil, Plus, Search, ShieldCheck, Trash2, UserCheck, Users } from "lucide-react";
+import { useAudit } from "@/components/audit/use-audit";
+import { downloadText } from "@/components/import/csv-source";
+import { EmptyState } from "@/components/modules/empty-state";
+import { SummaryTile } from "@/components/modules/summary-tile";
+import { useToday } from "@/components/modules/use-today";
+import { PersonProfile } from "@/components/people/person-profile";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { PreviewNote } from "@/components/ui/preview-note";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
+import { formatDayLong } from "@/lib/dates";
+import type { Equipment } from "@/lib/equipment/types";
+import type { License } from "@/lib/licenses/types";
+import { credentialSummary, equipmentOf, kindLabel, markFormer, peopleToCsv, personFromForm, summarize, validatePerson, type PersonForm } from "@/lib/people/logic";
+import { PERSON_KINDS, PERSON_STATUSES, type Person } from "@/lib/people/types";
+import { useRecordsLoading, useRecordsState, useStoredRecords } from "@/lib/records/storage";
+
+const rid = () => `pe-${Math.random().toString(36).slice(2, 10)}`;
+const EMPTY: PersonForm = { name: "", role: "", kind: "employee", status: "active", email: "", phone: "", startedOn: "", endedOn: "", notes: "" };
+const fromPerson = (p: Person): PersonForm => ({ name: p.name, role: p.role, kind: p.kind, status: p.status, email: p.email, phone: p.phone, startedOn: p.startedOn ?? "", endedOn: p.endedOn ?? "", notes: p.notes });
+
+function PersonDialog({ open, item, onClose, onSave }: { open: boolean; item: Person | null; onClose: () => void; onSave: (v: PersonForm) => void }) {
+  const [form, setForm] = useState<PersonForm>(EMPTY);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [seen, setSeen] = useState<string | null>(null);
+  const key = open ? (item?.id ?? "new") : null;
+  if (key !== seen) { setSeen(key); if (key) { setForm(item ? fromPerson(item) : EMPTY); setErrors({}); } }
+  const set = <K extends keyof PersonForm>(k: K, v: PersonForm[K]) => setForm((f) => ({ ...f, [k]: v }));
+  const field = (id: keyof PersonForm, label: string, props: React.ComponentProps<typeof Input> = {}) => (
+    <div className="space-y-1.5">
+      <Label htmlFor={`pe-${id}`}>{label}</Label>
+      <Input id={`pe-${id}`} value={form[id]} onChange={(e) => set(id, e.target.value)} aria-invalid={!!errors[id]} aria-describedby={errors[id] ? `pe-${id}-err` : undefined} {...props} />
+      {errors[id] && <p id={`pe-${id}-err`} role="alert" className="text-xs text-destructive">{errors[id]}</p>}
+    </div>
+  );
+  return (
+    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-2xl p-6">
+        <DialogTitle>{item ? "Edit person" : "Add a person"}</DialogTitle>
+        <DialogDescription className="mt-1">Names and basic details only. Pay, tax and HR records stay in your payroll system.</DialogDescription>
+        <form noValidate className="mt-4 space-y-4" onSubmit={(e) => { e.preventDefault(); const errs = validatePerson(form); setErrors(errs); if (Object.keys(errs).length === 0) onSave(form); }}>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {field("name", "Name", { maxLength: 120, autoComplete: "off" })}
+            {field("role", "Role or trade", { maxLength: 80, placeholder: "Lead electrician, office manager" })}
+            <div className="space-y-1.5">
+              <Label htmlFor="pe-kind">Type</Label>
+              <Select value={form.kind} onValueChange={(v) => set("kind", v)}>
+                <SelectTrigger id="pe-kind"><SelectValue /></SelectTrigger>
+                <SelectContent>{PERSON_KINDS.map((k) => <SelectItem key={k.value} value={k.value}>{k.label}</SelectItem>)}</SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="pe-status">Status</Label>
+              <Select value={form.status} onValueChange={(v) => set("status", v)}>
+                <SelectTrigger id="pe-status"><SelectValue /></SelectTrigger>
+                <SelectContent>{PERSON_STATUSES.map((k) => <SelectItem key={k.value} value={k.value}>{k.label}</SelectItem>)}</SelectContent>
+              </Select>
+            </div>
+            {field("email", "Email", { type: "email", maxLength: 160 })}
+            {field("phone", "Phone", { maxLength: 40, inputMode: "tel" })}
+            {field("startedOn", "Started", { type: "date" })}
+            {form.status === "former" && field("endedOn", "Left", { type: "date" })}
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="pe-notes">Notes</Label>
+            <textarea id="pe-notes" value={form.notes} maxLength={1000} onChange={(e) => set("notes", e.target.value)} rows={3} className="w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+          </div>
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
+            <Button type="submit">{item ? "Save changes" : "Add person"}</Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** The team roster: who works with you, what credentials and training they hold, and what equipment they have. */
+export function PeoplePage({ preview, startNew, initialQuery = "" }: { preview?: string; startNew?: boolean; initialQuery?: string }) {
+  const today = useToday();
+  const loading = useRecordsLoading();
+  const audit = useAudit();
+  const [saved, setSaved] = useRecordsState<Person>("people");
+  const licenses = useStoredRecords<License>("licenses");
+  const equipment = useStoredRecords<Equipment>("equipment");
+  const list = useMemo(() => saved ?? [], [saved]);
+  const lic = useMemo(() => licenses ?? [], [licenses]);
+  const gear = useMemo(() => equipment ?? [], [equipment]);
+  const [query, setQuery] = useState(initialQuery);
+  const [filter, setFilter] = useState<"active" | "former" | "attention" | "all">("active");
+  const [editing, setEditing] = useState<Person | "new" | null>(startNew ? "new" : null);
+  const [viewing, setViewing] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState<Person | null>(null);
+  const [notice, setNotice] = useState<{ text: string; undo?: () => void } | null>(null);
+
+  if (!today || loading) {
+    return <div className="space-y-4" aria-busy="true"><Skeleton className="h-10 w-64" /><Skeleton className="h-24" /><Skeleton className="h-40" /></div>;
+  }
+
+  const say = (text: string, before?: Person[]) => setNotice({ text, undo: before ? () => { setSaved(before); setNotice({ text: "Restored." }); } : undefined });
+  const q = query.trim().toLowerCase();
+  const summary = summarize(list, lic, today);
+  const needsAttention = (p: Person) => p.status === "active" && (() => { const s = credentialSummary(p, lic, today); return s.expired > 0 || s.expiring > 0; })();
+  const visible = list
+    .filter((p) => filter === "all" || (filter === "attention" ? needsAttention(p) : p.status === filter))
+    .filter((p) => !q || [p.name, p.role, p.email, p.phone].some((f) => f.toLowerCase().includes(q)))
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  const save = (v: PersonForm) => {
+    if (editing && editing !== "new") {
+      const next = personFromForm(v, editing.id, today, editing.createdOn);
+      setSaved(list.map((p) => (p.id === editing.id ? next : p)));
+      audit("updated", next.name, "People", "/app/people");
+      const holding = next.status === "former" ? equipmentOf(next, gear).length : 0;
+      say(holding > 0 ? `${next.name} updated. They still have ${holding} piece${holding === 1 ? "" : "s"} of equipment assigned.` : `${next.name} updated.`);
+    } else {
+      const next = personFromForm(v, rid(), today);
+      setSaved([next, ...list]);
+      audit("added", next.name, "People", "/app/people");
+      say(`${next.name} added.`);
+    }
+    setEditing(null);
+  };
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">People</h1>
+          <p className="text-sm text-muted-foreground">Your team, with the credentials and training each person holds and the equipment they have, so nothing lapses unnoticed.</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" disabled={visible.length === 0} onClick={() => downloadText(peopleToCsv(visible), `people-${today}.csv`, "text/csv")}><Download /> Export CSV</Button>
+          <Button onClick={() => setEditing("new")}><Plus /> Add person</Button>
+        </div>
+      </div>
+
+      {preview && <PreviewNote>{preview}</PreviewNote>}
+      <p role="status" aria-live="polite" className={notice ? "flex items-center gap-2 text-sm text-muted-foreground" : "sr-only"}>
+        {notice?.text}
+        {notice?.undo && <Button size="sm" variant="outline" className="h-7" onClick={notice.undo}>Undo</Button>}
+      </p>
+
+      {list.length === 0 ? (
+        <EmptyState
+          icon={Users} title="Add your team"
+          description="Keep a simple record of each person, then link their licenses, certifications and training to them."
+          points={["Credential expiry reminders use the same rules as licenses", "See every credential and piece of equipment per person", "Mark people as former to keep their history"]}
+        >
+          <Button onClick={() => setEditing("new")}><Plus /> Add person</Button>
+        </EmptyState>
+      ) : (
+        <>
+          <section aria-label="Summary" className="grid gap-3 sm:grid-cols-3">
+            <SummaryTile icon={UserCheck} label="Active people" value={summary.active} tone="text-primary" onClick={() => setFilter("active")} pressed={filter === "active"} />
+            <SummaryTile icon={AlertTriangle} label="Expired credentials" value={summary.withExpired} tone="text-red-600" onClick={() => setFilter("attention")} pressed={filter === "attention"} />
+            <SummaryTile icon={ShieldCheck} label="Expiring soon" value={summary.withExpiring} tone="text-amber-600" onClick={() => setFilter("attention")} />
+          </section>
+
+          <section aria-label="People list" className="space-y-3">
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <div className="relative flex-1">
+                <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+                <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search name, role or email" aria-label="Search people" className="pl-9" />
+              </div>
+              <div className="sm:w-48">
+                <Select value={filter} onValueChange={(v) => setFilter(v as typeof filter)}>
+                  <SelectTrigger aria-label="Filter people"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="active">Active</SelectItem>
+                    <SelectItem value="attention">Credentials need attention</SelectItem>
+                    <SelectItem value="former">Former</SelectItem>
+                    <SelectItem value="all">Everyone</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            {visible.length === 0 ? (
+              <div className="rounded-2xl border border-dashed bg-card/60 p-10 text-center text-sm text-muted-foreground">No one matches these filters.</div>
+            ) : (
+              <ul className="divide-y overflow-hidden rounded-2xl border bg-card shadow-panel">
+                {visible.map((p) => {
+                  const s = credentialSummary(p, lic, today);
+                  return (
+                    <li key={p.id} data-testid="person-row" className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:gap-4">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button type="button" className="font-semibold hover:underline" onClick={() => setViewing(p.id)}>{p.name}</button>
+                          <Badge variant="muted">{kindLabel(p.kind)}</Badge>
+                          {p.status === "former" && <Badge variant="outline">Former</Badge>}
+                          {p.status === "active" && s.expired > 0 && <Badge variant="danger">{s.expired} expired</Badge>}
+                          {p.status === "active" && s.expired === 0 && s.expiring > 0 && <Badge variant="warning">{s.expiring} expiring soon</Badge>}
+                        </div>
+                        <p className="truncate text-sm text-muted-foreground">
+                          {[p.role, s.total > 0 ? `${s.total} credential${s.total === 1 ? "" : "s"}` : "No credentials yet", s.nextExpiry && `Next expiry ${formatDayLong(s.nextExpiry.on)}`].filter(Boolean).join(" · ")}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {p.status === "active" && (
+                          <Button size="sm" variant="outline" aria-label={`Mark ${p.name} as former`} onClick={() => { const before = list; setSaved(list.map((x) => (x.id === p.id ? markFormer(x, today) : x))); audit("marked former", p.name, "People", "/app/people"); const n = equipmentOf(p, gear).length; say(n > 0 ? `${p.name} marked as former. They still have ${n} piece${n === 1 ? "" : "s"} of equipment assigned.` : `${p.name} marked as former.`, before); }}>Mark former</Button>
+                        )}
+                        <Button size="icon-sm" variant="ghost" aria-label={`Edit ${p.name}`} onClick={() => setEditing(p)}><Pencil /></Button>
+                        <Button size="icon-sm" variant="ghost" aria-label={`Delete ${p.name}`} onClick={() => setDeleting(p)}><Trash2 /></Button>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+        </>
+      )}
+
+      <PersonProfile person={list.find((p) => p.id === viewing) ?? null} licenses={lic} equipment={gear} today={today} onClose={() => setViewing(null)} onEdit={(p) => { setViewing(null); setEditing(p); }} />
+      <PersonDialog open={editing !== null} item={editing && editing !== "new" ? editing : null} onClose={() => setEditing(null)} onSave={save} />
+      <ConfirmDialog
+        open={!!deleting} title="Delete this person?" description={<>{deleting?.name} will be removed. Mark them as former instead to keep their record. Credentials linked to them stay in Licenses.</>}
+        onCancel={() => setDeleting(null)}
+        onConfirm={() => { if (deleting) { const before = list; setSaved(list.filter((p) => p.id !== deleting.id)); audit("deleted", deleting.name, "People", "/app/people"); say(`${deleting.name} deleted.`, before); } setDeleting(null); }}
+      />
+    </div>
+  );
+}

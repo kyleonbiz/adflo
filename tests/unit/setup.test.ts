@@ -160,6 +160,6 @@ describe("runSetupChecks", () => {
     for (const m of AVAILABLE_MODULE_IDS) expect(ids.has(m)).toBe(true);
     expect(AVAILABLE_MODULE_IDS).not.toContain("setup");
     expect(AVAILABLE_MODULE_IDS).not.toContain("file-reset"); // a one-time tool, not a service
-    expect(AVAILABLE_MODULE_IDS).toHaveLength(9);
+    expect(AVAILABLE_MODULE_IDS).toHaveLength(10);
   });
 });

@@ -36,7 +36,8 @@ import { LICENSE_UPLOAD_ACCEPT } from "@/lib/licenses/upload";
 import { LicenseFormDialog } from "./license-form-dialog";
 import { RenewDialog } from "./renew-dialog";
 import { SEVERITY_BADGE, STAGE_LABEL, STATUS_LABEL } from "./status";
-import { useRecordsLoading, useRecordsState } from "@/lib/records/storage";
+import { useRecordsLoading, useRecordsState, useStoredRecords } from "@/lib/records/storage";
+import type { Person } from "@/lib/people/types";
 import { licenseRecords } from "@/lib/records/sources";
 
 const newId = () => `lic-${Math.random().toString(36).slice(2, 10)}`;
@@ -56,6 +57,7 @@ export function LicensesPage({ preview, initialQuery = "", startNew, draft }: { 
   const uploadInput = useRef<HTMLInputElement>(null);
   const loading = useRecordsLoading();
   const [edited, setEdited] = useRecordsState<License>("licenses");
+  const people = useStoredRecords<Person>("people");
   const [query, setQuery] = useState(() => initialQuery || readParam("q", ""));
   const [statusFilter, setStatusFilter] = useState<Filter>(() => readParam<Filter>("status", "all"));
   const [sort, setSort] = useState<Sort>(() => readParam<Sort>("sort", "expiry", ["expiry", "name"]));
@@ -133,7 +135,8 @@ export function LicensesPage({ preview, initialQuery = "", startNew, draft }: { 
   };
 
   const saveForm = (values: LicenseFormValues) => {
-    const { documents, reviewed, ...fields } = values;
+    const { documents, reviewed, personId, ...rest } = values;
+    const fields = { ...rest, personId: personId || null };
     if (!reviewed) return; // the form already refuses this; never save a license nobody checked
     const category = values.category as License["category"];
     if (formFor && formFor !== "new") {
@@ -403,6 +406,7 @@ export function LicensesPage({ preview, initialQuery = "", startNew, draft }: { 
         template={template}
         today={today}
         initialFile={uploadFile}
+        people={people ?? []}
         onOpenChange={(o) => { if (!o) { setFormFor(null); setUploadFile(null); } }}
         onSubmit={saveForm}
       />

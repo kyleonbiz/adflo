@@ -11,6 +11,8 @@ export const licenseFormSchema = z
     issuer: z.string().trim().max(120, "Keep it under 120 characters"),
     number: z.string().trim().max(60, "Keep it under 60 characters"),
     holder: z.string().trim().max(120, "Keep it under 120 characters"),
+    /** The person (in People) this credential belongs to; "" for a company-level record. */
+    personId: z.string().trim().max(80).default(""),
     issuedOn: day,
     expiresOn: day,
     renewalTermMonths: z.coerce.number().int("Whole months only").min(1, "At least 1 month").max(120, "At most 120 months"),

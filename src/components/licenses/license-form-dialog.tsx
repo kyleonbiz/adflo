@@ -14,6 +14,7 @@ import type { LicenseTemplate } from "@/lib/licenses/templates";
 import { needsReview } from "@/lib/licenses/logic";
 import { DEFAULT_DOCUMENTS, LICENSE_CATEGORIES, type License, type LicenseCategory } from "@/lib/licenses/types";
 import { readLicenseFile, LICENSE_UPLOAD_ACCEPT } from "@/lib/licenses/upload";
+import type { Person } from "@/lib/people/types";
 import { cn } from "@/lib/utils";
 import { licenseFormSchema, type LicenseFormInput, type LicenseFormValues } from "@/lib/licenses/validation";
 
@@ -25,20 +26,20 @@ function defaults(license: License | undefined, today: string, template?: Licens
   if (license) {
     return {
       name: license.name, category: license.category, issuer: license.issuer, number: license.number,
-      holder: license.holder, issuedOn: license.issuedOn, expiresOn: license.expiresOn,
+      holder: license.holder, personId: license.personId ?? "", issuedOn: license.issuedOn, expiresOn: license.expiresOn,
       renewalTermMonths: String(license.renewalTermMonths), renewalCost: license.renewalCost == null ? "" : String(license.renewalCost), warrantyEndsOn: license.warrantyEndsOn ?? "", reminderDays: license.reminderDays.join(", "),
       notes: license.notes, documents: "", reviewed: false,
     };
   }
   if (template) {
     return {
-      name: template.name, category: template.category, issuer: template.issuer, number: "", holder: "", issuedOn: today,
+      name: template.name, category: template.category, issuer: template.issuer, number: "", holder: "", personId: "", issuedOn: today,
       expiresOn: addMonths(today, template.termMonths), renewalTermMonths: String(template.termMonths), renewalCost: "", warrantyEndsOn: "",
       reminderDays: template.reminderDays.join(", "), notes: template.notes, documents: template.documents.join("\n"), reviewed: false,
     };
   }
   return {
-    name: "", category: "business", issuer: "", number: "", holder: "", issuedOn: today,
+    name: "", category: "business", issuer: "", number: "", holder: "", personId: "", issuedOn: today,
     expiresOn: addMonths(today, 12), renewalTermMonths: "12", renewalCost: "", warrantyEndsOn: "", reminderDays: "60, 30, 7", notes: "",
     documents: DEFAULT_DOCUMENTS.business.join("\n"), reviewed: false,
   };
@@ -56,7 +57,7 @@ function Field({ id, label, error, children }: { id: string; label: string; erro
 
 /** Add or edit a license. `license` present means edit. */
 export function LicenseFormDialog({
-  open, license, template, today, initialFile, onOpenChange, onSubmit,
+  open, license, template, today, initialFile, people = [], onOpenChange, onSubmit,
 }: {
   open: boolean;
   license?: License;
@@ -65,10 +66,12 @@ export function LicenseFormDialog({
   /** A file chosen before the dialog opened; it is read as soon as the dialog shows. */
   initialFile?: File | null;
   today: string;
+  /** The team roster, so a credential can belong to a person. */
+  people?: Person[];
   onOpenChange: (open: boolean) => void;
   onSubmit: (values: LicenseFormValues) => void;
 }) {
-  const { register, control, handleSubmit, reset, formState, setValue } = useForm<LicenseFormInput, unknown, LicenseFormValues>({
+  const { register, control, handleSubmit, reset, formState, setValue, getValues } = useForm<LicenseFormInput, unknown, LicenseFormValues>({
     resolver: zodResolver(licenseFormSchema),
     defaultValues: defaults(license, today, template),
   });
@@ -204,6 +207,31 @@ export function LicenseFormDialog({
             <Field id="lic-number" label="License number" error={errors.number?.message}>
               <Input id="lic-number" autoComplete="off" {...invalid("number")} {...register("number")} />
             </Field>
+            {people.length > 0 && (
+              <Field id="lic-person" label="Team member" error={errors.personId?.message}>
+                <Controller
+                  control={control}
+                  name="personId"
+                  render={({ field }) => (
+                    <Select
+                      value={field.value || "__company"}
+                      onValueChange={(v) => {
+                        const id = v === "__company" ? "" : v;
+                        field.onChange(id);
+                        const person = people.find((p) => p.id === id);
+                        if (person && !getValues("holder")) setValue("holder", person.name, { shouldDirty: true });
+                      }}
+                    >
+                      <SelectTrigger id="lic-person"><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="__company">The company (no one in particular)</SelectItem>
+                        {people.filter((p) => p.status === "active" || p.id === field.value).map((p) => <SelectItem key={p.id} value={p.id}>{p.name}{p.role ? `, ${p.role}` : ""}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
+              </Field>
+            )}
             <Field id="lic-holder" label="Holder" error={errors.holder?.message}>
               <Input id="lic-holder" autoComplete="off" {...invalid("holder")} {...register("holder")} />
             </Field>

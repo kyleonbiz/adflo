@@ -1,0 +1,36 @@
+import { expect, test } from "./fixtures";
+
+test.describe("people", () => {
+  test("adds a person, links a credential to them in Licenses, and sees it on their profile", async ({ page }) => {
+    await page.goto("/app/people");
+    await expect(page.getByRole("heading", { level: 1, name: "People" })).toBeVisible();
+    await expect(page.getByTestId("empty-state")).toBeVisible();
+
+    await page.getByRole("button", { name: "Add person" }).first().click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("Name").fill("Sam Rivera");
+    await dialog.getByLabel("Role or trade").fill("Electrician");
+    await dialog.getByRole("button", { name: "Add person" }).click();
+    await expect(page.getByTestId("person-row").filter({ hasText: "Sam Rivera" })).toContainText("No credentials yet");
+
+    // A credential is a License linked to the person; the form offers the roster.
+    await page.goto("/app/licenses?new=1");
+    const form = page.getByRole("dialog");
+    await form.getByLabel("License name").fill("Journeyman electrician card");
+    await form.getByLabel("Team member").click();
+    await page.getByRole("option", { name: /Sam Rivera/ }).click();
+    await expect(form.getByLabel("Holder")).toHaveValue("Sam Rivera");
+    await form.getByLabel("Issued on").fill("2020-01-01");
+    await form.getByLabel("Expires on").fill("2020-06-01");
+    await form.getByLabel(/I have checked/).check();
+    await form.getByRole("button", { name: /Add license|Save/ }).click();
+
+    await page.goto("/app/people");
+    const row = page.getByTestId("person-row").filter({ hasText: "Sam Rivera" });
+    await expect(row).toContainText("1 expired");
+    await row.getByRole("button", { name: "Sam Rivera", exact: true }).click();
+    const profile = page.getByRole("dialog");
+    await expect(profile).toContainText("Journeyman electrician card");
+    await expect(profile).toContainText("Expired");
+  });
+});

@@ -12,9 +12,9 @@ import { useRecordsInDatabase } from "@/lib/records/storage";
 import { searchRecords } from "@/lib/search/records";
 
 /** Services whose list has its own search box, which a `?q=` link fills in. */
-const RECORD_SEARCH = new Set(["documents", "invoices", "licenses", "vendors", "crm", "projects", "forms", "equipment"]);
+const RECORD_SEARCH = new Set(["documents", "invoices", "licenses", "vendors", "crm", "projects", "forms", "equipment", "people"]);
 const RECORD_NOUN: Record<string, string> = {
-  documents: "documents", invoices: "invoices", licenses: "licenses", vendors: "vendors", crm: "contacts", projects: "tasks and projects", forms: "forms", equipment: "equipment and assets",
+  documents: "documents", invoices: "invoices", licenses: "licenses", vendors: "vendors", crm: "contacts", projects: "tasks and projects", forms: "forms", equipment: "equipment and assets", people: "people",
 };
 
 interface SearchResult { key: string; title: string; detail: string; href: string }

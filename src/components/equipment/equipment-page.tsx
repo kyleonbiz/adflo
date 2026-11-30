@@ -26,7 +26,8 @@ import { DEFAULT_REMINDER_DAYS, REMINDER_PRESETS, equipmentAlerts, equipmentRemi
 import { EQUIPMENT_STATUSES, EQUIPMENT_TYPES, type Equipment, type EquipmentStatus, type EquipmentType } from "@/lib/equipment/types";
 import { formatDayLong } from "@/lib/dates";
 import { cn } from "@/lib/utils";
-import { useRecordsLoading, useRecordsState } from "@/lib/records/storage";
+import { useRecordsLoading, useRecordsState, useStoredRecords } from "@/lib/records/storage";
+import type { Person } from "@/lib/people/types";
 
 const rid = () => `eq-${Math.random().toString(36).slice(2, 10)}`;
 const SEVERITY_BADGE = { critical: "danger", warning: "warning", info: "muted" } as const;
@@ -42,7 +43,7 @@ const fromEquipment = (e: Equipment): FormState => ({
   nextInspectionOn: e.nextInspectionOn ?? "", reminderDays: equipmentReminderDays(e).join(", "), serviceVendor: e.serviceVendor, notes: e.notes,
 });
 
-function EquipmentDialog({ open, item, draft, onClose, onSave }: { open: boolean; draft?: Record<string, string>; item: Equipment | null; onClose: () => void; onSave: (v: FormState) => void }) {
+function EquipmentDialog({ open, item, draft, people = [], onClose, onSave }: { open: boolean; people?: Person[]; draft?: Record<string, string>; item: Equipment | null; onClose: () => void; onSave: (v: FormState) => void }) {
   const [form, setForm] = useState<FormState>(EMPTY);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [seen, setSeen] = useState<string | null>(null);
@@ -83,7 +84,8 @@ function EquipmentDialog({ open, item, draft, onClose, onSave }: { open: boolean
               </Select>
             </div>
             {field("location", "Where it is kept", { maxLength: 80 })}
-            {field("assignedTo", "Assigned to", { maxLength: 80 })}
+            {field("assignedTo", "Assigned to", { maxLength: 80, list: "eq-people" })}
+            <datalist id="eq-people">{people.filter((p) => p.status === "active").map((p) => <option key={p.id} value={p.name} />)}</datalist>
             {field("purchasedOn", "Purchased", { type: "date" })}
             {field("warrantyEndsOn", "Warranty ends", { type: "date" })}
             {field("nextServiceOn", "Next service", { type: "date" })}
@@ -129,6 +131,7 @@ export function EquipmentPage({ preview, draft, startNew, initialQuery = "" }: {
   const audit = useAudit();
   const saveToDocuments = useSaveToDocuments("Equipment", "/app/equipment");
   const [saved, setSaved] = useRecordsState<Equipment>("equipment");
+  const people = useStoredRecords<Person>("people");
   const list = useMemo(() => saved ?? [], [saved]);
   const [query, setQuery] = useState(initialQuery);
   const [type, setType] = useState<"all" | EquipmentType>("all");
@@ -292,7 +295,7 @@ export function EquipmentPage({ preview, draft, startNew, initialQuery = "" }: {
       )}
 
       <EquipmentHistory item={list.find((e) => e.id === historyOf) ?? null} today={today} onClose={() => setHistoryOf(null)} onSave={(i) => saveHistory(i)} onAdd={(id, ev) => { setSaved(list.map((e) => (e.id === id ? withEvent(e, ev) : e))); audit("added a history line to", list.find((e) => e.id === id)?.name ?? "equipment", "Equipment", "/app/equipment"); }} />
-      <EquipmentDialog draft={editing === "new" ? draft : undefined} open={editing !== null} item={editing && editing !== "new" ? editing : null} onClose={() => setEditing(null)} onSave={save} />
+      <EquipmentDialog people={people ?? []} draft={editing === "new" ? draft : undefined} open={editing !== null} item={editing && editing !== "new" ? editing : null} onClose={() => setEditing(null)} onSave={save} />
       <ConfirmDialog
         open={!!deleting} title="Delete equipment?" description={<>{deleting?.name} will be removed. Mark it retired instead to keep the record.</>}
         onCancel={() => setDeleting(null)}
