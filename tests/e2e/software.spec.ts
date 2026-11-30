@@ -54,9 +54,9 @@ test.describe("Landing page and the app", () => {
     await page.goto("/");
     const tour = page.getByRole("group", { name: "Product tour" });
     await tour.scrollIntoViewIfNeeded();
-    await expect(tour.getByRole("button", { name: /See what needs attention/ })).toHaveAttribute("aria-current", "step");
-    await tour.getByRole("button", { name: "Next" }).click();
     await expect(tour.getByRole("button", { name: /Stay ahead of renewals/ })).toHaveAttribute("aria-current", "step");
+    await tour.getByRole("button", { name: "Next" }).click();
+    await expect(tour.getByRole("button", { name: /Find anything in one search/ })).toHaveAttribute("aria-current", "step");
     await tour.getByRole("button", { name: /Keep invoices in view/ }).click();
     await expect(tour.getByRole("button", { name: /Keep invoices in view/ })).toHaveAttribute("aria-current", "step");
     await expect(tour.getByRole("link", { name: "Start your free trial" })).toHaveAttribute("href", "/signup");

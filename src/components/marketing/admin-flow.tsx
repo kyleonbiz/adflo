@@ -214,14 +214,14 @@ export function AdminFlow() {
         <p className="text-sm font-semibold text-[#6f9bff]">How admin flows</p>
         <h2 id="admin-flow-title" className="sr-only">How admin work grows, where it jams, and how AdFlo keeps it moving</h2>
 
-        <div role="tablist" aria-label="Steps" className="mt-3 inline-flex flex-wrap gap-1 rounded-2xl border border-white/15 bg-white/5 p-1 sm:rounded-full">
+        <div role="tablist" aria-label="Steps" className="mt-3 grid w-full grid-cols-3 gap-1 rounded-full border border-white/15 bg-white/5 p-1 sm:inline-flex sm:w-auto">
           {STEPS.map((s, i) => (
             <button
               key={s.id} id={`admin-flow-tab-${s.id}`} role="tab" type="button" aria-selected={index === i} aria-controls="admin-flow-panel" tabIndex={index === i ? 0 : -1}
               onClick={() => choose(i)} onKeyDown={(e) => onKey(e, i)}
-              className={cn("rounded-full px-4 py-1.5 text-sm font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#6f9bff]", index === i ? "bg-white text-[#04081c]" : "text-white/75 hover:text-white")}
+              className={cn("whitespace-nowrap rounded-full px-2 py-1.5 text-[13px] font-semibold outline-none sm:px-4 sm:text-sm transition-colors focus-visible:ring-2 focus-visible:ring-[#6f9bff]", index === i ? "bg-white text-[#04081c]" : "text-white/75 hover:text-white")}
             >
-              <span className="mr-1.5 opacity-60">{i + 1}</span>{s.tab}
+              <span className="mr-1.5 hidden opacity-60 sm:inline">{i + 1}</span>{s.tab}
             </button>
           ))}
         </div>

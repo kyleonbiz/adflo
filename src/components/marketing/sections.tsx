@@ -184,11 +184,11 @@ export function LandingSections() {
               <p className="mt-1 text-sm text-muted-foreground">{text}</p>
             </li>
           ))}
-          <li className={`${card} bg-muted`}>
+          <li className={`${card} bg-muted sm:col-span-2 lg:col-span-3`}>
             <span className="flex size-10 items-center justify-center text-primary"><Eye className="size-5" aria-hidden="true" /></span>
             <h3 className="mt-3 font-semibold">You stay in control</h3>
             <p className="mt-1 text-sm text-muted-foreground">Addy will never:</p>
-            <ul className="mt-2 space-y-1 text-sm text-foreground/80">
+            <ul className="mt-2 grid gap-1 text-sm text-foreground/80 sm:grid-cols-2 lg:grid-cols-4">
               {ADDY_NEVER.map((n) => <li key={n} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />{n}</li>)}
             </ul>
           </li>

@@ -6,11 +6,11 @@ import { useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 
 const STEPS = [
-  { file: "dashboard", title: "See what needs attention", text: "The Dashboard shows what AdFlo is holding and what needs attention first, with days left: a lapsed city license, a subcontractor with an expired insurance certificate, records still missing." },
   { file: "licenses", title: "Stay ahead of renewals", text: "Licenses, insurance and certificates are listed with expiry dates. Reminders and renewal tasks are created for you." },
   { file: "search", title: "Find anything in one search", text: "Type “expiring” and see everything ending soon across licenses, vendors and equipment." },
   { file: "equipment", title: "Track tools, vehicles and keys", text: "Each piece of equipment has its own record, with service dates flagged before they are missed. Open one for every service, repair, move and hand-over, and what upkeep has cost." },
   { file: "routines", title: "Repeat the chores on their own", text: "A monthly document review, an annual license check and a quarterly equipment check, added in one click and repeating on their own." },
+  { file: "dashboard", title: "See what needs attention", text: "The Dashboard shows what AdFlo is holding and what needs attention first, with days left: a lapsed city license, a subcontractor with an expired insurance certificate, records still missing." },
   { file: "invoices", title: "Keep invoices in view", text: "See what is open, overdue and paid, with reminders. AdFlo sits alongside your accounting software and does not replace it." },
 ] as const;
 
