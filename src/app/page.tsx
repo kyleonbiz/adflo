@@ -39,12 +39,11 @@ export default function HomePage() {
           </div>
         </nav>
         <main>
-          <Hero />
-          <div className="mx-auto max-w-5xl px-3 pb-16 sm:px-6">
+          <Hero>
             <div className="glass-frame rounded-xl p-2.5 sm:p-5">
               <HeroCarousel />
             </div>
-          </div>
+          </Hero>
         </main>
       </div>
       {/* Below the demo the page switches to the app's own look: a quiet grey page with flat white cards. */}

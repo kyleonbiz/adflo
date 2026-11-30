@@ -3,23 +3,25 @@ import { ArrowRight } from "lucide-react";
 import { TRIAL_DAYS } from "@/lib/billing/trial";
 
 
-export function Hero() {
+/** Text on the left and the showcase (children) on the right from large screens up; stacked and centred below that. */
+export function Hero({ children }: { children?: React.ReactNode }) {
   return (
     <section className="relative text-white" aria-labelledby="hero-title">
-      <div className="relative mx-auto max-w-4xl px-4 pb-6 pt-6 text-center sm:px-6 sm:pb-8 sm:pt-8">
+      <div className="relative mx-auto grid max-w-7xl items-center gap-8 px-4 pb-12 pt-6 sm:px-6 sm:pt-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-10 lg:pb-14">
+      <div className="mx-auto max-w-3xl text-center lg:mx-0 lg:max-w-none lg:text-left">
         <Link href="/early-access" className="mb-4 inline-flex min-h-9 items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-sm font-medium text-white transition-colors hover:bg-white/20">
           <span className="rounded-full bg-white px-2 py-0.5 text-xs font-semibold text-[#0b1530]">New</span>
           Free pre-release sign-up is open <ArrowRight className="size-3.5" aria-hidden="true" />
         </Link>
         <p className="text-sm font-medium text-white/70">The administrative operations platform for contractors and skilled trades</p>
-        <h1 id="hero-title" className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl">
+        <h1 id="hero-title" className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl lg:text-4xl xl:text-5xl">
           Your business runs on more than the work.
         </h1>
         <p className="mt-3 text-xl font-medium text-white/90 sm:text-2xl">Keep the administrative side organized.</p>
-        <p className="mx-auto mt-4 max-w-2xl text-base text-white/90 sm:text-lg">
+        <p className="mx-auto mt-4 max-w-2xl text-base text-white/90 sm:text-lg lg:mx-0">
           AdFlo helps your business organize documents, manage important records, monitor renewal dates and simplify recurring administrative responsibilities. It works alongside your accounting and payroll software.
         </p>
-        <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+        <div className="mt-7 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
           <Link
             href="/signup"
             className="inline-flex items-center gap-2 rounded-lg bg-white px-6 py-3 text-base font-semibold text-[#0b1530] transition-colors hover:bg-white/90"
@@ -34,6 +36,8 @@ export function Hero() {
           </a>
         </div>
         <p className="mt-3 text-sm text-white/80">Try AdFlo free for {TRIAL_DAYS} days. No credit card needed.</p>
+      </div>
+      {children ? <div className="mx-auto w-full max-w-5xl lg:max-w-none">{children}</div> : null}
       </div>
     </section>
   );
