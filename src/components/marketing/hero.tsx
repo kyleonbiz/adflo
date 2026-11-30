@@ -2,7 +2,6 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { TRIAL_DAYS } from "@/lib/billing/trial";
 
-const FEATURES = ["Licenses & insurance", "Vendors, forms & signing", "Invoices & projects", "Tools, vehicles & equipment"];
 
 export function Hero() {
   return (
@@ -35,13 +34,6 @@ export function Hero() {
           </a>
         </div>
         <p className="mt-3 text-sm text-white/80">Try AdFlo free for {TRIAL_DAYS} days. No credit card needed.</p>
-        <ul className="mt-6 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:justify-center sm:gap-2.5" aria-label="What AdFlo covers">
-          {FEATURES.map((label) => (
-            <li key={label} className="rounded-md border border-white/20 px-2 py-1.5 text-center text-xs font-medium sm:px-3 sm:py-1 sm:text-sm">
-              {label}
-            </li>
-          ))}
-        </ul>
       </div>
     </section>
   );
