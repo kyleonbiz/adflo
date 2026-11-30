@@ -96,7 +96,7 @@ Every automation is off until a workspace switches it on (Settings > Automations
 Follows `docs/pilot-plan.md`.
 
 - [ ] Pick 10 candidates, recruit 3 to 5 (at least one solo owner and one team of 3 or more).
-- [ ] Write the pilot terms: 6 weeks, price, what happens at the end, cancel any time, data export on request.
+- [ ] Pilot terms drafted in `docs/pilot-terms.md`; have counsel review, then use it for each pilot (6 weeks, price, what happens at the end, cancel any time, data export on request).
 - [ ] Onboard each pilot on a 45-minute call with their real licenses, insurance, vehicles and tools.
 - [ ] Weekly 20-minute check-ins; ask "would you pay for this today?" in week 4.
 - [ ] Fix the top 3 issues they raise; collect testimonials from happy pilots.
