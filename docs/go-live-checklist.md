@@ -33,12 +33,12 @@ Tick items as you finish them. The technical setup is detailed in the README ([G
 ## B. Money and email
 
 **Billing (Stripe)**
-- [ ] Create the products and prices: $99/month, $990/year, $10/month per extra seat, plus the annual seat price.
-- [ ] Set `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_MONTHLY`, `STRIPE_PRICE_ANNUAL` and `STRIPE_PRICE_EXTRA_SEAT`.
-- [ ] Point a Stripe webhook at `https://www.adflo.pro/api/stripe/webhook`.
-- [ ] Test mode first: run a checkout, add a seat, cancel, and use the billing portal. Confirm the workspace's plan and seat limit change each time.
-- [ ] Switch to live keys, then make one real purchase and refund it.
-- [ ] Confirm the 3-day trial ends as intended (pause, then pay to continue).
+- [x] Create the products and prices: $99/month, $990/year, $10/month per extra seat, plus the annual seat price.
+- [x] Set `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_MONTHLY`, `STRIPE_PRICE_ANNUAL` and `STRIPE_PRICE_EXTRA_SEAT` (Vercel, production, live keys).
+- [x] Point a Stripe webhook at `https://www.adflo.pro/api/stripe/webhook`, sending `checkout.session.completed` and `customer.subscription.created`, `.updated` and `.deleted`.
+- [ ] Add a seat and use the billing portal on a live test subscription. Confirm the workspace's seat limit changes. (Checkout and cancellation are confirmed; seat changes are not yet.)
+- [x] Live purchase and refund: a real $0.50 charge through checkout (coupon taking $98.50 off the $99 price), then cancelled and refunded. The webhook set the Stripe customer, subscription and status, and the cancellation reached the client record. Note: stripe test cards are declined on live, so test with a real card and a coupon.
+- [x] Confirm the 3-day trial ends as intended (pause, then pay to continue). An expired trial is stopped at "Your free trial has ended", and paying creates the workspace and clears the trial date.
 
 **Email**
 - [ ] Set `SMTP_USER` and `SMTP_PASSWORD` (Google app password) so demo requests, partner inquiries and onboarding emails send.
