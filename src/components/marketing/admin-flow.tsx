@@ -74,7 +74,7 @@ const GROUP = "#070d26";
 const GROUP_EDGE = "#1d2b66";
 const T = { transition: "fill .45s ease, stroke .45s ease, opacity .45s ease" } as const;
 
-function Chip({ x, y, w, h = 34, label, tone, size = 17 }: { x: number; y: number; w: number; h?: number; label: string; tone: Tone; size?: number }) {
+function Chip({ x, y, w, h = 34, label, tone, size = 19 }: { x: number; y: number; w: number; h?: number; label: string; tone: Tone; size?: number }) {
   return (
     <g>
       <rect x={x} y={y} width={w} height={h} rx={7} fill={FILL[tone]} style={T} />
@@ -86,7 +86,7 @@ function Chip({ x, y, w, h = 34, label, tone, size = 17 }: { x: number; y: numbe
 function Group({ x, y, w, h, caption }: { x: number; y: number; w: number; h: number; caption: string }) {
   return (
     <g>
-      <text x={x} y={y - 8} fill="#8da0e6" fontSize={15} fontWeight={900} letterSpacing="0.06em">{caption.toUpperCase()}</text>
+      <text x={x} y={y - 8} fill="#8da0e6" fontSize={17} fontWeight={900} letterSpacing="0.06em">{caption.toUpperCase()}</text>
       <rect x={x} y={y} width={w} height={h} rx={12} fill={GROUP} stroke={GROUP_EDGE} />
     </g>
   );
@@ -121,29 +121,29 @@ function Diagram({ step }: { step: Step }) {
       <Line d="M580 264 H800" color={step.line} moving={moving} />
       <Line d="M500 312 V396" color={step.line} moving={moving} />
 
-      <Group x={150} y={28} w={700} h={64} caption="Where it comes from" />
-      {BRANCHES.map((b, i) => <Chip key={b} x={166 + i * 112} y={40} w={104} h={40} label={b} tone="blue" />)}
-      <Chip x={266} y={121} w={128} h={34} label={step.connectors[0]} tone="brand" size={17} />
-      <Chip x={606} y={121} w={128} h={34} label={step.connectors[1]} tone="brand" size={17} />
+      <Group x={100} y={28} w={800} h={64} caption="Where it comes from" />
+      {BRANCHES.map((b, i) => <Chip key={b} x={114 + i * 131} y={40} w={123} h={40} label={b} tone="blue" />)}
+      <Chip x={266} y={121} w={128} h={34} label={step.connectors[0]} tone="brand" size={19} />
+      <Chip x={606} y={121} w={128} h={34} label={step.connectors[1]} tone="brand" size={19} />
 
-      <Group x={20} y={210} w={180} h={132} caption="Other systems" />
-      {SYSTEMS.map((s, i) => <Chip key={s} x={36} y={222 + i * 40} w={148} h={34} label={s} tone="muted" size={17} />)}
-      <Chip x={240} y={247} w={150} h={34} label={step.leftLabel} tone={step.leftTone === "muted" ? "muted" : "brand"} size={17} />
+      <Group x={8} y={210} w={196} h={132} caption="Other systems" />
+      {SYSTEMS.map((s, i) => <Chip key={s} x={20} y={222 + i * 40} w={172} h={34} label={s} tone="muted" size={19} />)}
+      <Chip x={236} y={247} w={160} h={34} label={step.leftLabel} tone={step.leftTone === "muted" ? "muted" : "brand"} size={19} />
 
-      <Group x={800} y={210} w={180} h={132} caption={step.outTitle} />
-      {step.out.map((o, i) => <Chip key={o} x={816} y={222 + i * 40} w={148} h={34} label={o} tone={step.outTone} size={17} />)}
-      <Chip x={630} y={247} w={110} h={34} label="Leads to" tone="muted" size={17} />
+      <Group x={796} y={210} w={196} h={132} caption={step.outTitle} />
+      {step.out.map((o, i) => <Chip key={o} x={808} y={222 + i * 40} w={172} h={34} label={o} tone={step.outTone} size={19} />)}
+      <Chip x={630} y={247} w={110} h={34} label="Leads to" tone="muted" size={19} />
 
       {/* the hub: the middle of the story */}
       {hub.tone === "amber" && <rect x={420} y={216} width={160} height={96} rx={14} fill="#f59e0b" opacity={0.45} filter="url(#hub-glow)" />}
       {hub.tone === "brand" && <rect x={420} y={216} width={160} height={96} rx={14} fill="#4f3df5" opacity={0.5} filter="url(#hub-glow)" />}
       <rect x={420} y={216} width={160} height={96} rx={14} fill={HUB_FILL[hub.tone]} stroke="#ffffff22" style={T} />
-      <text x={500} y={256} textAnchor="middle" fill="#fff" fontSize={hub.label.length > 6 ? 24 : 34} fontWeight={900}>{hub.label}</text>
-      <text x={500} y={289} textAnchor="middle" fill="#ffffffee" fontSize={16} fontWeight={800}>{hub.sub}</text>
+      <text x={500} y={256} textAnchor="middle" fill="#fff" fontSize={hub.label.length > 6 ? 26 : 38} fontWeight={900}>{hub.label}</text>
+      <text x={500} y={289} textAnchor="middle" fill="#ffffffee" fontSize={18} fontWeight={800}>{hub.sub}</text>
 
-      <Chip x={436} y={339} w={128} h={34} label="Workflow" tone="brand" size={17} />
-      <Group x={150} y={396} w={700} h={64} caption={step.bottomTitle} />
-      {step.bottom.map((b, i) => <Chip key={`${step.id}-${b}`} x={166 + i * 134} y={408} w={122} h={40} label={b} tone={step.bottomTone} />)}
+      <Chip x={430} y={339} w={140} h={34} label="Workflow" tone="brand" size={19} />
+      <Group x={100} y={396} w={800} h={64} caption={step.bottomTitle} />
+      {step.bottom.map((b, i) => <Chip key={`${step.id}-${b}`} x={114 + i * 157} y={408} w={147} h={40} label={b} tone={step.bottomTone} />)}
     </svg>
   );
 }
