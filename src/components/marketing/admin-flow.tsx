@@ -78,7 +78,7 @@ function Chip({ x, y, w, h = 34, label, tone, size = 15 }: { x: number; y: numbe
   return (
     <g>
       <rect x={x} y={y} width={w} height={h} rx={7} fill={FILL[tone]} style={T} />
-      <text x={x + w / 2} y={y + h / 2} textAnchor="middle" dominantBaseline="central" fill="#fff" fontSize={size} fontWeight={600}>{label}</text>
+      <text x={x + w / 2} y={y + h / 2} textAnchor="middle" dominantBaseline="central" fill="#fff" fontSize={size} fontWeight={700}>{label}</text>
     </g>
   );
 }
@@ -86,7 +86,7 @@ function Chip({ x, y, w, h = 34, label, tone, size = 15 }: { x: number; y: numbe
 function Group({ x, y, w, h, caption }: { x: number; y: number; w: number; h: number; caption: string }) {
   return (
     <g>
-      <text x={x} y={y - 8} fill="#8da0e6" fontSize={13} fontWeight={700} letterSpacing="0.06em">{caption.toUpperCase()}</text>
+      <text x={x} y={y - 8} fill="#8da0e6" fontSize={13} fontWeight={800} letterSpacing="0.06em">{caption.toUpperCase()}</text>
       <rect x={x} y={y} width={w} height={h} rx={12} fill={GROUP} stroke={GROUP_EDGE} />
     </g>
   );
@@ -138,8 +138,8 @@ function Diagram({ step }: { step: Step }) {
       {hub.tone === "amber" && <rect x={420} y={216} width={160} height={96} rx={14} fill="#f59e0b" opacity={0.45} filter="url(#hub-glow)" />}
       {hub.tone === "brand" && <rect x={420} y={216} width={160} height={96} rx={14} fill="#4f3df5" opacity={0.5} filter="url(#hub-glow)" />}
       <rect x={420} y={216} width={160} height={96} rx={14} fill={HUB_FILL[hub.tone]} stroke="#ffffff22" style={T} />
-      <text x={500} y={256} textAnchor="middle" fill="#fff" fontSize={hub.label.length > 6 ? 21 : 30} fontWeight={700}>{hub.label}</text>
-      <text x={500} y={289} textAnchor="middle" fill="#ffffffdd" fontSize={14} fontWeight={500}>{hub.sub}</text>
+      <text x={500} y={256} textAnchor="middle" fill="#fff" fontSize={hub.label.length > 6 ? 21 : 30} fontWeight={800}>{hub.label}</text>
+      <text x={500} y={289} textAnchor="middle" fill="#ffffffee" fontSize={14} fontWeight={600}>{hub.sub}</text>
 
       <Chip x={436} y={339} w={128} h={34} label="Workflow" tone="brand" size={14} />
       <Group x={150} y={396} w={700} h={64} caption={step.bottomTitle} />
@@ -152,9 +152,9 @@ function Diagram({ step }: { step: Step }) {
 function Stacked({ step }: { step: Step }) {
   const row = (title: string, items: string[], tone: Tone) => (
     <div className="rounded-xl border border-[#26357a] bg-[#101c45] p-3">
-      <p className="mb-2 text-xs font-bold uppercase tracking-[0.08em] text-[#8da0e6]">{title}</p>
+      <p className="mb-2 text-xs font-extrabold uppercase tracking-[0.08em] text-[#8da0e6]">{title}</p>
       <div className="flex flex-wrap gap-2">
-        {items.map((i) => <span key={i} className="rounded-md px-3 py-1.5 text-sm font-semibold text-white" style={{ background: FILL[tone] }}>{i}</span>)}
+        {items.map((i) => <span key={i} className="rounded-md px-3 py-1.5 text-sm font-bold text-white" style={{ background: FILL[tone] }}>{i}</span>)}
       </div>
     </div>
   );
@@ -164,8 +164,8 @@ function Stacked({ step }: { step: Step }) {
       {row("Where it comes from", BRANCHES, "blue")}
       {arrow}
       <div className="rounded-xl px-4 py-3 text-center text-white" style={{ background: step.hub.tone === "brand" ? "linear-gradient(135deg,#31a8ff,#4f3df5 55%,#9654f4)" : HUB_FILL[step.hub.tone] }}>
-        <p className="text-xl font-bold">{step.hub.label}</p>
-        <p className="text-sm opacity-85">{step.hub.sub}</p>
+        <p className="text-xl font-extrabold">{step.hub.label}</p>
+        <p className="text-sm font-semibold opacity-90">{step.hub.sub}</p>
       </div>
       <p className="text-center text-sm text-[#9fb2ee]">{step.leftLabel}: {SYSTEMS.join(", ")}</p>
       {arrow}
