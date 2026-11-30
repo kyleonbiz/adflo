@@ -175,6 +175,15 @@
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
 
+/* The landing page's admin diagram: dotted connectors that move while work is flowing. */
+@keyframes flow-dash { to { stroke-dashoffset: -18; } }
+.flow-static { stroke-dasharray: 3 6; }
+.flow-line { stroke-dasharray: 3 6; animation: flow-dash 0.9s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .flow-line { animation: none; }
+  .flow-dot { display: none; }
+}
+
 /* The bell's count pulses a few times when something new has arrived. */
 @keyframes bell-pulse {
   0%, 100% { box-shadow: 0 0 0 0 rgb(220 38 38 / 0.45); }

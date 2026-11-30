@@ -16,6 +16,19 @@ test.describe("Landing page and the app", () => {
     await expect(page).toHaveURL(/\/login$/);
   });
 
+  test("the landing page explains admin in three steps: the work tree, the bottleneck, and AdFlo", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" }); // no autoplay, so the steps change only when clicked
+    await page.goto("/");
+    const section = page.locator("#how-admin-flows");
+    await section.scrollIntoViewIfNeeded();
+    await expect(section.getByRole("tabpanel")).toContainText("Admin grows like a tree.");
+    await section.getByRole("tab", { name: /The bottleneck/ }).click();
+    await expect(section.getByRole("tabpanel")).toContainText("Then it all lands on one desk.");
+    await section.getByRole("tab", { name: /With AdFlo/ }).click();
+    await expect(section.getByRole("tabpanel")).toContainText("AdFlo is the administrative layer.");
+    await expect(section.getByTestId("admin-flow-diagram")).toContainText("Works alongside");
+  });
+
   test("the landing page keeps its hero and demo, and adds the story and demo request form below", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1, name: "Your business runs on more than the work." })).toBeVisible();

@@ -4,6 +4,7 @@ import {
   BadgeCheck, BarChart3, CalendarDays, Check, FileSignature, FolderKanban, Receipt, Sparkles, Store, Users, Layers, Eye,
   AlertTriangle, Clock, Target, Workflow,
 } from "lucide-react";
+import { AdminFlow } from "@/components/marketing/admin-flow";
 import { ProductTour } from "@/components/marketing/product-tour";
 import { DemoRequestForm } from "@/components/marketing/demo-request-form";
 import { PRICE_CENTS, SEAT_CENTS, TIERS } from "@/lib/control/tiers";
@@ -145,6 +146,8 @@ export function LandingSections() {
           </div>
         </div>
       </section>
+
+      <AdminFlow />
 
       <section id="screens" className={`${container} scroll-mt-4 pb-14 sm:pb-20`} aria-labelledby="screens-title">
         <p className={eyebrow}>The product</p>
