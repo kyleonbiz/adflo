@@ -21,6 +21,8 @@ export function MonitoringPage({ checks, errors, problems, canEdit, sample }: { 
   const [showResolved, setShowResolved] = useState(false);
   const [busy, setBusy] = useState<number | null>(null);
   const [message, setMessage] = useState("");
+  const [testing, setTesting] = useState(false);
+  const [testNote, setTestNote] = useState("");
   const open = errors.filter((e) => !e.resolvedAt);
   const rows = showResolved ? errors : open;
 
@@ -30,6 +32,15 @@ export function MonitoringPage({ checks, errors, problems, canEdit, sample }: { 
       const res = await fetch(`/api/control/errors/${id}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ resolved }) });
       if (res.ok) router.refresh(); else setMessage((await res.json().catch(() => null))?.error?.message ?? "Could not save. Try again.");
     } catch { setMessage("Could not reach the server. Try again."); } finally { setBusy(null); }
+  }
+
+  async function sendTest() {
+    setTesting(true); setTestNote("");
+    try {
+      const res = await fetch("/api/control/test-emails", { method: "POST" });
+      const body = await res.json().catch(() => null);
+      setTestNote(res.ok ? `Sent 2 test emails to ${body?.sentTo ?? "you"}. Check your inbox.` : body?.error?.message ?? "Could not send. Try again.");
+    } catch { setTestNote("Could not reach the server. Try again."); } finally { setTesting(false); }
   }
 
   return (
@@ -45,6 +56,15 @@ export function MonitoringPage({ checks, errors, problems, canEdit, sample }: { 
           ); })}
         </ul>
       </section>
+
+      {!sample && (
+        <section className="rounded-2xl border bg-card p-5 shadow-panel" aria-label="Payment emails">
+          <h2 className="font-semibold">Payment emails</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Clients get a warning after 24 hours overdue and a notice when service is paused at 72 hours. Send yourself a copy of both, with sample details.</p>
+          <Button className="mt-3" size="sm" variant="outline" disabled={testing} onClick={sendTest}>{testing ? "Sending…" : "Send me a test copy"}</Button>
+          {testNote && <p role="status" className="mt-2 text-sm text-muted-foreground">{testNote}</p>}
+        </section>
+      )}
 
       <section className="rounded-2xl border bg-card p-5 shadow-panel" aria-label="Clients with problems">
         <h2 className="font-semibold">Clients with problems</h2>
