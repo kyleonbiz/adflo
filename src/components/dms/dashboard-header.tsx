@@ -9,17 +9,21 @@ export function DashboardHeader({
   canUpload,
   onUpload,
   onTeam,
+  headingLevel = 1,
 }: {
   usage: StorageUsage | null;
   canUpload: boolean;
   onUpload: () => void;
   /** Present only when the caller may manage the team. */
   onTeam?: () => void;
+  /** 2 when the page is embedded under another page title (the landing page demo). */
+  headingLevel?: 1 | 2;
 }) {
+  const Heading = headingLevel === 2 ? "h2" : "h1";
   return (
     <header className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
       <div className="min-w-0">
-        <h1 className="text-2xl font-bold tracking-tight sm:text-[28px]">E-Files</h1>
+        <Heading className="text-2xl font-bold tracking-tight sm:text-[28px]">E-Files</Heading>
         <p className="mt-1 text-sm text-muted-foreground">
           Organize, store, and manage your business documents securely.
         </p>

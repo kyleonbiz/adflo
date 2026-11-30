@@ -86,7 +86,7 @@ function Chip({ x, y, w, h = 34, label, tone, size = 15 }: { x: number; y: numbe
 function Group({ x, y, w, h, caption }: { x: number; y: number; w: number; h: number; caption: string }) {
   return (
     <g>
-      <text x={x} y={y - 8} fill="#8da0e6" fontSize={12} fontWeight={700} letterSpacing="0.08em">{caption.toUpperCase()}</text>
+      <text x={x} y={y - 8} fill="#8da0e6" fontSize={13} fontWeight={700} letterSpacing="0.06em">{caption.toUpperCase()}</text>
       <rect x={x} y={y} width={w} height={h} rx={12} fill={GROUP} stroke={GROUP_EDGE} />
     </g>
   );
@@ -106,7 +106,7 @@ function Diagram({ step }: { step: Step }) {
   const moving = step.id === "flow";
   const hub = step.hub;
   return (
-    <svg viewBox="0 0 1000 480" role="img" aria-label={step.summary} className="hidden h-auto w-full md:block" data-testid="admin-flow-diagram">
+    <svg viewBox="0 0 1000 480" role="img" aria-label={step.summary} className="hidden h-auto w-full lg:block" data-testid="admin-flow-diagram">
       <defs>
         <linearGradient id="adflo-hub" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#31a8ff" /><stop offset="0.55" stopColor="#4f3df5" /><stop offset="1" stopColor="#9654f4" />
@@ -160,7 +160,7 @@ function Stacked({ step }: { step: Step }) {
   );
   const arrow = <ArrowDown className="mx-auto size-4 text-[#6f9bff]" aria-hidden />;
   return (
-    <div className="space-y-2 md:hidden" data-testid="admin-flow-stacked">
+    <div className="space-y-2 lg:hidden" data-testid="admin-flow-stacked">
       {row("Where it comes from", BRANCHES, "blue")}
       {arrow}
       <div className="rounded-xl px-4 py-3 text-center text-white" style={{ background: step.hub.tone === "brand" ? "linear-gradient(135deg,#31a8ff,#4f3df5 55%,#9654f4)" : HUB_FILL[step.hub.tone] }}>

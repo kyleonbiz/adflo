@@ -210,7 +210,7 @@ export function LandingSections() {
         </ul>
       </section>
 
-      <section id="addy" className={`${container} scroll-mt-4 py-14 sm:py-20`} aria-labelledby="addy-title">
+      <section id="addy" className={`${container} scroll-mt-4 pb-14 sm:pb-20`} aria-labelledby="addy-title">
         <p className={eyebrow}>Meet Addy, your AdFlo assistant</p>
         <h2 id="addy-title" className={`${h2} max-w-3xl`}>Tell Addy what you need. She takes care of the busywork.</h2>
         <p className="mt-3 max-w-2xl text-muted-foreground">Ask in plain language. Addy does the work across every module, and every important step stays in your hands.</p>
@@ -233,7 +233,7 @@ export function LandingSections() {
         </ul>
       </section>
 
-      <section id="how-it-works" className={`${container} scroll-mt-4 py-14 sm:py-20`} aria-labelledby="how-title">
+      <section id="how-it-works" className={`${container} scroll-mt-4 pb-14 sm:pb-20`} aria-labelledby="how-title">
         <p className={eyebrow}>How it works</p>
         <h2 id="how-title" className={h2}>From sign-up to organized in five steps</h2>
         <ol className="mt-8 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
@@ -295,7 +295,7 @@ export function LandingSections() {
         </div>
       </section>
 
-      <section id="trust" className={`${container} scroll-mt-4 py-14 sm:py-20`} aria-labelledby="trust-title">
+      <section id="trust" className={`${container} scroll-mt-4 pb-14 sm:pb-20`} aria-labelledby="trust-title">
         <p className={eyebrow}>Trust and control</p>
         <h2 id="trust-title" className={h2}>Clear controls over who sees and changes your records</h2>
         <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -350,15 +350,15 @@ export function LandingSections() {
         <h2 id="faq-title" className={h2}>Frequently asked questions</h2>
         <div className="mt-8 grid gap-3 lg:grid-cols-2">
           {FAQS.map((f) => (
-            <details key={f.q} className={`${card} group`}>
-              <summary className="cursor-pointer font-semibold">{f.q}</summary>
-              <p className="mt-2 text-sm text-foreground/80">{f.a}</p>
+            <details key={f.q} className="group rounded-xl border bg-white shadow-sm transition-colors duration-150 hover:border-brand-blue/40">
+              <summary className="flex min-h-12 cursor-pointer items-center px-5 py-3 font-semibold">{f.q}</summary>
+              <p className="px-5 pb-4 text-sm text-foreground/80">{f.a}</p>
             </details>
           ))}
         </div>
       </section>
 
-      <section id="demo" className={`${container} scroll-mt-4 py-14 sm:py-20`} aria-labelledby="cta-title">
+      <section id="demo" className={`${container} scroll-mt-4 pb-14 sm:pb-20`} aria-labelledby="cta-title">
         <div className="grid gap-10 lg:grid-cols-2 lg:items-start">
           <div>
             <h2 id="cta-title" className={h2}>Keep the administrative side organized.</h2>

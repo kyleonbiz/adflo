@@ -27,7 +27,7 @@ const MODE_NOTICE: Record<DmsApi["mode"], string | null> = {
 };
 
 /** The whole workspace UI. Data access is injected through `api`; this component owns no I/O. */
-export function DocumentManagementPage({ api, startUpload, initialSearch }: { api: DmsApi; startUpload?: boolean; initialSearch?: string }) {
+export function DocumentManagementPage({ api, startUpload, initialSearch, embedded }: { api: DmsApi; startUpload?: boolean; initialSearch?: string; embedded?: boolean }) {
   const m = useDocumentManager(api, initialSearch);
   const audit = useAudit();
   const [uploadOpen, setUploadOpen] = useState(!!startUpload);
@@ -93,6 +93,7 @@ export function DocumentManagementPage({ api, startUpload, initialSearch }: { ap
         ) : (
           <>
             <DashboardHeader
+              headingLevel={embedded ? 2 : 1}
               usage={boot?.usage ?? null}
               canUpload={m.perms.write && !!boot}
               onUpload={openUpload}

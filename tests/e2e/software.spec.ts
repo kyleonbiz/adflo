@@ -29,6 +29,15 @@ test.describe("Landing page and the app", () => {
     await expect(section.getByTestId("admin-flow-diagram")).toContainText("Alongside");
   });
 
+  test("the landing page has one h1, and the FAQ rows are comfortable to tap on a phone", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+    const heights = await page.locator("#faq summary").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
+    expect(heights.length).toBeGreaterThan(0);
+    for (const h of heights) expect(h).toBeGreaterThanOrEqual(44);
+  });
+
   test("the landing page keeps its hero and demo, and adds the story and demo request form below", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1, name: "Your business runs on more than the work." })).toBeVisible();
