@@ -16,11 +16,11 @@ export function Hero({ children }: { children?: React.ReactNode }) {
         </Link>
         <p className="text-sm font-medium text-white/70">The administrative operations platform for contractors and skilled trades</p>
         <h1 id="hero-title" className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl lg:text-4xl xl:text-5xl">
-          Licenses, insurance, equipment and invoices in one place.
+          Admin is the bottleneck in your business.
         </h1>
-        <p className="mt-3 text-xl font-medium text-white/90 sm:text-2xl">See what is expiring, overdue or missing.</p>
+        <p className="mt-3 text-lg font-medium text-white/90 sm:text-xl">Expired licenses, missing certificates and overdue invoices hold up the work.</p>
         <p className="mx-auto mt-4 max-w-2xl text-base text-white/90 sm:text-lg lg:mx-0">
-          AdFlo keeps your documents, tracks renewal dates and service schedules, and reminds you when something is due. It works alongside your accounting and payroll software; it does not replace them.
+          AdFlo keeps your documents, renewal dates, equipment records and invoices in one place and reminds you when something is due, so admin stops piling up on one person. It works alongside your accounting and payroll software; it does not replace them.
         </p>
         <div className="mt-7 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
           <Link
