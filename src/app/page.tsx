@@ -16,7 +16,7 @@ export default function HomePage() {
           <AuthBackdrop />
         </div>
         <nav className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6" aria-label="Main">
-          <Brand wordmark light className="w-28 sm:w-32" />
+          <Brand wordmark light className="w-28 py-2 sm:w-32" />
           <div className="flex items-center gap-2">
           <a href="#platform" className="hidden rounded-md px-3 py-1.5 text-sm font-medium text-white/90 hover:text-white sm:block">Platform</a>
           <a href="#solutions" className="hidden rounded-md px-3 py-1.5 text-sm font-medium text-white/90 hover:text-white sm:block">Solutions</a>

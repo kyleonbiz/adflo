@@ -219,7 +219,7 @@ export function AdminFlow() {
             <button
               key={s.id} id={`admin-flow-tab-${s.id}`} role="tab" type="button" aria-selected={index === i} aria-controls="admin-flow-panel" tabIndex={index === i ? 0 : -1}
               onClick={() => choose(i)} onKeyDown={(e) => onKey(e, i)}
-              className={cn("whitespace-nowrap rounded-full px-2 py-1.5 text-[13px] font-semibold outline-none sm:px-4 sm:text-sm transition-colors focus-visible:ring-2 focus-visible:ring-[#6f9bff]", index === i ? "bg-white text-[#04081c]" : "text-white/75 hover:text-white")}
+              className={cn("min-h-11 whitespace-nowrap rounded-full px-2 py-1.5 text-[13px] font-semibold outline-none sm:px-4 sm:text-sm transition-colors focus-visible:ring-2 focus-visible:ring-[#6f9bff]", index === i ? "bg-white text-[#04081c]" : "text-white/75 hover:text-white")}
             >
               <span className="mr-1.5 hidden opacity-60 sm:inline">{i + 1}</span>{s.tab}
             </button>

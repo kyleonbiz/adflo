@@ -8,18 +8,19 @@ export function Hero({ children }: { children?: React.ReactNode }) {
   return (
     <section className="relative text-white" aria-labelledby="hero-title">
       <div className="relative mx-auto grid max-w-[88rem] items-center 2xl:max-w-[100rem] gap-8 px-4 pb-12 pt-6 sm:px-6 sm:pt-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,5fr)] lg:gap-10 lg:pb-14">
-      <div className="mx-auto max-w-3xl text-center lg:mx-0 lg:max-w-none lg:text-left">
+      <div className="relative mx-auto max-w-3xl text-center lg:mx-0 lg:max-w-none lg:text-left">
+        <div aria-hidden="true" className="pointer-events-none absolute -inset-x-6 -inset-y-5 -z-10 bg-[radial-gradient(closest-side,rgba(4,8,38,0.85),rgba(4,8,38,0.6)_65%,transparent)]" />
         <Link href="/early-access" className="mb-4 inline-flex min-h-9 items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-sm font-medium text-white transition-colors hover:bg-white/20">
           <span className="rounded-full bg-white px-2 py-0.5 text-xs font-semibold text-[#0b1530]">New</span>
           Free pre-release sign-up is open <ArrowRight className="size-3.5" aria-hidden="true" />
         </Link>
         <p className="text-sm font-medium text-white/70">The administrative operations platform for contractors and skilled trades</p>
         <h1 id="hero-title" className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl lg:text-4xl xl:text-5xl">
-          Your business runs on more than the work.
+          Licenses, insurance, equipment and invoices in one place.
         </h1>
-        <p className="mt-3 text-xl font-medium text-white/90 sm:text-2xl">Keep the administrative side organized.</p>
+        <p className="mt-3 text-xl font-medium text-white/90 sm:text-2xl">See what is expiring, overdue or missing.</p>
         <p className="mx-auto mt-4 max-w-2xl text-base text-white/90 sm:text-lg lg:mx-0">
-          AdFlo helps your business organize documents, manage important records, monitor renewal dates and simplify recurring administrative responsibilities. It works alongside your accounting and payroll software.
+          AdFlo keeps your documents, tracks renewal dates and service schedules, and reminds you when something is due. It works alongside your accounting and payroll software; it does not replace them.
         </p>
         <div className="mt-7 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
           <Link
