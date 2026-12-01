@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type Tone = "muted" | "blue" | "amber" | "green" | "brand";
@@ -148,31 +147,48 @@ function Diagram({ step }: { step: Step }) {
   );
 }
 
-/** The same story as a top-to-bottom list, for narrow screens where the diagram would be too small to read. */
-function Stacked({ step }: { step: Step }) {
-  const row = (title: string, items: string[], tone: Tone) => (
-    <div className="rounded-xl border border-[#1d2b66] bg-[#070d26] p-3">
-      <p className="mb-2 text-xs font-extrabold tracking-[0.04em] text-[#8da0e6]">{title}</p>
-      <div className="flex flex-wrap gap-2">
-        {items.map((i) => <span key={i} className="rounded-md px-3 py-1.5 text-sm font-bold text-white" style={{ background: FILL[tone] }}>{i}</span>)}
-      </div>
-    </div>
-  );
-  const arrow = <ArrowDown className="mx-auto size-4 text-[#6f9bff]" aria-hidden />;
+/** The same diagram, redrawn top to bottom at phone width so the labels stay readable. */
+function Phone({ step }: { step: Step }) {
+  const moving = step.id === "flow";
+  const hub = step.hub;
   return (
-    <div className="space-y-2 xl:hidden" data-testid="admin-flow-stacked">
-      {row("Where It Comes From", BRANCHES, "blue")}
-      {arrow}
-      <div className="rounded-xl px-4 py-3 text-center text-white" style={{ background: step.hub.tone === "brand" ? "linear-gradient(135deg,#31a8ff,#4f3df5 55%,#9654f4)" : HUB_FILL[step.hub.tone] }}>
-        <p className="text-xl font-extrabold">{step.hub.label}</p>
-        <p className="text-sm font-semibold opacity-90">{step.hub.sub}</p>
-      </div>
-      <p className="text-center text-sm text-[#9fb2ee]">{step.leftLabel}: {SYSTEMS.join(", ")}</p>
-      {arrow}
-      {row(step.bottomTitle, step.bottom, step.bottomTone)}
-      {arrow}
-      {row(step.outTitle, step.out, step.outTone)}
-    </div>
+    <svg viewBox="0 0 360 672" role="img" aria-label={step.summary} className="mx-auto h-auto w-full max-w-md xl:hidden" data-testid="admin-flow-stacked">
+      <defs>
+        <linearGradient id="adflo-hub-m" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#31a8ff" /><stop offset="0.55" stopColor="#4f3df5" /><stop offset="1" stopColor="#9654f4" />
+        </linearGradient>
+        <filter id="hub-glow-m" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="12" /></filter>
+      </defs>
+
+      <Line d="M110 116 V180 H160 V198" color={step.line} moving={moving} />
+      <Line d="M250 116 V180 H200 V198" color={step.line} moving={moving} />
+      <Line d="M120 282 V310 H87 V372" color={step.line} moving={moving} />
+      <Line d="M240 282 V310 H273 V372" color={step.line} moving={moving} />
+      <Line d="M180 282 V566" color={step.line} moving={moving} />
+
+      <Group x={12} y={28} w={336} h={88} caption="Where It Comes From" />
+      {BRANCHES.map((b, i) => <Chip key={b} x={24 + (i % 3) * 108} y={40 + Math.floor(i / 3) * 40} w={100} h={32} label={b} tone="blue" size={13} />)}
+      <Chip x={60} y={134} w={100} h={30} label={step.connectors[0]} tone="brand" size={12.5} />
+      <Chip x={200} y={134} w={100} h={30} label={step.connectors[1]} tone="brand" size={12.5} />
+
+      {hub.tone === "amber" && <rect x={100} y={198} width={160} height={84} rx={14} fill="#f59e0b" opacity={0.45} filter="url(#hub-glow-m)" />}
+      {hub.tone === "brand" && <rect x={100} y={198} width={160} height={84} rx={14} fill="#4f3df5" opacity={0.5} filter="url(#hub-glow-m)" />}
+      <rect x={100} y={198} width={160} height={84} rx={14} fill={hub.tone === "brand" ? "url(#adflo-hub-m)" : HUB_FILL[hub.tone]} stroke="#ffffff22" style={T} />
+      <text x={180} y={234} textAnchor="middle" fill="#fff" fontSize={hub.label.length > 6 ? 19 : 28} fontWeight={700}>{hub.label}</text>
+      <text x={180} y={262} textAnchor="middle" fill="#ffffffcc" fontSize={12.5} fontWeight={500}>{hub.sub}</text>
+
+      <Chip x={37} y={296} w={100} h={30} label={step.leftLabel} tone={step.leftTone === "muted" ? "muted" : "brand"} size={12.5} />
+      <Chip x={223} y={296} w={100} h={30} label="Leads To" tone="muted" size={12.5} />
+
+      <Group x={12} y={372} w={150} h={120} caption="Other Systems" />
+      {SYSTEMS.map((s, i) => <Chip key={s} x={24} y={384 + i * 36} w={126} h={30} label={s} tone="muted" size={13} />)}
+      <Group x={198} y={372} w={150} h={120} caption={step.outTitle} />
+      {step.out.map((o, i) => <Chip key={o} x={210} y={384 + i * 36} w={126} h={30} label={o} tone={step.outTone} size={13} />)}
+
+      <Chip x={120} y={502} w={120} h={30} label="Workflow" tone="brand" size={12.5} />
+      <Group x={12} y={566} w={336} h={88} caption={step.bottomTitle} />
+      {step.bottom.map((b, i) => <Chip key={`${step.id}-${b}`} x={24 + (i % 3) * 108} y={578 + Math.floor(i / 3) * 40} w={100} h={32} label={b} tone={step.bottomTone} size={13} />)}
+    </svg>
   );
 }
 
@@ -233,7 +249,7 @@ export function AdminFlow() {
           </p>
           <div className="mt-5 rounded-2xl bg-[radial-gradient(rgba(255,255,255,0.07)_1px,transparent_1px)] [background-size:16px_16px] md:p-2">
             <Diagram step={step} />
-            <Stacked step={step} />
+            <Phone step={step} />
           </div>
         </div>
       </div>

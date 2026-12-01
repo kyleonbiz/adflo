@@ -43,7 +43,7 @@ describe("the admin diagram on the landing page", () => {
     expect(screen.getByRole("tab", { name: /With AdFlo/ })).toHaveAttribute("aria-selected", "true");
   });
 
-  it("has a top-to-bottom version of the same story for phones", () => {
+  it("has the same diagram redrawn top to bottom for phones", () => {
     render(<AdminFlow />);
     const stacked = screen.getByTestId("admin-flow-stacked");
     expect(stacked).toHaveTextContent("Where It Comes From");
