@@ -47,6 +47,33 @@ export async function readJson(req: Request): Promise<unknown> {
 }
 
 /**
+ * The JSON body of a public form, or null when it is missing, not JSON, or larger than `maxBytes`. Unlike `readJson` it does not trust
+ * the Content-Length header (a chunked request can leave it out): it stops reading as soon as the limit is passed.
+ */
+export async function readSmallJson(req: Request, maxBytes = 16 * 1024): Promise<unknown> {
+  if (Number(req.headers.get("content-length") ?? 0) > maxBytes) return null;
+  const reader = req.body?.getReader();
+  if (!reader) return null;
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > maxBytes) { await reader.cancel().catch(() => {}); return null; }
+      chunks.push(value);
+    }
+    const body = new Uint8Array(size);
+    let at = 0;
+    for (const c of chunks) { body.set(c, at); at += c.byteLength; }
+    return JSON.parse(new TextDecoder().decode(body));
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Wraps a handler: authenticates, rate-limits mutations per user (in-memory,
  * per instance; see rate-limit.ts), and converts every failure to a safe JSON
  * envelope. `opts.rate` adds a stricter limit on top of the general one.

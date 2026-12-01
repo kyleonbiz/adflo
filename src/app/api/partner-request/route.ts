@@ -1,7 +1,7 @@
 import nodemailer from "nodemailer";
 import { NextResponse } from "next/server";
 import { checkRate } from "@/lib/dms/server/rate-limit";
-import { sameOrigin } from "@/lib/dms/server/respond";
+import { readSmallJson, sameOrigin } from "@/lib/dms/server/respond";
 import { parsePartnerRequest, partnerRequestText } from "@/lib/marketing/partner-request";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +14,7 @@ export async function POST(req: Request) {
   const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
   if (!checkRate(ip, { name: "partner-request", max: 5, windowMs: 10 * 60_000 }).ok) return reply(429, { ok: false, error: "Too many requests. Please wait a few minutes and try again." });
 
-  const raw = await req.json().catch(() => null);
+  const raw = await readSmallJson(req);
   if (raw && typeof raw === "object" && (raw as Record<string, unknown>).website) return reply(200, { ok: true });
   const parsed = parsePartnerRequest(raw);
   if (!parsed.ok) return reply(400, { ok: false, error: "Check the highlighted fields.", fields: parsed.errors });
