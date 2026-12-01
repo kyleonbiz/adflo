@@ -55,6 +55,7 @@ export default function HomePage() {
           <Link href="/early-access" className="inline-block px-1.5 py-2.5 underline underline-offset-2 hover:text-foreground">Free pre-release</Link> ·{" "}
           <Link href="/partners" className="inline-block px-1.5 py-2.5 underline underline-offset-2 hover:text-foreground">Partners</Link> ·{" "}
           <Link href="/security" className="inline-block px-1.5 py-2.5 underline underline-offset-2 hover:text-foreground">Security</Link> ·{" "}
+          <Link href="/terms" className="inline-block px-1.5 py-2.5 underline underline-offset-2 hover:text-foreground">Terms</Link> ·{" "}
           <Link href="/privacy" className="inline-block px-1.5 py-2.5 underline underline-offset-2 hover:text-foreground">Privacy</Link>
         </footer>
       </div>

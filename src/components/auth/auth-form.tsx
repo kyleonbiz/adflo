@@ -157,6 +157,12 @@ export function AuthForm({ mode, next, demo = false, invitedEmail }: { mode: "lo
         {formState.isSubmitting ? "Please wait…" : isSignup ? "Create account" : "Log in"}
         {!formState.isSubmitting && <ChevronRight className="size-4" aria-hidden="true" />}
       </Button>
+      {isSignup && (
+        <p className="text-center text-xs leading-relaxed text-muted-foreground" data-testid="signup-terms">
+          By creating an account you agree to the <Link href="/terms" className="underline underline-offset-2 hover:text-foreground">Terms of Service</Link> and
+          acknowledge the <Link href="/privacy" className="underline underline-offset-2 hover:text-foreground">Privacy Policy</Link>.
+        </p>
+      )}
       {!isSignup && <TroubleHelp />}
       <p className="text-center text-sm text-muted-foreground">
         {isSignup ? "Already have an account? " : "New to AdFlo? "}

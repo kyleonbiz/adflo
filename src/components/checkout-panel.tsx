@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { Check, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -60,6 +61,10 @@ export function CheckoutPanel({ expired }: { expired: boolean }) {
       </Button>
       {message && <p role="alert" className="text-sm text-destructive">{message}</p>}
       <p className="text-center text-xs text-muted-foreground">Secure payment by Stripe. Cancel any time.</p>
+      <p className="text-center text-xs leading-relaxed text-muted-foreground" data-testid="checkout-terms">
+        By subscribing you agree to the <Link href="/terms" className="underline underline-offset-2 hover:text-foreground">Terms of Service</Link> and the{" "}
+        <Link href="/terms/subscription-billing" className="underline underline-offset-2 hover:text-foreground">Subscription &amp; Billing Terms</Link>.
+      </p>
     </div>
   );
 }
