@@ -262,18 +262,3 @@ test("control center preview: the sales and revenue counter shows revenue agains
   await expect(trend.getByRole("img", { name: /Monthly recurring revenue from/ })).toBeVisible();
   await expect(trend.getByText("Last 30 days")).toBeVisible();
 });
-
-test("control center preview: the pre-release list shows sign-ups and cannot change them", async ({ page }) => {
-  test.setTimeout(180_000);
-  await page.goto("/control");
-  await expect(async () => {
-    await page.getByRole("navigation", { name: "Control center" }).getByRole("link", { name: "Pre-release list" }).click();
-    await expect(page).toHaveURL(/\/control\/early-access$/, { timeout: 4_000 });
-  }).toPass({ timeout: 60_000 });
-  await expect(page.getByRole("heading", { name: "Pre-release list" })).toBeVisible();
-  await expect(page.getByText("Dana Ortiz")).toBeVisible();
-  await page.getByRole("button", { name: "Invited", exact: true }).click();
-  await expect(page.getByText("Dana Ortiz")).toHaveCount(0);
-  await expect(page.getByText("Sam Whitfield")).toBeVisible();
-  await expect(page.getByRole("button", { name: /Mark (not )?invited/ })).toHaveCount(0); // the preview cannot change anything
-});

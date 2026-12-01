@@ -93,24 +93,6 @@ test.describe("Landing page and the app", () => {
     expect(posted).toMatchObject({ name: "Pat Lee", email: "pat@example.com", company: "Lee Co" });
   });
 
-  test("the landing page promotes the free pre-release sign-up, which sends to the server and confirms", async ({ page }) => {
-    let posted: Record<string, string> | null = null;
-    await page.route("**/api/early-access", async (route) => {
-      posted = route.request().postDataJSON();
-      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true }) });
-    });
-    await page.goto("/");
-    await page.getByRole("link", { name: /Free pre-release sign-up is open/ }).click();
-    await expect(page).toHaveURL(/\/early-access$/);
-    const form = page.getByRole("form", { name: "Free pre-release sign-up" });
-    await form.getByLabel("Full name").fill("Pat Lee");
-    await form.getByLabel("Email").fill("pat@example.com");
-    await form.getByLabel("What best describes you?").selectOption("Contractor or skilled trade");
-    await form.getByRole("button", { name: "Sign up free" }).click();
-    await expect(form.getByRole("status")).toContainText("You are on the list");
-    expect(posted).toMatchObject({ name: "Pat Lee", email: "pat@example.com", type: "Contractor or skilled trade" });
-  });
-
   test("the hero rotates through real product screenshots with arrows, and the live demo opens on request", async ({ page }) => {
     await page.goto("/");
     const hero = page.getByRole("region", { name: "Product screenshots" });

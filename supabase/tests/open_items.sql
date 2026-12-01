@@ -74,9 +74,6 @@ select t.ok('no table gives the API roles truncate, references or trigger',
     select 1 from information_schema.role_table_grants
     where table_schema = 'public' and grantee in ('anon', 'authenticated')
       and privilege_type in ('TRUNCATE', 'REFERENCES', 'TRIGGER')));
-select t.ok('the pre-release list cannot be added to through the API (the server writes it)',
-  not has_table_privilege('authenticated', 'public.early_access_signups', 'insert')
-  and not has_table_privilege('anon', 'public.early_access_signups', 'insert'));
 select t.ok('the app still reads and writes what it needs',
   has_table_privilege('authenticated', 'public.documents', 'update')
   and has_table_privilege('authenticated', 'public.workspace_records', 'insert')

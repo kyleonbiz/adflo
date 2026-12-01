@@ -229,17 +229,3 @@ export async function loadBillingInvoices(supabase: SupabaseClient): Promise<Inv
   const { data } = await supabase.from("control_invoices").select("id, data").order("created_at", { ascending: false }).limit(5000);
   return ((data ?? []) as { id: string; data: unknown }[]).map((r) => ({ ...(r.data as object), id: r.id })).filter(isBillingInvoice);
 }
-
-export type EarlyAccessSignup = { id: string; name: string; email: string; company: string; type: string; status: "new" | "invited"; createdAt: string; invitedAt: string | null };
-
-export const SAMPLE_EARLY_ACCESS: EarlyAccessSignup[] = [
-  { id: "ea-1", name: "Dana Ortiz", email: "dana@ortizroofing.example", company: "Ortiz Roofing", type: "Contractor or skilled trade", status: "new", createdAt: "2026-11-28T15:20:00Z", invitedAt: null },
-  { id: "ea-2", name: "Sam Whitfield", email: "sam@harborpm.example", company: "Harbor Property Management", type: "Property manager", status: "invited", createdAt: "2026-11-27T09:05:00Z", invitedAt: "2026-11-28T12:00:00Z" },
-];
-
-export async function loadEarlyAccess(supabase: SupabaseClient): Promise<EarlyAccessSignup[]> {
-  const { data, error } = await supabase.from("early_access_signups").select("id, name, email, company, type, status, created_at, invited_at").order("created_at", { ascending: false }).limit(1000);
-  if (error) throw new Error("Could not load the pre-release list.");
-  return (data as { id: string; name: string; email: string; company: string; type: string; status: "new" | "invited"; created_at: string; invited_at: string | null }[])
-    .map((r) => ({ id: r.id, name: r.name, email: r.email, company: r.company, type: r.type, status: r.status, createdAt: r.created_at, invitedAt: r.invited_at }));
-}
