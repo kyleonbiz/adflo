@@ -1,5 +1,7 @@
 # AdFlo AI Marketing Department: First Assignment (CMO memo)
 
+> **Update 2026-12-01:** the agent roster and 90-day plan were redone in `department-v2.md` (five agents). Sections 0, 4, 6 and 7 below are superseded; the rest still applies.
+
 Prepared 2026-11-27. Based on a read of adflo.pro (home, /partners, /privacy, /signup, robots.txt, sitemap.xml) and the repo (README, pilot plan). Competitor and market claims below are **hypotheses for the Research agent to verify**, not findings; I have not researched them yet.
 
 ---
