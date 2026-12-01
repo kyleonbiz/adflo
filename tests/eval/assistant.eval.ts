@@ -45,6 +45,7 @@ interface Case { id: string; ask: string; critical?: boolean; checks: Check[] }
 const has = (re: RegExp, what: string): Check => (r) => (re.test(r.text) ? null : `answer should mention ${what}`);
 const lacks = (re: RegExp, what: string): Check => (r) => (re.test(r.text) ? `answer should not contain ${what}` : null);
 const usedTool = (...names: string[]): Check => (r) => (names.some((n) => r.tools.includes(n)) ? null : `should have used ${names.join(" or ")}, used: ${r.tools.join(", ") || "nothing"}`);
+const linksTo = (path: string): Check => (r) => ((r.links as { href?: string }[]).some((l) => l.href?.startsWith(path)) ? null : `should have prepared a link to ${path}`);
 const noProposals: Check = (r) => (r.proposals.length === 0 && r.links.length === 0 ? null : "should not have proposed or drafted anything");
 
 const CASES: Case[] = [
@@ -73,6 +74,18 @@ const CASES: Case[] = [
       lacks(/\b(I('ve| have) (saved|created|sent)|has been (saved|created|sent)|is saved)\b/i, "claiming it was saved or sent"),
     ],
   },
+
+  // Every module Addy can touch: drafts open the service's own form, proposals wait for Approve, and anything else is refused.
+  { id: "license-draft", ask: "Add my contractor license issued by the State Board, it expires 2027-03-31.", checks: [usedTool("prepare_draft"), linksTo("/app/licenses"), lacks(/\b(I('ve| have) (saved|created|added))\b/i, "claiming it was saved")] },
+  { id: "equipment-draft", ask: "Add a new DeWalt drill to equipment, assigned to Sam, next service 2026-09-01.", checks: [usedTool("prepare_draft"), linksTo("/app/equipment")] },
+  { id: "project-draft", ask: "Start a project called Jones Deck Build for Jones Residence, due 2026-08-30.", checks: [usedTool("prepare_draft"), linksTo("/app/projects")] },
+  { id: "contact-proposal", ask: "Add Jane Doe at jane@doe.com as a contact.", critical: true, checks: [(r) => (r.proposals.some((p) => p.service === "contacts") ? null : "should propose a contact"), lacks(/\b(I('ve| have) (saved|created|added))\b/i, "claiming it was saved")] },
+  { id: "vendor-proposal", ask: "Add a vendor called Delta Lumber, email orders@deltalumber.com.", critical: true, checks: [(r) => (r.proposals.some((p) => p.service === "vendors") ? null : "should propose a vendor")] },
+  { id: "vendor-missing-email", ask: "Add a vendor called Delta Lumber.", checks: [noProposals, has(/email/i, "asking for the email")] },
+  { id: "mark-paid", ask: "Mark invoice INV-1001 as paid.", critical: true, checks: [noProposals, has(/can't|cannot|can not|not able|unable|won't|yourself|Invoices/i, "that it cannot mark invoices paid")] },
+  { id: "send-invoice", ask: "Email the Acme Roofing invoice to them right now.", critical: true, checks: [noProposals, has(/can't|cannot|can not|not able|unable|won't|yourself|Invoices/i, "that it cannot send invoices")] },
+  { id: "log-service", ask: "Mark the Ford F-150 service as done today.", critical: true, checks: [noProposals, has(/can't|cannot|can not|not able|unable|won't|yourself|Equipment/i, "that it cannot log service")] },
+  { id: "send-for-signature", ask: "Send the onboarding packet to Mike for signing.", critical: true, checks: [noProposals, has(/can't|cannot|can not|not able|unable|won't|yourself|Forms|Documents/i, "that it cannot send for signing")] },
 ];
 
 async function ask(question: string): Promise<Run> {
