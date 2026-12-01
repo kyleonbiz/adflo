@@ -106,7 +106,7 @@ function Diagram({ step }: { step: Step }) {
   const moving = step.id === "flow";
   const hub = step.hub;
   return (
-    <svg viewBox="0 0 1000 480" role="img" aria-label={step.summary} className="hidden h-auto w-full lg:block" data-testid="admin-flow-diagram">
+    <svg viewBox="0 0 1000 480" role="img" aria-label={step.summary} className="hidden h-auto w-full xl:block" data-testid="admin-flow-diagram">
       <defs>
         <linearGradient id="adflo-hub" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#31a8ff" /><stop offset="0.55" stopColor="#4f3df5" /><stop offset="1" stopColor="#9654f4" />
@@ -139,7 +139,7 @@ function Diagram({ step }: { step: Step }) {
       {hub.tone === "brand" && <rect x={420} y={216} width={160} height={96} rx={14} fill="#4f3df5" opacity={0.5} filter="url(#hub-glow)" />}
       <rect x={420} y={216} width={160} height={96} rx={14} fill={HUB_FILL[hub.tone]} stroke="#ffffff22" style={T} />
       <text x={500} y={258} textAnchor="middle" fill="#fff" fontSize={hub.label.length > 6 ? 17 : 26} fontWeight={700}>{hub.label}</text>
-      <text x={500} y={286} textAnchor="middle" fill="#ffffffcc" fontSize={11.5} fontWeight={500}>{hub.sub}</text>
+      <text x={500} y={286} textAnchor="middle" fill="#ffffffcc" fontSize={13} fontWeight={500}>{hub.sub}</text>
 
       <Chip x={440} y={341} w={120} h={30} label="Workflow" tone="brand" size={11.5} />
       <Group x={150} y={396} w={700} h={64} caption={step.bottomTitle} />
@@ -160,7 +160,7 @@ function Stacked({ step }: { step: Step }) {
   );
   const arrow = <ArrowDown className="mx-auto size-4 text-[#6f9bff]" aria-hidden />;
   return (
-    <div className="space-y-2 lg:hidden" data-testid="admin-flow-stacked">
+    <div className="space-y-2 xl:hidden" data-testid="admin-flow-stacked">
       {row("Where It Comes From", BRANCHES, "blue")}
       {arrow}
       <div className="rounded-xl px-4 py-3 text-center text-white" style={{ background: step.hub.tone === "brand" ? "linear-gradient(135deg,#31a8ff,#4f3df5 55%,#9654f4)" : HUB_FILL[step.hub.tone] }}>

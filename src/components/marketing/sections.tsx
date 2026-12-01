@@ -127,10 +127,10 @@ export function LandingSections() {
           </div>
           <div className={`${card} bg-muted p-7`}>
             <p className={eyebrow}>The answer</p>
-            <h3 className="mt-2 text-2xl font-semibold tracking-tight">One platform. Better-controlled operations.</h3>
+            <h3 className="mt-2 text-2xl font-semibold tracking-tight">One place for the paperwork, with a reminder before it is due.</h3>
             <p className="mt-3 text-foreground/80">
-              AdFlo gives your business one organized environment for its administrative responsibilities, so repetitive work gets
-              automated and what is about to slip gets flagged on the Dashboard and in the bell.
+              AdFlo keeps your records, documents and deadlines in one place. Recurring chores repeat on their own, and anything
+              about to expire or fall behind shows up on the Dashboard and in the bell.
             </p>
           </div>
         </div>
@@ -155,8 +155,8 @@ export function LandingSections() {
 
       <section className={`${container} pb-14 sm:pb-20`} aria-labelledby="capabilities-title">
         <p className={eyebrow}>Platform</p>
-        <h2 id="capabilities-title" className={h2}>Every module earns its place: saving time and effort</h2>
-        <p className="mt-2 max-w-2xl text-muted-foreground">Tools that share one set of records, so the Dashboard, the bell and Reporting always agree. Here is what each one is best at.</p>
+        <h2 id="capabilities-title" className={h2}>What AdFlo keeps track of for you</h2>
+        <p className="mt-2 max-w-2xl text-muted-foreground">Every part of the app works from the same records, so the Dashboard, the bell and Reporting always agree. Here is what each one is best for.</p>
         <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {CAPABILITIES.map(({ icon: Icon, name, best, time }) => (
             <li key={name} className={card}>
