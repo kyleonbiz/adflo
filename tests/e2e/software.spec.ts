@@ -22,7 +22,7 @@ test.describe("Landing page and the app", () => {
     const section = page.locator("#how-admin-flows");
     await section.scrollIntoViewIfNeeded();
     await expect(section.getByRole("tabpanel")).toContainText("Admin grows like a tree.");
-    await section.getByRole("tab", { name: /The bottleneck/ }).click();
+    await section.getByRole("tab", { name: /The Bottleneck/ }).click();
     await expect(section.getByRole("tabpanel")).toContainText("Then it all lands on one desk.");
     await section.getByRole("tab", { name: /With AdFlo/ }).click();
     await expect(section.getByRole("tabpanel")).toContainText("AdFlo is the administrative layer.");
