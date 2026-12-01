@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { invoiceRuleTurn } from "@/lib/assistant/invoice-rule";
-import { applyProposal } from "@/lib/assistant/proposal";
+import { applyProposal, type Proposal } from "@/lib/assistant/proposal";
 import { sampleInvoices } from "../support/invoices-sample-data";
 
 const today = "2026-06-15";
@@ -11,14 +11,14 @@ describe("invoice rule reply", () => {
   it("turns a plain request into an Approve card that saves nothing by itself", () => {
     const t = turn("Invoice Acme Roofing $2,500 for the flashing repair due Friday")!;
     expect(t.proposals).toHaveLength(1);
-    const p = t.proposals![0];
+    const p = t.proposals![0] as Proposal;
     expect(p).toMatchObject({ service: "invoices", id: "p-test", fields: { client: "Acme Roofing", amount: "2500.00", dueOn: "2026-06-19", description: "flashing repair" } });
     expect(p.expiresAt).toBeGreaterThan(NOW);
     expect(t.text).toMatch(/Approve/);
   });
 
   it("approving it makes a draft invoice with the right total, on the same path as the AI's proposals", () => {
-    const p = turn("invoice Acme $1,200 due Friday")!.proposals![0];
+    const p = turn("invoice Acme $1,200 due Friday")!.proposals![0] as Proposal;
     const r = applyProposal(p, { today, now: NOW, contacts: [], vendors: [], invoices: sampleInvoices(today), newId: (x) => `${x}-1` });
     expect(r.ok).toBe(true);
     if (r.ok && r.kind === "invoices") {

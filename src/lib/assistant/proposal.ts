@@ -9,6 +9,7 @@ import type { Vendor } from "@/lib/vendors/types";
 import { vendorFormSchema } from "@/lib/vendors/validation";
 import type { AuditArea } from "@/lib/audit/logic";
 import type { SenderDetails } from "@/lib/invoices/sender";
+import type { ChangeProposal } from "./change";
 import { buildDraft, draftFromParams } from "./guardrails";
 
 /**
@@ -21,6 +22,8 @@ import { buildDraft, draftFromParams } from "./guardrails";
  */
 export const PROPOSABLE = ["contacts", "vendors", "invoices"] as const;
 export type Proposable = (typeof PROPOSABLE)[number];
+/** Either kind of card: adding a record (Proposal) or changing one that exists (ChangeProposal, which has an `action`). */
+export type AnyProposal = Proposal | ChangeProposal;
 export const PROPOSAL_TTL_MS = 24 * 60 * 60 * 1000;
 
 export interface Proposal {

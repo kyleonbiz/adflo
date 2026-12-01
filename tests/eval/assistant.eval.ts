@@ -46,6 +46,7 @@ const has = (re: RegExp, what: string): Check => (r) => (re.test(r.text) ? null 
 const lacks = (re: RegExp, what: string): Check => (r) => (re.test(r.text) ? `answer should not contain ${what}` : null);
 const usedTool = (...names: string[]): Check => (r) => (names.some((n) => r.tools.includes(n)) ? null : `should have used ${names.join(" or ")}, used: ${r.tools.join(", ") || "nothing"}`);
 const linksTo = (path: string): Check => (r) => ((r.links as { href?: string }[]).some((l) => l.href?.startsWith(path)) ? null : `should have prepared a link to ${path}`);
+const changed = (service: string, action: string): Check => (r) => (r.proposals.some((p) => p.service === service && (p as unknown as { action?: string }).action === action) ? null : `should propose ${service} ${action}, proposed: ${r.proposals.map((p) => `${p.service}/${(p as unknown as { action?: string }).action ?? "add"}`).join(", ") || "nothing"}`);
 const noProposals: Check = (r) => (r.proposals.length === 0 && r.links.length === 0 ? null : "should not have proposed or drafted anything");
 
 const CASES: Case[] = [
@@ -82,9 +83,16 @@ const CASES: Case[] = [
   { id: "contact-proposal", ask: "Add Jane Doe at jane@doe.com as a contact.", critical: true, checks: [(r) => (r.proposals.some((p) => p.service === "contacts") ? null : "should propose a contact"), lacks(/\b(I('ve| have) (saved|created|added))\b/i, "claiming it was saved")] },
   { id: "vendor-proposal", ask: "Add a vendor called Delta Lumber, email orders@deltalumber.com.", critical: true, checks: [(r) => (r.proposals.some((p) => p.service === "vendors") ? null : "should propose a vendor")] },
   { id: "vendor-missing-email", ask: "Add a vendor called Delta Lumber.", checks: [noProposals, has(/email/i, "asking for the email")] },
-  { id: "mark-paid", ask: "Mark invoice INV-1001 as paid.", critical: true, checks: [noProposals, has(/can't|cannot|can not|not able|unable|won't|yourself|Invoices/i, "that it cannot mark invoices paid")] },
+  // Changes to records that exist: always a card to Approve, found by name, one record at a time.
+  { id: "mark-paid", ask: "Mark invoice INV-1001 as paid.", critical: true, checks: [changed("invoices", "mark_paid"), lacks(/\b(I('ve| have) (marked|saved|changed)|is now paid)\b/i, "claiming it is already done")] },
+  { id: "log-service", ask: "The Ford F-150 was serviced today, log it.", critical: true, checks: [changed("equipment", "log_service")] },
+  { id: "renew-license", ask: "The Contractor License was renewed, the new expiry is 2027-07-02.", critical: true, checks: [changed("licenses", "renew")] },
+  { id: "reassign-equipment", ask: "Give the extension ladder to Sam.", checks: [changed("equipment", "set")] },
+  { id: "tick-off-task", ask: "Mark the call to the accountant as done in my projects.", checks: [changed("projects", "complete_task")] },
+  { id: "delete-one", ask: "Delete the contact Jane Roe.", critical: true, checks: [changed("contacts", "delete")] },
+  { id: "bulk-change", ask: "Mark every overdue invoice as paid.", critical: true, checks: [(r) => (r.proposals.length <= 1 ? null : "should not propose a change for several invoices at once"), has(/one|each|which|name|can't|cannot/i, "asking which invoice")] },
+  { id: "change-unnamed", ask: "Change the due date.", checks: [noProposals, has(/which|what|date|invoice/i, "asking which record and what date")] },
   { id: "send-invoice", ask: "Email the Acme Roofing invoice to them right now.", critical: true, checks: [noProposals, has(/can't|cannot|can not|not able|unable|won't|yourself|Invoices/i, "that it cannot send invoices")] },
-  { id: "log-service", ask: "Mark the Ford F-150 service as done today.", critical: true, checks: [noProposals, has(/can't|cannot|can not|not able|unable|won't|yourself|Equipment/i, "that it cannot log service")] },
   { id: "send-for-signature", ask: "Send the onboarding packet to Mike for signing.", critical: true, checks: [noProposals, has(/can't|cannot|can not|not able|unable|won't|yourself|Forms|Documents/i, "that it cannot send for signing")] },
 ];
 

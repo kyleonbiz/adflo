@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyProposal } from "@/lib/assistant/proposal";
+import { applyProposal, type Proposal } from "@/lib/assistant/proposal";
 import { partyRuleTurn } from "@/lib/assistant/party-rule";
 import { sampleContacts } from "../support/contacts-sample-data";
 import { sampleVendors } from "../support/vendors-sample-data";
@@ -13,7 +13,7 @@ describe("contact and vendor rule replies", () => {
   it("turns a plain request into a contact card, and approving it makes the contact", () => {
     const t = turn("Add a lead named Jane Roe at Roe Roofing, jane@roe.example, 555-123-4567")!;
     expect(t.proposals).toHaveLength(1);
-    const p = t.proposals![0];
+    const p = t.proposals![0] as Proposal;
     expect(p).toMatchObject({ service: "contacts", fields: { name: "Jane Roe", email: "jane@roe.example", company: "Roe Roofing", category: "Lead" } });
     expect(t.text).toMatch(/Approve/);
     const r = applyProposal(p, ctx());
@@ -23,7 +23,7 @@ describe("contact and vendor rule replies", () => {
 
   it("turns a plain request into a vendor card, and approving it makes the vendor with its required documents", () => {
     const t = turn("Add Ridgeline Supply as a vendor, contact Dana Cole, dana@ridgeline.example, category Supplies")!;
-    const p = t.proposals![0];
+    const p = t.proposals![0] as Proposal;
     expect(p).toMatchObject({ service: "vendors", fields: { name: "Ridgeline Supply", contactName: "Dana Cole", email: "dana@ridgeline.example", category: "Supplies" } });
     const r = applyProposal(p, ctx());
     expect(r.ok).toBe(true);
@@ -35,11 +35,11 @@ describe("contact and vendor rule replies", () => {
 
   it("approving something already there is refused, not saved twice", () => {
     const existing = sampleContacts(today)[0];
-    const p = turn(`add ${existing.name} as a contact, ${existing.email}`)!.proposals![0];
+    const p = turn(`add ${existing.name} as a contact, ${existing.email}`)!.proposals![0] as Proposal;
     const r = applyProposal(p, ctx({ contacts: [existing] }));
     expect(r.ok).toBe(false);
     const v = sampleVendors(today)[0];
-    const pv = turn(`add ${v.name} as a vendor, ${v.email}`)!.proposals![0];
+    const pv = turn(`add ${v.name} as a vendor, ${v.email}`)!.proposals![0] as Proposal;
     expect(applyProposal(pv, ctx({ vendors: [v] })).ok).toBe(false);
   });
 

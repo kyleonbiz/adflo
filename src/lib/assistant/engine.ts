@@ -1,11 +1,11 @@
 import { MODULES, moduleHref } from "@/lib/modules/registry";
 import { IMPORTABLE, runSetupChecks, setupScore } from "@/lib/setup/logic";
 import { DRAFT_SERVICES } from "./guardrails";
-import type { Proposal } from "./proposal";
+import type { AnyProposal } from "./proposal";
 import type { SetupConfig } from "@/lib/setup/types";
 
 export interface Link { label: string; href: string }
-export interface Turn { role: "assistant" | "user"; text: string; proposals?: Proposal[]; chips?: string[]; links?: Link[]; download?: { name: string; headers: string[]; rows: (string | number)[][] } }
+export interface Turn { role: "assistant" | "user"; text: string; proposals?: AnyProposal[]; chips?: string[]; links?: Link[]; download?: { name: string; headers: string[]; rows: (string | number)[][] } }
 /** `matched` is true when a fixed rule recognised the request; false means it only fell back to the help text, so the caller may hand it to the AI model. */
 interface Reply { turns: Turn[]; config: SetupConfig; matched?: boolean }
 

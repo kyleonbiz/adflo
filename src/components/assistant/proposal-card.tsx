@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import type { Proposal } from "@/lib/assistant/proposal";
+import type { AnyProposal } from "@/lib/assistant/proposal";
 
 export type ProposalState =
   | { status: "pending" }
@@ -17,10 +17,12 @@ export type ProposalState =
  * form with the details filled in. After Approve, Undo removes what was added.
  */
 export function ProposalCard({ proposal, state, expired, onApprove, onReject, onUndo }: {
-  proposal: Proposal; state: ProposalState; expired: boolean; onApprove: (businessName?: string) => void; onReject: () => void; onUndo: () => void;
+  proposal: AnyProposal; state: ProposalState; expired: boolean; onApprove: (businessName?: string) => void; onReject: () => void; onUndo: () => void;
 }) {
   const [name, setName] = useState("");
   const [short, setShort] = useState(false);
+  const [sure, setSure] = useState(false);
+  const destructive = "destructive" in proposal && proposal.destructive;
   return (
     <div role="group" aria-label={`Proposal: ${proposal.title}`} className="space-y-2 rounded-xl border bg-card p-3 text-foreground" data-testid="proposal-card">
       <p className="text-sm font-medium">{proposal.title}</p>
@@ -32,10 +34,12 @@ export function ProposalCard({ proposal, state, expired, onApprove, onReject, on
           ? <p className="text-xs text-muted-foreground">This proposal expired. Ask Addy again.</p>
           : (
             <div className="flex flex-wrap items-center gap-2">
-              <Button type="button" size="sm" className="h-8" onClick={() => onApprove()}>Approve</Button>
+              {destructive && !sure
+                ? <Button type="button" size="sm" variant="destructive" className="h-8" onClick={() => setSure(true)}>Delete…</Button>
+                : <Button type="button" size="sm" variant={destructive ? "destructive" : "default"} className="h-8" onClick={() => onApprove()}>{destructive ? "Yes, delete it" : "Approve"}</Button>}
               <Button type="button" size="sm" variant="outline" className="h-8" onClick={onReject}>Reject</Button>
-              <Link href={proposal.href} className="inline-flex h-8 items-center rounded-lg border bg-card px-2.5 text-xs font-medium hover:bg-accent">Edit</Link>
-              <span className="text-xs text-muted-foreground">Nothing is saved until you approve.</span>
+              <Link href={proposal.href} className="inline-flex h-8 items-center rounded-lg border bg-card px-2.5 text-xs font-medium hover:bg-accent">{"action" in proposal ? "Open" : "Edit"}</Link>
+              <span className="text-xs text-muted-foreground">{destructive ? "You can Undo right after." : "Nothing is changed until you approve."}</span>
             </div>
           )
       )}

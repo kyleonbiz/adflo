@@ -1,7 +1,8 @@
 import type { SetupConfig } from "@/lib/setup/types";
 import type { Link } from "./engine";
 import { DRAFT_SERVICES, MAX_DRAFTS_PER_TURN, buildDraft } from "./guardrails";
-import { PROPOSABLE, buildProposal, type Proposal } from "./proposal";
+import { CHANGE_SERVICES, buildChange } from "./change";
+import { PROPOSABLE, buildProposal, type AnyProposal } from "./proposal";
 import { SNAPSHOT_KINDS, findRecords, workspaceOverview, type Snapshot } from "./snapshot";
 
 /** What the model may do: propose changes for the owner to approve, and prepare drafts. It cannot save anything or change the account setup. Status and how-to answers come from the rules engine, not from here. */
@@ -16,6 +17,21 @@ export const TOOL_DEFS = [
         fields: { type: "object", additionalProperties: { type: "string" }, description: "Field names and values, for example client, clientEmail, description, amount, dueOn for an invoice." },
       },
       required: ["service", "fields"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "propose_change",
+    description: "Propose a change to ONE record that already exists, by naming it. Nothing is saved: the owner sees a card and only Approve changes it. Actions: invoices (mark_paid, void, set, delete), licenses (renew, set, delete), equipment (log_service, set, delete), contacts (set, delete), vendors (activate, deactivate, set, delete), projects (complete_task, set). Use find_records first when you are not sure of the exact name. For complete_task, target is the task's title. Never delete or change several records at once, or a whole category: ask the owner to name each one. Use only details the owner gave you.",
+    input_schema: {
+      type: "object",
+      properties: {
+        service: { type: "string", enum: CHANGE_SERVICES },
+        action: { type: "string" },
+        target: { type: "string", description: "The record's name as the owner knows it, for example 'INV-1001', 'Workers Comp Insurance', 'Ford F-150' or 'Jane Roe'." },
+        fields: { type: "object", additionalProperties: { type: "string" }, description: "Only for set, mark_paid and renew: for example dueOn, paidOn, expiresOn, assignedTo, status, email, phone. Dates are YYYY-MM-DD." },
+      },
+      required: ["service", "action", "target"],
       additionalProperties: false,
     },
   },
@@ -54,7 +70,7 @@ export const TOOL_DEFS = [
   },
 ] as const;
 
-export interface ToolState { readonly config: SetupConfig; snapshot?: Snapshot | null; today: string; links: Link[]; drafts?: number; proposals?: Proposal[]; now?: number }
+export interface ToolState { readonly config: SetupConfig; snapshot?: Snapshot | null; today: string; links: Link[]; drafts?: number; proposals?: AnyProposal[]; now?: number }
 
 const ok = (v: unknown) => JSON.stringify(v);
 const err = (message: string) => JSON.stringify({ error: message });
@@ -68,6 +84,13 @@ export function runTool(state: ToolState, name: string, input: unknown): string 
       if (!result.ok) return err(result.error);
       state.proposals = [...(state.proposals ?? []), result.proposal];
       return ok({ proposed: result.proposal.title, note: "Nothing is saved. Tell the owner to check the card and press Approve, Reject or Edit." });
+    }
+    case "propose_change": {
+      if ((state.proposals?.length ?? 0) >= MAX_DRAFTS_PER_TURN) return err(`I can propose at most ${MAX_DRAFTS_PER_TURN} things at a time. Ask the owner to review these first.`);
+      const result = buildChange(String(args.service ?? ""), String(args.action ?? ""), args.target, args.fields, state.now ?? Date.now(), `p-${Math.random().toString(36).slice(2, 10)}`);
+      if (!result.ok) return err(result.error);
+      state.proposals = [...(state.proposals ?? []), result.proposal];
+      return ok({ proposed: result.proposal.title, note: "Nothing is changed. Tell the owner to check the card and press Approve, Reject or Edit. The record is found by name when they approve." });
     }
     case "prepare_draft": {
       if ((state.drafts ?? 0) >= MAX_DRAFTS_PER_TURN) return err(`I can prepare at most ${MAX_DRAFTS_PER_TURN} drafts at a time. Ask the owner to review these first.`);

@@ -20,7 +20,11 @@ import { saveReminders, useReminders } from "@/lib/reminders/storage";
 import { newTodoId } from "@/lib/todos/logic";
 import { saveTodos, useTodos } from "@/lib/todos/storage";
 import { ProposalCard, type ProposalState } from "@/components/assistant/proposal-card";
-import { applyProposal, type Proposal } from "@/lib/assistant/proposal";
+import { applyProposal, type AnyProposal } from "@/lib/assistant/proposal";
+import { applyChange, type ChangeProposal, type ChangeService } from "@/lib/assistant/change";
+import type { Equipment } from "@/lib/equipment/types";
+import type { License } from "@/lib/licenses/types";
+import type { Project } from "@/lib/projects/types";
 import type { Contact } from "@/lib/contacts/types";
 import type { Invoice } from "@/lib/invoices/types";
 import type { Vendor } from "@/lib/vendors/types";
@@ -59,12 +63,40 @@ function Chat({ today }: { today: string }) {
   const [contacts, setContacts] = useRecordsState<Contact>("contacts");
   const [vendors, setVendors] = useRecordsState<Vendor>("vendors");
   const [invoices, setInvoices] = useRecordsState<Invoice>("invoices");
+  const [licenses, setLicenses] = useRecordsState<License>("licenses");
+  const [equipment, setEquipment] = useRecordsState<Equipment>("equipment");
+  const [projects, setProjects] = useRecordsState<Project>("projects");
   const [pstate, setPstate] = useState<Record<string, ProposalState>>({});
   const setP = (id: string, s: ProposalState) => setPstate((cur) => ({ ...cur, [id]: s }));
-  const AREA = { contacts: "Contacts", vendors: "Vendors", invoices: "Invoices" } as const;
-  const approve = (p: Proposal, businessName?: string) => {
+  const AREA = { contacts: "Contacts", vendors: "Vendors", invoices: "Invoices", licenses: "Licenses", equipment: "Equipment", projects: "Tasks" } as const;
+  type Row = { id: string };
+  const setters = { invoices: setInvoices, licenses: setLicenses, equipment: setEquipment, contacts: setContacts, vendors: setVendors, projects: setProjects } as unknown as Record<ChangeService, (f: (prev: Row[] | null) => Row[]) => void>;
+  /** Puts `to` in place of the record with this id; a null `to` removes it, and a missing record is added back (that is how Undo restores a delete). */
+  const put = (service: ChangeService, id: string, to: Row | null) => setters[service]((prev) => {
+    const list = prev ?? [];
+    if (to === null) return list.filter((x) => x.id !== id);
+    return list.some((x) => x.id === id) ? list.map((x) => (x.id === id ? to : x)) : [...list, to];
+  });
+  /** A change to a record that exists: found by name now, written like the module's own button would, and put back by Undo. */
+  const approveChange = (p: ChangeProposal) => {
+    const r = applyChange(p, {
+      today, now: nowMs(), invoices: invoices ?? [], licenses: licenses ?? [], equipment: equipment ?? [], contacts: contacts ?? [], vendors: vendors ?? [], projects: projects ?? [],
+      newId: (prefix) => `${prefix}-${Math.random().toString(36).slice(2, 10)}`,
+    });
+    if (!r.ok) { setP(p.id, { status: "failed", error: r.error }); return; }
+    put(r.service, r.id, r.after as Row | null);
+    audit(r.audit.verb, r.audit.what, r.audit.area, r.audit.href);
+    setP(p.id, { status: "approved", text: r.text, undone: false });
+    undoProposals.current[p.id] = () => {
+      put(r.service, r.id, r.before as Row);
+      audit("undid Addy's proposal:", p.title, r.audit.area, r.audit.href);
+      setP(p.id, { status: "approved", text: r.text, undone: true });
+    };
+  };
+  const approve = (p: AnyProposal, businessName?: string) => {
     if (pstate[p.id] && pstate[p.id].status !== "pending" && pstate[p.id].status !== "failed") return;
     if (loadingRecords) { setP(p.id, { status: "failed", error: "Your records are still loading. Try again in a moment." }); return; }
+    if ("action" in p) { approveChange(p); return; }
     const r = applyProposal(p, {
       today, now: nowMs(), contacts: contacts ?? [], vendors: vendors ?? [], invoices: invoices ?? [],
       // From details when there is no earlier invoice: remembered, from setup, or the name just typed into the card.
@@ -86,7 +118,7 @@ function Chat({ today }: { today: string }) {
       setP(p.id, { status: "approved", text: r.text, undone: true });
     };
   };
-  const reject = (p: Proposal) => {
+  const reject = (p: AnyProposal) => {
     audit("rejected Addy's proposal:", p.title, AREA[p.service], `/app/${p.service}`);
     setP(p.id, { status: "rejected" });
   };
@@ -157,7 +189,7 @@ function Chat({ today }: { today: string }) {
         addRules(message);
         return;
       }
-      const body = (await res.json().catch(() => null)) as { ok: boolean; data?: { text: string; links: ChatLink[]; proposals?: Proposal[] }; error?: { message: string } } | null;
+      const body = (await res.json().catch(() => null)) as { ok: boolean; data?: { text: string; links: ChatLink[]; proposals?: AnyProposal[] }; error?: { message: string } } | null;
       if (!res.ok || !body?.ok || !body.data) {
         setTurns([...next, { role: "assistant", text: body?.error?.message ?? "Something went wrong. Please try again." }]);
         return;
