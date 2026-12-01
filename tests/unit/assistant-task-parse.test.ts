@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MAX_REMIND_DAYS, parseDirect, runDirect } from "@/lib/assistant/direct";
+import { fixMonthTypos } from "@/lib/assistant/invoice-parse";
 import { parseTaskRequest } from "@/lib/assistant/task-parse";
 import type { Todo } from "@/lib/todos/logic";
 
@@ -102,5 +103,25 @@ describe("running them", () => {
     expect(r.reminders).toBeUndefined();
     expect(r.text).toContain(`${MAX_REMIND_DAYS} days ahead`);
     expect(r.text).toContain("183 days away");
+  });
+});
+
+describe("\"add X as a task\" and misspelled months", () => {
+  const today = "2026-12-01";
+  it('reads: Add "Call Chris" as a task on December 12th', () => {
+    expect(parseTaskRequest('Add "Call Chris" as a task on December 12th', today)).toEqual({ kind: "todo", title: "Call Chris", day: "2026-12-12" });
+  });
+  it("still reads it with the month misspelled, as in the real request", () => {
+    expect(parseTaskRequest('Add "Call Chris" as a task on decemeber 12th', today)).toEqual({ kind: "todo", title: "Call Chris", day: "2026-12-12" });
+    expect(parseTaskRequest("add order toner as a to-do on 15 febuary", today)).toMatchObject({ kind: "todo", title: "order toner", day: "2027-02-15" });
+  });
+  it("takes it for today with no day, and steps aside when more than a day follows", () => {
+    expect(parseTaskRequest("add call the bank as a task", today)).toEqual({ kind: "todo", title: "call the bank" });
+    expect(parseTaskRequest("add call the bank as a task and tell everyone why it matters", today)).toBeNull();
+  });
+  it("leaves ordinary words in a title alone", () => {
+    expect(parseTaskRequest("add marching band forms to my to-do list", today)).toMatchObject({ kind: "todo", title: "marching band forms" });
+    expect(fixMonthTypos("remind me to buy a decimal 12 pack")).toBe("remind me to buy a decimal 12 pack");
+    expect(fixMonthTypos("due septmber 3rd")).toBe("due september 3rd");
   });
 });

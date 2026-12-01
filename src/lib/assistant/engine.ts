@@ -24,7 +24,7 @@ export function greeting(config: SetupConfig): Turn {
   const name = config.business.name.trim();
   return {
     role: "assistant",
-    text: `${name ? `Welcome back, ${name}. ` : "Hi, "}I am Addy, the AdFlo assistant. Ask me how something works, what is coming up, or have me open a draft in a service for you to review. Account setup is done by you in Settings.`,
+    text: `${name ? `Welcome back, ${name}. ` : "Hi, "}I am Addy, the AdFlo assistant. Just talk to me like you would a colleague: ask how anything works, what is coming up, or tell me what you need done and I will take care of it. Account setup is done by you in Settings.`,
     chips: MAIN_CHIPS,
   };
 }

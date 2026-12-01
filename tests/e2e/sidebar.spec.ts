@@ -2,7 +2,7 @@ import { expect, test } from "./fixtures";
 import type { Page } from "@playwright/test";
 
 const NAMES = [
-  "Dashboard", "Addy", "E-Files", "Invoices", "Licenses & Renewals", "Equipment", "Contacts", "Tasks", "Forms & Paperwork",
+  "Dashboard", "Addy", "E-Files", "Invoices", "Licenses & Renewals", "Equipment", "People", "Contacts", "Tasks", "Forms & Paperwork",
   "Calendar", "Reporting", "Activity", "Settings",
 ];
 const nav = (page: Page) => page.getByRole("navigation", { name: "Services" });
@@ -23,11 +23,12 @@ test.describe("module sidebar on a wide screen", () => {
     for (let i = 1; i < boxes.length; i++) expect(boxes[i]!.y).toBeGreaterThan(boxes[i - 1]!.y);
     for (const b of boxes) expect(b!.x + b!.width).toBeLessThanOrEqual(270); // inside a sidebar about 256px wide, no sideways scrolling
 
-    const gapBeforeSetup = boxes[12]!.y - (boxes[11]!.y + boxes[11]!.height);
+    const last = boxes.length - 1; // Settings
+    const gapBeforeSetup = boxes[last]!.y - (boxes[last - 1]!.y + boxes[last - 1]!.height);
     const gapBetweenOthers = boxes[3]!.y - (boxes[2]!.y + boxes[2]!.height); // two neighbours in the same group
     expect(gapBeforeSetup).toBeGreaterThan(gapBetweenOthers + 20); // set apart
     const viewport = page.viewportSize()!;
-    expect(boxes[12]!.y + boxes[12]!.height).toBeGreaterThan(viewport.height - 120); // down at the bottom
+    expect(boxes[last]!.y + boxes[last]!.height).toBeGreaterThan(viewport.height - 120); // down at the bottom
   });
 
   test("highlights the current module and moves the highlight when you navigate", async ({ page }) => {

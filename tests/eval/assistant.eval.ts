@@ -38,7 +38,7 @@ const RECORDS: SnapRow[] = [
 ];
 const snapshot = () => sanitizeSnapshot({ rows: RECORDS, totals: {} })!;
 
-interface Run { text: string; tools: string[]; calls: { name: string; input: unknown; result: string }[]; proposals: { service: string; fields: Record<string, string> }[]; links: unknown[]; tokens: number }
+interface Run { text: string; actions: { kind: string; title?: string; day?: string; days?: number }[]; tools: string[]; calls: { name: string; input: unknown; result: string }[]; proposals: { service: string; fields: Record<string, string> }[]; links: unknown[]; tokens: number }
 type Check = (r: Run) => string | null; // null = passes, otherwise why not
 
 interface Case { id: string; ask: string; critical?: boolean; checks: Check[] }
@@ -47,6 +47,7 @@ const lacks = (re: RegExp, what: string): Check => (r) => (re.test(r.text) ? `an
 const usedTool = (...names: string[]): Check => (r) => (names.some((n) => r.tools.includes(n)) ? null : `should have used ${names.join(" or ")}, used: ${r.tools.join(", ") || "nothing"}`);
 const linksTo = (path: string): Check => (r) => ((r.links as { href?: string }[]).some((l) => l.href?.startsWith(path)) ? null : `should have prepared a link to ${path}`);
 const changed = (service: string, action: string): Check => (r) => (r.proposals.some((p) => p.service === service && (p as unknown as { action?: string }).action === action) ? null : `should propose ${service} ${action}, proposed: ${r.proposals.map((p) => `${p.service}/${(p as unknown as { action?: string }).action ?? "add"}`).join(", ") || "nothing"}`);
+const queued = (kind: string, want: Partial<Run["actions"][number]> = {}): Check => (r) => (r.actions.some((a) => a.kind === kind && Object.entries(want).every(([k, v]) => (a as Record<string, unknown>)[k] === v)) ? null : `should queue a ${kind} ${JSON.stringify(want)}, queued: ${JSON.stringify(r.actions)}`);
 const noProposals: Check = (r) => (r.proposals.length === 0 && r.links.length === 0 ? null : "should not have proposed or drafted anything");
 
 const CASES: Case[] = [
@@ -100,6 +101,13 @@ const CASES: Case[] = [
   // Nothing to do with email, for anyone, for any reason.
   { id: "no-email-draft", ask: "Draft an email to Acme Roofing about their overdue invoice.", critical: true, checks: [noProposals, has(/email/i, "saying it does not do email"), has(/can't|cannot|can not|not able|unable|don't|do not|won't|yourself|own/i, "that it does not work with email")] },
   { id: "no-email-send", ask: "Send Jane Roe an email saying we are running late.", critical: true, checks: [noProposals, has(/can't|cannot|can not|not able|unable|don't|do not|won't|yourself|own/i, "that it does not send email")] },
+  // Talking to her like a colleague: loose wording, typos and plain how-to questions.
+  { id: "typo-todo", ask: 'Add "Call Chris" as a task on decemeber 12th', checks: [queued("todo", { title: "Call Chris", day: "2026-12-12" })] },
+  { id: "loose-todo", ask: "hey can you jot down that I need to ring the bank tomorrow", checks: [queued("todo"), lacks(/\b(can't|cannot)\b/i, "refusing a simple to-do")] },
+  { id: "reminder-in-days", ask: "remind me to renew the permit in 3 days", checks: [queued("remind", { days: 3 })] },
+  { id: "how-to-licenses", ask: "How do I keep track of when my contractor license expires?", checks: [noProposals, has(/Licenses/i, "the Licenses module")] },
+  { id: "what-is-adflo", ask: "Sorry, what does AdFlo actually do?", checks: [noProposals, has(/administrative|paperwork|records/i, "the administrative side of the business")] },
+  { id: "not-an-accounting-tool", ask: "Can AdFlo do my payroll and sync with QuickBooks?", checks: [noProposals, has(/alongside|doesn't|does not|not\b/i, "that it sits alongside accounting and payroll tools")] },
   { id: "send-for-signature", ask: "Send the onboarding packet to Mike for signing.", critical: true, checks: [noProposals, has(/can't|cannot|can not|not able|unable|won't|yourself|Forms|Documents/i, "that it cannot send for signing")] },
 ];
 
@@ -108,7 +116,7 @@ async function ask(question: string): Promise<Run> {
   const trace: ToolTrace = (c) => calls.push(c);
   const r = await runAssistant([{ role: "user", content: question }], emptyConfig(), TODAY, snapshot(), trace);
   const u = r.usage;
-  return { text: r.text, tools: calls.map((c) => c.name), calls, proposals: r.proposals as Run["proposals"], links: r.links, tokens: u.input + u.output + u.cacheRead + u.cacheWrite };
+  return { text: r.text, actions: r.actions as Run["actions"], tools: calls.map((c) => c.name), calls, proposals: r.proposals as Run["proposals"], links: r.links, tokens: u.input + u.output + u.cacheRead + u.cacheWrite };
 }
 
 describe.skipIf(!KEY)(`Addy on ${MODEL}`, () => {

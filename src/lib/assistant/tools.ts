@@ -1,6 +1,8 @@
 import type { SetupConfig } from "@/lib/setup/types";
 import type { Link } from "./engine";
-import { DRAFT_SERVICES, MAX_DRAFTS_PER_TURN, buildDraft } from "./guardrails";
+import { daysBetween, isDay } from "@/lib/dates";
+import type { DirectAction } from "./direct";
+import { DRAFT_SERVICES, MAX_DRAFTS_PER_TURN, buildDraft, looksSensitive } from "./guardrails";
 import { CHANGE_SERVICES, buildChange } from "./change";
 import { PROPOSABLE, buildProposal, type AnyProposal } from "./proposal";
 import { SNAPSHOT_KINDS, findRecords, workspaceOverview, type Snapshot } from "./snapshot";
@@ -49,6 +51,26 @@ export const TOOL_DEFS = [
     },
   },
   {
+    name: "add_todo",
+    description: "Add an item to the owner's own to-do list, for today or a later day. This is their personal list on the Dashboard (not a project task) and it has an Undo, so you may do it straight away when they ask.",
+    input_schema: { type: "object", properties: { title: { type: "string", description: "What to do, in the owner's words." }, day: { type: "string", description: "A later day, YYYY-MM-DD. Leave out for today." } }, required: ["title"], additionalProperties: false },
+  },
+  {
+    name: "set_reminder",
+    description: "Set a reminder for the owner on a day (within the next 60 days). It shows in the bell and on the Dashboard from that day, and has an Undo. For a date on the Calendar use propose_change calendar instead.",
+    input_schema: { type: "object", properties: { title: { type: "string" }, on: { type: "string", description: "The day, YYYY-MM-DD." } }, required: ["title", "on"], additionalProperties: false },
+  },
+  {
+    name: "complete_todo",
+    description: "Tick off an item on the owner's own to-do list, found by the words in it. Has an Undo.",
+    input_schema: { type: "object", properties: { query: { type: "string" } }, required: ["query"], additionalProperties: false },
+  },
+  {
+    name: "run_report",
+    description: "Run, explain or export one of the owner's reports: invoices, licenses, vendors, contacts, projects, forms or documents. mode summary shows it, explain walks through the numbers in plain words, export gives a CSV or Excel download. Leave topic empty for a whole-business explanation.",
+    input_schema: { type: "object", properties: { topic: { type: "string" }, mode: { type: "string", enum: ["summary", "explain", "export"] } }, required: ["mode"], additionalProperties: false },
+  },
+  {
     name: "find_records",
     description: "Look up the owner's own records (read-only): licenses and insurance, vendors, equipment, invoices, contacts, projects and open tasks. Use it for any question about what is in their workspace, such as what expires soon, who owes money, or who has a truck. Returns at most 15 rows with names, status, dates and amounts only. Never contact details, notes or ID numbers.",
     input_schema: {
@@ -70,7 +92,7 @@ export const TOOL_DEFS = [
   },
 ] as const;
 
-export interface ToolState { readonly config: SetupConfig; snapshot?: Snapshot | null; today: string; links: Link[]; drafts?: number; proposals?: AnyProposal[]; now?: number }
+export interface ToolState { readonly config: SetupConfig; snapshot?: Snapshot | null; today: string; links: Link[]; drafts?: number; proposals?: AnyProposal[]; /** Quick actions on the owner's own to-dos, reminders and reports. The page runs them (each with Undo) after the reply. */ actions?: DirectAction[]; now?: number }
 
 const ok = (v: unknown) => JSON.stringify(v);
 const err = (message: string) => JSON.stringify({ error: message });
@@ -104,6 +126,34 @@ export function runTool(state: ToolState, name: string, input: unknown): string 
         ignored: result.dropped,
         note: "Nothing is saved yet. Tell the owner to open the link, check the form and press its save button.",
       });
+    }
+    case "add_todo": {
+      const title = typeof args.title === "string" ? args.title.trim() : "";
+      if (!title) return err("Ask the owner what to add.");
+      const day = typeof args.day === "string" && isDay(args.day) ? args.day : undefined;
+      if (looksSensitive(title)) return err("That looks like a card number, Social Security number or password. I do not put those in a list.");
+      state.actions = [...(state.actions ?? []), day && day > state.today ? { kind: "todo", title: title.slice(0, 160), day } : { kind: "todo", title: title.slice(0, 160) }];
+      return ok({ queued: "to-do", note: "It is added when your reply shows, with an Undo. Say what you added and for which day." });
+    }
+    case "set_reminder": {
+      const title = typeof args.title === "string" ? args.title.trim() : "";
+      const on = typeof args.on === "string" ? args.on : "";
+      if (!title) return err("Ask the owner what to be reminded of.");
+      if (!isDay(on)) return err("Give the day as YYYY-MM-DD.");
+      if (looksSensitive(title)) return err("That looks like a card number, Social Security number or password. I do not put those in a reminder.");
+      state.actions = [...(state.actions ?? []), { kind: "remind", title: title.slice(0, 160), days: Math.max(0, daysBetween(state.today, on)) }];
+      return ok({ queued: "reminder", note: "It is set when your reply shows, with an Undo. If the day is too far away the app will say so." });
+    }
+    case "complete_todo": {
+      const query = typeof args.query === "string" ? args.query.trim() : "";
+      if (!query) return err("Ask which to-do to tick off.");
+      state.actions = [...(state.actions ?? []), { kind: "done", query: query.slice(0, 160) }];
+      return ok({ queued: "tick off", note: "It is ticked off when your reply shows, if exactly one to-do matches." });
+    }
+    case "run_report": {
+      const mode = args.mode === "explain" || args.mode === "export" ? args.mode : "summary";
+      state.actions = [...(state.actions ?? []), { kind: "report", topic: typeof args.topic === "string" ? args.topic.trim().toLowerCase().slice(0, 60) : "", mode }];
+      return ok({ queued: "report", note: "The report shows below your reply. Do not repeat its numbers." });
     }
     case "find_records": {
       if (!state.snapshot) return err("The owner's records are not available right now (they may still be loading). Ask them to try again in a moment. Do not guess.");

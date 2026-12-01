@@ -138,10 +138,6 @@ function Chat({ today }: { today: string }) {
   /** null until the first message; false when the server has no AI key, so the built-in rules answer. */
   const [llm, setLlm] = useState<boolean | null>(null);
 
-  const addRules = (input: string) => {
-    setTurns((t) => [...t, ...respond(stored ?? emptyConfig(), input).turns]);
-  };
-
   /** The few things Addy does itself (to-do, reminder, tick off). Handled here so they work whether or not the AI model is on. */
   const runLocally = (message: string, action: DirectAction) => {
     const r: DirectResult = runDirect(action, { todos, reminders, today, newId: newTodoId, sources: { ...emptySources(), ...live, forms: starterForms() } });
@@ -167,24 +163,69 @@ function Chat({ today }: { today: string }) {
     setTurns((t) => [...t, { role: "user", text: message }, { role: "assistant", text: r.text, links: r.link ? [r.link] : undefined, download: r.download }]);
   };
 
+  /** The built-in rules: the safety net for when the AI model is not available (no key, not in the plan, over the month's limit, or down). They read a fixed set of plain requests, so they are not how Addy normally talks. */
+  const answerWithRules = (message: string, note?: string) => {
+    const direct = parseDirect(message, today);
+    if (direct) { countQuickAction(); runLocally(message, direct); }
+    else {
+      const invoice = invoiceRuleTurn(message, today, nowMs(), newProposalId);
+      const party = invoice ? null : partyRuleTurn(message, nowMs(), newProposalId);
+      const record = invoice || party ? null : recordRuleTurn(message, today);
+      const made = invoice ?? party ?? record;
+      if (made) { countQuickAction(); setTurns((t) => [...t, { role: "user", text: message }, made]); }
+      else {
+        const rule = respond(stored ?? emptyConfig(), message);
+        if (rule.matched) countQuickAction();
+        setTurns((t) => [...t, ...rule.turns]);
+      }
+    }
+    if (note) setTurns((t) => [...t, { role: "assistant", text: note }]);
+  };
+
+  /** To-dos, reminders, tick-offs and reports the model asked for. They run here, on the owner's own lists, and one Undo puts the lists back. */
+  const runQuick = (actions: DirectAction[], at: number) => {
+    let nextTodos = todos;
+    let nextReminders = reminders;
+    const lines: string[] = [];
+    let link: ChatLink | undefined;
+    let download: DirectResult["download"];
+    for (const action of actions) {
+      const r = runDirect(action, { todos: nextTodos, reminders: nextReminders, today, newId: newTodoId, sources: { ...emptySources(), ...live, forms: starterForms() } });
+      const changed = !!(r.todos || r.reminders);
+      if (r.todos) nextTodos = r.todos;
+      if (r.reminders) nextReminders = r.reminders;
+      if (changed) {
+        if (action.kind === "todo") audit("asked Addy to add", `"${action.title}" to today's to-do list`, "Tasks", "/app/overview");
+        else if (action.kind === "remind") audit("asked Addy to set a reminder:", action.title, "Tasks", "/app/calendar");
+        else if (action.kind === "done") audit("asked Addy to tick off", action.query, "Tasks", "/app/overview");
+      }
+      // What the model says covers what it did. Add the app's own words only for a report, or when nothing changed (too far away, no match).
+      if (action.kind === "report" || !changed) lines.push(r.text);
+      if (r.link) link = r.link;
+      if (r.download) download = r.download;
+    }
+    const before = { todos, reminders };
+    if (nextTodos !== todos) saveTodos(nextTodos);
+    if (nextReminders !== reminders) saveReminders(nextReminders);
+    if (nextTodos !== todos || nextReminders !== reminders) {
+      setUndoers((u) => ({
+        ...u,
+        [at]: () => {
+          if (nextTodos !== before.todos) saveTodos(before.todos);
+          if (nextReminders !== before.reminders) saveReminders(before.reminders);
+          setUndone((x) => new Set(x).add(at));
+        },
+      }));
+    }
+    return { lines, link, download };
+  };
+
   const send = async (input: string) => {
     const message = input.trim();
     if (!message || busy) return;
     setText("");
-    const direct = parseDirect(message, today);
-    if (direct) { countQuickAction(); runLocally(message, direct); return; }
-    // "Invoice Acme $1,200 due Friday": read by fixed rules into a proposal to approve, so it works with or without the AI model.
-    const invoice = invoiceRuleTurn(message, today, nowMs(), newProposalId);
-    if (invoice) { countQuickAction(); setTurns((t) => [...t, { role: "user", text: message }, invoice]); return; }
-    // "Add Jane Roe as a lead" / "add Ridgeline Supply as a vendor": the same, for contacts and vendors.
-    const party = partyRuleTurn(message, nowMs(), newProposalId);
-    if (party) { countQuickAction(); setTurns((t) => [...t, { role: "user", text: message }, party]); return; }
-    // "Start a project called…", "add my contractor license, expires March 3", "add a truck: …": opens that form with the details in.
-    const record = recordRuleTurn(message, today);
-    if (record) { countQuickAction(); setTurns((t) => [...t, { role: "user", text: message }, record]); return; }
-    // Rules first: plain requests (open a form, what is left, help) are answered here at no cost. Only the rest goes to the model.
-    const rule = respond(stored ?? emptyConfig(), message);
-    if (rule.matched || llm === false) { if (rule.matched) countQuickAction(); setTurns((t) => [...t, ...rule.turns]); return; }
+    // Normally every message goes to the AI model, so the owner can just talk. Only when the model is known to be unavailable do the built-in rules answer.
+    if (llm === false) { answerWithRules(message); return; }
 
     const next: Turn[] = [...turns, { role: "user", text: message }];
     setTurns(next);
@@ -196,16 +237,17 @@ function Chat({ today }: { today: string }) {
         body: JSON.stringify({ messages: next.map((t) => ({ role: t.role, content: t.text })), config: stored ?? emptyConfig(), today, snapshot: loadingRecords ? null : buildSnapshot({ ...live, contacts: contacts ?? live.contacts }, today) }),
       });
       if (res.status === 501) {
+        // Not switched on for this server or plan: use the rules from now on.
         setLlm(false);
         setTurns(turns);
-        addRules(message);
+        answerWithRules(message);
         return;
       }
-      const body = (await res.json().catch(() => null)) as { ok: boolean; data?: { text: string; links: ChatLink[]; proposals?: AnyProposal[] }; error?: { code?: string; message: string } } | null;
-      if (res.status === 503 && body?.error?.code === "ai_unavailable") {
-        // The AI model is having trouble. Answer by the built-in rules this time, say so, and try the AI again on the next message.
-        const [asked, ...answer] = respond(stored ?? emptyConfig(), message).turns;
-        setTurns([...turns, asked, { role: "assistant", text: "I could not reach the AI model just now, so I used my built-in answers. Simple requests like invoices, contacts, to-dos and reminders still work. Try again in a moment for anything else." }, ...answer]);
+      const body = (await res.json().catch(() => null)) as { ok: boolean; data?: { text: string; links: ChatLink[]; proposals?: AnyProposal[]; actions?: DirectAction[] }; error?: { code?: string; message: string } } | null;
+      if ((res.status === 503 && body?.error?.code === "ai_unavailable") || (res.status === 429 && body?.error?.code !== "rate_limited")) {
+        // The model is down, or this month's AI actions are used up: answer this one with the rules and say so. Try the model again next time.
+        setTurns(turns);
+        answerWithRules(message, res.status === 429 ? "This month's AI actions are used up, so I used my built-in rules for this one." : "I could not reach the AI model just now, so I used my built-in answers. Simple requests like invoices, contacts, to-dos and reminders still work. Try again in a moment for anything else.");
         return;
       }
       if (!res.ok || !body?.ok || !body.data) {
@@ -213,7 +255,10 @@ function Chat({ today }: { today: string }) {
         return;
       }
       setLlm(true);
-      setTurns([...next, { role: "assistant", text: body.data.text, links: body.data.links, proposals: body.data.proposals }]);
+      const at = next.length; // the reply's place in the conversation, for its Undo
+      const quick = body.data.actions?.length ? runQuick(body.data.actions, at) : null;
+      const links = [...(body.data.links ?? []), ...(quick?.link ? [quick.link] : [])];
+      setTurns([...next, { role: "assistant", text: [body.data.text, ...(quick?.lines ?? [])].filter(Boolean).join("\n\n"), links: links.length ? links : undefined, proposals: body.data.proposals, download: quick?.download }]);
     } catch {
       setTurns([...next, { role: "assistant", text: "I could not reach the server. Check your connection and try again." }]);
     } finally {
@@ -275,7 +320,7 @@ function Chat({ today }: { today: string }) {
           <Button type="submit" disabled={!text.trim() || busy}><Send /> <span className="sr-only sm:not-sr-only">Send</span></Button>
         </form>
         <div className="flex items-center justify-between text-xs text-muted-foreground">
-          <span data-testid="assistant-mode">{llm === null ? "Addy answers with built-in rules unless the AI model is switched on for your plan." : llm ? "Answering with the AI model." : "Answering with built-in rules."}</span>
+          <span data-testid="assistant-mode">{llm === false ? "Answering with built-in rules; the AI model is not switched on for your plan." : "Ask in your own words. Anything that changes your records waits for your Approve."}</span>
           {!fresh && <button type="button" onClick={reset} className="rounded font-medium text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring">New chat</button>}
         </div>
       </div>
@@ -293,7 +338,7 @@ export function AssistantPage() {
     <div className="space-y-5">
       <div>
         <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight"><Sparkles className="size-6 text-primary" aria-hidden /> Addy</h1>
-        <p className="text-sm text-muted-foreground">Addy answers questions about AdFlo and your records, and prepares drafts in your services for you to review. You set up your account yourself in Settings.</p>
+        <p className="text-sm text-muted-foreground">Talk to Addy like a colleague who knows AdFlo. Ask how anything works, what is coming up, or tell her what you need done. Anything that changes your records waits for your Approve. You set up your account yourself in Settings.</p>
       </div>
       {today ? <Chat today={today} /> : <Skeleton className="h-96 rounded-2xl" aria-busy="true" />}
     </div>

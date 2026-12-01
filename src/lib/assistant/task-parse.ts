@@ -1,6 +1,6 @@
 import { daysBetween } from "@/lib/dates";
 import type { DirectAction } from "./direct";
-import { LEAD, QUESTION, dayAtStart, tidy } from "./invoice-parse";
+import { LEAD, QUESTION, dayAtStart, fixMonthTypos, tidy } from "./invoice-parse";
 
 /**
  * Reads to-dos, reminders and "tick it off" by fixed rules, with no AI:
@@ -46,7 +46,7 @@ function remindBody(body: string, today: string, needsWord: boolean): { title: s
 const daysFrom = (today: string, day: string | null) => (day ? daysBetween(today, day) : 1);
 
 export function parseTaskRequest(input: string, today: string): DirectAction | null {
-  const original = input.trim();
+  const original = fixMonthTypos(input.trim());
   if (!original || original.endsWith("?")) return null;
   const text = original.replace(LEAD, "");
   if (QUESTION.test(text) || /^(?:can|could|should|would)\s+i\b/i.test(text)) return null;
@@ -87,6 +87,12 @@ export function parseTaskRequest(input: string, today: string): DirectAction | n
   if ((m = text.match(/^(?:add|put)\s+(.+?)\s+(?:to|on|onto)\s+(?:(?:my|the|our|today'?s)\s+)?(?:to-?do(?:s)?(?:\s+list)?|task\s+list|list|today)\b(?:'s\s+list)?(.*)$/i))) {
     const tail = m[2].replace(/[\s.!]+$/, "").trim();
     // Only a day may follow ("... to my list for Friday"). Anything else means this is not the plain request.
+    if (tail && !(takeTrailingDay(`x ${tail}`, today).day !== null && takeTrailingDay(`x ${tail}`, today).rest === "x")) return null;
+    return todo(m[1], tail);
+  }
+  // "Add "Call Chris" as a task on December 12th": the same, with the words the other way round.
+  if ((m = text.match(/^(?:add|put|create|make)\s+(.+?)\s+(?:as|for)\s+(?:a|an|my)?\s*(?:new\s+)?(?:to-?do|todo|task)\b(.*)$/i))) {
+    const tail = m[2].replace(/[\s.!]+$/, "").trim();
     if (tail && !(takeTrailingDay(`x ${tail}`, today).day !== null && takeTrailingDay(`x ${tail}`, today).rest === "x")) return null;
     return todo(m[1], tail);
   }

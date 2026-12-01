@@ -19,6 +19,28 @@ const MAX_CLIENT_WORDS = 8;
 
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 const MONTH_RE = "(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)";
+const FULL_MONTHS = ["january", "february", "march", "april", "august", "september", "october", "november", "december"];
+const typoDistance = (a: string, b: string): number => {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)] as number[]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+};
+const fixMonth = (word: string): string => {
+  const w = word.toLowerCase();
+  if (FULL_MONTHS.includes(w)) return word;
+  const hit = FULL_MONTHS.find((m) => m[0] === w[0] && Math.abs(m.length - w.length) <= 2 && typoDistance(w, m) <= 2);
+  return hit ?? word;
+};
+/**
+ * Fixes a misspelled month ("decemeber 12th", "15 febuary") so the plain rules still read the date. Only a word right next to a day number
+ * is touched, so ordinary words in a title are left alone.
+ */
+export function fixMonthTypos(text: string): string {
+  return text
+    .replace(/\b([A-Za-z]{5,10})(\.?\s+\d{1,2}(?:st|nd|rd|th)?\b)/g, (_all, w: string, rest: string) => fixMonth(w) + rest)
+    .replace(/\b(\d{1,2}(?:st|nd|rd|th)?\s+(?:of\s+)?)([A-Za-z]{5,10})\b/g, (_all, lead: string, w: string) => lead + fixMonth(w));
+}
 const WEEKDAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -156,7 +178,7 @@ const BARE = /^(?:invoice|bill)\s+(.+)$/i;
 export const tidy = (s: string) => s.replace(/\s+/g, " ").replace(/^[\s"'“”‘’.,;:!?-]+|[\s"'“”‘’.,;:!?-]+$/g, "");
 
 export function parseInvoiceRequest(input: string, today: string): InvoiceParse {
-  const original = input.trim();
+  const original = fixMonthTypos(input.trim());
   if (!original || original.endsWith("?")) return { kind: "none" };
   const text = original.replace(LEAD, "");
   if (QUESTION.test(text)) return { kind: "none" };
