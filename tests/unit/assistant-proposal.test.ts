@@ -68,9 +68,9 @@ describe("applyProposal", () => {
       expect(r.record.number).toMatch(/^INV-261123-\d{4}$/);
     }
   });
-  it("with no earlier invoice and no business name anywhere, sends the owner to the form to enter it once", () => {
+  it("with no earlier invoice and no business name anywhere, says the card needs the name", () => {
     const r = applyProposal(propose("invoices", { client: "Acme Co", amount: "50" }), ctx());
-    expect(r).toEqual({ ok: false, error: expect.stringMatching(/business name.*Use Edit/i) });
+    expect(r).toEqual({ ok: false, needs: "businessName", error: expect.stringMatching(/business name/i) }); // the card asks for it and tries again
     expect(applyProposal(propose("invoices", { client: "Acme Co", amount: "50" }), ctx({ sender: null })).ok).toBe(false);
   });
   it("makes a new workspace's first invoice from the remembered or setup business details", () => {

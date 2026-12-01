@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { Proposal } from "@/lib/assistant/proposal";
 
@@ -8,15 +9,18 @@ export type ProposalState =
   | { status: "pending" }
   | { status: "approved"; text: string; undone: boolean }
   | { status: "rejected" }
-  | { status: "failed"; error: string };
+  /** `needsBusinessName`: only the invoice's From name is missing, so the card asks for it right here. */
+  | { status: "failed"; error: string; needsBusinessName?: boolean };
 
 /**
  * A change Addy proposes, in plain words. Nothing is saved until Approve. Reject drops it; Edit opens the service's own
  * form with the details filled in. After Approve, Undo removes what was added.
  */
 export function ProposalCard({ proposal, state, expired, onApprove, onReject, onUndo }: {
-  proposal: Proposal; state: ProposalState; expired: boolean; onApprove: () => void; onReject: () => void; onUndo: () => void;
+  proposal: Proposal; state: ProposalState; expired: boolean; onApprove: (businessName?: string) => void; onReject: () => void; onUndo: () => void;
 }) {
+  const [name, setName] = useState("");
+  const [short, setShort] = useState(false);
   return (
     <div role="group" aria-label={`Proposal: ${proposal.title}`} className="space-y-2 rounded-xl border bg-card p-3 text-foreground" data-testid="proposal-card">
       <p className="text-sm font-medium">{proposal.title}</p>
@@ -28,7 +32,7 @@ export function ProposalCard({ proposal, state, expired, onApprove, onReject, on
           ? <p className="text-xs text-muted-foreground">This proposal expired. Ask Addy again.</p>
           : (
             <div className="flex flex-wrap items-center gap-2">
-              <Button type="button" size="sm" className="h-8" onClick={onApprove}>Approve</Button>
+              <Button type="button" size="sm" className="h-8" onClick={() => onApprove()}>Approve</Button>
               <Button type="button" size="sm" variant="outline" className="h-8" onClick={onReject}>Reject</Button>
               <Link href={proposal.href} className="inline-flex h-8 items-center rounded-lg border bg-card px-2.5 text-xs font-medium hover:bg-accent">Edit</Link>
               <span className="text-xs text-muted-foreground">Nothing is saved until you approve.</span>
@@ -45,6 +49,22 @@ export function ProposalCard({ proposal, state, expired, onApprove, onReject, on
       {state.status === "failed" && (
         <div className="space-y-2">
           <p role="alert" className="text-xs text-destructive">{state.error}</p>
+          {state.needsBusinessName && (
+            <div className="space-y-1">
+              <label className="block text-xs font-medium" htmlFor={`biz-${proposal.id}`}>Your business name</label>
+              <div className="flex flex-wrap gap-2">
+                <input
+                  id={`biz-${proposal.id}`} value={name} maxLength={120} autoComplete="organization"
+                  onChange={(e) => { setName(e.target.value); setShort(false); }}
+                  onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); if (name.trim().length < 2) setShort(true); else onApprove(name.trim()); } }}
+                  aria-invalid={short} aria-describedby={short ? `biz-err-${proposal.id}` : undefined}
+                  className="h-8 min-w-0 flex-1 rounded-lg border border-input bg-card px-2.5 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                />
+                <Button type="button" size="sm" className="h-8" onClick={() => { if (name.trim().length < 2) setShort(true); else onApprove(name.trim()); }}>Approve</Button>
+              </div>
+              {short && <p id={`biz-err-${proposal.id}`} className="text-xs text-destructive">Enter your business name (at least 2 characters).</p>}
+            </div>
+          )}
           <div className="flex gap-2">
             <Link href={proposal.href} className="inline-flex h-8 items-center rounded-lg border bg-card px-2.5 text-xs font-medium hover:bg-accent">Edit</Link>
             <Button type="button" size="sm" variant="outline" className="h-8" onClick={onReject}>Reject</Button>

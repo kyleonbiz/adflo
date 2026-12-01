@@ -74,7 +74,8 @@ export type Applied =
   | { ok: true; kind: "contacts"; record: Contact; text: string; audit: Audit }
   | { ok: true; kind: "vendors"; record: Vendor; text: string; audit: Audit }
   | { ok: true; kind: "invoices"; record: Invoice; text: string; audit: Audit }
-  | { ok: false; error: string };
+  /** `needs: "businessName"` means the invoice only lacks a name for its From section: the card asks for it and tries again. */
+  | { ok: false; error: string; needs?: "businessName" };
 export interface Audit { verb: string; what: string; area: AuditArea; href: string }
 
 /** Turns an approved proposal into the record the form would have saved. Pure: the caller writes it and can undo it by id. */
@@ -106,7 +107,7 @@ export function applyProposal(p: Proposal, ctx: ApplyContext): Applied {
   const from: SenderDetails | null = last
     ? { name: last.sender.name, address: last.sender.address, phone: last.sender.phone, email: last.sender.email, paymentMethods: last.paymentMethods }
     : ctx.sender ?? null;
-  if (!from) return { ok: false, error: "I do not know your business name yet, so I cannot fill in the From section. Use Edit and enter it once. After that, every invoice starts with it." };
+  if (!from) return { ok: false, needs: "businessName", error: "I need your business name for the From section of the invoice. Type it below and approve again. After this, every invoice starts with it." };
   const cents = parseDollars(f.amount ?? "");
   if (cents === null) return { ok: false, error: "The amount is not a plain dollar amount." };
   const dueOn = f.dueOn && isDay(f.dueOn) ? f.dueOn : addDays(ctx.today, 30);

@@ -22,16 +22,34 @@ test.describe("invoice by plain request, without AI", () => {
     await expect(page.getByTestId("invoice-card").filter({ hasText: "Rivera Plumbing" })).toHaveCount(0);
   });
 
-  test("a workspace's first invoice with no business name anywhere says to enter it once, and saves nothing", async ({ page }) => {
-    // With no earlier invoice, no remembered sender and no business name from setup, there is nothing to put in From.
+  test("a workspace's first invoice with no business name anywhere asks for it on the card, then makes the draft", async ({ page }) => {
+    // No earlier invoice, no remembered sender and no business name from setup: the card asks for the name instead of failing.
     await page.goto("/app/assistant");
     await say(page, "Invoice Rivera Plumbing $1,200 for the water heater swap due in 2 weeks");
-    await page.getByRole("button", { name: "Approve" }).click();
-    await expect(page.getByTestId("proposal-card").getByRole("alert")).toContainText(/business name/i);
-    await expect(page.getByTestId("proposal-card").getByRole("alert")).toContainText(/Use Edit/i);
+    const card = page.getByTestId("proposal-card");
+    await card.getByRole("button", { name: "Approve" }).click();
+    await expect(card.getByRole("alert")).toContainText(/business name/i);
     await expect(page.getByTestId("proposal-approved")).toHaveCount(0);
+
     await page.goto("/app/invoices");
-    await expect(page.getByTestId("invoice-card").filter({ hasText: "Rivera Plumbing" })).toHaveCount(0);
+    await expect(page.getByTestId("invoice-card").filter({ hasText: "Rivera Plumbing" })).toHaveCount(0); // nothing saved while it waits for the name
+
+    await page.goto("/app/assistant");
+    await say(page, "Invoice Rivera Plumbing $1,200 for the water heater swap due in 2 weeks");
+    await page.getByTestId("proposal-card").getByRole("button", { name: "Approve" }).click();
+    const field = page.getByLabel("Your business name");
+    await expect(field).toBeVisible();
+    await field.fill("x");
+    await page.getByTestId("proposal-card").getByRole("button", { name: "Approve" }).click();
+    await expect(page.getByText("Enter your business name (at least 2 characters).")).toBeVisible();
+    await field.fill("Blue Ridge Roofing");
+    await page.getByTestId("proposal-card").getByRole("button", { name: "Approve" }).click();
+    await expect(page.getByTestId("proposal-approved")).toContainText(/created as a draft/i);
+
+    await page.goto("/app/invoices");
+    const made = page.getByTestId("invoice-card").filter({ hasText: "Rivera Plumbing" });
+    await expect(made).toHaveCount(1);
+    await expect(made).toContainText("$1,200.00");
   });
 
   test("a workspace's first invoice uses the details this browser remembered, and Approve makes the draft", async ({ page }) => {

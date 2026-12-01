@@ -62,15 +62,16 @@ function Chat({ today }: { today: string }) {
   const [pstate, setPstate] = useState<Record<string, ProposalState>>({});
   const setP = (id: string, s: ProposalState) => setPstate((cur) => ({ ...cur, [id]: s }));
   const AREA = { contacts: "Contacts", vendors: "Vendors", invoices: "Invoices" } as const;
-  const approve = (p: Proposal) => {
+  const approve = (p: Proposal, businessName?: string) => {
     if (pstate[p.id] && pstate[p.id].status !== "pending" && pstate[p.id].status !== "failed") return;
     if (loadingRecords) { setP(p.id, { status: "failed", error: "Your records are still loading. Try again in a moment." }); return; }
     const r = applyProposal(p, {
       today, now: nowMs(), contacts: contacts ?? [], vendors: vendors ?? [], invoices: invoices ?? [],
-      sender: fallbackSender(stored?.business.name),
+      // From details when there is no earlier invoice: remembered, from setup, or the name just typed into the card.
+      sender: fallbackSender(stored?.business.name) ?? (businessName && businessName.trim().length >= 2 ? { name: businessName.trim().slice(0, 120), address: "", phone: "", email: "", paymentMethods: [] } : null),
       newId: (prefix) => `${prefix}-${Math.random().toString(36).slice(2, 10)}`,
     });
-    if (!r.ok) { setP(p.id, { status: "failed", error: r.error }); return; }
+    if (!r.ok) { setP(p.id, { status: "failed", error: r.error, needsBusinessName: r.needs === "businessName" }); return; }
     if (r.kind === "contacts") setContacts((prev) => [...(prev ?? []), r.record]);
     else if (r.kind === "vendors") setVendors((prev) => [...(prev ?? []), r.record]);
     else setInvoices((prev) => [...(prev ?? []), r.record]);
@@ -193,7 +194,7 @@ function Chat({ today }: { today: string }) {
               )}
               {t.proposals?.map((p) => (
                 <ProposalCard key={p.id} proposal={p} state={pstate[p.id] ?? { status: "pending" }} expired={nowMs() > p.expiresAt}
-                  onApprove={() => approve(p)} onReject={() => reject(p)} onUndo={() => undoProposals.current[p.id]?.()} />
+                  onApprove={(name) => approve(p, name)} onReject={() => reject(p)} onUndo={() => undoProposals.current[p.id]?.()} />
               ))}
               {t.links && t.links.length > 0 && (
                 <ul className="flex flex-wrap gap-2">
