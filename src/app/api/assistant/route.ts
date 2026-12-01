@@ -1,4 +1,4 @@
-import { assistantConfigured, runAssistant, type ChatMessage } from "@/lib/assistant/llm";
+import { assistantConfigured, isModelFailure, modelFailureStatus, runAssistant, type ChatMessage } from "@/lib/assistant/llm";
 import { planIncludes } from "@/lib/control/plan-server";
 import { allowUsage, recordUsage } from "@/lib/control/usage-server";
 import { getDms } from "@/lib/dms/server/context";
@@ -56,6 +56,11 @@ export async function POST(req: Request) {
     console.info("[assistant] usage", JSON.stringify({ user: dms.userId, ...result.usage }));
     return json({ ok: true, data: { text: result.text, links: result.links, proposals: result.proposals } });
   } catch (e) {
+    // The AI provider failed (key rejected or expired, rate limit, outage). Not counted as a Claude action. The page answers by the built-in rules instead.
+    if (isModelFailure(e)) {
+      console.error("[assistant] model unavailable, status", modelFailureStatus(e));
+      return json({ ok: false, error: { code: "ai_unavailable", message: "The AI model could not answer right now." } }, 503);
+    }
     const err = toDmsError(e);
     // Log the class only: messages can echo what the owner typed.
     if (err.code === "internal") console.error("[assistant] failed:", e instanceof Error ? e.name : typeof e);

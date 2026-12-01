@@ -201,7 +201,13 @@ function Chat({ today }: { today: string }) {
         addRules(message);
         return;
       }
-      const body = (await res.json().catch(() => null)) as { ok: boolean; data?: { text: string; links: ChatLink[]; proposals?: AnyProposal[] }; error?: { message: string } } | null;
+      const body = (await res.json().catch(() => null)) as { ok: boolean; data?: { text: string; links: ChatLink[]; proposals?: AnyProposal[] }; error?: { code?: string; message: string } } | null;
+      if (res.status === 503 && body?.error?.code === "ai_unavailable") {
+        // The AI model is having trouble. Answer by the built-in rules this time, say so, and try the AI again on the next message.
+        const [asked, ...answer] = respond(stored ?? emptyConfig(), message).turns;
+        setTurns([...turns, asked, { role: "assistant", text: "I could not reach the AI model just now, so I used my built-in answers. Simple requests like invoices, contacts, to-dos and reminders still work. Try again in a moment for anything else." }, ...answer]);
+        return;
+      }
       if (!res.ok || !body?.ok || !body.data) {
         setTurns([...next, { role: "assistant", text: body?.error?.message ?? "Something went wrong. Please try again." }]);
         return;

@@ -13,6 +13,12 @@ interface LlmResult { text: string; links: Link[]; proposals: AnyProposal[]; usa
 
 export const assistantConfigured = () => !!process.env.ANTHROPIC_API_KEY;
 
+/** True when the model provider itself failed (bad or expired key, rate limit, outage, network), as opposed to a bug of ours. The caller then answers by the built-in rules instead. */
+export const isModelFailure = (e: unknown): boolean => e instanceof Anthropic.APIError;
+
+/** The HTTP status of a provider failure, or 0 for a network problem. For logs only: it never carries the message, which can echo what the owner typed. */
+export const modelFailureStatus = (e: unknown): number => (e instanceof Anthropic.APIError ? (e.status ?? 0) : 0);
+
 const MODEL = process.env.ASSISTANT_MODEL || "claude-sonnet-5-5";
 const MAX_STEPS = 5;
 
