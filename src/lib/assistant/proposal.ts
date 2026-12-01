@@ -8,6 +8,7 @@ import { defaultRequirements } from "@/lib/vendors/logic";
 import type { Vendor } from "@/lib/vendors/types";
 import { vendorFormSchema } from "@/lib/vendors/validation";
 import type { AuditArea } from "@/lib/audit/logic";
+import type { SenderDetails } from "@/lib/invoices/sender";
 import { buildDraft, draftFromParams } from "./guardrails";
 
 /**
@@ -64,6 +65,8 @@ export interface ApplyContext {
   contacts: Contact[];
   vendors: Vendor[];
   invoices: Invoice[];
+  /** "From" details to use when there is no earlier invoice to copy them from (see lib/invoices/sender.ts). */
+  sender?: SenderDetails | null;
   newId: (prefix: string) => string;
 }
 
@@ -97,18 +100,22 @@ export function applyProposal(p: Proposal, ctx: ApplyContext): Applied {
     return { ok: true, kind: "vendors", record, text: `${record.name} added to Vendors. Collect its ${documents.length} required documents, then activate it.`, audit: { verb: "approved Addy's proposal to add", what: `the vendor ${record.name}`, area: "Vendors", href: "/app/vendors" } };
   }
 
-  // Invoices start as a draft, from the business details of the most recent invoice. Nothing is sent.
+  // Invoices start as a draft, from the business details of the most recent invoice. With none yet, from what this browser remembered or
+  // the business name from setup (the same places the invoice form looks). Nothing is sent.
   const last = [...ctx.invoices].sort((a, b) => (a.issuedOn < b.issuedOn ? 1 : -1))[0];
-  if (!last) return { ok: false, error: "There is no earlier invoice to copy your business details from. Use Edit and fill in the From section first." };
+  const from: SenderDetails | null = last
+    ? { name: last.sender.name, address: last.sender.address, phone: last.sender.phone, email: last.sender.email, paymentMethods: last.paymentMethods }
+    : ctx.sender ?? null;
+  if (!from) return { ok: false, error: "I do not know your business name yet, so I cannot fill in the From section. Use Edit and enter it once. After that, every invoice starts with it." };
   const cents = parseDollars(f.amount ?? "");
   if (cents === null) return { ok: false, error: "The amount is not a plain dollar amount." };
   const dueOn = f.dueOn && isDay(f.dueOn) ? f.dueOn : addDays(ctx.today, 30);
   const parsed = invoiceFormSchema.safeParse({
     number: generateInvoiceNumber(ctx.today, ctx.invoices.map((i) => i.number)),
-    fromName: last.sender.name, fromAddress: last.sender.address, fromPhone: last.sender.phone, fromEmail: last.sender.email,
+    fromName: from.name, fromAddress: from.address, fromPhone: from.phone, fromEmail: from.email,
     client: f.client, clientEmail: f.clientEmail ?? "",
     items: [{ description: f.description || "Services", qty: "1", rate: (cents / 100).toFixed(2) }],
-    taxRate: "", issuedOn: ctx.today, dueOn, paymentMethods: last.paymentMethods.join("\n"), recurrence: f.recurrence || "none", reminderDays: "", notes: "",
+    taxRate: "", issuedOn: ctx.today, dueOn, paymentMethods: from.paymentMethods.join("\n"), recurrence: f.recurrence || "none", reminderDays: "", notes: "",
   });
   if (!parsed.success) return { ok: false, error: parsed.error.issues.map((i) => i.message).join(" ") };
   const v = parsed.data;

@@ -22,16 +22,30 @@ test.describe("invoice by plain request, without AI", () => {
     await expect(page.getByTestId("invoice-card").filter({ hasText: "Rivera Plumbing" })).toHaveCount(0);
   });
 
-  test("approving in a workspace with no saved invoice yet explains what to do and still saves nothing", async ({ page }) => {
-    // A proposal copies the business details (From) from the last saved invoice. The very first invoice has none to copy,
-    // so the card says to use Edit. Approving with an earlier invoice is covered in tests/unit/assistant-invoice-rule.test.ts.
+  test("a workspace's first invoice with no business name anywhere says to enter it once, and saves nothing", async ({ page }) => {
+    // With no earlier invoice, no remembered sender and no business name from setup, there is nothing to put in From.
     await page.goto("/app/assistant");
     await say(page, "Invoice Rivera Plumbing $1,200 for the water heater swap due in 2 weeks");
     await page.getByRole("button", { name: "Approve" }).click();
+    await expect(page.getByTestId("proposal-card").getByRole("alert")).toContainText(/business name/i);
     await expect(page.getByTestId("proposal-card").getByRole("alert")).toContainText(/Use Edit/i);
     await expect(page.getByTestId("proposal-approved")).toHaveCount(0);
     await page.goto("/app/invoices");
     await expect(page.getByTestId("invoice-card").filter({ hasText: "Rivera Plumbing" })).toHaveCount(0);
+  });
+
+  test("a workspace's first invoice uses the details this browser remembered, and Approve makes the draft", async ({ page }) => {
+    await page.addInitScript(() => {
+      try { localStorage.setItem("adflo.invoice.sender", JSON.stringify({ fromName: "Blue Ridge Roofing", fromAddress: "1 Main St", fromPhone: "", fromEmail: "office@blueridge.example", paymentMethods: "Check" })); } catch { /* storage unavailable */ }
+    });
+    await page.goto("/app/assistant");
+    await say(page, "Invoice Rivera Plumbing $1,200 for the water heater swap due in 2 weeks");
+    await page.getByRole("button", { name: "Approve" }).click();
+    await expect(page.getByTestId("proposal-approved")).toContainText(/created as a draft/i);
+    await page.goto("/app/invoices");
+    const made = page.getByTestId("invoice-card").filter({ hasText: "Rivera Plumbing" });
+    await expect(made).toHaveCount(1);
+    await expect(made).toContainText("$1,200.00");
   });
 
   test("asks for what is missing instead of guessing, and offers the form with the rest filled in", async ({ page }) => {

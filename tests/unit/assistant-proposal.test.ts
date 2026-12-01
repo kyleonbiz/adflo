@@ -68,9 +68,26 @@ describe("applyProposal", () => {
       expect(r.record.number).toMatch(/^INV-261123-\d{4}$/);
     }
   });
-  it("sends the owner to the form when there is no earlier invoice to copy the sender from", () => {
+  it("with no earlier invoice and no business name anywhere, sends the owner to the form to enter it once", () => {
     const r = applyProposal(propose("invoices", { client: "Acme Co", amount: "50" }), ctx());
-    expect(r.ok).toBe(false);
+    expect(r).toEqual({ ok: false, error: expect.stringMatching(/business name.*Use Edit/i) });
+    expect(applyProposal(propose("invoices", { client: "Acme Co", amount: "50" }), ctx({ sender: null })).ok).toBe(false);
+  });
+  it("makes a new workspace's first invoice from the remembered or setup business details", () => {
+    const r = applyProposal(propose("invoices", { client: "Acme Co", amount: "50" }), ctx({
+      sender: { name: "Blue Roofing", address: "1 Main St", phone: "", email: "hi@blue.example", paymentMethods: ["Check"] },
+    }));
+    expect(r.ok).toBe(true);
+    if (r.ok && r.kind === "invoices") {
+      expect(r.record).toMatchObject({ client: "Acme Co", amountCents: 5000, status: "draft", sender: { name: "Blue Roofing", address: "1 Main St", email: "hi@blue.example" }, paymentMethods: ["Check"] });
+    }
+    const nameOnly = applyProposal(propose("invoices", { client: "Acme Co", amount: "50" }), ctx({ sender: { name: "Blue Roofing", address: "", phone: "", email: "", paymentMethods: [] } }));
+    expect(nameOnly.ok).toBe(true);
+  });
+  it("prefers the details on the last invoice over the fallback", () => {
+    const r = applyProposal(propose("invoices", { client: "Acme Co", amount: "50" }), ctx({ invoices: [prior], sender: { name: "Someone Else", address: "", phone: "", email: "", paymentMethods: [] } }));
+    expect(r.ok).toBe(true);
+    if (r.ok && r.kind === "invoices") expect(r.record.sender.name).toBe("Blue Roofing");
   });
   it("refuses an expired proposal and a due date before today", () => {
     const p = propose("contacts", { name: "Jane Roe" });

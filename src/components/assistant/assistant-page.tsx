@@ -24,6 +24,7 @@ import { applyProposal, type Proposal } from "@/lib/assistant/proposal";
 import type { Contact } from "@/lib/contacts/types";
 import type { Invoice } from "@/lib/invoices/types";
 import type { Vendor } from "@/lib/vendors/types";
+import { fallbackSender } from "@/lib/invoices/sender";
 import { invoiceRuleTurn } from "@/lib/assistant/invoice-rule";
 import { partyRuleTurn } from "@/lib/assistant/party-rule";
 import { recordRuleTurn } from "@/lib/assistant/record-rule";
@@ -66,6 +67,7 @@ function Chat({ today }: { today: string }) {
     if (loadingRecords) { setP(p.id, { status: "failed", error: "Your records are still loading. Try again in a moment." }); return; }
     const r = applyProposal(p, {
       today, now: nowMs(), contacts: contacts ?? [], vendors: vendors ?? [], invoices: invoices ?? [],
+      sender: fallbackSender(stored?.business.name),
       newId: (prefix) => `${prefix}-${Math.random().toString(36).slice(2, 10)}`,
     });
     if (!r.ok) { setP(p.id, { status: "failed", error: r.error }); return; }

@@ -12,9 +12,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { addDays } from "@/lib/dates";
 import { formatMoney, generateInvoiceNumber, invoiceTotals } from "@/lib/invoices/logic";
 import { RECURRENCES, type Invoice } from "@/lib/invoices/types";
+import { INVOICE_SENDER_KEY, readRememberedSender } from "@/lib/invoices/sender";
 import { invoiceFormSchema, parseDollars, type InvoiceFormInput, type InvoiceFormValues } from "@/lib/invoices/validation";
 
-const SENDER_KEY = "adflo.invoice.sender";
+const SENDER_KEY = INVOICE_SENDER_KEY;
 
 /** The AdFlo clients the Control center can bill, and the "From" details its invoices start with. */
 export interface BillableClient { id: string; name: string; email: string }
@@ -34,13 +35,8 @@ function remembered(existing: Invoice[], key: string, fallback?: SenderDefaults)
       paymentMethods: last.paymentMethods.join("\n"),
     };
   }
-  try {
-    const saved = JSON.parse(localStorage.getItem(key) ?? "null");
-    if (saved && typeof saved === "object") {
-      const str = (v: unknown) => (typeof v === "string" ? v : "");
-      return { fromName: str(saved.fromName), fromAddress: str(saved.fromAddress), fromPhone: str(saved.fromPhone), fromEmail: str(saved.fromEmail), paymentMethods: str(saved.paymentMethods) };
-    }
-  } catch { /* storage unavailable: start blank */ }
+  const saved = readRememberedSender(key);
+  if (saved) return saved;
   return fallback ?? { fromName: "", fromAddress: "", fromPhone: "", fromEmail: "", paymentMethods: "" };
 }
 
