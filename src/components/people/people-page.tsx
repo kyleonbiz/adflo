@@ -1,13 +1,13 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { AlertTriangle, Download, Pencil, Plus, Search, ShieldCheck, Trash2, UserCheck, Users } from "lucide-react";
+import { AlertTriangle, ChevronDown, Download, Pencil, Plus, Search, ShieldCheck, Trash2, UserCheck, Users } from "lucide-react";
 import { useAudit } from "@/components/audit/use-audit";
 import { downloadText } from "@/components/import/csv-source";
 import { EmptyState } from "@/components/modules/empty-state";
 import { SummaryTile } from "@/components/modules/summary-tile";
 import { useToday } from "@/components/modules/use-today";
-import { PersonProfile } from "@/components/people/person-profile";
+import { PersonDetails, PersonProfile } from "@/components/people/person-profile";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -23,6 +23,7 @@ import type { License } from "@/lib/licenses/types";
 import { credentialSummary, equipmentOf, kindLabel, markFormer, peopleToCsv, personFromForm, summarize, validatePerson, type PersonForm } from "@/lib/people/logic";
 import { PERSON_KINDS, PERSON_STATUSES, type Person } from "@/lib/people/types";
 import { useRecordsLoading, useRecordsState, useStoredRecords } from "@/lib/records/storage";
+import { cn } from "@/lib/utils";
 
 const rid = () => `pe-${Math.random().toString(36).slice(2, 10)}`;
 const EMPTY: PersonForm = { name: "", role: "", kind: "employee", status: "active", email: "", phone: "", startedOn: "", endedOn: "", notes: "" };
@@ -99,6 +100,8 @@ export function PeoplePage({ preview, startNew, initialQuery = "" }: { preview?:
   const [filter, setFilter] = useState<"active" | "former" | "attention" | "all">("active");
   const [editing, setEditing] = useState<Person | "new" | null>(startNew ? "new" : null);
   const [viewing, setViewing] = useState<string | null>(null);
+  const [open, setOpen] = useState<Set<string>>(() => new Set());
+  const toggle = (id: string) => setOpen((cur) => { const next = new Set(cur); if (next.has(id)) next.delete(id); else next.add(id); return next; });
   const [deleting, setDeleting] = useState<Person | null>(null);
   const [notice, setNotice] = useState<{ text: string; undo?: () => void } | null>(null);
 
@@ -191,8 +194,18 @@ export function PeoplePage({ preview, startNew, initialQuery = "" }: { preview?:
               <ul className="divide-y overflow-hidden rounded-2xl border bg-card shadow-panel">
                 {visible.map((p) => {
                   const s = credentialSummary(p, lic, today);
+                  const expanded = open.has(p.id);
+                  const panelId = `person-${p.id}-details`;
                   return (
-                    <li key={p.id} data-testid="person-row" className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:gap-4">
+                    <li key={p.id} data-testid="person-row">
+                      <div className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:gap-4">
+                      <button
+                        type="button" aria-expanded={expanded} aria-controls={panelId} onClick={() => toggle(p.id)}
+                        aria-label={`${expanded ? "Hide" : "Show"} details for ${p.name}`} title={expanded ? "Hide details" : "Show details"}
+                        className="-ml-1 hidden size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-primary/10 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring sm:inline-flex"
+                      >
+                        <ChevronDown className={cn("size-4 transition-transform", expanded && "rotate-180")} aria-hidden />
+                      </button>
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <button type="button" className="font-semibold hover:underline" onClick={() => setViewing(p.id)}>{p.name}</button>
@@ -211,6 +224,16 @@ export function PeoplePage({ preview, startNew, initialQuery = "" }: { preview?:
                         )}
                         <Button size="icon-sm" variant="ghost" aria-label={`Edit ${p.name}`} onClick={() => setEditing(p)}><Pencil /></Button>
                         <Button size="icon-sm" variant="ghost" aria-label={`Delete ${p.name}`} onClick={() => setDeleting(p)}><Trash2 /></Button>
+                        <button
+                          type="button" aria-expanded={expanded} aria-controls={panelId} onClick={() => toggle(p.id)}
+                          className="inline-flex h-8 items-center gap-1 rounded-md px-2 text-xs font-medium text-primary outline-none hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-ring sm:hidden"
+                        >
+                          {expanded ? "Hide details" : "Show details"} <ChevronDown className={cn("size-3.5 transition-transform", expanded && "rotate-180")} aria-hidden />
+                        </button>
+                      </div>
+                      </div>
+                      <div id={panelId} hidden={!expanded} className="border-t bg-muted/30 px-4 py-4 sm:pl-16">
+                        {expanded && <PersonDetails person={p} licenses={lic} equipment={gear} today={today} />}
                       </div>
                     </li>
                   );

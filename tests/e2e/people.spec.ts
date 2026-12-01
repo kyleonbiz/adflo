@@ -28,9 +28,29 @@ test.describe("people", () => {
     await page.goto("/app/people");
     const row = page.getByTestId("person-row").filter({ hasText: "Sam Rivera" });
     await expect(row).toContainText("1 expired");
+    // The arrow opens the details in the list, with no dialog.
+    await row.getByRole("button", { name: "Show details for Sam Rivera" }).click();
+    await expect(row.getByRole("button", { name: "Hide details for Sam Rivera" })).toHaveAttribute("aria-expanded", "true");
+    await expect(row).toContainText("Journeyman electrician card");
+    await row.getByRole("button", { name: "Hide details for Sam Rivera" }).click();
+    await expect(row).not.toContainText("Journeyman electrician card");
+
     await row.getByRole("button", { name: "Sam Rivera", exact: true }).click();
     const profile = page.getByRole("dialog");
     await expect(profile).toContainText("Journeyman electrician card");
     await expect(profile).toContainText("Expired");
+  });
+
+  test("the row details work on a phone without sideways scrolling", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.goto("/app/people");
+    await page.getByRole("button", { name: "Add person" }).first().click();
+    await page.getByRole("dialog").getByLabel("Name").fill("Sam Rivera");
+    await page.getByRole("dialog").getByRole("button", { name: "Add person" }).click();
+    const row = page.getByTestId("person-row").filter({ hasText: "Sam Rivera" });
+    await row.getByRole("button", { name: "Show details" }).click();
+    await expect(row.getByRole("button", { name: "Hide details" })).toBeVisible();
+    await expect(row).toContainText("Credentials and training");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   });
 });

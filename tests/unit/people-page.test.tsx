@@ -46,6 +46,29 @@ describe("People page", () => {
     expect(within(profile).getByText("Truck 2")).toBeInTheDocument();
   });
 
+  it("each row has a keyboard-operable arrow that shows their credentials and equipment inline", async () => {
+    window.localStorage.setItem(K("people"), JSON.stringify([person()]));
+    window.localStorage.setItem(K("licenses"), JSON.stringify([lic()]));
+    window.localStorage.setItem(K("equipment"), JSON.stringify([truck()]));
+    render(<PeoplePage />);
+    const row = await screen.findByTestId("person-row");
+    const toggle = within(row).getByRole("button", { name: "Show details for Sam Rivera" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(toggle).toHaveAttribute("aria-controls");
+    expect(within(row).queryByText("Journeyman card")).toBeNull(); // nothing rendered until it is opened
+
+    toggle.focus();
+    await userEvent.keyboard("{Enter}");
+    const hide = within(row).getByRole("button", { name: "Hide details for Sam Rivera" });
+    expect(hide).toHaveAttribute("aria-expanded", "true");
+    expect(document.getElementById(hide.getAttribute("aria-controls")!)).toContainElement(within(row).getByText("Journeyman card"));
+    expect(within(row).getByText("Truck 2")).toBeInTheDocument();
+
+    await userEvent.keyboard(" ");
+    expect(within(row).getByRole("button", { name: "Show details for Sam Rivera" })).toHaveAttribute("aria-expanded", "false");
+    expect(within(row).queryByText("Journeyman card")).toBeNull();
+  });
+
   it("marking someone former keeps the record and warns about equipment they still have", async () => {
     window.localStorage.setItem(K("people"), JSON.stringify([person()]));
     window.localStorage.setItem(K("equipment"), JSON.stringify([truck()]));
