@@ -78,31 +78,26 @@ const equipment = [
   }
   if (want("equipment")) {
     await page.goto(`${base}/app/equipment`, { waitUntil: "networkidle" });
-    if (!phone) {
-      await page.getByRole("button", { name: "History of Ford F-250 service truck" }).click();
-      await page.getByRole("heading", { name: /History: Ford F-250 service truck/ }).click(); // take the cursor out of the date box
-    } else {
-      // On a phone the list itself is the shot: a dialog would cover the screen.
+    // The list itself is the shot, on every screen size: a dialog would cover it.
+    if (phone) {
       await page.getByTestId("equipment-row").first().evaluate((el) => el.scrollIntoView({ block: "start" }));
       await page.evaluate(() => window.scrollBy(0, -80));
+    } else {
+      await page.getByTestId("equipment-row").first().evaluate((el) => el.scrollIntoView({ block: "center" }));
     }
     await settle();
     await page.screenshot({ path: out("equipment") });
   }
   if (want("routines")) {
     await page.goto(`${base}/app/projects`, { waitUntil: "networkidle" });
-    if (!phone) {
+    // Add the routines (the dialog closes each time), then show the repeating tasks they put on the list.
+    for (const n of ["Monthly document review", "Annual license check", "Quarterly equipment check"]) {
       await page.getByRole("button", { name: /Recurring routines/ }).click();
-    } else {
-      // Phone: add the routines (the dialog closes each time), then show the repeating tasks they put on the list.
-      for (const n of ["Monthly document review", "Annual license check", "Quarterly equipment check"]) {
-        await page.getByRole("button", { name: /Recurring routines/ }).click();
-        await page.getByRole("button", { name: `Add ${n}` }).click();
-        await page.waitForTimeout(500);
-      }
-      await page.getByRole("heading", { name: /^Tasks \(\d+\)/ }).evaluate((el) => el.scrollIntoView({ block: "start" }));
-      await page.evaluate(() => window.scrollBy(0, -80));
+      await page.getByRole("button", { name: `Add ${n}` }).click();
+      await page.waitForTimeout(500);
     }
+    await page.getByRole("heading", { name: /^Tasks \(\d+\)/ }).evaluate((el) => el.scrollIntoView({ block: "start" }));
+    await page.evaluate(() => window.scrollBy(0, -80));
     await settle();
     await page.screenshot({ path: out("routines") });
   }
