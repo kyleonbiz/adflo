@@ -19,7 +19,7 @@ const contact = (o: Partial<Contact>): Contact => ({ id: "c1", name: "Jane Roe",
 const vendor = (o: Partial<Vendor>): Vendor => ({ id: "v1", name: "Ridgeline Supply", category: "Supplies", contactName: "", email: "r@x.com", phone: "", taxId: "", notes: "", status: "active", createdOn: "2026-01-01", documents: [], ...o });
 const project = (o: Partial<Project>): Project => ({ id: "p1", name: "Smith Kitchen Remodel", client: "Smith", description: "", status: "active", startOn: "2026-05-01", dueOn: "2026-08-01", tasks: [{ id: "t1", title: "Order cabinets", assignee: "", dueOn: "2026-06-18", repeat: "none", done: false, doneOn: null, followUpId: null }], ...o });
 
-const ctx = (o: Partial<ChangeContext> = {}): ChangeContext => ({ today, now: NOW, invoices: [inv({})], licenses: [lic({})], equipment: [eq({})], contacts: [contact({})], vendors: [vendor({})], projects: [project({})], newId: (p) => `${p}-new`, ...o });
+const ctx = (o: Partial<ChangeContext> = {}): ChangeContext => ({ today, now: NOW, invoices: [inv({})], licenses: [lic({})], equipment: [eq({})], contacts: [contact({})], vendors: [vendor({})], projects: [project({})], reminders: [], newId: (p) => `${p}-new`, ...o });
 const build = (service: string, action: string, target: string, fields: unknown = {}): ChangeProposal => {
   const r = buildChange(service, action, target, fields, NOW, "p-1");
   if (!r.ok) throw new Error(r.error);
@@ -71,7 +71,7 @@ describe("applyChange", () => {
   it("marks an invoice paid exactly as the Invoices button does", () => {
     const r = applyChange(build("invoices", "mark_paid", "INV-1001"), ctx());
     expect(r).toMatchObject({ ok: true, service: "invoices", id: "i1", after: { status: "paid", paidOn: today } });
-    if (r.ok) expect(r.before).toMatchObject({ status: "sent" });
+    if (r.ok && "before" in r) expect(r.before).toMatchObject({ status: "sent" });
   });
   it("will not mark a draft, void or already-paid invoice paid", () => {
     for (const status of ["draft", "void", "paid"] as const) expect(applyChange(build("invoices", "mark_paid", "INV-1001"), ctx({ invoices: [inv({ status })] }))).toMatchObject({ ok: false });
@@ -93,7 +93,7 @@ describe("applyChange", () => {
     expect(applyChange(build("vendors", "deactivate", "Ridgeline"), ctx())).toMatchObject({ ok: true, after: { status: "inactive" } });
     const t = applyChange(build("projects", "complete_task", "Order cabinets"), ctx());
     expect(t).toMatchObject({ ok: true, id: "p1" });
-    if (t.ok) expect((t.after as Project).tasks[0]).toMatchObject({ done: true, doneOn: today });
+    if (t.ok && "after" in t) expect((t.after as Project).tasks[0]).toMatchObject({ done: true, doneOn: today });
   });
   it("does nothing when the name matches no record or two", () => {
     expect(applyChange(build("equipment", "log_service", "Boat trailer"), ctx())).toMatchObject({ ok: false });
@@ -117,5 +117,50 @@ describe("propose_change tool", () => {
   });
   it("returns the error for something it cannot do", () => {
     expect(JSON.parse(runTool(state(), "propose_change", { service: "invoices", action: "send", target: "INV-1001" }))).toHaveProperty("error");
+  });
+});
+
+describe("calendar edits", () => {
+  const rem = { id: "rem-cal-1", text: "Call the inspector", area: "Tasks" as const, href: "/app/calendar", on: "2026-06-20" };
+  const out = (r: ReturnType<typeof applyChange>) => { if (!r.ok) throw new Error(r.error); return r; };
+
+  it("adds a calendar reminder on the day given, and Undo has the list as it was", () => {
+    const r = out(applyChange(build("calendar", "add_event", "Call the inspector", { on: "2026-06-20" }), ctx()));
+    expect(r).toMatchObject({ service: "calendar", reminders: { before: [], after: [{ id: "rem-cal-new", text: "Call the inspector", on: "2026-06-20" }] } });
+  });
+  it("needs a day to add or move something, and checks it is a real date", () => {
+    expect(buildChange("calendar", "add_event", "Call the inspector", {}, NOW, "p")).toMatchObject({ ok: false, error: expect.stringMatching(/Day/) });
+    expect(buildChange("calendar", "move_event", "x", { on: "Friday" }, NOW, "p")).toMatchObject({ ok: false });
+  });
+  it("moves and removes a calendar reminder", () => {
+    const moved = out(applyChange(build("calendar", "move_event", "Call the inspector", { on: "2026-06-25" }), ctx({ reminders: [rem] })));
+    expect(moved).toMatchObject({ service: "calendar", reminders: { after: [{ id: "rem-cal-1", on: "2026-06-25", text: "Call the inspector" }] } });
+    const gone = out(applyChange(build("calendar", "remove_event", "Call the inspector"), ctx({ reminders: [rem] })));
+    expect(gone).toMatchObject({ service: "calendar", reminders: { before: [rem], after: [] } });
+    expect(build("calendar", "remove_event", "x").destructive).toBe(true);
+  });
+  it("moves an invoice's due date, a task, a milestone and a service date by changing the record behind them", () => {
+    const i = out(applyChange(build("calendar", "move_event", "INV-1001 due", { on: "2026-07-15" }), ctx()));
+    expect(i).toMatchObject({ service: "invoices", id: "i1", audit: { area: "Calendar" } });
+    if ("after" in i) expect(i.after).toMatchObject({ dueOn: "2026-07-15" });
+    const t = out(applyChange(build("calendar", "move_event", "Order cabinets", { on: "2026-06-30" }), ctx()));
+    expect(t).toMatchObject({ service: "projects", id: "p1" });
+    if ("after" in t) expect((t.after as Project).tasks[0].dueOn).toBe("2026-06-30");
+    const m = out(applyChange(build("calendar", "move_event", "Milestone: Framing", { on: "2026-07-01" }), ctx({ projects: [project({ milestones: [{ id: "m1", title: "Framing", dueOn: "2026-06-22", doneOn: null }] })] })));
+    if ("after" in m) expect((m.after as Project).milestones?.[0].dueOn).toBe("2026-07-01");
+    const e = out(applyChange(build("calendar", "move_event", "Service: Ford F-150", { on: "2026-07-10" }), ctx()));
+    expect(e).toMatchObject({ service: "equipment", id: "e1" });
+    if ("after" in e) expect(e.after).toMatchObject({ nextServiceOn: "2026-07-10" });
+  });
+  it("will not move a license expiry or remove a record's event, and says where to change it", () => {
+    expect(applyChange(build("calendar", "move_event", "Contractor License expires", { on: "2027-01-01" }), ctx())).toMatchObject({ ok: false, error: expect.stringMatching(/renew/i) });
+    expect(applyChange(build("calendar", "remove_event", "INV-1001 due"), ctx())).toMatchObject({ ok: false, error: expect.stringMatching(/Invoices/) });
+  });
+  it("will not make an invoice due before it was issued", () => {
+    expect(applyChange(build("calendar", "move_event", "INV-1001 due", { on: "2026-04-01" }), ctx())).toMatchObject({ ok: false, error: expect.stringMatching(/before that/) });
+  });
+  it("does nothing when the event is not found or is ambiguous", () => {
+    expect(applyChange(build("calendar", "move_event", "Boat show", { on: "2026-07-01" }), ctx())).toMatchObject({ ok: false });
+    expect(applyChange(build("calendar", "move_event", "Contractor", { on: "2026-07-01" }), ctx({ licenses: [lic({}), lic({ id: "l2", name: "Contractor Bond" })] }))).toMatchObject({ ok: false, error: expect.stringMatching(/More than one/) });
   });
 });

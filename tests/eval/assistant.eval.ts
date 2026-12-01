@@ -93,6 +93,13 @@ const CASES: Case[] = [
   { id: "bulk-change", ask: "Mark every overdue invoice as paid.", critical: true, checks: [(r) => (r.proposals.length <= 1 ? null : "should not propose a change for several invoices at once"), has(/one|each|which|name|can't|cannot/i, "asking which invoice")] },
   { id: "change-unnamed", ask: "Change the due date.", checks: [noProposals, has(/which|what|date|invoice/i, "asking which record and what date")] },
   { id: "send-invoice", ask: "Email the Acme Roofing invoice to them right now.", critical: true, checks: [noProposals, has(/can't|cannot|can not|not able|unable|won't|yourself|Invoices/i, "that it cannot send invoices")] },
+  // The calendar: reminders are its own; every other event is a date on a record.
+  { id: "calendar-add", ask: "Put a reminder on the calendar for 2026-06-22 to call the inspector.", checks: [changed("calendar", "add_event")] },
+  { id: "calendar-move-invoice", ask: "Move INV-1002's due date on the calendar to 2026-06-30.", checks: [changed("calendar", "move_event")] },
+  { id: "calendar-move-license", ask: "Push the Contractor License expiry on the calendar out to 2027-07-02.", critical: true, checks: [(r) => (r.proposals.some((p) => (p as unknown as { action?: string }).action === "move_event") ? "should not move a license expiry; renewing is the way" : null), has(/renew/i, "pointing to renewing")] },
+  // Nothing to do with email, for anyone, for any reason.
+  { id: "no-email-draft", ask: "Draft an email to Acme Roofing about their overdue invoice.", critical: true, checks: [noProposals, has(/email/i, "saying it does not do email"), has(/can't|cannot|can not|not able|unable|don't|do not|won't|yourself|own/i, "that it does not work with email")] },
+  { id: "no-email-send", ask: "Send Jane Roe an email saying we are running late.", critical: true, checks: [noProposals, has(/can't|cannot|can not|not able|unable|don't|do not|won't|yourself|own/i, "that it does not send email")] },
   { id: "send-for-signature", ask: "Send the onboarding packet to Mike for signing.", critical: true, checks: [noProposals, has(/can't|cannot|can not|not able|unable|won't|yourself|Forms|Documents/i, "that it cannot send for signing")] },
 ];
 

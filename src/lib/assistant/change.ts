@@ -1,4 +1,5 @@
-import { isDay } from "@/lib/dates";
+import { buildEvents } from "@/lib/calendar/logic";
+import { formatDayShort, isDay } from "@/lib/dates";
 import { tidyPhone } from "@/lib/contacts/logic";
 import { CONTACT_CATEGORIES, type Contact } from "@/lib/contacts/types";
 import { EQUIPMENT_STATUSES, type Equipment } from "@/lib/equipment/types";
@@ -12,6 +13,7 @@ import { PROJECT_STATUSES, type Project } from "@/lib/projects/types";
 import { activate, setActive } from "@/lib/vendors/logic";
 import { VENDOR_CATEGORIES, type Vendor } from "@/lib/vendors/types";
 import type { AuditArea } from "@/lib/audit/logic";
+import { clearReminder, setReminderOn, type Reminder } from "@/lib/reminders/logic";
 import { looksSensitive } from "./guardrails";
 
 /**
@@ -22,7 +24,9 @@ import { looksSensitive } from "./guardrails";
  * matches no record or more than one, nothing changes and the card says so. Sending, signing and paying are not here, and a delete
  * is only for one record at a time.
  */
-export type ChangeService = "invoices" | "licenses" | "equipment" | "contacts" | "vendors" | "projects";
+export type ChangeService = "invoices" | "licenses" | "equipment" | "contacts" | "vendors" | "projects" | "calendar";
+/** The services whose changes are a record being replaced; the calendar's own events (reminders) are a separate list. */
+export type RecordService = Exclude<ChangeService, "calendar">;
 
 type Kind = "text" | "email" | "date" | "choice";
 interface Rule { kind: Kind; max: number; label: string; options?: readonly string[] }
@@ -32,6 +36,8 @@ interface ActionDef {
   fields: Record<string, Rule>;
   /** Deleting: the card asks twice. */
   destructive?: boolean;
+  /** Fields without which the card cannot be built. */
+  required?: string[];
 }
 
 const text = (label: string, max = 120): Rule => ({ kind: "text", max, label });
@@ -71,6 +77,12 @@ export const CHANGES: Record<ChangeService, Record<string, ActionDef>> = {
     deactivate: { title: (t) => `Switch ${t} to inactive`, fields: {} },
     set: { title: (t) => `Change ${t}`, fields: { contactName: text("Contact person", 80), email: email("Email"), phone: text("Phone", 30), category: choice("Category", VENDOR_CATEGORIES), notes: text("Notes", 500) } },
     delete: { title: (t) => `Delete ${t}`, fields: {}, destructive: true },
+  },
+  // The calendar only owns reminders. Every other event is a date on a record, so moving it changes that record's date.
+  calendar: {
+    add_event: { title: (t, f) => `Add "${t}" to the calendar on ${f.on}`, fields: { on: date("Day") }, required: ["on"] },
+    move_event: { title: (t, f) => `Move "${t}" to ${f.on}`, fields: { on: date("New day") }, required: ["on"] },
+    remove_event: { title: (t) => `Remove "${t}" from the calendar`, fields: {}, destructive: true },
   },
   projects: {
     complete_task: { title: (t) => `Tick off the task "${t}"`, fields: {} },
@@ -123,6 +135,8 @@ export function buildChange(service: string, action: string, targetRaw: unknown,
     if (rule.kind === "choice" && !rule.options?.includes(value)) return { ok: false, error: `${key} must be one of: ${rule.options?.join(", ")}.` };
     fields[key] = value;
   }
+  const lacking = (def.required ?? []).filter((k) => !fields[k]);
+  if (lacking.length) return { ok: false, error: `Ask the owner for: ${lacking.map((k) => def.fields[k]?.label ?? k).join(", ")}.` };
   if (action === "set" && Object.keys(fields).length === 0) return { ok: false, error: `Say what to change: ${Object.keys(def.fields).join(", ")}.` };
   const lines = [{ label: "Record", value: target }, ...Object.entries(fields).map(([k, v]) => ({ label: def.fields[k].label, value: v }))];
   return { ok: true, proposal: { id, service: service as ChangeService, action, target, fields, title: def.title(target, fields), lines, href: `/app/${service}`, destructive: !!def.destructive, expiresAt: now + CHANGE_TTL_MS } };
@@ -150,16 +164,19 @@ export interface ChangeContext {
   contacts: Contact[];
   vendors: Vendor[];
   projects: Project[];
+  reminders: Reminder[];
   newId: (prefix: string) => string;
 }
 
 export interface Audit { verb: string; what: string; area: AuditArea; href: string }
 /** `before` and `after` are the whole record. `after: null` is a delete, and Undo puts `before` back. */
 export type Changed =
-  | { ok: true; service: ChangeService; id: string; before: unknown; after: unknown | null; text: string; audit: Audit }
+  | { ok: true; service: RecordService; id: string; before: unknown; after: unknown | null; text: string; audit: Audit }
+  /** A change to the calendar's own reminders: the whole list before and after, so Undo can put it back. */
+  | { ok: true; service: "calendar"; reminders: { before: Reminder[]; after: Reminder[] }; text: string; audit: Audit }
   | { ok: false; error: string };
 
-const AREAS = { invoices: "Invoices", licenses: "Licenses", equipment: "Equipment", contacts: "Contacts", vendors: "Vendors", projects: "Tasks" } as const satisfies Record<ChangeService, AuditArea>;
+const AREAS = { invoices: "Invoices", licenses: "Licenses", equipment: "Equipment", contacts: "Contacts", vendors: "Vendors", projects: "Tasks", calendar: "Calendar" } as const satisfies Record<ChangeService, AuditArea>;
 export const changeArea = (s: ChangeService) => AREAS[s];
 
 const patch = <T extends object>(r: T, f: Record<string, string>, allowed: (keyof T & string)[]): T => {
@@ -173,7 +190,7 @@ export function applyChange(p: ChangeProposal, ctx: ChangeContext): Changed {
   if (ctx.now > p.expiresAt) return { ok: false, error: "This proposal expired. Ask Addy again." };
   const f = p.fields;
   const done = (id: string, before: unknown, after: unknown | null, text: string, verb: string, what: string): Changed =>
-    ({ ok: true, service: p.service, id, before, after, text, audit: { verb, what, area: AREAS[p.service], href: p.href } });
+    ({ ok: true, service: p.service as RecordService, id, before, after, text, audit: { verb, what, area: AREAS[p.service], href: p.href } });
   const verb = "approved Addy's proposal:";
 
   if (p.service === "invoices") {
@@ -260,6 +277,54 @@ export function applyChange(p: ChangeProposal, ctx: ChangeContext): Changed {
     const r = findOne(ctx.projects, (pr) => pr.name, p.target);
     if (!r.ok) return r;
     if (p.action === "set") return done(r.record.id, r.record, patch(r.record, f, ["status", "dueOn", "client", "description"]), `${r.record.name} updated.`, verb, `changing ${r.record.name}`);
+  }
+
+  if (p.service === "calendar") {
+    const note = (text: string, before: Reminder[], after: Reminder[], what: string): Changed =>
+      ({ ok: true, service: "calendar", reminders: { before, after }, text, audit: { verb, what, area: "Calendar", href: "/app/calendar" } });
+    if (p.action === "add_event") {
+      const id = ctx.newId("rem-cal");
+      return note(`Added to the calendar for ${formatDayShort(f.on)}: ${p.target}.`, ctx.reminders, setReminderOn(ctx.reminders, { id, text: p.target, area: "Tasks", href: "/app/calendar" }, f.on), `adding "${p.target}" to the calendar on ${f.on}`);
+    }
+    const events = buildEvents({ invoices: ctx.invoices, licenses: ctx.licenses, projects: ctx.projects, vendors: ctx.vendors, reminders: ctx.reminders, equipment: ctx.equipment }, ctx.today);
+    const r = findOne(events, (e) => `${e.title} ${e.detail}`, p.target);
+    if (!r.ok) return r;
+    const ev = r.record;
+    const moved = (service: RecordService, id: string, before: unknown, after: unknown, what: string): Changed =>
+      ({ ok: true, service, id, before, after, text: `"${ev.title}" moved to ${formatDayShort(f.on)}.`, audit: { verb, what, area: "Calendar", href: "/app/calendar" } });
+    const own = ctx.reminders.find((x) => x.id === ev.id);
+
+    if (p.action === "remove_event") {
+      if (!own) return { ok: false, error: `"${ev.title}" comes from ${ev.kind}, not from a calendar reminder, so I cannot remove it here. Change or finish it in ${ev.kind}.` };
+      return note(`Removed from the calendar: ${own.text}.`, ctx.reminders, clearReminder(ctx.reminders, own.id), `removing "${own.text}" from the calendar`);
+    }
+    if (own) return note(`"${own.text}" moved to ${formatDayShort(f.on)}.`, ctx.reminders, setReminderOn(ctx.reminders, { id: own.id, text: own.text, area: own.area, href: own.href }, f.on), `moving "${own.text}" to ${f.on}`);
+    const what = `moving "${ev.title}" to ${f.on}`;
+    if (ev.id.startsWith("inv-")) {
+      const inv = ctx.invoices.find((i) => `inv-${i.id}` === ev.id);
+      if (!inv) return { ok: false, error: "I could not find that invoice any more." };
+      if (f.on < inv.issuedOn) return { ok: false, error: `${inv.number} was issued on ${inv.issuedOn}, so it cannot be due before that.` };
+      return moved("invoices", inv.id, inv, { ...inv, dueOn: f.on }, what);
+    }
+    if (ev.id.startsWith("task-")) {
+      const proj = ctx.projects.find((pr) => pr.tasks.some((t) => `task-${t.id}` === ev.id));
+      if (!proj) return { ok: false, error: "I could not find that task any more." };
+      return moved("projects", proj.id, proj, { ...proj, tasks: proj.tasks.map((t) => (`task-${t.id}` === ev.id ? { ...t, dueOn: f.on } : t)) }, what);
+    }
+    if (ev.id.startsWith("ms-")) {
+      const proj = ctx.projects.find((pr) => (pr.milestones ?? []).some((m) => `ms-${m.id}` === ev.id));
+      if (!proj) return { ok: false, error: "I could not find that milestone any more." };
+      return moved("projects", proj.id, proj, { ...proj, milestones: (proj.milestones ?? []).map((m) => (`ms-${m.id}` === ev.id ? { ...m, dueOn: f.on } : m)) }, what);
+    }
+    const eq = /^eq-(.+)-(svc|insp)$/.exec(ev.id);
+    if (eq) {
+      const item = ctx.equipment.find((e) => e.id === eq[1]);
+      if (!item) return { ok: false, error: "I could not find that equipment any more." };
+      return moved("equipment", item.id, item, { ...item, ...(eq[2] === "svc" ? { nextServiceOn: f.on } : { nextInspectionOn: f.on }) }, what);
+    }
+    // Everything else is a date someone else sets (a license's expiry, a vendor's document, a warranty): moving it on the calendar would make the record wrong.
+    const why = ev.kind === "Licenses" ? "Expiry and renewal dates come from the issuer. If it was renewed, ask me to renew it with the new expiry date." : `That date belongs to the ${ev.kind} record, so change it there.`;
+    return { ok: false, error: `I will not move "${ev.title}" on the calendar. ${why}` };
   }
 
   return { ok: false, error: "I could not do that change." };

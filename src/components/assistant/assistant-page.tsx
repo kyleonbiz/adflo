@@ -21,7 +21,7 @@ import { newTodoId } from "@/lib/todos/logic";
 import { saveTodos, useTodos } from "@/lib/todos/storage";
 import { ProposalCard, type ProposalState } from "@/components/assistant/proposal-card";
 import { applyProposal, type AnyProposal } from "@/lib/assistant/proposal";
-import { applyChange, type ChangeProposal, type ChangeService } from "@/lib/assistant/change";
+import { applyChange, type ChangeProposal, type RecordService } from "@/lib/assistant/change";
 import type { Equipment } from "@/lib/equipment/types";
 import type { License } from "@/lib/licenses/types";
 import type { Project } from "@/lib/projects/types";
@@ -68,11 +68,11 @@ function Chat({ today }: { today: string }) {
   const [projects, setProjects] = useRecordsState<Project>("projects");
   const [pstate, setPstate] = useState<Record<string, ProposalState>>({});
   const setP = (id: string, s: ProposalState) => setPstate((cur) => ({ ...cur, [id]: s }));
-  const AREA = { contacts: "Contacts", vendors: "Vendors", invoices: "Invoices", licenses: "Licenses", equipment: "Equipment", projects: "Tasks" } as const;
+  const AREA = { contacts: "Contacts", vendors: "Vendors", invoices: "Invoices", licenses: "Licenses", equipment: "Equipment", projects: "Tasks", calendar: "Calendar" } as const;
   type Row = { id: string };
-  const setters = { invoices: setInvoices, licenses: setLicenses, equipment: setEquipment, contacts: setContacts, vendors: setVendors, projects: setProjects } as unknown as Record<ChangeService, (f: (prev: Row[] | null) => Row[]) => void>;
+  const setters = { invoices: setInvoices, licenses: setLicenses, equipment: setEquipment, contacts: setContacts, vendors: setVendors, projects: setProjects } as unknown as Record<RecordService, (f: (prev: Row[] | null) => Row[]) => void>;
   /** Puts `to` in place of the record with this id; a null `to` removes it, and a missing record is added back (that is how Undo restores a delete). */
-  const put = (service: ChangeService, id: string, to: Row | null) => setters[service]((prev) => {
+  const put = (service: RecordService, id: string, to: Row | null) => setters[service]((prev) => {
     const list = prev ?? [];
     if (to === null) return list.filter((x) => x.id !== id);
     return list.some((x) => x.id === id) ? list.map((x) => (x.id === id ? to : x)) : [...list, to];
@@ -80,10 +80,22 @@ function Chat({ today }: { today: string }) {
   /** A change to a record that exists: found by name now, written like the module's own button would, and put back by Undo. */
   const approveChange = (p: ChangeProposal) => {
     const r = applyChange(p, {
-      today, now: nowMs(), invoices: invoices ?? [], licenses: licenses ?? [], equipment: equipment ?? [], contacts: contacts ?? [], vendors: vendors ?? [], projects: projects ?? [],
+      today, now: nowMs(), invoices: invoices ?? [], licenses: licenses ?? [], equipment: equipment ?? [], contacts: contacts ?? [], vendors: vendors ?? [], projects: projects ?? [], reminders,
       newId: (prefix) => `${prefix}-${Math.random().toString(36).slice(2, 10)}`,
     });
     if (!r.ok) { setP(p.id, { status: "failed", error: r.error }); return; }
+    if (r.service === "calendar") {
+      // The calendar's own events are reminders, kept in their own list rather than with the records.
+      saveReminders(r.reminders.after);
+      audit(r.audit.verb, r.audit.what, r.audit.area, r.audit.href);
+      setP(p.id, { status: "approved", text: r.text, undone: false });
+      undoProposals.current[p.id] = () => {
+        saveReminders(r.reminders.before);
+        audit("undid Addy's proposal:", p.title, r.audit.area, r.audit.href);
+        setP(p.id, { status: "approved", text: r.text, undone: true });
+      };
+      return;
+    }
     put(r.service, r.id, r.after as Row | null);
     audit(r.audit.verb, r.audit.what, r.audit.area, r.audit.href);
     setP(p.id, { status: "approved", text: r.text, undone: false });
