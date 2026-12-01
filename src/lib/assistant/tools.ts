@@ -22,7 +22,7 @@ export const TOOL_DEFS = [
   },
   {
     name: "propose_change",
-    description: "Propose a change to ONE record that already exists, by naming it. Nothing is saved: the owner sees a card and only Approve changes it. Actions: invoices (mark_paid, void, set, delete), licenses (renew, set, delete), equipment (log_service, set, delete), contacts (set, delete), vendors (activate, deactivate, set, delete), projects (complete_task, set). Use find_records first when you are not sure of the exact name. For complete_task, target is the task's title. Never delete or change several records at once, or a whole category: ask the owner to name each one. Use only details the owner gave you.",
+    description: "Propose a change to ONE record that already exists, by naming it. Nothing is saved: the owner sees a card and only Approve changes it. Actions: invoices (send, mark_paid, void, set, delete: send emails the invoice to the client on it, after the owner confirms the address), licenses (renew, set, delete), equipment (log_service, set, delete), contacts (set, delete), vendors (activate, deactivate, set, delete), projects (complete_task, set). Use find_records first when you are not sure of the exact name. For complete_task, target is the task's title. Never delete or change several records at once, or a whole category: ask the owner to name each one. Use only details the owner gave you.",
     input_schema: {
       type: "object",
       properties: {

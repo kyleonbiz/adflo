@@ -21,7 +21,9 @@ import { newTodoId } from "@/lib/todos/logic";
 import { saveTodos, useTodos } from "@/lib/todos/storage";
 import { ProposalCard, type ProposalState } from "@/components/assistant/proposal-card";
 import { applyProposal, type AnyProposal } from "@/lib/assistant/proposal";
-import { applyChange, type ChangeProposal, type ChangeService } from "@/lib/assistant/change";
+import { applyChange, previewOutward, type ChangeProposal, type ChangeService } from "@/lib/assistant/change";
+import { invoiceMailto } from "@/lib/invoices/share";
+import { publicOrigin } from "@/lib/public-origin";
 import type { Equipment } from "@/lib/equipment/types";
 import type { License } from "@/lib/licenses/types";
 import type { Project } from "@/lib/projects/types";
@@ -78,12 +80,33 @@ function Chat({ today }: { today: string }) {
     return list.some((x) => x.id === id) ? list.map((x) => (x.id === id ? to : x)) : [...list, to];
   });
   /** A change to a record that exists: found by name now, written like the module's own button would, and put back by Undo. */
+  /** Emails the invoice from AdFlo. The server finds the invoice and its client address itself. If email is not switched on, it opens the owner's own mail app instead, like the Invoices page does. Nothing is saved unless the email goes out (or the mail app opens). */
+  const sendInvoiceEmail = async (p: ChangeProposal, r: Extract<ReturnType<typeof applyChange>, { ok: true }>) => {
+    if (!r.email) return;
+    setP(p.id, { status: "sending" });
+    let via: "server" | "mail-app" = "server";
+    try {
+      const res = await fetch("/api/invoices/send", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ invoiceId: r.email.invoiceId }) });
+      const body = (await res.json().catch(() => null)) as { ok?: boolean; error?: { code?: string; message?: string } } | null;
+      if (res.ok && body?.ok) via = "server";
+      else if (res.status === 503 || body?.error?.code === "unavailable") via = "mail-app";
+      else { setP(p.id, { status: "failed", error: body?.error?.message ?? "The email could not be sent. Nothing was sent." }); return; }
+    } catch {
+      setP(p.id, { status: "failed", error: "I could not reach the server, so I cannot tell whether it went out. Check your sent invoices before trying again." });
+      return;
+    }
+    if (via === "mail-app") window.location.assign(invoiceMailto(r.before as Invoice, publicOrigin()));
+    put(r.service, r.id, r.after as Row | null);
+    audit(via === "server" ? "emailed (approved Addy's proposal)" : "opened an email for (approved Addy's proposal)", `invoice ${r.email.number} to ${r.email.to}`, "Invoices", "/app/invoices");
+    setP(p.id, { status: "approved", noUndo: true, undone: false, text: via === "server" ? `${r.email.number} emailed to ${r.email.to}. It cannot be unsent.` : `Email is not switched on for this workspace, so I opened your email app with ${r.email.number} ready for ${r.email.to}. Press Send there.` });
+  };
   const approveChange = (p: ChangeProposal) => {
     const r = applyChange(p, {
       today, now: nowMs(), invoices: invoices ?? [], licenses: licenses ?? [], equipment: equipment ?? [], contacts: contacts ?? [], vendors: vendors ?? [], projects: projects ?? [],
       newId: (prefix) => `${prefix}-${Math.random().toString(36).slice(2, 10)}`,
     });
     if (!r.ok) { setP(p.id, { status: "failed", error: r.error }); return; }
+    if (r.email) { void sendInvoiceEmail(p, r); return; }
     put(r.service, r.id, r.after as Row | null);
     audit(r.audit.verb, r.audit.what, r.audit.area, r.audit.href);
     setP(p.id, { status: "approved", text: r.text, undone: false });
@@ -226,7 +249,8 @@ function Chat({ today }: { today: string }) {
               )}
               {t.proposals?.map((p) => (
                 <ProposalCard key={p.id} proposal={p} state={pstate[p.id] ?? { status: "pending" }} expired={nowMs() > p.expiresAt}
-                  onApprove={(name) => approve(p, name)} onReject={() => reject(p)} onUndo={() => undoProposals.current[p.id]?.()} />
+                  onApprove={(name) => approve(p, name)} onReject={() => reject(p)} onUndo={() => undoProposals.current[p.id]?.()}
+                  preview={"outward" in p && p.outward ? () => previewOutward(p, { invoices: invoices ?? [] }) : undefined} />
               ))}
               {t.links && t.links.length > 0 && (
                 <ul className="flex flex-wrap gap-2">
