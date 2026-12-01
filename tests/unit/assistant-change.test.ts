@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyChange, buildChange, findOne, previewOutward, type ChangeContext, type ChangeProposal } from "@/lib/assistant/change";
+import { applyChange, buildChange, findOne, type ChangeContext, type ChangeProposal } from "@/lib/assistant/change";
 import { runTool, type ToolState } from "@/lib/assistant/tools";
 import { emptyConfig } from "@/lib/setup/types";
 import type { Contact } from "@/lib/contacts/types";
@@ -12,7 +12,7 @@ import type { Vendor } from "@/lib/vendors/types";
 const today = "2026-06-15";
 const NOW = Date.parse("2026-06-15T12:00:00Z");
 const sender = { name: "Me", address: "", phone: "", email: "" };
-const inv = (o: Partial<Invoice>): Invoice => ({ id: "i1", number: "INV-1001", client: "Acme Roofing", clientEmail: "", description: "", items: [{ description: "Flashing repair", qty: 1, rateCents: 120000 }], taxRate: 0, sender, paymentMethods: [], amountCents: 120000, issuedOn: "2026-05-01", dueOn: "2026-06-01", status: "sent", paidOn: null, recurrence: "none", reminderDays: [], notes: "", ...o });
+const inv = (o: Partial<Invoice>): Invoice => ({ id: "i1", number: "INV-1001", client: "Acme Roofing", clientEmail: "", description: "", items: [], taxRate: 0, sender, paymentMethods: [], amountCents: 120000, issuedOn: "2026-05-01", dueOn: "2026-06-01", status: "sent", paidOn: null, recurrence: "none", reminderDays: [], notes: "", ...o });
 const lic = (o: Partial<License>): License => ({ id: "l1", name: "Contractor License", category: "professional", issuer: "State Board", number: "A1", holder: "", issuedOn: "2025-07-02", expiresOn: "2026-07-02", renewalTermMonths: 12, reminderDays: [], stage: "not_started", requiredDocuments: [{ id: "d", label: "Proof", received: true }], notes: "", ...o });
 const eq = (o: Partial<Equipment>): Equipment => ({ id: "e1", name: "Ford F-150", type: "vehicle", identifier: "", location: "", assignedTo: "Mike", status: "in_service", purchasedOn: null, warrantyEndsOn: null, nextServiceOn: "2026-06-25", serviceEveryDays: 90, nextInspectionOn: null, serviceVendor: "", notes: "", createdOn: "2026-01-01", ...o });
 const contact = (o: Partial<Contact>): Contact => ({ id: "c1", name: "Jane Roe", email: "", phone: "", company: "Roe Roofing", category: "Lead", notes: "", lastContacted: "", createdOn: "2026-01-01", ...o });
@@ -36,8 +36,7 @@ describe("buildChange", () => {
   it("marks deletes as destructive", () => expect(build("contacts", "delete", "Jane Roe").destructive).toBe(true));
   it("refuses services and actions it does not have, including send, pay and sign", () => {
     expect(buildChange("forms", "send", "x", {}, NOW, "p")).toMatchObject({ ok: false });
-    expect(buildChange("invoices", "pay", "INV-1001", {}, NOW, "p")).toMatchObject({ ok: false });
-    expect(buildChange("invoices", "remind", "INV-1001", {}, NOW, "p")).toMatchObject({ ok: false });
+    expect(buildChange("invoices", "send", "INV-1001", {}, NOW, "p")).toMatchObject({ ok: false });
     expect(buildChange("projects", "delete", "Smith", {}, NOW, "p")).toMatchObject({ ok: false });
   });
   it("needs a target, and something to change for set", () => {
@@ -117,32 +116,6 @@ describe("propose_change tool", () => {
     expect(s.proposals).toHaveLength(3);
   });
   it("returns the error for something it cannot do", () => {
-    expect(JSON.parse(runTool(state(), "propose_change", { service: "invoices", action: "pay", target: "INV-1001" }))).toHaveProperty("error");
-  });
-});
-
-describe("emailing an invoice", () => {
-  it("builds an outward card that names the invoice, and asks for nothing else", () => {
-    const p = build("invoices", "send", "INV-1001", { to: "evil@x.com", subject: "hi" });
-    expect(p).toMatchObject({ title: "Email INV-1001 to the client", outward: true, destructive: false, fields: {} });
-  });
-  it("sends a sent invoice as it is, and a draft as sent, only after the server confirms (it returns the email to send)", () => {
-    const sent = applyChange(build("invoices", "send", "INV-1001"), ctx({ invoices: [inv({ clientEmail: "ap@acme.example" })] }));
-    expect(sent).toMatchObject({ ok: true, email: { invoiceId: "i1", to: "ap@acme.example", number: "INV-1001" }, after: { status: "sent" } });
-    const draft = applyChange(build("invoices", "send", "INV-1001"), ctx({ invoices: [inv({ clientEmail: "ap@acme.example", status: "draft" })] }));
-    expect(draft).toMatchObject({ ok: true, after: { status: "sent" }, before: { status: "draft" } });
-  });
-  it("will not send a paid or void invoice, or one with no client email", () => {
-    for (const o of [{ status: "paid" as const }, { status: "void" as const }, { clientEmail: "" }]) expect(applyChange(build("invoices", "send", "INV-1001"), ctx({ invoices: [inv({ clientEmail: "ap@acme.example", ...o })] }))).toMatchObject({ ok: false });
-  });
-  it("previews who gets it before anything goes out", () => {
-    const p = build("invoices", "send", "INV-1001");
-    expect(previewOutward(p, { invoices: [inv({ clientEmail: "ap@acme.example" })] })).toMatchObject({ ok: true, text: expect.stringMatching(/ap@acme\.example.*cannot be unsent/) });
-    expect(previewOutward(p, { invoices: [inv({ clientEmail: "" })] })).toMatchObject({ ok: false });
-    expect(previewOutward(p, { invoices: [] })).toMatchObject({ ok: false });
-  });
-  it("no other action is outward", () => {
-    expect(build("invoices", "mark_paid", "INV-1001").outward).toBe(false);
-    expect(build("contacts", "delete", "Jane Roe").outward).toBe(false);
+    expect(JSON.parse(runTool(state(), "propose_change", { service: "invoices", action: "send", target: "INV-1001" }))).toHaveProperty("error");
   });
 });

@@ -7,9 +7,7 @@ import type { AnyProposal } from "@/lib/assistant/proposal";
 
 export type ProposalState =
   | { status: "pending" }
-  | { status: "approved"; text: string; undone: boolean; /** Cannot be taken back (an email that went out). */ noUndo?: boolean }
-  /** An email is on its way: the card cannot be approved again meanwhile. */
-  | { status: "sending" }
+  | { status: "approved"; text: string; undone: boolean }
   | { status: "rejected" }
   /** `needsBusinessName`: only the invoice's From name is missing, so the card asks for it right here. */
   | { status: "failed"; error: string; needsBusinessName?: boolean };
@@ -18,18 +16,13 @@ export type ProposalState =
  * A change Addy proposes, in plain words. Nothing is saved until Approve. Reject drops it; Edit opens the service's own
  * form with the details filled in. After Approve, Undo removes what was added.
  */
-export function ProposalCard({ proposal, state, expired, onApprove, onReject, onUndo, preview }: {
+export function ProposalCard({ proposal, state, expired, onApprove, onReject, onUndo }: {
   proposal: AnyProposal; state: ProposalState; expired: boolean; onApprove: (businessName?: string) => void; onReject: () => void; onUndo: () => void;
-  /** For a card that sends something out: who it goes to, worked out from the owner's records when they press the first button. */
-  preview?: () => { ok: true; text: string } | { ok: false; error: string };
 }) {
   const [name, setName] = useState("");
   const [short, setShort] = useState(false);
   const [sure, setSure] = useState(false);
   const destructive = "destructive" in proposal && proposal.destructive;
-  const outward = "outward" in proposal && proposal.outward;
-  const [confirm, setConfirm] = useState<string | null>(null);
-  const [problem, setProblem] = useState<string | null>(null);
   return (
     <div role="group" aria-label={`Proposal: ${proposal.title}`} className="space-y-2 rounded-xl border bg-card p-3 text-foreground" data-testid="proposal-card">
       <p className="text-sm font-medium">{proposal.title}</p>
@@ -41,28 +34,21 @@ export function ProposalCard({ proposal, state, expired, onApprove, onReject, on
           ? <p className="text-xs text-muted-foreground">This proposal expired. Ask Addy again.</p>
           : (
             <div className="flex flex-wrap items-center gap-2">
-              {outward
-                ? (confirm === null
-                  ? <Button type="button" size="sm" className="h-8" onClick={() => { const p = preview?.(); if (!p) { setProblem("I cannot check who this goes to, so I will not send it."); return; } if (p.ok) { setProblem(null); setConfirm(p.text); } else setProblem(p.error); }}>Send email…</Button>
-                  : <Button type="button" size="sm" variant="destructive" className="h-8" onClick={() => onApprove()}>Yes, send it</Button>)
-                : destructive && !sure
+              {destructive && !sure
                 ? <Button type="button" size="sm" variant="destructive" className="h-8" onClick={() => setSure(true)}>Delete…</Button>
                 : <Button type="button" size="sm" variant={destructive ? "destructive" : "default"} className="h-8" onClick={() => onApprove()}>{destructive ? "Yes, delete it" : "Approve"}</Button>}
               <Button type="button" size="sm" variant="outline" className="h-8" onClick={onReject}>Reject</Button>
               <Link href={proposal.href} className="inline-flex h-8 items-center rounded-lg border bg-card px-2.5 text-xs font-medium hover:bg-accent">{"action" in proposal ? "Open" : "Edit"}</Link>
-              <span className="text-xs text-muted-foreground">{outward ? "Nothing is sent until you confirm." : destructive ? "You can Undo right after." : "Nothing is changed until you approve."}</span>
-              {outward && confirm !== null && <p role="status" className="basis-full text-xs font-medium" data-testid="send-confirm">{confirm}</p>}
-              {problem && <p role="alert" className="basis-full text-xs text-destructive">{problem}</p>}
+              <span className="text-xs text-muted-foreground">{destructive ? "You can Undo right after." : "Nothing is changed until you approve."}</span>
             </div>
           )
       )}
       {state.status === "approved" && (
         <div className="flex items-center gap-2 text-xs" data-testid="proposal-approved">
           <span>{state.undone ? "Undone. Nothing was kept." : state.text}</span>
-          {!state.undone && !state.noUndo && <Button type="button" size="sm" variant="outline" className="h-7" onClick={onUndo}>Undo</Button>}
+          {!state.undone && <Button type="button" size="sm" variant="outline" className="h-7" onClick={onUndo}>Undo</Button>}
         </div>
       )}
-      {state.status === "sending" && <p role="status" className="text-xs text-muted-foreground" data-testid="proposal-sending">Sending…</p>}
       {state.status === "rejected" && <p className="text-xs text-muted-foreground" data-testid="proposal-rejected">Rejected. Nothing was saved.</p>}
       {state.status === "failed" && (
         <div className="space-y-2">

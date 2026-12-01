@@ -3,8 +3,7 @@ import { tidyPhone } from "@/lib/contacts/logic";
 import { CONTACT_CATEGORIES, type Contact } from "@/lib/contacts/types";
 import { EQUIPMENT_STATUSES, type Equipment } from "@/lib/equipment/types";
 import { logService } from "@/lib/equipment/logic";
-import { formatMoney, markPaid, markSent, paymentDateError, voidInvoice } from "@/lib/invoices/logic";
-import { sendProblem } from "@/lib/invoices/send";
+import { markPaid, paymentDateError, voidInvoice } from "@/lib/invoices/logic";
 import type { Invoice } from "@/lib/invoices/types";
 import { renewLicense } from "@/lib/licenses/logic";
 import type { License } from "@/lib/licenses/types";
@@ -33,8 +32,6 @@ interface ActionDef {
   fields: Record<string, Rule>;
   /** Deleting: the card asks twice. */
   destructive?: boolean;
-  /** Something leaves the business (an email to a client): the card shows who gets it, then asks twice. */
-  outward?: boolean;
 }
 
 const text = (label: string, max = 120): Rule => ({ kind: "text", max, label });
@@ -44,7 +41,6 @@ const email = (label: string): Rule => ({ kind: "email", max: 254, label });
 
 export const CHANGES: Record<ChangeService, Record<string, ActionDef>> = {
   invoices: {
-    send: { title: (t) => `Email ${t} to the client`, fields: {}, outward: true },
     mark_paid: { title: (t) => `Mark ${t} as paid`, fields: { paidOn: date("Paid on") } },
     void: { title: (t) => `Void ${t}`, fields: {} },
     set: { title: (t) => `Change ${t}`, fields: { dueOn: date("Due"), clientEmail: email("Client email"), notes: text("Notes", 500) } },
@@ -98,8 +94,6 @@ export interface ChangeProposal {
   /** The service's own page, for Edit. */
   href: string;
   destructive: boolean;
-  /** Sends something to someone outside the business. The card names the recipient and asks twice, and there is no Undo. */
-  outward: boolean;
   expiresAt: number;
 }
 
@@ -131,7 +125,7 @@ export function buildChange(service: string, action: string, targetRaw: unknown,
   }
   if (action === "set" && Object.keys(fields).length === 0) return { ok: false, error: `Say what to change: ${Object.keys(def.fields).join(", ")}.` };
   const lines = [{ label: "Record", value: target }, ...Object.entries(fields).map(([k, v]) => ({ label: def.fields[k].label, value: v }))];
-  return { ok: true, proposal: { id, service: service as ChangeService, action, target, fields, title: def.title(target, fields), lines, href: `/app/${service}`, destructive: !!def.destructive, outward: !!def.outward, expiresAt: now + CHANGE_TTL_MS } };
+  return { ok: true, proposal: { id, service: service as ChangeService, action, target, fields, title: def.title(target, fields), lines, href: `/app/${service}`, destructive: !!def.destructive, expiresAt: now + CHANGE_TTL_MS } };
 }
 
 /** Finds the one record the owner meant: an exact name first, then every word of what Addy wrote appearing in it. More or fewer than one is not a match. */
@@ -162,7 +156,7 @@ export interface ChangeContext {
 export interface Audit { verb: string; what: string; area: AuditArea; href: string }
 /** `before` and `after` are the whole record. `after: null` is a delete, and Undo puts `before` back. */
 export type Changed =
-  | { ok: true; service: ChangeService; id: string; before: unknown; after: unknown | null; text: string; audit: Audit; /** Email to send before `after` is saved. If it cannot go, nothing is saved. */ email?: { invoiceId: string; to: string; number: string } }
+  | { ok: true; service: ChangeService; id: string; before: unknown; after: unknown | null; text: string; audit: Audit }
   | { ok: false; error: string };
 
 const AREAS = { invoices: "Invoices", licenses: "Licenses", equipment: "Equipment", contacts: "Contacts", vendors: "Vendors", projects: "Tasks" } as const satisfies Record<ChangeService, AuditArea>;
@@ -187,12 +181,6 @@ export function applyChange(p: ChangeProposal, ctx: ChangeContext): Changed {
     if (!r.ok) return r;
     const inv = r.record;
     const name = `${inv.number} (${inv.client})`;
-    if (p.action === "send") {
-      const bad = sendProblem(inv);
-      if (bad) return { ok: false, error: bad };
-      const out = done(inv.id, inv, inv.status === "draft" ? markSent(inv) : inv, `${inv.number} emailed to ${inv.clientEmail.trim()}.`, "emailed", `invoice ${inv.number} to ${inv.client}`);
-      return out.ok ? { ...out, email: { invoiceId: inv.id, to: inv.clientEmail.trim(), number: inv.number } } : out;
-    }
     if (p.action === "mark_paid") {
       if (inv.status === "paid") return { ok: false, error: `${name} is already marked paid.` };
       if (inv.status === "void") return { ok: false, error: `${name} is void. Reopen it in Invoices first.` };
@@ -275,17 +263,4 @@ export function applyChange(p: ChangeProposal, ctx: ChangeContext): Changed {
   }
 
   return { ok: false, error: "I could not do that change." };
-}
-
-/** For a card that sends something out: who gets it, in plain words, shown before the owner confirms. An error means it cannot go. */
-export function previewOutward(p: ChangeProposal, ctx: Pick<ChangeContext, "invoices">): { ok: true; text: string } | { ok: false; error: string } {
-  if (p.service === "invoices" && p.action === "send") {
-    const r = findOne(ctx.invoices, (i) => `${i.number} ${i.client}`, p.target);
-    if (!r.ok) return r;
-    const bad = sendProblem(r.record);
-    if (bad) return { ok: false, error: bad };
-    const i = r.record;
-    return { ok: true, text: `Email ${i.number} (${formatMoney(i.amountCents)}, due ${i.dueOn}) to ${i.client} at ${i.clientEmail.trim()}? This sends a real email and cannot be unsent.` };
-  }
-  return { ok: false, error: "There is nothing to preview for this change." };
 }
