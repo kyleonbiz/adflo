@@ -19,26 +19,33 @@ export function Hero({ children }: { children?: React.ReactNode }) {
           When the admin falls behind, the work stops.
         </h1>
         <p className="mt-3 text-lg font-medium text-white/90 sm:text-xl">Expired licenses, missing certificates and overdue invoices hold up the work.</p>
-        <p className="mx-auto mt-4 max-w-2xl text-base text-white/90 sm:text-lg lg:mx-0">
+        <p className="mx-auto mt-4 hidden max-w-2xl text-lg text-white/90 lg:mx-0 lg:block">
           AdFlo keeps your documents, renewal dates, equipment records and invoices in one place and reminds you when something is due, so admin stops piling up on one person. It works alongside your accounting and payroll software; it does not replace them.
         </p>
-        <div className="mt-7 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
+        <div className="mt-5 flex items-center justify-center gap-2.5 sm:mt-7 sm:gap-3 lg:justify-start">
           <Link
             href="/signup"
-            className="inline-flex items-center gap-2 rounded-lg bg-white px-6 py-3 text-base font-semibold text-[#0b1530] transition-colors hover:bg-white/90"
+            className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-white px-4 py-3 text-sm font-semibold text-[#0b1530] transition-colors hover:bg-white/90 sm:px-6 sm:text-base"
           >
             Get Started <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
           <a
             href="#platform"
-            className="rounded-lg border border-white/30 px-6 py-3 text-base font-medium transition-colors hover:bg-white/10"
+            className="whitespace-nowrap rounded-lg border border-white/30 px-4 py-3 text-sm font-medium transition-colors hover:bg-white/10 sm:px-6 sm:text-base"
           >
             Explore the Platform
           </a>
         </div>
-        <p className="mt-3 text-sm text-white/80">Try AdFlo free for {TRIAL_DAYS} days. No credit card needed.</p>
+        <p className="mt-3 hidden text-sm text-white/80 lg:block">Try AdFlo free for {TRIAL_DAYS} days. No credit card needed.</p>
       </div>
       {children ? <div className="mx-auto w-full max-w-5xl lg:max-w-none">{children}</div> : null}
+      {/* Below large screens the explanation sits under the screenshots, so the screenshots start higher on a phone. */}
+      <div className="mx-auto max-w-3xl text-center lg:hidden">
+        <p className="text-base text-white/90 sm:text-lg">
+          AdFlo keeps your documents, renewal dates, equipment records and invoices in one place and reminds you when something is due, so admin stops piling up on one person. It works alongside your accounting and payroll software; it does not replace them.
+        </p>
+        <p className="mt-3 text-sm text-white/80">Try AdFlo free for {TRIAL_DAYS} days. No credit card needed.</p>
+      </div>
       </div>
     </section>
   );

@@ -10,6 +10,9 @@ import { DemoRequestForm } from "@/components/marketing/demo-request-form";
 import { PRICE_CENTS, SEAT_CENTS, TIERS } from "@/lib/control/tiers";
 import { TRIAL_DAYS } from "@/lib/billing/trial";
 
+/** On a phone a row of cards you swipe through, one card peeking at the edge; from `sm` up, the usual grid. */
+const swipe = "-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-3 sm:mx-0 sm:grid sm:snap-none sm:overflow-visible sm:px-0 sm:pb-0";
+const swipeItem = "w-[78%] shrink-0 snap-center sm:w-auto sm:shrink";
 const container = "mx-auto w-full max-w-6xl px-5 sm:px-8";
 const card = "rounded-xl border bg-white p-5 shadow-sm transition-colors duration-150 hover:border-brand-blue/40";
 const eyebrow = "text-sm font-semibold text-primary"
@@ -157,9 +160,9 @@ export function LandingSections() {
         <p className={eyebrow}>Platform</p>
         <h2 id="capabilities-title" className={h2}>What AdFlo keeps track of for you</h2>
         <p className="mt-2 max-w-2xl text-muted-foreground">Every part of the app works from the same records, so the Dashboard, the bell and Reporting always agree. Here is what each one is best for.</p>
-        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul tabIndex={0} aria-label="Platform capabilities, swipe to see more" className={`mt-8 ${swipe} sm:grid-cols-2 lg:grid-cols-3`}>
           {CAPABILITIES.map(({ icon: Icon, name, best, time }) => (
-            <li key={name} className={card}>
+            <li key={name} className={`${card} ${swipeItem}`}>
               <span className="flex size-10 items-center justify-center text-primary"><Icon className="size-5" aria-hidden="true" /></span>
               <h3 className="mt-3 font-semibold">{name}</h3>
               <p className="mt-1 text-sm text-foreground/85"><span className="font-medium text-primary">Best for:</span> {best}</p>
@@ -176,15 +179,15 @@ export function LandingSections() {
         <p className={eyebrow}>Meet Addy, your AdFlo assistant</p>
         <h2 id="addy-title" className={`${h2} max-w-3xl`}>Tell Addy what you need. She takes care of the busywork.</h2>
         <p className="mt-3 max-w-2xl text-muted-foreground">Ask in plain language. Addy does the work across every module, and every important step stays in your hands.</p>
-        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul tabIndex={0} aria-label="What Addy does, swipe to see more" className={`mt-8 ${swipe} sm:grid-cols-2 lg:grid-cols-3`}>
           {ADDY_DOES.map(({ icon: Icon, title, text }) => (
-            <li key={title} className={card}>
+            <li key={title} className={`${card} ${swipeItem}`}>
               <span className="flex size-10 items-center justify-center text-primary"><Icon className="size-5" aria-hidden="true" /></span>
               <h3 className="mt-3 font-semibold">{title}</h3>
               <p className="mt-1 text-sm text-muted-foreground">{text}</p>
             </li>
           ))}
-          <li className={`${card} bg-muted sm:col-span-2 lg:col-span-3`}>
+          <li className={`${card} ${swipeItem} bg-muted sm:col-span-2 lg:col-span-3`}>
             <span className="flex size-10 items-center justify-center text-primary"><Eye className="size-5" aria-hidden="true" /></span>
             <h3 className="mt-3 font-semibold">You stay in control</h3>
             <p className="mt-1 text-sm text-muted-foreground">Addy will never:</p>
@@ -250,9 +253,9 @@ export function LandingSections() {
       <section id="trust" className={`${container} scroll-mt-4 pb-14 sm:pb-20`} aria-labelledby="trust-title">
         <p className={eyebrow}>Trust and control</p>
         <h2 id="trust-title" className={h2}>Clear controls over who sees and changes your records</h2>
-        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ul tabIndex={0} aria-label="Trust and control, swipe to see more" className={`mt-8 ${swipe} sm:grid-cols-2 lg:grid-cols-4`}>
           {TRUST.map((t) => (
-            <li key={t.title} className={card}>
+            <li key={t.title} className={`${card} ${swipeItem}`}>
               <h3 className="font-semibold">{t.title}</h3>
               <p className="mt-1 text-sm text-muted-foreground">{t.text}</p>
             </li>
