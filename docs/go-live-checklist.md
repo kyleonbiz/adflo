@@ -19,6 +19,8 @@ Tick items as you finish them. The technical setup is detailed in the README ([G
 - [ ] After turning on leaked-password protection, try a known-breached password (for example `Password123!`) on `/signup` and on the password-reset form. Both should say the password is not allowed, in words a customer can follow. If the form shows a generic error, fix the wording (see `src/components/auth/auth-form.tsx` and `src/components/control/reset-password-form.tsx`).
 - [ ] Re-run the security advisor: the "Leaked Password Protection Disabled" warning should be gone.
 
+**Staging:** a separate copy for trying changes first is described in `docs/staging-setup.md`.
+
 **Hosting (Vercel)**
 - [ ] Set the Supabase URL, publishable key, `SUPABASE_SERVICE_ROLE_KEY` and `CRON_SECRET`.
 - [ ] Leave `DMS_ALLOW_DEV_MODE` unset (it must never be on with real client data).
