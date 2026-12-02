@@ -24,6 +24,13 @@ const USE_CASES = [
   { title: "Property managers", tag: "Also built for", items: ["Vendor contracts and renewals", "Appliance, HVAC and key tracking", "Leases, notices and forms", "Inspection and maintenance reminders", "Invoices and due dates", "Team tasks and reporting"] },
 ];
 
+const CORE_AREAS = [
+  { icon: BadgeCheck, name: "Compliance & Permits", text: "Licenses, permits, insurance records and renewal dates, organized and tracked with reminders. AdFlo does not certify or guarantee regulatory compliance." },
+  { icon: Layers, name: "Asset Management", text: "Individual tools, vehicles, equipment, keys, locations and ownership, each with its own record." },
+  { icon: Users, name: "Workforce & Credentials", text: "Employee records, certifications and credential expiration dates in one place." },
+  { icon: FolderKanban, name: "E-Files", text: "Your digital business documents and records, stored centrally and easy to find." },
+];
+
 const PROBLEMS = [
   "Important information scattered across different systems",
   "Repetitive administrative tasks consuming valuable time",
@@ -35,13 +42,13 @@ const PROBLEMS = [
 const CAPABILITIES = [
   { icon: Layers, name: "E-Files & records", best: "Finding any contract, certificate or file in seconds.",
     time: "Search instead of digging through folders and inboxes." },
-  { icon: Receipt, name: "Invoices", best: "Knowing exactly what is open, overdue and paid.",
-    time: "Due dates in view, so no more chasing spreadsheets." },
+  { icon: Receipt, name: "Invoices", best: "Organizing the invoices you send and receive, with their due dates.",
+    time: "Administrative tracking only. It is not bookkeeping or accounting software." },
   { icon: Store, name: "Vendors", best: "Keeping suppliers, terms and contracts under control.",
     time: "Payment terms and tax-form checks in one profile." },
-  { icon: BadgeCheck, name: "Licenses & Renewals", best: "Staying aware of license and permit renewal dates.",
-    time: "Expiry dates kept in one place, with reminders ahead of the deadline." },
-  { icon: FolderKanban, name: "Projects & tasks", best: "Getting work done with clear owners and deadlines.",
+  { icon: BadgeCheck, name: "Licenses & Renewals", best: "Keeping licenses, permits and insurance records with their renewal dates.",
+    time: "Expiry dates kept in one place, with reminders. You remain responsible for completing renewals." },
+  { icon: FolderKanban, name: "Projects & tasks", best: "Keeping administrative to-dos with clear owners and deadlines.",
     time: "Recurring tasks and Remind me on every task." },
   { icon: FileSignature, name: "Forms & signing", best: "Collecting paperwork and signatures without the back-and-forth.",
     time: "Ready-made forms replace printing, scanning and emailing." },
@@ -121,7 +128,7 @@ export function LandingSections() {
         <div className="grid gap-10 lg:grid-cols-2 lg:items-start">
           <div>
             <p className={eyebrow}>The problem</p>
-            <h2 id="problem-title" className={h2}>Running a business shouldn’t mean managing endless administrative work.</h2>
+            <h2 id="problem-title" className={h2}>A business has more to keep track of than the work it performs.</h2>
             <ul className="mt-6 space-y-3 text-foreground/80">
               {PROBLEMS.map((p) => (
                 <li key={p} className="flex gap-3"><AlertTriangle className="mt-1 size-4 shrink-0 text-primary" aria-hidden="true" />{p}</li>
@@ -130,13 +137,27 @@ export function LandingSections() {
           </div>
           <div className={`${card} bg-muted p-7`}>
             <p className={eyebrow}>The answer</p>
-            <h3 className="mt-2 text-2xl font-semibold tracking-tight">One place for the paperwork, with a reminder before it is due.</h3>
+            <h3 className="mt-2 text-2xl font-semibold tracking-tight">One place for the records, with reminders ahead of renewal dates.</h3>
             <p className="mt-3 text-foreground/80">
               AdFlo keeps your records, documents and deadlines in one place. Recurring chores repeat on their own, and anything
               about to expire or fall behind shows up on the Dashboard and in the bell.
             </p>
           </div>
         </div>
+      </section>
+
+      <section id="core-areas" className={`${container} scroll-mt-4 pb-14 sm:pb-20`} aria-labelledby="core-title">
+        <p className={eyebrow}>Four core areas</p>
+        <h2 id="core-title" className={h2}>What the platform organizes</h2>
+        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {CORE_AREAS.map(({ icon: Icon, name, text }) => (
+            <li key={name} className={card}>
+              <span className="flex size-10 items-center justify-center text-primary"><Icon className="size-5" aria-hidden="true" /></span>
+              <h3 className="mt-3 font-semibold">{name}</h3>
+              <p className="mt-1 text-sm text-muted-foreground">{text}</p>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <AdminFlow />
@@ -176,8 +197,8 @@ export function LandingSections() {
       </section>
 
       <section id="addy" className={`${container} scroll-mt-4 pb-14 sm:pb-20`} aria-labelledby="addy-title">
-        <p className={eyebrow}>Meet Addy, your AdFlo assistant</p>
-        <h2 id="addy-title" className={`${h2} max-w-3xl`}>Tell Addy what you need. She takes care of the busywork.</h2>
+        <p className={eyebrow}>Optional assistant</p>
+        <h2 id="addy-title" className={`${h2} max-w-3xl`}>Meet Addy, the optional built-in assistant.</h2>
         <p className="mt-3 max-w-2xl text-muted-foreground">Ask in plain language. Addy does the work across every module, and every important step stays in your hands.</p>
         <ul tabIndex={0} aria-label="What Addy does, swipe to see more" className={`mt-8 ${swipe} sm:grid-cols-2 lg:grid-cols-3`}>
           {ADDY_DOES.map(({ icon: Icon, title, text }) => (
@@ -316,9 +337,9 @@ export function LandingSections() {
       <section id="demo" className={`${container} scroll-mt-4 pb-14 sm:pb-20`} aria-labelledby="cta-title">
         <div className="grid gap-10 lg:grid-cols-2 lg:items-start">
           <div>
-            <h2 id="cta-title" className={h2}>Stop letting paperwork hold up the work.</h2>
+            <h2 id="cta-title" className={h2}>A centralized place for your business’s administrative records.</h2>
             <p className="mt-3 text-foreground/80">
-              Start a free trial and add your licenses, insurance and equipment records. AdFlo shows you what is expiring, overdue or missing, and reminds you before it holds up a job. Sign up on your own, with no meeting required.
+              Start a free trial and add your licenses, permits, insurance, workforce credentials and equipment records. AdFlo organizes them, tracks their dates and sends reminders. You can sign up on your own, with no meeting required.
             </p>
             <p className="mt-3 text-sm text-muted-foreground">A personal walkthrough is optional. It is there for larger teams, multiple locations, partners and organizations with a formal purchasing process.</p>
             <div className="mt-6 flex flex-wrap gap-3">

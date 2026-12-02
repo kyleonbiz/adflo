@@ -8,7 +8,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 const SLIDES = [
   { file: "dashboard", caption: "See what needs attention first", alt: "The AdFlo Dashboard, with sample data: open items, upcoming renewals and what needs attention first" },
   { file: "addy", caption: "Ask Addy to prepare it. You approve.", alt: "Addy, the AdFlo assistant, preparing a draft invoice from one sentence, with Approve, Reject and Edit buttons" },
-  { file: "licenses", caption: "Never miss a renewal", alt: "Licenses & Renewals in AdFlo, with sample data: follow-ups due today, renewal tasks and a compliance score" },
+  { file: "licenses", caption: "Renewal dates in one place", alt: "Licenses & Renewals in AdFlo, with sample data: follow-ups due today, renewal tasks and upcoming expiry dates" },
   { file: "reporting", caption: "Know where to look first", alt: "Reporting in AdFlo, with sample data: records tracked, items needing attention and the most urgent items first" },
   { file: "equipment", caption: "Track tools, vehicles and keys", alt: "Equipment in AdFlo, with sample data: a service truck, tools and keys with service dates flagged" },
   { file: "invoices", caption: "See what is open and overdue", alt: "Invoices in AdFlo, with sample data: outstanding, overdue and paid amounts with reminders" },

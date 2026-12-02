@@ -10,13 +10,13 @@ export function Hero({ children }: { children?: React.ReactNode }) {
       <div className="relative mx-auto grid max-w-[88rem] items-center 2xl:max-w-[100rem] gap-8 px-4 pb-12 pt-6 sm:px-6 sm:pt-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,5fr)] lg:gap-10 lg:pb-14">
       <div className="relative mx-auto max-w-3xl text-center lg:mx-0 lg:max-w-none lg:text-left">
         <div aria-hidden="true" className="pointer-events-none absolute -inset-x-6 -inset-y-5 -z-10 bg-[radial-gradient(closest-side,rgba(4,8,38,0.85),rgba(4,8,38,0.6)_65%,transparent)]" />
-        <p className="text-sm font-medium text-white/70">The Administrative Operations Platform for contractors and skilled trades, tailored to your trade</p>
+        <p className="text-sm font-medium text-white/70">For contractors and skilled trades, tailored to your trade</p>
         <h1 id="hero-title" className="mt-3 text-balance text-3xl font-semibold tracking-tight sm:text-4xl lg:text-4xl xl:text-5xl">
-          When the admin falls behind, the work stops.
+          The Administrative Operations Platform.
         </h1>
-        <p className="mt-3 text-lg font-medium text-white/90 sm:text-xl">Expired licenses, missing certificates and overdue invoices hold up the work.</p>
+        <p className="mt-3 text-lg font-medium text-white/90 sm:text-xl">A centralized environment for managing the records, responsibilities and administrative processes behind your business.</p>
         <p className="mx-auto mt-4 hidden max-w-2xl text-lg text-white/90 lg:mx-0 lg:block">
-          AdFlo keeps your documents, renewal dates, equipment records and invoices in one place and reminds you when something is due, so admin stops piling up on one person. It works alongside your accounting and payroll software; it does not replace them.
+          AdFlo brings together business documents, licenses, permits, equipment records, workforce credentials and administrative information. It works alongside your accounting and payroll software; it does not replace them.
         </p>
         <div className="mt-5 flex items-center justify-center gap-2.5 sm:mt-7 sm:gap-3 lg:justify-start">
           <Link
@@ -38,7 +38,7 @@ export function Hero({ children }: { children?: React.ReactNode }) {
       {/* Below large screens the explanation sits under the screenshots, so the screenshots start higher on a phone. */}
       <div className="mx-auto max-w-3xl text-center lg:hidden">
         <p className="text-base text-white/90 sm:text-lg">
-          AdFlo keeps your documents, renewal dates, equipment records and invoices in one place and reminds you when something is due, so admin stops piling up on one person. It works alongside your accounting and payroll software; it does not replace them.
+          AdFlo brings together business documents, licenses, permits, equipment records, workforce credentials and administrative information. It works alongside your accounting and payroll software; it does not replace them.
         </p>
         <p className="mt-3 text-sm text-white/80">Try AdFlo free for {TRIAL_DAYS} days. No credit card needed.</p>
       </div>
