@@ -14,7 +14,7 @@ describe("tiers", () => {
     expect(PRICE_CENTS).toBe(9900);
     expect(SEAT_CENTS).toBe(1000);
     expect(TIERS[0].seatsIncluded).toBe(1);
-    expect(limitsFor("adflo")).toMatchObject({ priceCents: 9900, seatCents: 1000, seats: 1, storageGb: 20, maxFileMb: 50, aiActions: 250, ocrPerMonth: 200, tokenBackstop: 3_000_000 });
+    expect(limitsFor("adflo")).toMatchObject({ priceCents: 9900, seatCents: 1000, seats: 1, storageGb: 20, maxFileMb: 50, aiActions: 300, ocrPerMonth: 200, tokenBackstop: 3_600_000 });
   });
   it("charges the platform price for one seat and $10 for each seat after", () => {
     expect(monthlyCents(1)).toBe(9900);

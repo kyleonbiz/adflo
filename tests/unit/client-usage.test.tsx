@@ -12,9 +12,9 @@ const base: ClientRecord = {
 describe("ClientUsage", () => {
   it("shows used of limit for an AdFlo client", () => {
     render(<ClientUsage client={{ ...base, usage: { aiActions: 200, tokens: 1_200_000, ocrReads: 12, quickActions: 340 } }} />);
-    expect(screen.getByText("200 of 250")).toBeTruthy();
+    expect(screen.getByText("200 of 300")).toBeTruthy();
     expect(screen.getByText("12 of 200")).toBeTruthy();
-    expect(screen.getByText("1,200,000 of 3,000,000")).toBeTruthy();
+    expect(screen.getByText("1,200,000 of 3,600,000")).toBeTruthy();
     expect(screen.getByText("340")).toBeTruthy();
   });
   it("says so when there is no usage to read, and when the plan has no limits", () => {
