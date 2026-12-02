@@ -78,7 +78,7 @@ export const TOOL_DEFS = [
       properties: {
         kind: { type: "string", enum: SNAPSHOT_KINDS, description: "Limit to one kind of record. Leave out to search all." },
         query: { type: "string", description: "Words that must all appear in the name, client, holder or category, for example 'insurance' or 'acme'." },
-        status: { type: "string", description: "Exact status, for example expired, expiring, overdue, due_soon, paid, open, at_risk, late, on_track, active." },
+        status: { type: "string", description: "Exact status, for example expired, expiring, overdue, due_soon, paid, open, at_risk, late, on_track, active. Use unpaid for every invoice still owed (overdue, due today, due soon or upcoming): for who owes money, use unpaid, not one status." },
         due_within_days: { type: "number", description: "Only dated records whose date is within this many days from today, including ones already past (for example 30 for the next month)." },
         limit: { type: "number", description: "How many rows to return, 1 to 15. Default 10." },
       },

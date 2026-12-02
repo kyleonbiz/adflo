@@ -110,6 +110,7 @@ export function sanitizeSnapshot(raw: unknown): Snapshot | null {
 export const MAX_FIND_ROWS = 15;
 const DEFAULT_FIND_ROWS = 10;
 
+const OWED_STATES = ["overdue", "due_today", "due_soon", "upcoming"];
 export interface FindArgs { kind?: string; query?: string; status?: string; due_within_days?: number; limit?: number }
 export interface FoundRow { kind: SnapshotKind; name: string; who: string; status: string; date: string | null; days_from_today: number | null; amount: number | null; detail: string }
 export interface FindResult { matches: number; shown: number; rows: FoundRow[]; note?: string }
@@ -122,9 +123,11 @@ export function findRecords(snap: Snapshot, args: FindArgs, today: string): Find
   const within = typeof args.due_within_days === "number" && Number.isFinite(args.due_within_days) ? Math.min(Math.max(Math.floor(args.due_within_days), 0), 3650) : null;
   const limit = Math.min(Math.max(Math.floor(Number(args.limit) || DEFAULT_FIND_ROWS), 1), MAX_FIND_ROWS);
 
+  // "Unpaid" (or owed, outstanding, or "open" on invoices) means every invoice still owed, whatever its due date, not one exact status.
+  const owedWord = ["unpaid", "owed", "outstanding"].includes(status) || (status === "open" && kind === "invoice");
   const matched = snap.rows.filter((r) => {
     if (kind && r.kind !== kind) return false;
-    if (status && r.status.toLowerCase() !== status) return false;
+    if (owedWord ? !(r.kind === "invoice" && OWED_STATES.includes(r.status)) : status && r.status.toLowerCase() !== status) return false;
     if (within !== null && (!r.date || daysBetween(today, r.date) > within)) return false;
     const hay = `${r.name} ${r.who} ${r.extra} ${r.status}`.toLowerCase();
     return words.every((w) => hay.includes(w));
@@ -142,7 +145,7 @@ export function findRecords(snap: Snapshot, args: FindArgs, today: string): Find
 /** Counts and the few headline numbers an owner usually asks about first. */
 export function workspaceOverview(snap: Snapshot, today: string): Record<string, unknown> {
   const rows = (k: SnapshotKind) => snap.rows.filter((r) => r.kind === k);
-  const owed = rows("invoice").filter((r) => ["overdue", "due_today", "due_soon", "upcoming"].includes(r.status));
+  const owed = rows("invoice").filter((r) => OWED_STATES.includes(r.status));
   const overdue = owed.filter((r) => r.status === "overdue");
   const sum = (list: SnapRow[]) => Math.round(list.reduce((s, r) => s + (r.amount ?? 0), 0) * 100) / 100;
   const dueWithin = (list: SnapRow[], n: number) => list.filter((r) => r.date && daysBetween(today, r.date) >= 0 && daysBetween(today, r.date) <= n).length;

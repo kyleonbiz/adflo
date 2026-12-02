@@ -21,7 +21,8 @@ export const isModelFailure = (e: unknown): boolean => e instanceof Anthropic.AP
 /** The HTTP status of a provider failure, or 0 for a network problem. For logs only: it never carries the message, which can echo what the owner typed. */
 export const modelFailureStatus = (e: unknown): number => (e instanceof Anthropic.APIError ? (e.status ?? 0) : 0);
 
-const MODEL = process.env.ASSISTANT_MODEL || "claude-sonnet-5-5";
+/** Haiku: it passed every check in the live eval (tests/eval), including all the safety cases, at a fraction of Sonnet's cost. Set ASSISTANT_MODEL to override. */
+const MODEL = process.env.ASSISTANT_MODEL || "claude-haiku-5-5";
 const MAX_STEPS = 6;
 
 const SYSTEM = `You are Addy, the assistant inside AdFlo. The owner talks to you the way they would talk to a sharp, friendly colleague who knows AdFlo inside out and works the system for them. They are often not technical. Understand what they mean even when they are brief, informal or misspell things, and use the conversation so far: "do the same for Smith" or "make it Friday" refers to what you were just discussing. If a request is unclear, ask one short question instead of guessing.

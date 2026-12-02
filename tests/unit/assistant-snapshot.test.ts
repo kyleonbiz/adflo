@@ -96,3 +96,23 @@ describe("read-only record tools", () => {
     for (const name of ["find_records", "workspace_overview"]) expect(JSON.parse(runTool(state(false), name, {})).error).toMatch(/not available/i);
   });
 });
+
+describe("find_records: unpaid means every invoice still owed", () => {
+  const today = "2026-06-15";
+  const snap = sanitizeSnapshot({ rows: [
+    { kind: "invoice", name: "INV-1 Acme", who: "Acme", status: "overdue", date: "2026-06-01", amount: 1200, extra: "" },
+    { kind: "invoice", name: "INV-2 Smith", who: "Smith", status: "due_soon", date: "2026-06-20", amount: 850, extra: "" },
+    { kind: "invoice", name: "INV-3 Jones", who: "Jones", status: "paid", date: null, amount: 3400, extra: "" },
+    { kind: "task", name: "Call", who: "", status: "open", date: null, amount: null, extra: "" },
+  ], totals: {} })!;
+  it("finds overdue and due-soon invoices together, and not paid ones", () => {
+    for (const status of ["unpaid", "owed", "outstanding"]) expect(findRecords(snap, { status }, today).rows.map((r) => r.who)).toEqual(["Acme", "Smith"]);
+  });
+  it("treats open as unpaid for invoices, but still means open tasks otherwise", () => {
+    expect(findRecords(snap, { kind: "invoice", status: "open" }, today).rows).toHaveLength(2);
+    expect(findRecords(snap, { kind: "task", status: "open" }, today).rows.map((r) => r.name)).toEqual(["Call"]);
+  });
+  it("an exact status still means exactly that", () => {
+    expect(findRecords(snap, { status: "overdue" }, today).rows.map((r) => r.who)).toEqual(["Acme"]);
+  });
+});
