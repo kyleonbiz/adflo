@@ -9,9 +9,10 @@ const doc = (id: string, name: string, category: string, expiresAt: string | nul
 
 const fakeService = (items = [doc("d1", "Truck insurance.pdf", "insurance", "2026-12-20T00:00:00Z"), doc("d2", "Lease.pdf", "contract", null)]) => ({
   async listDocuments() { return { items, total: items.length }; },
-  async getDocument(id: string) { return { category: items.find((d) => d.id === id)?.category ?? "other" }; },
+  async getDocument(id: string) { const d = items.find((x) => x.id === id); return { category: d?.category ?? "other", displayName: d?.displayName }; },
   async readCertificate() { return { status: "found", certificate: { insured: "Acme LLC", holder: "City", producer: null, policies: [{ kind: "General liability", insurer: "Zed", policyNumber: "SECRET-12345", effectiveOn: "2026-01-01", expiresOn: "2027-01-01" }] } }; },
   async readBill() { return { status: "no_details" }; },
+  async readKeyDates() { return { status: "found", dates: { issuedOn: "2025-01-05", startsOn: null, expiresOn: "2027-01-05", renewalOn: null } }; },
 });
 
 describe("read-only roles", () => {
@@ -47,8 +48,21 @@ describe("find_documents and read_document", () => {
     expect(out).not.toContain("SECRET-12345");
     expect(out).toMatch(/nothing is saved/i);
   });
+  it("offers a license record for each coverage on a certificate", async () => {
+    const out = JSON.parse(await runToolAsync(state({ docs: docsPort(fakeService()) }), "read_document", { id: "d1" }));
+    expect(out.license_drafts).toEqual([{ name: "General liability insurance", category: "insurance", issuer: "Zed", expiresOn: "2027-01-01" }]);
+  });
+  it("reads only the stated dates of other documents, and offers a license draft for a license", async () => {
+    const svc = fakeService([doc("d3", "Food permit.pdf", "license", null), doc("d2", "Lease.pdf", "contract", null)]);
+    const lic = JSON.parse(await runToolAsync(state({ docs: docsPort(svc) }), "read_document", { id: "d3" }));
+    expect(lic).toMatchObject({ kind: "license or permit", expires: "2027-01-05", license_draft: { name: "Food permit", expiresOn: "2027-01-05" } });
+    expect(lic.note).toMatch(/nothing is saved/i);
+    const con = JSON.parse(await runToolAsync(state({ docs: docsPort(svc) }), "read_document", { id: "d2" }));
+    expect(con.license_draft).toBeUndefined();
+  });
   it("declines files it cannot read, and fails safely without access", async () => {
-    expect(await runToolAsync(state({ docs: docsPort(fakeService()) }), "read_document", { id: "d2" })).toMatch(/unsupported/);
+    const none = { ...fakeService(), readKeyDates: async () => ({ status: "no_dates" }) };
+    expect(await runToolAsync(state({ docs: docsPort(none) }), "read_document", { id: "d2" })).toMatch(/no dates/i);
     expect(JSON.parse(await runToolAsync(state(), "find_documents", {})).error).toBeDefined();
     const broken = { ...fakeService(), listDocuments: async () => { throw new Error("db down"); } };
     expect(JSON.parse(await runToolAsync(state({ docs: docsPort(broken) }), "find_documents", {})).error).toMatch(/could not open/i);

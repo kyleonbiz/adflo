@@ -12,6 +12,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { AUDIT_AREAS, formatWhen, type AuditArea } from "@/lib/audit/logic";
 import { useAuditEntries } from "@/lib/audit/storage";
 import { areaLabel } from "@/lib/modules/area-label";
+import { addyWork } from "@/lib/assistant/work";
+
+/** The current month as YYYY-MM; a function so the render stays free of a direct clock call. */
+const monthNow = () => new Date().toISOString().slice(0, 7);
 
 const PAGE = 100;
 
@@ -31,6 +35,7 @@ export function ActivityPage({ preview }: { preview?: string }) {
     return (area === "all" || e.area === area) && (person === "all" || e.by === person) && (!from || day >= from) && (!to || day <= to) &&
       (!q || `${e.by} ${e.verb} ${e.what}`.toLowerCase().includes(q));
   });
+  const work = useMemo(() => addyWork(entries, monthNow()), [entries]);
   const shown = matching.slice(0, limit);
   const filtered = matching.length !== entries.length;
 
@@ -48,6 +53,15 @@ export function ActivityPage({ preview }: { preview?: string }) {
           <Download /> Export CSV
         </Button>
       </div>
+
+      {work.total > 0 && (
+        <p className="rounded-xl border bg-card px-4 py-3 text-sm" data-testid="addy-work">
+          <span className="font-medium">Addy this month:</span>{" "}
+          {[[work.records, "records prepared and approved"], [work.tasks, "tasks created"], [work.reminders, "reminders set"], [work.todos, "to-dos handled"]]
+            .filter(([n]) => (n as number) > 0).map(([n, label]) => `${n} ${label}`).join(", ")}.
+          <span className="text-muted-foreground"> Counted from this log, so the real total is at least this.</span>
+        </p>
+      )}
 
       <div className="flex flex-col gap-2 lg:flex-row lg:flex-wrap">
         <div className="relative min-w-52 flex-1">

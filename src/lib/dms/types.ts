@@ -1,4 +1,5 @@
 import type { Bill } from "./bill";
+import type { KeyDates } from "./keydates";
 import type { Certificate } from "@/lib/licenses/certificate";
 
 /** What reading an insurance document found. Only "found" carries a certificate; the rest say why not. */
@@ -10,6 +11,11 @@ export type CertificateRead =
 export type BillRead =
   | { status: "found"; bill: Bill }
   | { status: "not_bill" | "unreadable" | "no_details" };
+
+/** What reading a document's stated dates found. Only "found" carries dates; the rest say why not. */
+export type KeyDatesRead =
+  | { status: "found"; dates: KeyDates }
+  | { status: "has_own_reader" | "unreadable" | "no_dates" };
 
 export const ROLES = ["viewer", "editor", "admin", "owner"] as const;
 export type Role = (typeof ROLES)[number];

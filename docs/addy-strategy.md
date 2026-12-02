@@ -56,10 +56,15 @@ Pattern: request → interpret intent → find the module and action → check p
 | Audit trail | Built | Built |
 | Deferred items (email, autonomy, integrations, eligibility decisions) | Not built, as planned | Unchanged |
 
+## Since the audit
+
+- **Certificate to license record:** reading a certificate returns one suggested license record per coverage (name, insurer, expiry); Addy offers to prepare each with `prepare_draft`, and the owner reviews and saves. The same for a license or permit's stated expiry.
+- **More document types:** `read_document` also reads the stated dates (issued, starts, expires, renewal) of permits, licenses, certifications, warranties, contracts and HR documents (`src/lib/dms/keydates.ts`). It reports dates only, never validity or compliance.
+- **Administrative work done by Addy:** the Activity page shows this month's records prepared, tasks created, reminders set and to-dos handled, counted from the log (`src/lib/assistant/work.ts`).
+
 ## Still to do
 
-- Let Addy hand a read certificate to the License form (prefill from `read_document`) so the owner confirms and saves in one step.
-- Read other E-File categories (HR documents, permits, warranties) once there is a reliable extractor for each.
+- Count documents read and time saved. Reads are not logged yet, and the figure on Activity is a floor, not a time estimate.
+- Read the stated parties and amounts on contracts, and an HR document's person, once there is a reliable extractor.
 - Link a found document straight to its place in E-Files (the page has no address-bar search yet).
-- Measure administrative work eliminated (records prepared, tasks created, reminders set, documents read per workspace per month) next to the action count.
-- Run the live eval (`npm run eval:assistant`) with the two new tools before relying on them with a real model.
+- Run the live eval (`npm run eval:assistant`) with the document tools before relying on them with a real model.

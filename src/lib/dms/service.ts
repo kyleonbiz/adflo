@@ -1,5 +1,6 @@
 import { extractCertificate } from "@/lib/licenses/certificate";
 import { classifyDocument } from "./autosort";
+import { extractKeyDates } from "./keydates";
 import { extractBill } from "./bill";
 import { DmsError } from "./errors";
 import { computeContent } from "./index-content";
@@ -17,6 +18,7 @@ import type {
 } from "./ports";
 import type {
   BillRead,
+  KeyDatesRead,
   Bootstrap,
   Category,
   CertificateRead,
@@ -402,6 +404,20 @@ export class DocumentService {
     if (outcome.status !== "indexed" || !outcome.text) return { status: "unreadable" };
     const bill = extractBill(outcome.text);
     return bill ? { status: "found", bill } : { status: "no_details" };
+  }
+
+  /**
+   * Reads the dates a permit, license, certification, warranty, contract or other document states. Insurance certificates and invoices
+   * have their own readers. On demand, so nothing extra is stored.
+   */
+  async readKeyDates(documentId: string): Promise<KeyDatesRead> {
+    this.require("read");
+    const doc = await this.loadDocument(documentId);
+    if (doc.category === "insurance" || doc.category === "invoice" || doc.category === "receipt") return { status: "has_own_reader" };
+    const outcome = await computeContent(this.storage, { storageKey: doc.storageKey, fileName: doc.originalName, mimeType: doc.mimeType });
+    if (outcome.status !== "indexed" || !outcome.text) return { status: "unreadable" };
+    const dates = extractKeyDates(outcome.text);
+    return dates ? { status: "found", dates } : { status: "no_dates" };
   }
 
   /**

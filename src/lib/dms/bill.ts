@@ -14,10 +14,10 @@ export interface Bill {
   totalCents: number | null;
 }
 
-const DATE = String.raw`\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}|\d{4}-\d{1,2}-\d{1,2}|[A-Za-z]{3,9}\.?\s+\d{1,2}(?:st|nd|rd|th)?,?\s+\d{4}|\d{1,2}(?:st|nd|rd|th)?\s+[A-Za-z]{3,9}\.?,?\s+\d{4}`;
+export const DATE = String.raw`\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}|\d{4}-\d{1,2}-\d{1,2}|[A-Za-z]{3,9}\.?\s+\d{1,2}(?:st|nd|rd|th)?,?\s+\d{4}|\d{1,2}(?:st|nd|rd|th)?\s+[A-Za-z]{3,9}\.?,?\s+\d{4}`;
 const MONEY = String.raw`\$?\s*(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{2}))?`;
 
-function labelledDate(text: string, label: string): string | null {
+export function labelledDate(text: string, label: string): string | null {
   const re = new RegExp(`(?:${label})[^\\n\\d]{0,20}?(${DATE})`, "gi");
   for (const m of text.matchAll(re)) {
     const d = parseDate(m[1]);

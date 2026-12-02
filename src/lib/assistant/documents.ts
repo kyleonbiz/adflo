@@ -22,7 +22,8 @@ interface ServiceLike {
   listDocuments(q: { search?: string; category?: Category | null; sort?: never; pageSize?: number }): Promise<{ items: DocLike[]; total: number }>;
   readCertificate(id: string): Promise<{ status: string; certificate?: { insured: string | null; holder: string | null; producer: string | null; policies: { kind: string; insurer: string | null; effectiveOn: string | null; expiresOn: string }[] } }>;
   readBill(id: string): Promise<{ status: string; bill?: { from: string | null; number: string | null; issuedOn: string | null; dueOn: string | null; totalCents: number | null } }>;
-  getDocument(id: string): Promise<{ category: string }>;
+  readKeyDates(id: string): Promise<{ status: string; dates?: { issuedOn: string | null; startsOn: string | null; expiresOn: string | null; renewalOn: string | null } }>;
+  getDocument(id: string): Promise<{ category: string; displayName?: string }>;
 }
 
 const MAX_DOCS = 10;
@@ -54,7 +55,7 @@ export function docsPort(service: ServiceLike): DocsPort {
         const r = await service.readCertificate(id);
         if (r.status !== "found" || !r.certificate) return { status: r.status, note: "No certificate could be read from this file. Tell the owner and suggest opening it in E-Files." };
         const c = r.certificate;
-        return { kind: "insurance certificate", insured: c.insured, holder: c.holder, producer: c.producer, coverages: c.policies.map((p) => ({ coverage: p.kind, insurer: p.insurer, effective: p.effectiveOn, expires: p.expiresOn })), note: "Read by rules from the file's text, so ask the owner to check it. Nothing is saved." };
+        return { kind: "insurance certificate", insured: c.insured, holder: c.holder, producer: c.producer, coverages: c.policies.map((p) => ({ coverage: p.kind, insurer: p.insurer, effective: p.effectiveOn, expires: p.expiresOn })), license_drafts: c.policies.slice(0, 3).map((p) => ({ name: `${p.kind} insurance`, category: "insurance", issuer: p.insurer ?? "", expiresOn: p.expiresOn })), note: "Read by rules from the file's text, so ask the owner to check it. Nothing is saved. Offer to prepare a license record for each coverage with prepare_draft, using license_drafts." };
       }
       if (category === "invoice" || category === "receipt") {
         const r = await service.readBill(id);
@@ -62,7 +63,15 @@ export function docsPort(service: ServiceLike): DocsPort {
         const b = r.bill;
         return { kind: category, from: b.from, number: b.number, issued: b.issuedOn, due: b.dueOn, total: b.totalCents === null ? null : b.totalCents / 100, note: "Read by rules from the file's text, so ask the owner to check it. Nothing is saved." };
       }
-      return { status: "unsupported", category, note: "I can read insurance certificates and invoices or receipts. For this file, point the owner to E-Files." };
+      const r = await service.readKeyDates(id);
+      if (r.status !== "found" || !r.dates) return { status: r.status, category, note: "No dates could be read from this file. Tell the owner and suggest opening it in E-Files." };
+      const d = r.dates;
+      const kind = category === "warranty" ? "warranty" : category === "license" ? "license or permit" : category === "hr" ? "employee document" : "document";
+      return {
+        kind, category, name: detail.displayName ?? "", issued: d.issuedOn, starts: d.startsOn, expires: d.expiresOn, renewal: d.renewalOn,
+        ...(category === "license" && d.expiresOn ? { license_draft: { name: (detail.displayName ?? "").replace(/\.[A-Za-z0-9]{2,4}$/, ""), expiresOn: d.expiresOn } } : {}),
+        note: "Only the dates the document states, read by rules, so ask the owner to check them. Nothing is saved, and this says nothing about whether it is valid or the business compliant." + (category === "license" ? " Offer a license record with prepare_draft, using license_draft." : ""),
+      };
     },
   };
 }
