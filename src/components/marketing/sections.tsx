@@ -80,11 +80,11 @@ const PLAN_INCLUDES = [
 const ADDY_NEVER = ["Delete anything", "Approve or pay", "Send or sign for you", "Finalize anything without your say-so"];
 
 const HOW = [
-  { n: "1", title: "Start your free trial", text: "Create your account and try AdFlo free. No credit card needed." },
-  { n: "2", title: "Choose your industry", text: "Guided setup asks what you do and which services you use, then sets up templates and reminders for you." },
-  { n: "3", title: "Add your records", text: "Upload documents, photos of licenses and certificates, vendors, invoices and equipment. Or ask Addy to prepare them for you to review." },
-  { n: "4", title: "Stay ahead of what is due", text: "Renewal and deadline dates show up on the Dashboard, the calendar and in reminder emails, so you see what is coming up before it is urgent." },
-  { n: "5", title: "Bring in your team", text: "Invite teammates by email and give each a role. Everyone works from the same records." },
+  { n: "1", title: "Start your free trial", text: `Create an account and explore AdFlo with sample data for ${TRIAL_DAYS} days. No credit card needed. Setup takes a few minutes.` },
+  { n: "2", title: "Subscribe when you are ready", text: "When the trial ends, the account pauses until you subscribe. Subscribing opens your own workspace, empty and ready for your records." },
+  { n: "3", title: "Choose your industry", text: "Guided setup asks what you do and which services you use, then sets up templates and reminders." },
+  { n: "4", title: "Add your records", text: "Upload documents and photos of licenses and certificates, or add vendors, invoices, equipment and employee credentials. Start with as much or as little as you like and build it up over time." },
+  { n: "5", title: "Bring in your team", text: "Invite teammates by email and give each a role. Everyone works from the same records, and renewal dates appear on the Dashboard, the calendar and in reminder emails." },
 ];
 
 const AUDIENCE = [
@@ -109,15 +109,15 @@ const DIFFERENT = [
 ];
 
 const FAQS = [
-  { q: "Who is AdFlo for?", a: "Contractors and skilled trades are our initial focus, and AdFlo is also built for property managers and other businesses that carry a lot of paperwork. It is not limited to one trade or industry." },
-  { q: "What does it help me organize?", a: "Documents and records, licenses, insurance and renewal dates, vendors, forms and signing, invoices, and equipment and asset records such as tools, vehicles and keys." },
-  { q: "Does it replace my accounting or project software?", a: "No. AdFlo is the administrative layer alongside your accounting, payroll and construction or property management software. It is not a CRM, an ERP or accounting software." },
-  { q: "How do seats work?", a: "The base subscription includes your seat. Each additional teammate is one extra seat at the same flat monthly price. See pricing below." },
-  { q: "What does it cost?", a: "One plan at $99 a month, or $990 a year, with everything included. Extra teammates are $10 a month each. See the pricing section for the details." },
-  { q: "Is there a free trial?", a: `Yes. Start a free ${TRIAL_DAYS}-day trial from Get Started. No credit card is needed and no call is required.` },
-  { q: "How do I bring in my existing records?", a: "Upload documents and photos of licenses and certificates, or add vendors, invoices and equipment directly. Guided setup picks templates and reminders for your industry, and Addy can prepare records for you to review." },
+  { q: "Who is AdFlo for?", a: "Contractors and skilled trades are our initial focus. AdFlo is also built for property managers and other businesses that carry a lot of paperwork." },
+  { q: "What does it help me organize?", a: "Licenses, permits and insurance with their renewal dates; equipment and assets such as tools, vehicles and keys; employee records and credentials; and business documents and records. It also covers vendors, forms and signing, and invoices." },
+  { q: "Does it replace my accounting or project software?", a: "No. AdFlo is the administrative layer alongside your accounting, payroll and construction or property management software. Invoices are organized for administration, not bookkeeping." },
+  { q: "How does the trial lead to a subscription?", a: `Sign up and explore with sample data for ${TRIAL_DAYS} days, with no credit card. When the trial ends the account pauses until you subscribe. Subscribing opens your own workspace.` },
+  { q: "What does it cost?", a: `One plan at $${PRICE_CENTS / 100} a month, or $${TIERS[0].limits.annualCents / 100} a year, with everything included. Your seat is included; each additional teammate is $${SEAT_CENTS / 100} a month.` },
+  { q: "How do I bring in my existing records?", a: "Upload documents and photos of licenses and certificates, or add vendors, invoices and equipment directly. Guided setup picks templates and reminders for your industry." },
   { q: "Can my team use it?", a: "Yes. Invite teammates by email and give each a role: Read-only, Employee, Administrator or Owner." },
-  { q: "How do I get started?", a: "Choose Get Started, create your account and try AdFlo free. No meeting is needed: the walkthrough and plan details are on this page, and onboarding is guided. If you run several locations or a larger team and want to talk it through, you can contact us." },
+  { q: "Do you guarantee compliance?", a: "No. AdFlo helps you organize records and renewal dates. You remain responsible for verifying requirements and completing renewals." },
+  { q: "Can I talk to someone first?", a: "Yes, if you run several locations or a larger team. Use the contact form below. For everyone else, the trial and walkthrough are self-serve." },
 ];
 
 /** The longer marketing story that sits under the hero and demo workspace on the landing page. */
@@ -221,7 +221,7 @@ export function LandingSections() {
 
       <section id="how-it-works" className={`${container} scroll-mt-4 pb-14 sm:pb-20`} aria-labelledby="how-title">
         <p className={eyebrow}>How it works</p>
-        <h2 id="how-title" className={h2}>From sign-up to organized in five steps</h2>
+        <h2 id="how-title" className={h2}>From sign-up to organized: what to expect</h2>
         <ol className="mt-8 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
           {HOW.map((s) => (
             <li key={s.n} className="flex gap-4">
