@@ -1,0 +1,64 @@
+# Decisions on open security findings 12 to 19
+
+Status: **DRAFT, drafted 2026-12-02, not yet accepted by the owner.** Finding numbers are from the first review in `README.md` ("Open items (not fixed)").
+When you accept a decision, fill in the "Accepted by / date" line. A finding is only closed when it is accepted or fixed.
+
+| # | Sev | Decision | When | Accepted by / date |
+|---|-----|----------|------|--------------------|
+| 12 | Low | Accept for the pilot, then add a shared limiter | Before public launch | |
+| 13 | Low | Accept, with a standing code-review rule | Ongoing | |
+| 14 | Low | Fix | Before public launch | |
+| 15 | Low | Accept for the pilot | Revisit at day 30 | |
+| 16 | Low | Fix | Before public launch | |
+| 17 | Low | Accept | Revisit if a new file type is allowed | |
+| 18 | Info | Accept | None | |
+| 19 | Info | Fix: enforce `script-src` (same work as finding 23) | Before public launch | |
+
+## 12. In-memory rate limiter and spoofable `X-Forwarded-For`
+**Decision: accept for the pilot; add a shared limiter before public launch.**
+- Share tokens are 256-bit, so guessing them is infeasible. The limiter only reduces noise.
+- The spoofing risk is on hosts that append to `X-Forwarded-For`. Vercel sets the header itself from the real client address, so verify on production that a request with a forged header does not change the key `clientKey()` sees.
+- The in-memory limiter is per serverless instance, so the real ceiling is `max` times the number of instances.
+- **Fix when:** before sign-ups open to the public. Add a Vercel WAF rate-limit rule (or Upstash Redis) on `/share/*`, `/api/demo-request`, `/api/partner-request` and `/api/assistant`.
+- Sign-in, sign-up and password reset call Supabase Auth directly, so they depend on Supabase's own limits and CAPTCHA, not on this limiter.
+
+## 13. Guard bypass through the transaction-local setting `dms.rpc`
+**Decision: accept, with a standing rule.**
+- Safe today: PostgREST cannot call `set_config`, and no function runs caller-supplied SQL.
+- **Rule:** no new database function may execute SQL text from the caller. Check this in review of every migration.
+- Cheap follow-up: a test in `supabase/tests` that fails if any `public` function takes a text argument and calls `EXECUTE`.
+
+## 14. "Uploaded by" label can be spoofed by editors
+**Decision: fix before public launch.**
+- Only signed-in editors inside their own workspace can do this, and the real `uploaded_by` id and the audit actor stay correct. So it is a display-label integrity issue only.
+- The fix is small: have `dms_begin_upload` read the name from `workspace_members` instead of `p_user_name`, and add a policy or trigger that blocks editing `uploaded_by_name`. Add a case to `supabase/tests/rls.sql`.
+- Acceptable for pilot clients, who know each other. Fix before strangers share a workspace.
+
+## 15. Many pending uploads can reserve quota
+**Decision: accept for the pilot; revisit at the day-30 usage check.**
+- It is an insider problem: an editor can only use up their own workspace's 20 GB, rate limited to 60 a minute.
+- Lowering `DMS_PENDING_UPLOAD_MAX_AGE_HOURS` helps less than it looks. The cleanup cron runs once a day (`17 3 * * *` in `vercel.json`), so stale reservations clear within about a day whatever the age is set to.
+- **If it becomes a problem:** add a per-user cap on pending uploads in the database, or run the cleanup more often.
+
+## 16. Share links outlive the member who created them
+**Decision: fix before public launch.**
+- Today an admin can revoke links from the document panel, but removing a member does not do it. For contractors, with turnover and subcontractors, a departed worker keeping working share links is a realistic complaint.
+- Simplest fix: when a member is removed, revoke the links they created. Alternative: show "created by a former member" and prompt the admin.
+- For the pilot, add one line to the offboarding steps in the onboarding runbook: revoke the leaver's share links.
+
+## 17. Stored `Content-Type` is not compared with the file extension
+**Decision: accept.**
+- Finalize already checks size and magic bytes, and the bucket allows no script-capable type. The impact is a mislabelled download.
+- Revisit only if SVG, HTML or any other script-capable type is ever allowed.
+
+## 18. CSV or Excel formula injection
+**Decision: accept.**
+- This concerns uploaded files that are downloaded again unchanged, so the content is the uploader's own.
+- The app's own CSV exports already neutralise formulas: `csvCell` in `src/lib/csv.ts` prefixes cells starting with `=`, `+`, `-`, `@`, tab or carriage return.
+- Check that the other export paths (vendors, projects, reports) go through `csvCell` too, and say so in the review notes.
+
+## 19. No CSP `script-src`
+**Decision: fix before public launch (same work as finding 23).**
+- Today the full nonce-based policy is only sent as `Content-Security-Policy-Report-Only`; the enforced header is `frame-ancestors`, `base-uri`, `form-action` and `object-src` only.
+- Steps: review the `[csp-report]` lines in Vercel logs after using every module on production, then enforce the policy, then run the e2e suite.
+- `/invoice/[token]` uses `dangerouslySetInnerHTML` (finding 23), so this is the backstop for that page.
