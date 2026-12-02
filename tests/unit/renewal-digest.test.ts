@@ -83,3 +83,21 @@ describe("digest email", () => {
     expect(e.text).toContain("And 5 more items in AdFlo");
   });
 });
+
+describe("warranty reminders", () => {
+  const D = "2026-12-01";
+  const L = (o: object) => ({ id: "l1", name: "HVAC unit", expiresOn: "2030-01-01", reminderDays: [60, 30, 7], stage: "active", requiredDocuments: [], warrantyEndsOn: null, verifiedOn: "2026-01-01", ...o }) as never;
+  it("emails on a license's own reminder day before its warranty ends, with the warranty listed", () => {
+    const d = buildDigest({ licenses: [L({ warrantyEndsOn: "2026-12-31" })], vendors: [], equipment: [] }, D); // 30 days away; D is a Tuesday
+    expect(d?.reasons).toContain("threshold");
+    expect(d?.items).toEqual([expect.objectContaining({ kind: "warranty", name: "HVAC unit", message: "Warranty ends in 30 days." })]);
+  });
+  it("does not email on an ordinary day in between", () => {
+    expect(buildDigest({ licenses: [L({ warrantyEndsOn: "2027-01-02" })], vendors: [], equipment: [] }, D)).toBeNull(); // 32 days away
+  });
+  it("emails for an equipment warranty on its reminder day too", () => {
+    const e = { id: "e1", name: "Water heater", type: "appliance", identifier: "", location: "", assignedTo: "", status: "in_service", purchasedOn: null, warrantyEndsOn: "2026-12-08", nextServiceOn: null, nextInspectionOn: null, serviceVendor: "", notes: "", createdOn: "2026-01-01" } as never; // 7 days, default reminders 30 and 7
+    const d = buildDigest({ licenses: [], vendors: [], equipment: [e] }, D);
+    expect(d?.items.map((i) => i.kind)).toEqual(["warranty"]);
+  });
+});

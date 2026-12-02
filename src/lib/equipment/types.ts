@@ -41,6 +41,9 @@ export interface AssetEvent {
 }
 
 /** One piece of equipment or an asset: a tool, vehicle, appliance, HVAC unit or key. */
+/** A warranty document linked from E-Files: only its id and name are kept here; the file stays in E-Files. */
+export interface WarrantyDocument { id: string; name: string }
+
 export interface Equipment {
   id: string;
   name: string;
@@ -54,6 +57,8 @@ export interface Equipment {
   status: EquipmentStatus;
   purchasedOn: string | null;
   warrantyEndsOn: string | null;
+  /** Warranty paperwork linked from E-Files. */
+  warrantyDocs?: WarrantyDocument[];
   /** The next service or maintenance date. */
   nextServiceOn: string | null;
   /** Repeat service this many days after it is logged. Absent or null: no repeat. */

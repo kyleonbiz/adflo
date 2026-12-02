@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { AlertTriangle, CalendarClock, Download, History, Pencil, Plus, Save, Search, Trash2, Wrench } from "lucide-react";
 import { useAudit } from "@/components/audit/use-audit";
-import { useSaveToDocuments } from "@/components/save-to-documents";
+import { useIsPreview, useSaveToDocuments } from "@/components/save-to-documents";
 import { textToPdf } from "@/lib/forms/pdf";
 import { EmptyState } from "@/components/modules/empty-state";
 import { SummaryTile } from "@/components/modules/summary-tile";
@@ -21,6 +21,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { downloadText } from "@/components/import/csv-source";
 import { EquipmentHistory } from "@/components/equipment/equipment-history";
+import { WarrantyDocumentsDialog, warrantyDocHref } from "@/components/equipment/warranty-documents-dialog";
 import { historyText, recordChanges, withEvent } from "@/lib/equipment/history";
 import { DEFAULT_REMINDER_DAYS, REMINDER_PRESETS, equipmentAlerts, equipmentReminderDays, equipmentRegisterText, equipmentToCsv, logService, nextEquipmentReminder, parseReminderDays, statusLabel, summarize, typeLabel, validateEquipment } from "@/lib/equipment/logic";
 import { EQUIPMENT_STATUSES, EQUIPMENT_TYPES, type Equipment, type EquipmentStatus, type EquipmentType } from "@/lib/equipment/types";
@@ -130,6 +131,7 @@ export function EquipmentPage({ preview, draft, startNew, initialQuery = "" }: {
   const loading = useRecordsLoading();
   const audit = useAudit();
   const saveToDocuments = useSaveToDocuments("Equipment", "/app/equipment");
+  const isPreview = useIsPreview();
   const [saved, setSaved] = useRecordsState<Equipment>("equipment");
   const people = useStoredRecords<Person>("people");
   const list = useMemo(() => saved ?? [], [saved]);
@@ -139,6 +141,7 @@ export function EquipmentPage({ preview, draft, startNew, initialQuery = "" }: {
   const [editing, setEditing] = useState<Equipment | "new" | null>(startNew ? "new" : null);
   const [deleting, setDeleting] = useState<Equipment | null>(null);
   const [historyOf, setHistoryOf] = useState<string | null>(null);
+  const [docsOf, setDocsOf] = useState<string | null>(null);
   const [bulkDelete, setBulkDelete] = useState(false);
   const [notice, setNotice] = useState<{ text: string; undo?: () => void } | null>(null);
   const sel = useSelection();
@@ -271,9 +274,12 @@ export function EquipmentPage({ preview, draft, startNew, initialQuery = "" }: {
                           {[e.identifier, e.location && `Kept at ${e.location}`, e.assignedTo && `With ${e.assignedTo}`, e.nextServiceOn && `Next service ${formatDayLong(e.nextServiceOn)}`].filter(Boolean).join(" · ") || "No details yet"}
                         </p>
                         {(() => { const r = nextEquipmentReminder(e, today); return r ? <p className="truncate text-sm text-muted-foreground" data-testid="equipment-reminder">Next reminder {formatDayLong(r.on)} ({r.label.toLowerCase()} in {r.daysBefore} {r.daysBefore === 1 ? "day" : "days"})</p> : null; })()}
-                        {e.warrantyEndsOn && (
-                          <p className="truncate text-sm text-muted-foreground" data-testid="equipment-warranty">
-                            Warranty {e.warrantyEndsOn < today ? "ended" : "ends"} {formatDayLong(e.warrantyEndsOn)} · <Link href="/app?q=warranty" className="text-primary hover:underline">Warranty documents</Link>
+                        {(e.warrantyEndsOn || (e.warrantyDocs?.length ?? 0) > 0) && (
+                          <p className="flex flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground" data-testid="equipment-warranty">
+                            {e.warrantyEndsOn && <span className="truncate">Warranty {e.warrantyEndsOn < today ? "ended" : "ends"} {formatDayLong(e.warrantyEndsOn)}</span>}
+                            {e.warrantyEndsOn && <span aria-hidden>·</span>}
+                            {(e.warrantyDocs ?? []).map((d) => <Link key={d.id} href={warrantyDocHref(d)} className="max-w-48 truncate text-primary hover:underline" data-testid="equipment-warranty-doc">{d.name}</Link>)}
+                            <button type="button" onClick={() => setDocsOf(e.id)} className="text-primary hover:underline" aria-label={`Warranty documents for ${e.name}`}>{(e.warrantyDocs?.length ?? 0) > 0 ? "Manage documents" : "Warranty documents"}</button>
                           </p>
                         )}
                       </div>
@@ -294,6 +300,12 @@ export function EquipmentPage({ preview, draft, startNew, initialQuery = "" }: {
         </>
       )}
 
+      {docsOf && list.find((e) => e.id === docsOf) && (
+        <WarrantyDocumentsDialog
+          item={list.find((e) => e.id === docsOf)!} live={!isPreview} onClose={() => setDocsOf(null)}
+          onChange={(docs) => { const item = list.find((e) => e.id === docsOf)!; setSaved(list.map((e) => (e.id === docsOf ? { ...e, warrantyDocs: docs } : e))); audit("updated the warranty documents of", item.name, "Equipment", "/app/equipment"); }}
+        />
+      )}
       <EquipmentHistory item={list.find((e) => e.id === historyOf) ?? null} today={today} onClose={() => setHistoryOf(null)} onSave={(i) => saveHistory(i)} onAdd={(id, ev) => { setSaved(list.map((e) => (e.id === id ? withEvent(e, ev) : e))); audit("added a history line to", list.find((e) => e.id === id)?.name ?? "equipment", "Equipment", "/app/equipment"); }} />
       <EquipmentDialog people={people ?? []} draft={editing === "new" ? draft : undefined} open={editing !== null} item={editing && editing !== "new" ? editing : null} onClose={() => setEditing(null)} onSave={save} />
       <ConfirmDialog

@@ -192,6 +192,10 @@ export function licenseCalendarEvents(licenses: License[], today: string): Calen
     events.push({ uid: `license-${l.id}-expires`, day: l.expiresOn, summary: `${l.name} expires`, description: detail || undefined });
     if (l.warrantyEndsOn && isDay(l.warrantyEndsOn) && l.warrantyEndsOn >= today) {
       events.push({ uid: `license-${l.id}-warranty`, day: l.warrantyEndsOn, summary: `${l.name} warranty ends`, description: detail || undefined });
+      for (const days of new Set(l.reminderDays)) {
+        const day = addDays(l.warrantyEndsOn, -days);
+        if (day >= today) events.push({ uid: `license-${l.id}-warranty-remind-${days}`, day, summary: `Warranty ends in ${days} days: ${l.name}`, description: detail || undefined });
+      }
     }
     for (const days of l.reminderDays) {
       const day = addDays(l.expiresOn, -days);

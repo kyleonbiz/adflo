@@ -69,6 +69,24 @@ select t.affected('reactivated: an admin can add a folder again', format($q$inse
 reset role; set role service_role;
 select t.ok('reactivated: the shared link opens again', (select count(*) from public.dms_resolve_share('hash-lock')) = 1);
 
+-- exact 72-hour cut-off: locked the moment payment has been overdue for 72 hours, without waiting for the daily job
+reset role;
+update public.clients set status = 'active', billing_status = 'past_due', past_due_since = now() - interval '71 hours', auto_suspended_at = null where id = :cid;
+select t.as_user(:dave);
+select t.ok('overdue 71 hours: still in service', (select count(*) from public.document_folders where workspace_id = :'wsa') > 0 and public.workspace_standing(:'wsa') = 'ok');
+reset role;
+update public.clients set past_due_since = now() - interval '73 hours' where id = :cid;
+select t.as_user(:dave);
+select t.ok('overdue 73 hours: locked before the job runs', (select count(*) from public.document_folders where workspace_id = :'wsa') = 0 and public.workspace_standing(:'wsa') = 'suspended');
+reset role;
+update public.clients set auto_suspended_at = now() where id = :cid; -- staff lifted it after the job cut it off
+select t.as_user(:dave);
+select t.ok('lifted by staff: not locked again until payment recovers', (select count(*) from public.document_folders where workspace_id = :'wsa') > 0);
+reset role;
+update public.clients set billing_status = 'active', past_due_since = null, auto_suspended_at = null where id = :cid;
+select t.as_user(:dave);
+select t.ok('paid: back in service', (select count(*) from public.document_folders where workspace_id = :'wsa') > 0 and public.workspace_standing(:'wsa') = 'ok');
+
 -- a workspace with no client record is never locked
 reset role;
 delete from public.document_folders where name = 'Back again' and workspace_id = :'wsa';

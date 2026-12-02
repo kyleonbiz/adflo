@@ -1,6 +1,7 @@
-import { equipmentAlerts, thresholdEquipment } from "@/lib/equipment/logic";
+import { equipmentAlerts, equipmentReminderDays, thresholdEquipment, WARRANTY_SOON_DAYS } from "@/lib/equipment/logic";
 import type { Equipment } from "@/lib/equipment/types";
-import { daysLeft, licenseAlerts } from "@/lib/licenses/logic";
+import { daysBetween, isDay } from "@/lib/dates";
+import { daysLeft, licenseAlerts, warrantyDaysLeft } from "@/lib/licenses/logic";
 import type { License } from "@/lib/licenses/types";
 import { vendorAlerts } from "@/lib/vendors/logic";
 import type { Vendor } from "@/lib/vendors/types";
@@ -19,7 +20,7 @@ import { brandedEmail } from "@/lib/mail/layout";
  */
 
 export type DigestSeverity = "critical" | "warning";
-export type DigestKind = "license" | "vendor" | "equipment";
+export type DigestKind = "license" | "vendor" | "equipment" | "warranty";
 
 export interface DigestItem {
   kind: DigestKind;
@@ -45,7 +46,7 @@ export interface Digest {
 /** Monday as a calendar day string (`YYYY-MM-DD`), in the same calendar the app uses for `today`. */
 export const isMonday = (today: string): boolean => new Date(`${today}T00:00:00Z`).getUTCDay() === 1;
 
-const KIND_LABEL: Record<DigestKind, string> = { license: "License", vendor: "Vendor", equipment: "Equipment" };
+const KIND_LABEL: Record<DigestKind, string> = { license: "License", vendor: "Vendor", equipment: "Equipment", warranty: "Warranty" };
 const severityRank = { critical: 0, warning: 1 } as const;
 
 function collect(input: DigestInput, today: string): DigestItem[] {
@@ -69,7 +70,32 @@ function collect(input: DigestInput, today: string): DigestItem[] {
       items.push({ kind: "equipment", name: e.name, message: a.message, severity: a.severity, rank: a.severity === "critical" ? -1000 : 0 });
     }
   }
+  items.push(...warrantyItems(input, today));
   return items.sort((a, b) => severityRank[a.severity] - severityRank[b.severity] || a.rank - b.rank || a.name.localeCompare(b.name));
+}
+
+const dayWord = (n: number) => `${n} day${n === 1 ? "" : "s"}`;
+
+/** Warranties ending within their window (at least 60 days, or the item's furthest reminder day): one line each, so a warranty reminder day always has something to say. */
+function warrantyItems(input: DigestInput, today: string): DigestItem[] {
+  const out: DigestItem[] = [];
+  const add = (name: string, endsOn: string | null | undefined, window: number) => {
+    if (!endsOn || !isDay(endsOn)) return;
+    const left = daysBetween(today, endsOn);
+    if (left < 0 || left > window) return;
+    out.push({ kind: "warranty", name, severity: "warning", rank: left, message: left === 0 ? "Warranty ends today." : `Warranty ends in ${dayWord(left)}.` });
+  };
+  for (const l of input.licenses) add(l.name, l.warrantyEndsOn, Math.max(WARRANTY_SOON_DAYS, ...l.reminderDays));
+  for (const e of input.equipment) if (e.status === "in_service" || e.status === "in_repair") add(e.name, e.warrantyEndsOn, Math.max(WARRANTY_SOON_DAYS, ...equipmentReminderDays(e)));
+  return out;
+}
+
+/** Licenses whose warranty end is exactly one of their reminder days away today, or today itself. */
+export function thresholdLicenseWarranties(licenses: License[], today: string): License[] {
+  return licenses.filter((l) => {
+    const left = warrantyDaysLeft(l, today);
+    return left !== null && left >= 0 && (left === 0 || l.reminderDays.includes(left));
+  });
 }
 
 /** Licenses whose days left equal one of their reminder lead times today (or are 0). Submitted renewals are with the issuer, so they are left alone. */
@@ -86,7 +112,7 @@ export function buildDigest(input: DigestInput, today: string): Digest | null {
   const items = collect(input, today);
   if (items.length === 0) return null;
   const reasons: Digest["reasons"] = [];
-  if (thresholdLicenses(input.licenses, today).length > 0 || thresholdEquipment(input.equipment, today).length > 0) reasons.push("threshold");
+  if (thresholdLicenses(input.licenses, today).length > 0 || thresholdLicenseWarranties(input.licenses, today).length > 0 || thresholdEquipment(input.equipment, today).length > 0) reasons.push("threshold");
   if (isMonday(today)) reasons.push("weekly");
   if (reasons.length === 0) return null;
   return { reasons, items };

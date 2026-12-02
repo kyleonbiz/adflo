@@ -13,6 +13,9 @@ export function SaveModeProvider({ preview, children }: { preview: boolean; chil
   return <PreviewContext.Provider value={preview}>{children}</PreviewContext.Provider>;
 }
 
+/** True in the no-database preview (and trials on sample data), where there is no shared E-Files. */
+export const useIsPreview = () => useContext(PreviewContext);
+
 /**
  * Returns `save(title, pdf, fileName)`: files the PDF in the workspace's E-Files and records it in the activity log.
  * The preview has no shared E-Files, so there it says the record stays in this browser instead.
