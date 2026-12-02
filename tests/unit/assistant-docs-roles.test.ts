@@ -1,0 +1,69 @@
+import { describe, expect, it } from "vitest";
+import { docsPort } from "@/lib/assistant/documents";
+import { runTool, runToolAsync, toolsFor, type ToolState } from "@/lib/assistant/tools";
+import { buildSnapshot, findRecords, sanitizeSnapshot } from "@/lib/assistant/snapshot";
+import { emptyConfig } from "@/lib/setup/types";
+
+const state = (over: Partial<ToolState> = {}): ToolState => ({ config: emptyConfig(), today: "2026-12-01", links: [], ...over });
+const doc = (id: string, name: string, category: string, expiresAt: string | null) => ({ id, displayName: name, category, tags: [], createdAt: "2026-11-01T10:00:00Z", expiresAt });
+
+const fakeService = (items = [doc("d1", "Truck insurance.pdf", "insurance", "2026-12-20T00:00:00Z"), doc("d2", "Lease.pdf", "contract", null)]) => ({
+  async listDocuments() { return { items, total: items.length }; },
+  async getDocument(id: string) { return { category: items.find((d) => d.id === id)?.category ?? "other" }; },
+  async readCertificate() { return { status: "found", certificate: { insured: "Acme LLC", holder: "City", producer: null, policies: [{ kind: "General liability", insurer: "Zed", policyNumber: "SECRET-12345", effectiveOn: "2026-01-01", expiresOn: "2027-01-01" }] } }; },
+  async readBill() { return { status: "no_details" }; },
+});
+
+describe("read-only roles", () => {
+  it("get no tool that proposes, drafts or creates", () => {
+    const names = toolsFor(false).map((t) => t.name);
+    for (const n of ["propose_action", "propose_change", "prepare_draft", "create_task"]) expect(names).not.toContain(n);
+    expect(names).toEqual(expect.arrayContaining(["find_records", "find_documents", "read_document"]));
+    expect(toolsFor(true).map((t) => t.name)).toContain("propose_change");
+  });
+  it("are refused even if a write tool is called anyway", () => {
+    const s = state({ canWrite: false });
+    for (const n of ["propose_action", "propose_change", "prepare_draft", "create_task"]) expect(JSON.parse(runTool(s, n, { title: "x", service: "contacts", fields: { name: "A" } })).error).toMatch(/read-only/i);
+    expect(s.proposals ?? []).toEqual([]);
+    expect(s.tasks ?? []).toEqual([]);
+  });
+});
+
+describe("find_documents and read_document", () => {
+  it("lists files with names, categories and expiry days, never contents", async () => {
+    const r = JSON.parse(await runToolAsync(state({ docs: docsPort(fakeService()) }), "find_documents", { query: "truck" }));
+    expect(r.files[0]).toMatchObject({ id: "d1", category: "insurance", expires: "2026-12-20", days_to_expiry: 19 });
+    expect(JSON.stringify(r)).not.toMatch(/snippet|storageKey/);
+  });
+  it("keeps only files expiring within the window", async () => {
+    const r = JSON.parse(await runToolAsync(state({ docs: docsPort(fakeService()) }), "find_documents", { expiring_within_days: 10 }));
+    expect(r.files).toEqual([]);
+    const r2 = JSON.parse(await runToolAsync(state({ docs: docsPort(fakeService()) }), "find_documents", { expiring_within_days: 30 }));
+    expect(r2.files.map((f: { id: string }) => f.id)).toEqual(["d1"]);
+  });
+  it("reads a certificate without policy numbers and says nothing is saved", async () => {
+    const out = await runToolAsync(state({ docs: docsPort(fakeService()) }), "read_document", { id: "d1" });
+    expect(out).toContain("General liability");
+    expect(out).not.toContain("SECRET-12345");
+    expect(out).toMatch(/nothing is saved/i);
+  });
+  it("declines files it cannot read, and fails safely without access", async () => {
+    expect(await runToolAsync(state({ docs: docsPort(fakeService()) }), "read_document", { id: "d2" })).toMatch(/unsupported/);
+    expect(JSON.parse(await runToolAsync(state(), "find_documents", {})).error).toBeDefined();
+    const broken = { ...fakeService(), listDocuments: async () => { throw new Error("db down"); } };
+    expect(JSON.parse(await runToolAsync(state({ docs: docsPort(broken) }), "find_documents", {})).error).toMatch(/could not open/i);
+  });
+});
+
+describe("team members in what Addy can read", () => {
+  const person = { id: "p1", name: "Jane Roe", role: "Lead electrician", kind: "employee" as const, status: "active" as const, email: "jane@example.com", phone: "555", startedOn: null, endedOn: null, notes: "private note", createdOn: "2026-01-01" };
+  const snap = buildSnapshot({ invoices: [], licenses: [], projects: [], vendors: [], people: [person] }, "2026-12-01");
+  it("carries name, role and status only", () => {
+    expect(snap.totals.person).toBe(1);
+    expect(JSON.stringify(snap)).not.toMatch(/jane@example|555|private note/);
+    expect(findRecords(snap, { kind: "person", query: "electrician" }, "2026-12-01").rows[0]).toMatchObject({ name: "Jane Roe", status: "active" });
+  });
+  it("survives the round trip through the server's check", () => {
+    expect(sanitizeSnapshot(JSON.parse(JSON.stringify(snap)))?.totals.person).toBe(1);
+  });
+});

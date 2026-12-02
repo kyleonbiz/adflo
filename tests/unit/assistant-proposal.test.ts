@@ -100,9 +100,9 @@ describe("applyProposal", () => {
 describe("propose_action tool", () => {
   const state = (): ToolState => ({ config: emptyConfig(), today: "2026-11-23", links: [], drafts: 0, proposals: [], now: NOW });
   it("is offered next to prepare_draft, and nothing in it saves", () => {
-    expect(TOOL_DEFS.map((t) => t.name)).toEqual(["propose_action", "propose_change", "prepare_draft", "add_todo", "create_task", "set_reminder", "complete_todo", "run_report", "find_records", "workspace_overview"]);
+    expect(TOOL_DEFS.map((t) => t.name)).toEqual(["propose_action", "propose_change", "prepare_draft", "add_todo", "create_task", "set_reminder", "complete_todo", "run_report", "find_records", "find_documents", "read_document", "workspace_overview"]);
     // The tools that touch records need the owner's Approve (propose_*) or save button (prepare_draft). The to-do, task, reminder and tick-off tools do what the owner just asked for straight away, each with an Undo, and the report tool reads.
-    const READ = ["find_records", "workspace_overview", "run_report"];
+    const READ = ["find_records", "find_documents", "read_document", "workspace_overview", "run_report"];
     const OWN_LISTS = ["add_todo", "create_task", "set_reminder", "complete_todo"];
     expect(TOOL_DEFS.filter((t) => !READ.includes(t.name) && !OWN_LISTS.includes(t.name)).map((t) => t.name)).toEqual(["propose_action", "propose_change", "prepare_draft"]);
   });

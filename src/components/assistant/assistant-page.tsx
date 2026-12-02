@@ -12,6 +12,8 @@ import { parseDirect, runDirect, type DirectAction, type DirectResult } from "@/
 import { greeting, respond, type Link as ChatLink, type Turn } from "@/lib/assistant/engine";
 import { starterForms } from "@/lib/forms/starter-forms";
 import { useDashboardSources } from "@/lib/records/sources";
+import { useStoredRecords } from "@/lib/records/storage";
+import type { Person } from "@/lib/people/types";
 import { emptySources } from "@/lib/reporting/logic";
 import { datasetToXlsx } from "@/lib/datasets/xlsx";
 import { toCsv } from "@/lib/csv";
@@ -49,6 +51,7 @@ function Chat({ today }: { today: string }) {
   const reminders = useReminders();
   const audit = useAudit();
   const live = useDashboardSources(today);
+  const people = useStoredRecords<Person>("people");
   /** Undo for the actions Addy took itself, by turn number; `undone` marks the ones already used. */
   const [undoers, setUndoers] = useState<Record<number, () => void>>({});
   const [undone, setUndone] = useState<Set<number>>(new Set());
@@ -249,7 +252,7 @@ function Chat({ today }: { today: string }) {
       const res = await fetch("/api/assistant", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ messages: next.map((t) => ({ role: t.role, content: t.text })), config: stored ?? emptyConfig(), today, snapshot: loadingRecords ? null : buildSnapshot({ ...live, contacts: contacts ?? live.contacts }, today) }),
+        body: JSON.stringify({ messages: next.map((t) => ({ role: t.role, content: t.text })), config: stored ?? emptyConfig(), today, snapshot: loadingRecords ? null : buildSnapshot({ ...live, contacts: contacts ?? live.contacts, people: people ?? [] }, today) }),
       });
       if (res.status === 501) {
         // Not switched on for this server or plan: use the rules from now on.

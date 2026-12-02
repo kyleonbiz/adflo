@@ -1,4 +1,5 @@
 import type { Contact } from "@/lib/contacts/types";
+import type { Person } from "@/lib/people/types";
 import type { DashboardSources } from "@/lib/dashboard/logic";
 import { daysBetween, isDay } from "@/lib/dates";
 import { daysOverdue, invoiceState } from "@/lib/invoices/logic";
@@ -13,7 +14,7 @@ import { projectHealth } from "@/lib/projects/logic";
  * serial numbers, notes, payment details or document text. Claude never receives the whole snapshot: it asks for rows
  * through `find_records` and `workspace_overview` and gets back a few at a time. Everything here is read-only and pure.
  */
-export const SNAPSHOT_KINDS = ["license", "vendor", "equipment", "invoice", "contact", "project", "task"] as const;
+export const SNAPSHOT_KINDS = ["license", "vendor", "equipment", "invoice", "contact", "project", "task", "person"] as const;
 export type SnapshotKind = (typeof SNAPSHOT_KINDS)[number];
 
 /** Rows kept per kind. The soonest-dated ones are kept first; `totals` says how many exist, so Addy can say a list is partial. */
@@ -41,13 +42,13 @@ export interface Snapshot { rows: SnapRow[]; totals: Record<SnapshotKind, number
 
 const clip = (v: unknown, max: number): string => (typeof v === "string" ? v.replace(/[\u0000-\u001f]+/g, " ").trim().slice(0, max) : "");
 
-const emptyTotals = (): Record<SnapshotKind, number> => ({ license: 0, vendor: 0, equipment: 0, invoice: 0, contact: 0, project: 0, task: 0 });
+const emptyTotals = (): Record<SnapshotKind, number> => ({ license: 0, vendor: 0, equipment: 0, invoice: 0, contact: 0, project: 0, task: 0, person: 0 });
 
 const soonest = (a: SnapRow, b: SnapRow) => (a.date ?? "9999-99-99").localeCompare(b.date ?? "9999-99-99") || a.name.localeCompare(b.name);
 
 /** Builds the trimmed copy of the owner's records. Run in the browser, where the records are. */
-export function buildSnapshot(src: DashboardSources & { contacts?: Contact[] }, today: string): Snapshot {
-  const byKind: Record<SnapshotKind, SnapRow[]> = { license: [], vendor: [], equipment: [], invoice: [], contact: [], project: [], task: [] };
+export function buildSnapshot(src: DashboardSources & { contacts?: Contact[]; people?: Person[] }, today: string): Snapshot {
+  const byKind: Record<SnapshotKind, SnapRow[]> = { license: [], vendor: [], equipment: [], invoice: [], contact: [], project: [], task: [], person: [] };
   const row = (r: Partial<SnapRow> & { kind: SnapshotKind; name: string }): SnapRow => ({
     kind: r.kind, name: clip(r.name, MAX_NAME), who: clip(r.who, MAX_SHORT), status: clip(r.status, MAX_STATUS),
     date: r.date && isDay(r.date) ? r.date : null, amount: typeof r.amount === "number" && Number.isFinite(r.amount) ? r.amount : null, extra: clip(r.extra, MAX_SHORT),
@@ -67,6 +68,7 @@ export function buildSnapshot(src: DashboardSources & { contacts?: Contact[] }, 
     byKind.invoice.push(row({ kind: "invoice", name: `${i.number} ${i.client}`, who: i.client, status: state, date: i.status === "sent" ? i.dueOn : null, amount: i.amountCents / 100, extra: i.status === "sent" && daysOverdue(i, today) > 0 ? `${daysOverdue(i, today)} days overdue` : "" }));
   }
   for (const c of src.contacts ?? []) byKind.contact.push(row({ kind: "contact", name: c.name, who: c.company, status: "", extra: c.category }));
+  for (const p of src.people ?? []) byKind.person.push(row({ kind: "person", name: p.name, who: p.role, status: p.status, extra: p.kind }));
   for (const p of src.projects) {
     byKind.project.push(row({ kind: "project", name: p.name, who: p.client, status: projectHealth(p, today), date: p.dueOn }));
     for (const t of p.tasks) if (!t.done) byKind.task.push(row({ kind: "task", name: t.title, who: t.assignee ?? "", status: "open", date: t.dueOn ?? null, extra: p.name }));

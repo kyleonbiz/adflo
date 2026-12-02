@@ -1,6 +1,8 @@
 import { assistantConfigured, isModelFailure, modelFailureStatus, runAssistant, type ChatMessage } from "@/lib/assistant/llm";
 import { planIncludes } from "@/lib/control/plan-server";
 import { allowUsage, recordUsage } from "@/lib/control/usage-server";
+import { can } from "@/lib/dms/service";
+import { docsPort } from "@/lib/assistant/documents";
 import { getDms } from "@/lib/dms/server/context";
 import { checkRate } from "@/lib/dms/server/rate-limit";
 import { json, readJson, sameOrigin } from "@/lib/dms/server/respond";
@@ -50,7 +52,8 @@ export async function POST(req: Request) {
     const allowed = await allowUsage("ai");
     if (!allowed.ok) return json({ ok: false, error: { code: allowed.code, message: allowed.message } }, 429);
 
-    const result = await runAssistant(messages, config, today, snapshot);
+    // The same limits as using AdFlo by hand: a read-only role gets no tool that proposes or creates, and documents are read under this person's own session.
+    const result = await runAssistant(messages, config, today, snapshot, undefined, { canWrite: !!dms.role && can(dms.role, "write"), docs: dms.service ? docsPort(dms.service) : undefined });
     await recordUsage({ aiActions: 1, tokens: result.usage.input + result.usage.output + result.usage.cacheRead + result.usage.cacheWrite });
     // Token counts only, never the conversation: this is for sizing cost per account.
     console.info("[assistant] usage", JSON.stringify({ user: dms.userId, ...result.usage }));

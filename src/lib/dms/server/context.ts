@@ -14,6 +14,8 @@ import { getDevKit } from "./dev-store";
 export interface Dms {
   mode: "live" | "dev";
   userId: string;
+  /** The caller's role in the workspace. Read-only roles may look but not change anything. */
+  role: Role;
   service: DocumentService;
 }
 
@@ -76,6 +78,7 @@ export async function getDms(): Promise<Dms> {
     return {
       mode: "live",
       userId: data.user.id,
+      role: membership.role,
       service: new DocumentService({
         repo,
         team: repo,
@@ -98,6 +101,7 @@ export async function getDms(): Promise<Dms> {
   return {
     mode: "dev",
     userId: DEV_USER_ID,
+    role: "owner",
     service: new DocumentService({
       repo: kit.repo,
       team: kit.repo,

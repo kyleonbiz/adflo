@@ -886,6 +886,7 @@ Databases go last. Update this section in the same commit as the work.
 - [x] Remaining Title Case labels now sentence case (form fields, dropdown options, dialog titles, document type labels); module and product names such as Licenses & Renewals and Control Center keep their capitals, and the unused `titleCase` helper is gone
 - [x] Demo opens blank with a "See AdFlo with sample data" card on Home: a small shop set and a large regulated company set (Settings > Demo data loads or clears them; loading over saved records asks first)
 - [x] Accessibility: contrast and tap targets fixed and guarded by tests/e2e/accessibility.spec.ts (axe on 17 pages, desktop and phone)
+- [x] Addy aligned to `docs/addy-strategy.md` (December 2026): Addy finds E-Files documents and reads insurance certificates and invoices for review (`find_documents`, `read_document`, `src/lib/assistant/documents.ts`, under the caller's own session, no policy numbers returned), reads the team roster (`person` in the snapshot), and a read-only role gets no proposing, drafting or task-creating tool (`toolsFor`, `WRITE_TOOLS`; `Dms.role` comes from the workspace membership). Marketing and the knowledge text carry the "organizes / eliminates the work" line and the no-compliance-verdict wording
 - [ ] Addy's live Claude mode untested
 - [ ] Firefox, WebKit and mobile Safari now run in the nightly browser tests; fix whatever the first runs turn up
 - [x] Landing page at / is the original hero with the demo workspace (my longer marketing page is in git history, commit 534795a)

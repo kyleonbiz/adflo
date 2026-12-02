@@ -66,7 +66,7 @@ const ADDY_DOES = [
   { icon: FolderKanban, title: "Prepares records for review", text: "Contacts, vendors, projects, licenses and equipment: Addy opens the form with your details already in. You check it and press save." },
   { icon: CalendarDays, title: "Keeps your to-dos and reminders", text: "“Add call the accountant to my to-do list.” “Remind me to renew the permit in 3 days.” It lands on your list and calendar." },
   { icon: BarChart3, title: "Runs your reports", text: "“How are we doing?” Addy runs the report, explains the numbers and exports them to CSV or Excel." },
-  { icon: Store, title: "Finds things in your records", text: "“What expires this month?” “Who owes us money?” “Who has the Ford truck?” Addy looks it up and answers. She reads names, dates, statuses and amounts, never contact details or notes." },
+  { icon: Store, title: "Finds things in your records and files", text: "“What expires this month?” “Who owes us money?” “Who has the Ford truck?” “Find the insurance document for this vehicle.” Addy looks it up, and can read an insurance certificate or an invoice for you to review. She reads names, dates, statuses and amounts, never contact details or notes. She organizes what needs attention; she does not decide that you are compliant." },
 ];
 
 const PLAN_INCLUDES = [
@@ -199,7 +199,7 @@ export function LandingSections() {
       <section id="addy" className={`${container} scroll-mt-4 pb-14 sm:pb-20`} aria-labelledby="addy-title">
         <p className={eyebrow}>Optional assistant</p>
         <h2 id="addy-title" className={`${h2} max-w-3xl`}>Meet Addy, the optional built-in assistant.</h2>
-        <p className="mt-3 max-w-2xl text-muted-foreground">Ask in plain language. Addy does the work across every module, and every important step stays in your hands.</p>
+        <p className="mt-3 max-w-2xl text-muted-foreground">AdFlo organizes your business administration. Addy helps cut down the work of managing it: ask in plain language, and every important step stays in your hands.</p>
         <ul tabIndex={0} aria-label="What Addy does, swipe to see more" className={`mt-8 ${swipe} sm:grid-cols-2 lg:grid-cols-3`}>
           {ADDY_DOES.map(({ icon: Icon, title, text }) => (
             <li key={title} className={`${card} ${swipeItem}`}>
