@@ -22,6 +22,7 @@ import { saveTodos, useTodos } from "@/lib/todos/storage";
 import { ProposalCard, type ProposalState } from "@/components/assistant/proposal-card";
 import { applyProposal, type AnyProposal } from "@/lib/assistant/proposal";
 import { applyChange, type ChangeProposal, type RecordService } from "@/lib/assistant/change";
+import { createTask, type TaskInput } from "@/lib/assistant/make-task";
 import type { Equipment } from "@/lib/equipment/types";
 import type { License } from "@/lib/licenses/types";
 import type { Project } from "@/lib/projects/types";
@@ -186,7 +187,7 @@ function Chat({ today }: { today: string }) {
   };
 
   /** To-dos, reminders, tick-offs and reports the model asked for. They run here, on the owner's own lists, and one Undo puts the lists back. */
-  const runQuick = (actions: DirectAction[], at: number) => {
+  const runQuick = (actions: DirectAction[], at: number, tasks: TaskInput[] = []) => {
     let nextTodos = todos;
     let nextReminders = reminders;
     const lines: string[] = [];
@@ -207,15 +208,26 @@ function Chat({ today }: { today: string }) {
       if (r.link) link = r.link;
       if (r.download) download = r.download;
     }
-    const before = { todos, reminders };
+    // Tasks for the Tasks module: created right away, the way the Tasks page's own form would, and put back by the same Undo.
+    const startProjects = projects ?? []; // null only means nothing has been saved yet
+    let nextProjects = startProjects;
+    for (const t of tasks) {
+      if (loadingRecords) { lines.push("Your records are still loading, so I could not create the task. Try again in a moment."); continue; }
+      const made = createTask(nextProjects, t, today, () => `t-${Math.random().toString(36).slice(2, 10)}`);
+      if (made.ok) { nextProjects = made.projects; audit("asked Addy to create the task", made.title, "Tasks", "/app/projects"); }
+      else lines.push(made.error);
+    }
+    const before = { todos, reminders, projects: startProjects };
     if (nextTodos !== todos) saveTodos(nextTodos);
     if (nextReminders !== reminders) saveReminders(nextReminders);
-    if (nextTodos !== todos || nextReminders !== reminders) {
+    if (nextProjects !== startProjects) setProjects(nextProjects);
+    if (nextTodos !== todos || nextReminders !== reminders || nextProjects !== startProjects) {
       setUndoers((u) => ({
         ...u,
         [at]: () => {
           if (nextTodos !== before.todos) saveTodos(before.todos);
           if (nextReminders !== before.reminders) saveReminders(before.reminders);
+          if (nextProjects !== before.projects) setProjects(before.projects);
           setUndone((x) => new Set(x).add(at));
         },
       }));
@@ -246,7 +258,7 @@ function Chat({ today }: { today: string }) {
         answerWithRules(message);
         return;
       }
-      const body = (await res.json().catch(() => null)) as { ok: boolean; data?: { text: string; links: ChatLink[]; proposals?: AnyProposal[]; actions?: DirectAction[] }; error?: { code?: string; message: string } } | null;
+      const body = (await res.json().catch(() => null)) as { ok: boolean; data?: { text: string; links: ChatLink[]; proposals?: AnyProposal[]; actions?: DirectAction[]; tasks?: TaskInput[] }; error?: { code?: string; message: string } } | null;
       if ((res.status === 503 && body?.error?.code === "ai_unavailable") || (res.status === 429 && body?.error?.code !== "rate_limited")) {
         // The model is down, or this month's AI actions are used up: answer this one with the rules and say so. Try the model again next time.
         setTurns(turns);
@@ -262,7 +274,7 @@ function Chat({ today }: { today: string }) {
       setLlm(true);
       setDegraded(false);
       const at = next.length; // the reply's place in the conversation, for its Undo
-      const quick = body.data.actions?.length ? runQuick(body.data.actions, at) : null;
+      const quick = body.data.actions?.length || body.data.tasks?.length ? runQuick(body.data.actions ?? [], at, body.data.tasks ?? []) : null;
       const links = [...(body.data.links ?? []), ...(quick?.link ? [quick.link] : [])];
       setTurns([...next, { role: "assistant", text: [body.data.text, ...(quick?.lines ?? [])].filter(Boolean).join("\n\n"), links: links.length ? links : undefined, proposals: body.data.proposals, download: quick?.download }]);
     } catch {

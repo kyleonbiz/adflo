@@ -2,6 +2,8 @@ import type { SetupConfig } from "@/lib/setup/types";
 import type { Link } from "./engine";
 import { daysBetween, isDay } from "@/lib/dates";
 import type { DirectAction } from "./direct";
+import { TASK_REPEATS } from "@/lib/projects/types";
+import type { TaskInput } from "./make-task";
 import { DRAFT_SERVICES, MAX_DRAFTS_PER_TURN, buildDraft, looksSensitive } from "./guardrails";
 import { CHANGE_SERVICES, buildChange } from "./change";
 import { PROPOSABLE, buildProposal, type AnyProposal } from "./proposal";
@@ -24,7 +26,7 @@ export const TOOL_DEFS = [
   },
   {
     name: "propose_change",
-    description: "Propose a change to ONE record that already exists, by naming it. Nothing is saved: the owner sees a card and only Approve changes it. Actions: invoices (mark_paid, void, set, delete), licenses (renew, set, delete), equipment (log_service, set, delete), contacts (set, delete), vendors (activate, deactivate, set, delete), projects (complete_task, set), calendar (add_event, move_event, remove_event). For calendar, target is the event as the calendar shows it (for example 'INV-0041 due', 'Service: Ford F-150', a task title or a reminder) and fields.on is the new day YYYY-MM-DD; moving an event changes the date on its record, expiry dates cannot be moved, and only calendar reminders can be removed. Use find_records first when you are not sure of the exact name. For complete_task, target is the task's title. Never delete or change several records at once, or a whole category: ask the owner to name each one. Use only details the owner gave you.",
+    description: "Propose a change to ONE record that already exists, by naming it. Nothing is saved: the owner sees a card and only Approve changes it. Actions: invoices (mark_paid, void, set, delete), licenses (renew with the new expiry date, set for issuer, holder, number or notes, delete; a license's expiry date only changes through renew), equipment (log_service, set, delete), contacts (set, delete), vendors (activate, deactivate, set, delete), projects (complete_task, set), calendar (add_event, move_event, remove_event). For calendar, target is the event as the calendar shows it (for example 'INV-0041 due', 'Service: Ford F-150', a task title or a reminder) and fields.on is the new day YYYY-MM-DD; moving an event changes the date on its record, expiry dates cannot be moved, and only calendar reminders can be removed. Use find_records first when you are not sure of the exact name. For complete_task, target is the task's title. Never delete or change several records at once, or a whole category: ask the owner to name each one. Use only details the owner gave you.",
     input_schema: {
       type: "object",
       properties: {
@@ -54,6 +56,22 @@ export const TOOL_DEFS = [
     name: "add_todo",
     description: "Add an item to the owner's own to-do list, for today or a later day. This is their personal list on the Dashboard (not a project task) and it has an Undo, so you may do it straight away when they ask.",
     input_schema: { type: "object", properties: { title: { type: "string", description: "What to do, in the owner's words." }, day: { type: "string", description: "A later day, YYYY-MM-DD. Leave out for today." } }, required: ["title"], additionalProperties: false },
+  },
+  {
+    name: "create_task",
+    description: "Create a task in the Tasks module straight away (it has an Undo, so do not ask first). Use this when the owner says task, or wants something with a due date, an assignee or a repeat. It goes into General tasks unless they name a project. For the Dashboard's personal list ('my to-do list', 'for today') use add_todo instead.",
+    input_schema: {
+      type: "object",
+      properties: {
+        title: { type: "string", description: "The task, in the owner's words." },
+        due: { type: "string", description: "Due day, YYYY-MM-DD." },
+        assignee: { type: "string", description: "Who does it, if they said." },
+        repeat: { type: "string", enum: TASK_REPEATS.map((r) => r.value), description: "Only if they asked for it to repeat; needs a due day." },
+        project: { type: "string", description: "A project's name, only if they named one." },
+      },
+      required: ["title"],
+      additionalProperties: false,
+    },
   },
   {
     name: "set_reminder",
@@ -92,7 +110,7 @@ export const TOOL_DEFS = [
   },
 ] as const;
 
-export interface ToolState { readonly config: SetupConfig; snapshot?: Snapshot | null; today: string; links: Link[]; drafts?: number; proposals?: AnyProposal[]; /** Quick actions on the owner's own to-dos, reminders and reports. The page runs them (each with Undo) after the reply. */ actions?: DirectAction[]; now?: number }
+export interface ToolState { readonly config: SetupConfig; snapshot?: Snapshot | null; today: string; links: Link[]; drafts?: number; proposals?: AnyProposal[]; /** Quick actions on the owner's own to-dos, reminders and reports. The page runs them (each with Undo) after the reply. */ actions?: DirectAction[]; /** Tasks to create in the Tasks module. The page creates them (each with Undo) after the reply. */ tasks?: TaskInput[]; now?: number }
 
 const ok = (v: unknown) => JSON.stringify(v);
 const err = (message: string) => JSON.stringify({ error: message });
@@ -134,6 +152,17 @@ export function runTool(state: ToolState, name: string, input: unknown): string 
       if (looksSensitive(title)) return err("That looks like a card number, Social Security number or password. I do not put those in a list.");
       state.actions = [...(state.actions ?? []), day && day > state.today ? { kind: "todo", title: title.slice(0, 160), day } : { kind: "todo", title: title.slice(0, 160) }];
       return ok({ queued: "to-do", note: "It is added when your reply shows, with an Undo. Say what you added and for which day." });
+    }
+    case "create_task": {
+      const title = typeof args.title === "string" ? args.title.trim() : "";
+      if (!title) return err("Ask the owner what the task is.");
+      const pick = (k: string, max: number) => (typeof args[k] === "string" && (args[k] as string).trim() ? (args[k] as string).trim().slice(0, max) : undefined);
+      const due = pick("due", 10);
+      if (due && !isDay(due)) return err("Give the due day as YYYY-MM-DD.");
+      const repeat = pick("repeat", 20);
+      if (repeat && repeat !== "none" && !due) return err("A repeating task needs a due day. Ask the owner when it starts.");
+      state.tasks = [...(state.tasks ?? []), { title: title.slice(0, 160), due, assignee: pick("assignee", 80), repeat, project: pick("project", 120) }];
+      return ok({ queued: "task", note: "It is created when your reply shows, with an Undo. Say what you created, its due day and where it went. If something stops it (no such project, a duplicate), the app will say so." });
     }
     case "set_reminder": {
       const title = typeof args.title === "string" ? args.title.trim() : "";

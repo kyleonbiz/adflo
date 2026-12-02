@@ -164,3 +164,13 @@ describe("calendar edits", () => {
     expect(applyChange(build("calendar", "move_event", "Contractor", { on: "2026-07-01" }), ctx({ licenses: [lic({}), lic({ id: "l2", name: "Contractor Bond" })] }))).toMatchObject({ ok: false, error: expect.stringMatching(/More than one/) });
   });
 });
+
+describe("a license's expiry only moves through renew", () => {
+  it("set cannot change the expiry, even if asked, but still changes the other details", () => {
+    expect(buildChange("licenses", "set", "Contractor License", { expiresOn: "2027-07-02" }, NOW, "p")).toMatchObject({ ok: false, error: expect.stringMatching(/Say what to change/) });
+    const p = build("licenses", "set", "Contractor License", { expiresOn: "2027-07-02", issuer: "County Board" });
+    expect(p.fields).toEqual({ issuer: "County Board" });
+    const r = applyChange(p, ctx());
+    expect(r).toMatchObject({ ok: true, after: { issuer: "County Board", expiresOn: "2026-07-02" } });
+  });
+});

@@ -54,7 +54,7 @@ export async function POST(req: Request) {
     await recordUsage({ aiActions: 1, tokens: result.usage.input + result.usage.output + result.usage.cacheRead + result.usage.cacheWrite });
     // Token counts only, never the conversation: this is for sizing cost per account.
     console.info("[assistant] usage", JSON.stringify({ user: dms.userId, ...result.usage }));
-    return json({ ok: true, data: { text: result.text, links: result.links, proposals: result.proposals, actions: result.actions } });
+    return json({ ok: true, data: { text: result.text, links: result.links, proposals: result.proposals, actions: result.actions, tasks: result.tasks } });
   } catch (e) {
     // The AI provider failed (key rejected or expired, rate limit, outage). Not counted as a Claude action. The page answers by the built-in rules instead.
     if (isModelFailure(e)) {

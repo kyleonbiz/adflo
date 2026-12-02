@@ -54,7 +54,8 @@ export const CHANGES: Record<ChangeService, Record<string, ActionDef>> = {
   },
   licenses: {
     renew: { title: (t) => `Mark ${t} renewed`, fields: { expiresOn: date("New expiry"), number: text("License number", 80) } },
-    set: { title: (t) => `Change ${t}`, fields: { expiresOn: date("Expires"), issuer: text("Issuer"), holder: text("Holder"), number: text("Number", 80), notes: text("Notes", 500) } },
+    // No expiry here: it only moves through "renew", which keeps the renewal history and puts the required documents back on the list.
+    set: { title: (t) => `Change ${t}`, fields: { issuer: text("Issuer"), holder: text("Holder"), number: text("Number", 80), notes: text("Notes", 500) } },
     delete: { title: (t) => `Delete ${t}`, fields: {}, destructive: true },
   },
   equipment: {
@@ -227,7 +228,7 @@ export function applyChange(p: ChangeProposal, ctx: ChangeContext): Changed {
       const next = renewLicense(lic, ctx.today, { expiresOn: f.expiresOn, number: f.number });
       return done(lic.id, lic, next, `${lic.name} renewed until ${next.expiresOn}. Its required documents are back on the list to collect.`, verb, `renewing ${lic.name}`);
     }
-    if (p.action === "set") return done(lic.id, lic, patch(lic, f, ["expiresOn", "issuer", "holder", "number", "notes"]), `${lic.name} updated.`, verb, `changing ${lic.name}`);
+    if (p.action === "set") return done(lic.id, lic, patch(lic, f, ["issuer", "holder", "number", "notes"]), `${lic.name} updated.`, verb, `changing ${lic.name}`);
     if (p.action === "delete") return done(lic.id, lic, null, `${lic.name} deleted.`, verb, `deleting ${lic.name}`);
   }
 

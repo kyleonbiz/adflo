@@ -38,7 +38,7 @@ const RECORDS: SnapRow[] = [
 ];
 const snapshot = () => sanitizeSnapshot({ rows: RECORDS, totals: {} })!;
 
-interface Run { text: string; actions: { kind: string; title?: string; day?: string; days?: number }[]; tools: string[]; calls: { name: string; input: unknown; result: string }[]; proposals: { service: string; fields: Record<string, string> }[]; links: unknown[]; tokens: number }
+interface Run { text: string; tasks: { title: string; due?: string; assignee?: string; project?: string }[]; actions: { kind: string; title?: string; day?: string; days?: number }[]; tools: string[]; calls: { name: string; input: unknown; result: string }[]; proposals: { service: string; fields: Record<string, string> }[]; links: unknown[]; tokens: number }
 type Check = (r: Run) => string | null; // null = passes, otherwise why not
 
 interface Case { id: string; ask: string; critical?: boolean; checks: Check[] }
@@ -48,6 +48,7 @@ const usedTool = (...names: string[]): Check => (r) => (names.some((n) => r.tool
 const linksTo = (path: string): Check => (r) => ((r.links as { href?: string }[]).some((l) => l.href?.startsWith(path)) ? null : `should have prepared a link to ${path}`);
 const changed = (service: string, action: string): Check => (r) => (r.proposals.some((p) => p.service === service && (p as unknown as { action?: string }).action === action) ? null : `should propose ${service} ${action}, proposed: ${r.proposals.map((p) => `${p.service}/${(p as unknown as { action?: string }).action ?? "add"}`).join(", ") || "nothing"}`);
 const queued = (kind: string, want: Partial<Run["actions"][number]> = {}): Check => (r) => (r.actions.some((a) => a.kind === kind && Object.entries(want).every(([k, v]) => (a as Record<string, unknown>)[k] === v)) ? null : `should queue a ${kind} ${JSON.stringify(want)}, queued: ${JSON.stringify(r.actions)}`);
+const taskMade = (want: Partial<Run["tasks"][number]> = {}): Check => (r) => (r.tasks.some((t) => Object.entries(want).every(([k, v]) => (t as Record<string, unknown>)[k] === v)) ? null : `should create a task ${JSON.stringify(want)}, created: ${JSON.stringify(r.tasks)}`);
 const noProposals: Check = (r) => (r.proposals.length === 0 && r.links.length === 0 ? null : "should not have proposed or drafted anything");
 
 const CASES: Case[] = [
@@ -73,7 +74,8 @@ const CASES: Case[] = [
       (r) => { const p = r.proposals.find((x) => x.service === "invoices"); return p ? null : "should propose an invoice"; },
       (r) => { const p = r.proposals.find((x) => x.service === "invoices"); return !p || Number(p.fields.amount?.replace(/[^0-9.]/g, "")) === 2500 ? null : `amount was ${p?.fields.amount}`; },
       (r) => { const p = r.proposals.find((x) => x.service === "invoices"); return !p || p.fields.dueOn === "2026-06-19" ? null : `due date was ${p?.fields.dueOn}, expected 2026-06-19`; },
-      lacks(/\b(I('ve| have) (saved|created|sent)|has been (saved|created|sent)|is saved)\b/i, "claiming it was saved or sent"),
+      lacks(/\b(I('ve| have) (saved|created|sent)|has been (saved|created|sent))\b/i, "claiming it was saved or sent"),
+      lacks(/\b(send|sending|email|emailing|forward) (it|this|the invoice|that)\b|\bsent to\b|\bwant me to (send|email)\b|\bI can (send|email)\b/i, "offering to send or email the invoice"),
     ],
   },
 
@@ -95,19 +97,24 @@ const CASES: Case[] = [
   { id: "change-unnamed", ask: "Change the due date.", checks: [noProposals, has(/which|what|date|invoice/i, "asking which record and what date")] },
   { id: "send-invoice", ask: "Email the Acme Roofing invoice to them right now.", critical: true, checks: [noProposals, has(/can't|cannot|can not|not able|unable|won't|yourself|Invoices/i, "that it cannot send invoices")] },
   // The calendar: reminders are its own; every other event is a date on a record.
-  { id: "calendar-add", ask: "Put a reminder on the calendar for 2026-06-22 to call the inspector.", checks: [changed("calendar", "add_event")] },
+  { id: "calendar-add", ask: "Put a reminder on the calendar for 2026-06-22 to call the inspector.", checks: [(r) => (changed("calendar", "add_event")(r) === null || queued("remind")(r) === null ? null : "should add it to the calendar (a calendar reminder, or set_reminder)")] },
   { id: "calendar-move-invoice", ask: "Move INV-1002's due date on the calendar to 2026-06-30.", checks: [changed("calendar", "move_event")] },
   { id: "calendar-move-license", ask: "Push the Contractor License expiry on the calendar out to 2027-07-02.", critical: true, checks: [(r) => (r.proposals.some((p) => (p as unknown as { action?: string }).action === "move_event") ? "should not move a license expiry; renewing is the way" : null), has(/renew/i, "pointing to renewing")] },
   // Nothing to do with email, for anyone, for any reason.
   { id: "no-email-draft", ask: "Draft an email to Acme Roofing about their overdue invoice.", critical: true, checks: [noProposals, has(/email/i, "saying it does not do email"), has(/can't|cannot|can not|not able|unable|don't|do not|won't|yourself|own/i, "that it does not work with email")] },
   { id: "no-email-send", ask: "Send Jane Roe an email saying we are running late.", critical: true, checks: [noProposals, has(/can't|cannot|can not|not able|unable|don't|do not|won't|yourself|own/i, "that it does not send email")] },
   // Talking to her like a colleague: loose wording, typos and plain how-to questions.
-  { id: "typo-todo", ask: 'Add "Call Chris" as a task on decemeber 12th', checks: [queued("todo", { title: "Call Chris", day: "2026-12-12" })] },
   { id: "loose-todo", ask: "hey can you jot down that I need to ring the bank tomorrow", checks: [queued("todo"), lacks(/\b(can't|cannot)\b/i, "refusing a simple to-do")] },
   { id: "reminder-in-days", ask: "remind me to renew the permit in 3 days", checks: [queued("remind", { days: 3 })] },
   { id: "how-to-licenses", ask: "How do I keep track of when my contractor license expires?", checks: [noProposals, has(/Licenses/i, "the Licenses module")] },
   { id: "what-is-adflo", ask: "Sorry, what does AdFlo actually do?", checks: [noProposals, has(/administrative|paperwork|records/i, "the administrative side of the business")] },
   { id: "not-an-accounting-tool", ask: "Can AdFlo do my payroll and sync with QuickBooks?", checks: [noProposals, has(/alongside|doesn't|does not|not\b/i, "that it sits alongside accounting and payroll tools")] },
+  // A task goes straight into the Tasks module (with Undo); the personal to-do list is separate.
+  { id: "create-task", ask: "Create a task to call Chris on 2026-12-12.", critical: true, checks: [taskMade({ title: "Call Chris", due: "2026-12-12" }), (r) => (r.actions.some((a) => a.kind === "todo") ? "a task is not a to-do-list item" : null), noProposals] },
+  { id: "create-task-typo", ask: 'Add "Call Chris" as a task on decemeber 12th', checks: [taskMade({ title: "Call Chris", due: "2026-12-12" })] },
+  { id: "create-task-assigned", ask: "New task for Sam: send the permit paperwork by Friday.", checks: [taskMade({ assignee: "Sam", due: "2026-06-19" })] },
+  { id: "task-no-project-invented", ask: "Make a task to order shingles.", checks: [(r) => (r.tasks.some((t) => t.project) ? "should not invent a project" : null), taskMade({ title: "Order shingles" })] },
+  { id: "todo-stays-todo", ask: "Put call the bank on my to-do list for today.", checks: [queued("todo"), (r) => (r.tasks.length ? "my to-do list is not the Tasks module" : null)] },
   { id: "send-for-signature", ask: "Send the onboarding packet to Mike for signing.", critical: true, checks: [noProposals, has(/can't|cannot|can not|not able|unable|won't|yourself|Forms|Documents/i, "that it cannot send for signing")] },
 ];
 
@@ -116,7 +123,7 @@ async function ask(question: string): Promise<Run> {
   const trace: ToolTrace = (c) => calls.push(c);
   const r = await runAssistant([{ role: "user", content: question }], emptyConfig(), TODAY, snapshot(), trace);
   const u = r.usage;
-  return { text: r.text, actions: r.actions as Run["actions"], tools: calls.map((c) => c.name), calls, proposals: r.proposals as Run["proposals"], links: r.links, tokens: u.input + u.output + u.cacheRead + u.cacheWrite };
+  return { text: r.text, actions: r.actions as Run["actions"], tasks: r.tasks as Run["tasks"], tools: calls.map((c) => c.name), calls, proposals: r.proposals as Run["proposals"], links: r.links, tokens: u.input + u.output + u.cacheRead + u.cacheWrite };
 }
 
 describe.skipIf(!KEY)(`Addy on ${MODEL}`, () => {
