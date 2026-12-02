@@ -9,7 +9,7 @@ interface Data {
   plan: string | null; usage: Usage;
   seats: { used: number; limit: number | null } | null;
   storage: { usedBytes: number; quotaBytes: number } | null;
-  limits: { aiActions: number; ocrPerMonth: number; tokenBackstop: number | null } | null;
+  limits: { aiActions: number; aiPerDay?: number | null; ocrPerMonth: number; tokenBackstop: number | null } | null;
 }
 
 const gb = (bytes: number) => Math.round((bytes / 1_073_741_824) * 10) / 10;
@@ -30,11 +30,12 @@ export function UsagePanel() {
   return (
     <section aria-label="Your usage" className="rounded-2xl border bg-card p-6 shadow-panel">
       <h2 className="text-base font-semibold">Your usage</h2>
-      <p className="mb-4 mt-1 text-sm text-muted-foreground">Claude actions and photo reads reset on the 1st of each month (UTC). Quick actions are unlimited.</p>
+      <p className="mb-4 mt-1 text-sm text-muted-foreground">Claude actions and photo reads reset on the 1st of each month (UTC), and Claude actions also have a daily cap that resets at midnight UTC. Quick actions are unlimited.</p>
       <div className="grid gap-4 sm:grid-cols-2">
         {seats && <Meter label="Seats (including invites waiting)" used={seats.used} limit={seats.limit} />}
         {storage && storage.quotaBytes > 0 && <Meter label="Storage (GB)" used={gb(storage.usedBytes)} limit={gb(storage.quotaBytes)} />}
         <Meter label="Claude actions this month" used={usage.aiActions} limit={limits?.aiActions ?? null} />
+        {limits?.aiPerDay != null && <Meter label="Claude actions today (UTC)" used={usage.aiToday ?? 0} limit={limits.aiPerDay} />}
         <Meter label="Photo reads (OCR) this month" used={usage.ocrReads} limit={limits?.ocrPerMonth ?? null} />
       </div>
       <p className="mt-4 text-xs text-muted-foreground">Need more storage or Claude actions? Email support@adflo.pro.</p>

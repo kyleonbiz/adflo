@@ -48,6 +48,8 @@ export interface PlanLimits {
   maxFileMb: number;
   /** Claude (approval-based) actions per month. */
   aiActions: number;
+  /** Claude actions per UTC day: stops a runaway day long before the monthly limit. Null means no daily cap. */
+  aiPerDay: number | null;
   ocrPerMonth: number;
   /** Rough input+output token backstop per month. */
   tokenBackstop: number | null;
@@ -71,7 +73,7 @@ export const TIERS: readonly { name: string; label: string; audience: string; bl
     audience: "Contractors and property managers, from a one-person shop to a multi-crew team",
     blurb: "The whole administrative platform for one price: every module, the Claude-backed assistant, OCR and priority support.",
     support: "Priority support",
-    limits: { priceCents: PRICE_CENTS, seatCents: SEAT_CENTS, annualCents: PRICE_CENTS * 10, seatAnnualCents: SEAT_CENTS * 10, seats: 1, storageGb: 20, maxFileMb: 50, aiActions: 300, ocrPerMonth: 200, tokenBackstop: 3_600_000 },
+    limits: { priceCents: PRICE_CENTS, seatCents: SEAT_CENTS, annualCents: PRICE_CENTS * 10, seatAnnualCents: SEAT_CENTS * 10, seats: 1, storageGb: 20, maxFileMb: 50, aiActions: 300, aiPerDay: 60, ocrPerMonth: 200, tokenBackstop: 3_600_000 },
   },
 ];
 

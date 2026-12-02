@@ -16,5 +16,5 @@ export async function GET() {
   const u = await myUsage();
   if (!u) return json({ ok: false, error: { code: "unavailable", message: "Usage is not available." } }, 404);
   const l = u.plan ? limitsFor(u.plan) : null;
-  return json({ ok: true, data: { ...u, limits: l ? { aiActions: l.aiActions, ocrPerMonth: l.ocrPerMonth, tokenBackstop: l.tokenBackstop } : null } });
+  return json({ ok: true, data: { ...u, limits: l ? { aiActions: l.aiActions, aiPerDay: l.aiPerDay, ocrPerMonth: l.ocrPerMonth, tokenBackstop: l.tokenBackstop } : null } });
 }

@@ -16,6 +16,7 @@ export function limitRows(t: (typeof TIERS)[number]): { label: string; value: st
     { label: "Max file size", value: `${l.maxFileMb} MB` },
     { label: "Quick actions (rules-based assistant)", value: "Unlimited" },
     { label: "Claude actions / month (approval-based)", value: num(l.aiActions) },
+    { label: "Claude actions / day", value: l.aiPerDay ? num(l.aiPerDay) : "No daily cap" },
     { label: "Token backstop / month", value: l.tokenBackstop ? `${tokens(l.tokenBackstop)} input + output` : "Per contract" },
     { label: "OCR of photos / month", value: num(l.ocrPerMonth) },
     { label: "Support", value: t.support },

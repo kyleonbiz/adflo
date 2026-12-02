@@ -14,6 +14,20 @@ describe("checkLimit", () => {
     expect(checkLimit("adflo", used({ aiActions: 10, tokens: 2_999_999 }), "ai").ok).toBe(true);
     expect(checkLimit("adflo", used({ aiActions: 10, tokens: 3_600_000 }), "ai").ok).toBe(false);
   });
+  it("caps Claude actions at 60 a day, with a message that says when they come back", () => {
+    expect(checkLimit("adflo", used({ aiActions: 100, aiToday: 59 }), "ai")).toEqual({ ok: true });
+    const v = checkLimit("adflo", used({ aiActions: 100, aiToday: 60 }), "ai");
+    expect(v.ok).toBe(false);
+    if (!v.ok) { expect(v.code).toBe("daily_limit_reached"); expect(v.message).toMatch(/today's 60 Claude actions/); expect(v.message).toMatch(/midnight UTC/); expect(v.message).toMatch(/quick actions still work/); expect(v.message).not.toMatch(/add/i); }
+  });
+  it("does not cap by day when the database does not count days yet, and never caps OCR by day", () => {
+    expect(checkLimit("adflo", used({ aiActions: 100 }), "ai").ok).toBe(true); // aiToday absent: fails open
+    expect(checkLimit("adflo", used({ aiToday: 500, ocrReads: 1 }), "ocr").ok).toBe(true);
+  });
+  it("reports the monthly limit first when both are reached", () => {
+    const v = checkLimit("adflo", used({ aiActions: 300, aiToday: 60 }), "ai");
+    expect(!v.ok && v.code).toBe("limit_reached");
+  });
   it("limits OCR reads to 200 a month", () => {
     expect(checkLimit("adflo", used({ ocrReads: 199 }), "ocr").ok).toBe(true);
     expect(checkLimit("adflo", used({ ocrReads: 200 }), "ocr").ok).toBe(false);

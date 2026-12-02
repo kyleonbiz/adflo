@@ -4,9 +4,9 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { UsagePanel } from "@/components/usage-panel";
 
 const data = {
-  plan: "adflo", usage: { aiActions: 120, tokens: 900000, ocrReads: 7, quickActions: 40 },
+  plan: "adflo", usage: { aiActions: 120, tokens: 900000, ocrReads: 7, quickActions: 40, aiToday: 12 },
   seats: { used: 2, limit: 3 }, storage: { usedBytes: 3 * 1_073_741_824, quotaBytes: 20 * 1_073_741_824 },
-  limits: { aiActions: 250, ocrPerMonth: 200, tokenBackstop: 3_000_000 },
+  limits: { aiActions: 250, aiPerDay: 60, ocrPerMonth: 200, tokenBackstop: 3_000_000 },
 };
 const reply = (status: number, body: unknown) => vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify(body), { status })));
 
@@ -21,6 +21,7 @@ describe("UsagePanel", () => {
     expect(screen.getByText("3 of 20")).toBeTruthy();
     expect(screen.getByText("120 of 250")).toBeTruthy();
     expect(screen.getByText("7 of 200")).toBeTruthy();
+    expect(screen.getByText("12 of 60")).toBeTruthy(); // today
   });
   it("shows nothing when usage cannot be read (preview or signed out)", async () => {
     reply(404, { ok: false });

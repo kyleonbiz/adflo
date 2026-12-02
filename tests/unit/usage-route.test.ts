@@ -12,7 +12,7 @@ describe("/api/usage", () => {
     m.mine = { plan: "adflo", usage: { aiActions: 1, tokens: 2, ocrReads: 3, quickActions: 4 }, seats: { used: 1, limit: 3 }, storage: { usedBytes: 5, quotaBytes: 20 } };
     const res = await GET();
     const body = await res.json();
-    expect(body.data).toMatchObject({ plan: "adflo", seats: { used: 1, limit: 3 }, limits: { aiActions: 300, ocrPerMonth: 200, tokenBackstop: 3_600_000 } });
+    expect(body.data).toMatchObject({ plan: "adflo", seats: { used: 1, limit: 3 }, limits: { aiActions: 300, aiPerDay: 60, ocrPerMonth: 200, tokenBackstop: 3_600_000 } });
   });
   it("gives no limits for a legacy plan, and 404 when usage cannot be read", async () => {
     m.mine = { plan: "standard", usage: { aiActions: 0, tokens: 0, ocrReads: 0, quickActions: 0 }, seats: null, storage: null };

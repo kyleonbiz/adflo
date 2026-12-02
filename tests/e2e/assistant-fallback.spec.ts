@@ -68,4 +68,17 @@ test.describe("Addy talks to the AI model first", () => {
     // The notice is said once, not after every reply, and it comes before the answer.
     await expect(log.getByText("I could not reach the AI model just now")).toHaveCount(1);
   });
+
+  test("when today's actions are used up the page shows the server's message once, answers with its rules, and keeps trying", async ({ page }) => {
+    let calls = 0;
+    await page.route("**/api/assistant", (route) => { calls++; return route.fulfill({ status: 429, contentType: "application/json", body: JSON.stringify({ ok: false, error: { code: "daily_limit_reached", message: "You have used today's 60 Claude actions. They come back at midnight UTC, and the built-in quick actions still work." } }) }); });
+    await page.goto("/app/assistant");
+    const log = page.getByTestId("assistant-log");
+    await say(page, 'Add "Call Chris" as a task on decemeber 12th');
+    await expect(log).toContainText("You have used today's 60 Claude actions");
+    await expect(log).toContainText("Call Chris");
+    await say(page, "remind me to call the bank tomorrow");
+    await expect(log.getByText("You have used today's 60 Claude actions")).toHaveCount(1);
+    expect(calls).toBe(2);
+  });
 });

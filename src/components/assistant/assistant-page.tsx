@@ -264,7 +264,7 @@ function Chat({ today }: { today: string }) {
         setTurns(turns);
         const first = !degraded; // say it once, not after every reply
         setDegraded(true);
-        answerWithRules(message, first ? (res.status === 429 ? "This month's AI actions are used up, so I will use my built-in rules for now." : "I could not reach the AI model just now, so I am using my built-in answers. Simple requests like invoices, contacts, to-dos and reminders still work.") : undefined);
+        answerWithRules(message, first ? (res.status === 429 ? `${body?.error?.message ?? "Your AI actions are used up for now."} I will use my built-in rules until then.` : "I could not reach the AI model just now, so I am using my built-in answers. Simple requests like invoices, contacts, to-dos and reminders still work.") : undefined);
         return;
       }
       if (!res.ok || !body?.ok || !body.data) {

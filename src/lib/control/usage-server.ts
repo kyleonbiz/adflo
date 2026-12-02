@@ -18,7 +18,7 @@ async function context(): Promise<Ctx | null> {
 const toUsage = (raw: unknown): Usage => {
   const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   const n = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
-  return { aiActions: n(r.aiActions), tokens: n(r.tokens), ocrReads: n(r.ocrReads), quickActions: n(r.quickActions) };
+  return { aiActions: n(r.aiActions), tokens: n(r.tokens), ocrReads: n(r.ocrReads), quickActions: n(r.quickActions), aiToday: n(r.aiToday) };
 };
 
 /** Whether the signed-in workspace may use one more Claude action or OCR read this month. Allows whenever it cannot tell. */
