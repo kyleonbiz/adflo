@@ -59,10 +59,13 @@ test.describe("Addy talks to the AI model first", () => {
     await page.goto("/app/assistant");
     const log = page.getByTestId("assistant-log");
     await say(page, "which of my vendors has been the most reliable over the last year");
-    await expect(log).toContainText("I could not reach the AI model just now, so I used my built-in answers");
+    await expect(log).toContainText("I could not reach the AI model just now, so I am using my built-in answers");
     await expect(log.getByText("which of my vendors has been the most reliable")).toHaveCount(1);
     await expect(log).not.toContainText("Something went wrong");
+    await expect(page.getByTestId("assistant-mode")).toContainText("unavailable right now");
     await say(page, "invoice Rivera Plumbing $400 for the gutter repair");
     await expect(page.getByTestId("proposal-card")).toContainText("Rivera Plumbing");
+    // The notice is said once, not after every reply, and it comes before the answer.
+    await expect(log.getByText("I could not reach the AI model just now")).toHaveCount(1);
   });
 });

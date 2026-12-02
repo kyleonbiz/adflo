@@ -137,6 +137,8 @@ function Chat({ today }: { today: string }) {
   const undoProposals = useRef<Record<string, () => void>>({});
   /** null until the first message; false when the server has no AI key, so the built-in rules answer. */
   const [llm, setLlm] = useState<boolean | null>(null);
+  /** True while the AI model is failing (down, key rejected, no credit): Addy is answering with her built-in rules, and the footer says so. */
+  const [degraded, setDegraded] = useState(false);
 
   /** The few things Addy does itself (to-do, reminder, tick off). Handled here so they work whether or not the AI model is on. */
   const runLocally = (message: string, action: DirectAction) => {
@@ -179,7 +181,8 @@ function Chat({ today }: { today: string }) {
         setTurns((t) => [...t, ...rule.turns]);
       }
     }
-    if (note) setTurns((t) => [...t, { role: "assistant", text: note }]);
+    // The notice goes right after the owner's message, ahead of the answer, so the conversation reads in order.
+    if (note) setTurns((t) => { const at = t.map((x) => x.role).lastIndexOf("user") + 1; return [...t.slice(0, at), { role: "assistant", text: note }, ...t.slice(at)]; });
   };
 
   /** To-dos, reminders, tick-offs and reports the model asked for. They run here, on the owner's own lists, and one Undo puts the lists back. */
@@ -247,7 +250,9 @@ function Chat({ today }: { today: string }) {
       if ((res.status === 503 && body?.error?.code === "ai_unavailable") || (res.status === 429 && body?.error?.code !== "rate_limited")) {
         // The model is down, or this month's AI actions are used up: answer this one with the rules and say so. Try the model again next time.
         setTurns(turns);
-        answerWithRules(message, res.status === 429 ? "This month's AI actions are used up, so I used my built-in rules for this one." : "I could not reach the AI model just now, so I used my built-in answers. Simple requests like invoices, contacts, to-dos and reminders still work. Try again in a moment for anything else.");
+        const first = !degraded; // say it once, not after every reply
+        setDegraded(true);
+        answerWithRules(message, first ? (res.status === 429 ? "This month's AI actions are used up, so I will use my built-in rules for now." : "I could not reach the AI model just now, so I am using my built-in answers. Simple requests like invoices, contacts, to-dos and reminders still work.") : undefined);
         return;
       }
       if (!res.ok || !body?.ok || !body.data) {
@@ -255,6 +260,7 @@ function Chat({ today }: { today: string }) {
         return;
       }
       setLlm(true);
+      setDegraded(false);
       const at = next.length; // the reply's place in the conversation, for its Undo
       const quick = body.data.actions?.length ? runQuick(body.data.actions, at) : null;
       const links = [...(body.data.links ?? []), ...(quick?.link ? [quick.link] : [])];
@@ -320,7 +326,7 @@ function Chat({ today }: { today: string }) {
           <Button type="submit" disabled={!text.trim() || busy}><Send /> <span className="sr-only sm:not-sr-only">Send</span></Button>
         </form>
         <div className="flex items-center justify-between text-xs text-muted-foreground">
-          <span data-testid="assistant-mode">{llm === false ? "Answering with built-in rules; the AI model is not switched on for your plan." : "Ask in your own words. Anything that changes your records waits for your Approve."}</span>
+          <span data-testid="assistant-mode">{llm === false ? "Answering with built-in rules; the AI model is not switched on for your plan." : degraded ? "The AI model is unavailable right now, so Addy is using built-in rules. Simple requests still work." : "Ask in your own words. Anything that changes your records waits for your Approve."}</span>
           {!fresh && <button type="button" onClick={reset} className="rounded font-medium text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring">New chat</button>}
         </div>
       </div>
