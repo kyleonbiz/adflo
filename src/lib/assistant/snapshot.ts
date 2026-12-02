@@ -1,5 +1,6 @@
 import type { Contact } from "@/lib/contacts/types";
 import type { Person } from "@/lib/people/types";
+import { credentialSummary } from "@/lib/people/logic";
 import type { DashboardSources } from "@/lib/dashboard/logic";
 import { daysBetween, isDay } from "@/lib/dates";
 import { daysOverdue, invoiceState } from "@/lib/invoices/logic";
@@ -68,7 +69,12 @@ export function buildSnapshot(src: DashboardSources & { contacts?: Contact[]; pe
     byKind.invoice.push(row({ kind: "invoice", name: `${i.number} ${i.client}`, who: i.client, status: state, date: i.status === "sent" ? i.dueOn : null, amount: i.amountCents / 100, extra: i.status === "sent" && daysOverdue(i, today) > 0 ? `${daysOverdue(i, today)} days overdue` : "" }));
   }
   for (const c of src.contacts ?? []) byKind.contact.push(row({ kind: "contact", name: c.name, who: c.company, status: "", extra: c.category }));
-  for (const p of src.people ?? []) byKind.person.push(row({ kind: "person", name: p.name, who: p.role, status: p.status, extra: p.kind }));
+  for (const p of src.people ?? []) {
+    // Credentials are licenses linked to the person; the row carries their soonest expiry and how many need attention (former people raise none).
+    const c = p.status === "active" ? credentialSummary(p, src.licenses, today) : null;
+    const attention = c ? c.expired + c.expiring : 0;
+    byKind.person.push(row({ kind: "person", name: p.name, who: p.role, status: p.status, date: c?.nextExpiry?.on ?? null, extra: attention ? `${attention} credential${attention === 1 ? "" : "s"} need attention` : p.kind }));
+  }
   for (const p of src.projects) {
     byKind.project.push(row({ kind: "project", name: p.name, who: p.client, status: projectHealth(p, today), date: p.dueOn }));
     for (const t of p.tasks) if (!t.done) byKind.task.push(row({ kind: "task", name: t.title, who: t.assignee ?? "", status: "open", date: t.dueOn ?? null, extra: p.name }));

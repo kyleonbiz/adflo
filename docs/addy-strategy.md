@@ -46,7 +46,7 @@ Pattern: request → interpret intent → find the module and action → check p
 | V1 capability | Before | Now |
 |---|---|---|
 | Ask and retrieve (licenses, vendors, equipment, invoices, contacts, projects, tasks) | Built | Built |
-| Ask and retrieve: team members | Missing | `person` rows (name, role, status; no contact details or notes) |
+| Ask and retrieve: team members | Missing | `person` rows (name, role, status, soonest credential expiry and how many credentials need attention; no contact details or notes) |
 | Ask and retrieve: E-Files | Missing | `find_documents` |
 | Administrative summaries | Built (`workspace_overview`, reports) | Built |
 | Document intelligence | Certificate and bill reading existed in E-Files, not reachable by Addy | `read_document` for insurance certificates and invoices or receipts; policy numbers are left out; nothing is saved |
@@ -61,6 +61,5 @@ Pattern: request → interpret intent → find the module and action → check p
 - Let Addy hand a read certificate to the License form (prefill from `read_document`) so the owner confirms and saves in one step.
 - Read other E-File categories (HR documents, permits, warranties) once there is a reliable extractor for each.
 - Link a found document straight to its place in E-Files (the page has no address-bar search yet).
-- Credentials per person in Addy's answers: join license rows to the team roster by `personId`.
 - Measure administrative work eliminated (records prepared, tasks created, reminders set, documents read per workspace per month) next to the action count.
 - Run the live eval (`npm run eval:assistant`) with the two new tools before relying on them with a real model.

@@ -63,6 +63,14 @@ describe("team members in what Addy can read", () => {
     expect(JSON.stringify(snap)).not.toMatch(/jane@example|555|private note/);
     expect(findRecords(snap, { kind: "person", query: "electrician" }, "2026-12-01").rows[0]).toMatchObject({ name: "Jane Roe", status: "active" });
   });
+  it("shows the soonest credential expiry and how many need attention", () => {
+    const lic = { id: "l1", name: "Electrician card", category: "License", issuer: "State", holder: "Jane Roe", number: "", expiresOn: "2026-12-10", notes: "", personId: "p1" } as never;
+    const withLic = buildSnapshot({ invoices: [], licenses: [lic], projects: [], vendors: [], people: [person] }, "2026-12-01");
+    const row = withLic.rows.find((r) => r.kind === "person");
+    expect(row?.date).toBe("2026-12-10");
+    expect(row?.extra).toMatch(/1 credential need attention/);
+    expect(findRecords(withLic, { kind: "person", due_within_days: 30 }, "2026-12-01").matches).toBe(1);
+  });
   it("survives the round trip through the server's check", () => {
     expect(sanitizeSnapshot(JSON.parse(JSON.stringify(snap)))?.totals.person).toBe(1);
   });
