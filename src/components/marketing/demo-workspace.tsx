@@ -5,7 +5,8 @@ import { DocumentManagementPage } from "@/components/dms/document-management-pag
 import { createLocalApi } from "@/lib/dms/client/local-api";
 
 /** Preview: the real UI and service running on an empty in-browser workspace. */
-export function DemoWorkspace({ startUpload, initialSearch }: { startUpload?: boolean; initialSearch?: string }) {
+/** `embedded` (the default) is the landing page's copy, under that page's own h1. The /app preview is the page itself, so it passes `embedded={false}` and its heading is the h1. */
+export function DemoWorkspace({ startUpload, initialSearch, embedded = true }: { startUpload?: boolean; initialSearch?: string; embedded?: boolean }) {
   const [api] = useState(createLocalApi);
-  return <DocumentManagementPage embedded api={api} startUpload={startUpload} initialSearch={initialSearch} />;
+  return <DocumentManagementPage embedded={embedded} api={api} startUpload={startUpload} initialSearch={initialSearch} />;
 }

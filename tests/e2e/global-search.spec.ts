@@ -29,9 +29,13 @@ test("searching documents from the top bar fills in the document search", async 
 });
 
 test("pressing / focuses the search box", async ({ page }) => {
-  await page.goto("/app/overview", { waitUntil: "networkidle" }); // typing before the page is interactive does nothing
-  await page.locator("body").press("/");
-  await expect(page.getByRole("combobox", { name: "Search Adflo" })).toBeFocused();
+  await page.goto("/app/overview", { waitUntil: "networkidle" });
+  // The key does nothing until the page has finished loading its scripts, which can land just after the network goes quiet.
+  // So press it again until it takes, instead of guessing how long to wait.
+  await expect(async () => {
+    await page.locator("body").press("/");
+    await expect(page.getByRole("combobox", { name: "Search Adflo" })).toBeFocused({ timeout: 500 });
+  }).toPass({ timeout: 10_000 });
 });
 
 test.describe("on a phone", () => {

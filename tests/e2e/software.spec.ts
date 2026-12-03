@@ -41,7 +41,7 @@ test.describe("Landing page and the app", () => {
   test("the landing page keeps its hero and demo, and adds the story and demo request form below", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1, name: "The Administrative Operations Platform." })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "From sign-up to organized in five steps" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "From sign-up to organized: what to expect" })).toBeVisible();
     await page.getByRole("link", { name: "Talk to us about a larger team" }).first().click();
     const form = page.getByRole("form", { name: "Request a demo" });
     await expect(form).toBeVisible();
