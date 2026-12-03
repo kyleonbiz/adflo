@@ -22,15 +22,18 @@ Tick items as you finish them. The technical setup is detailed in the README ([G
 **Staging:** a separate copy for trying changes first is described in `docs/staging-setup.md`.
 
 **Hosting (Vercel)**
-- [ ] Set the Supabase URL, publishable key, `SUPABASE_SERVICE_ROLE_KEY` and `CRON_SECRET`.
-- [ ] Leave `DMS_ALLOW_DEV_MODE` unset (it must never be on with real client data).
+- [x] Set the Supabase URL, publishable key, `SUPABASE_SERVICE_ROLE_KEY` and `CRON_SECRET`. (Checked in Vercel: all four are set for Production.)
+- [x] Leave `DMS_ALLOW_DEV_MODE` unset (it must never be on with real client data). (Checked in Vercel: not set.)
 - [ ] Set `NEXT_PUBLIC_SITE_URL` only if the live address is not `https://www.adflo.pro`.
 - [ ] Confirm `adflo.pro` redirects to `www.adflo.pro` and HTTPS works on both.
 - [ ] Confirm the crons in `vercel.json` run. Every job records its last run, and Control center > Monitoring lists each one with when it last ran (the list in `src/lib/control/jobs.ts`).
-- [ ] Production build passes: `npm run build`.
+- [x] Production build passes: `npm run build`. (Passes locally, and Vercel builds and deploys `main` cleanly.)
 
 **Addy (assistant)**
-- [ ] Set `ANTHROPIC_API_KEY` on the host (never in chat or the repo) and set a spending limit on the Anthropic account.
+- [x] Set `ANTHROPIC_API_KEY` on the host (Sensitive, Production). Control center > Monitoring's "Assistant (Addy)" line now tests the key with Anthropic and is green. Haiku is the default model; `ASSISTANT_MODEL` is not needed.
+- [ ] Set a monthly spending limit on the Anthropic account.
+- [ ] Rotate the key that was pasted into a chat during setup: create a new one in the Anthropic Console, replace it in Vercel, redeploy, then revoke the old one. Monitoring turns green again when the new key works.
+- [ ] Try Addy as a customer on a workspace with the AdFlo plan: a record question ("Which licenses expire in the next 60 days?"), a request ("Invoice Acme $500 due Friday"), and a first invoice from a workspace with no invoices yet.
 
 **Automations (first live run)**
 
@@ -55,7 +58,7 @@ Every automation is off until a workspace switches it on (Settings > Automations
 - [x] Confirm the 3-day trial ends as intended (pause, then pay to continue). An expired trial is stopped at "Your free trial has ended", and paying creates the workspace and clears the trial date.
 
 **Email**
-- [ ] Set `SMTP_USER` and `SMTP_PASSWORD` (Google app password) so demo requests, partner inquiries and onboarding emails send.
+- [x] Set `SMTP_USER` and `SMTP_PASSWORD` (Google app password) so demo requests, partner inquiries and onboarding emails send. (Both are set in Vercel. The send-yourself test below still confirms they work.)
 - [ ] Add the "Send mail as" aliases in Workspace: onboarding@, reminders@, documents@ and billing@ (and sales@ and support@ if they are not real mailboxes).
 - [ ] Set SPF, DKIM and DMARC for adflo.pro.
 - [ ] Optional: `RESEND_API_KEY` for better deliverability of renewal reminders.
@@ -79,7 +82,7 @@ Every automation is off until a workspace switches it on (Settings > Automations
 
 ## D. Legal and trust
 
-- [ ] Terms of Service page (liability, refunds, cancellation, acceptable use). Have a lawyer or a vetted template review it. There is only a Privacy page today.
+- [ ] Terms of Service: the page exists at `/terms`. Have a lawyer or a vetted template review it (liability, refunds, cancellation, acceptable use) before you take payments.
 - [ ] Privacy policy reviewed against what you really collect (Supabase, Stripe, Anthropic, email providers).
 - [ ] Make sure the compliance disclaimer matches the terms: AdFlo helps customers stay organized and aware of dates, it does not guarantee compliance.
 - [x] Add a short security and data-handling page (backups, access controls, deletion). Only claim what is implemented. Done: `/security`. It deliberately says nothing about backup frequency; add a statement once the Pro plan's backups are confirmed (see section A).
