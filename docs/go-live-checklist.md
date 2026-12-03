@@ -8,7 +8,7 @@ Tick items as you finish them. The technical setup is detailed in the README ([G
 
 **Database (Supabase)**
 - [ ] Create the project and apply every file in `supabase/migrations`, in filename order.
-- [ ] Turn on TOTP under Authentication > Multi-Factor (staff in the Control center need an authenticator app).
+- [x] Turn on TOTP under Authentication > Multi-Factor (staff in the Control center need an authenticator app). (Done 2026-12-03.)
 - [ ] Set the auth Site URL to `https://www.adflo.pro` and allow the redirect URLs `/reset-password` and `/auth/callback`.
 - [ ] Sign up at `/signup`, then make yourself the first Owner (SQL is in the README under Control center).
 - [ ] Review `docs/security/accepted-advisor-warnings.md` and run the Supabase security and performance advisors.
@@ -60,7 +60,7 @@ Every automation is off until a workspace switches it on (Settings > Automations
 **Email**
 - [x] Set `SMTP_USER` and `SMTP_PASSWORD` (Google app password) so demo requests, partner inquiries and onboarding emails send. (Both are set in Vercel. The send-yourself test below still confirms they work.)
 - [ ] Add the "Send mail as" aliases in Workspace: onboarding@, reminders@, documents@ and billing@ (and sales@ and support@ if they are not real mailboxes).
-- [ ] Set SPF, DKIM and DMARC for adflo.pro.
+- [x] Set SPF, DKIM and DMARC for adflo.pro. (Done 2026-12-03 in GoDaddy DNS and Google Workspace; a test email showed SPF, DKIM and DMARC all passing, with DMARC at `p=quarantine`. See `docs/email-authentication.md`.)
 - [ ] Optional: `RESEND_API_KEY` for better deliverability of renewal reminders.
 - [ ] Send yourself each kind: sign-up confirmation, password reset, renewal reminder, share link, onboarding invite. Check they land in the inbox, not spam.
 - [ ] Paste the templates in `docs/email-templates/` into Supabase Auth email settings.
