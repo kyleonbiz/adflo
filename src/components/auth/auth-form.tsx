@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { safeNext } from "@/lib/safe-redirect";
 import { signInSchema } from "@/lib/dms/validation";
 import { publicOrigin } from "@/lib/public-origin";
+import { Turnstile, TURNSTILE_SITE_KEY } from "@/components/auth/turnstile";
 
 const signUpSchema = signInSchema.extend({
   fullName: z.string().trim().min(2, "Enter your name").max(80),
@@ -28,6 +29,8 @@ export function AuthForm({ mode, next, demo = false, invitedEmail }: { mode: "lo
   const [info, setInfo] = useState("");
   /** Set when the account exists but its email is not confirmed yet, so a fresh confirmation email can be requested. */
   const [unconfirmed, setUnconfirmed] = useState("");
+  const [captcha, setCaptcha] = useState("");
+  const [captchaRound, setCaptchaRound] = useState(0);
   const [resending, setResending] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const isSignup = mode === "signup";
@@ -46,6 +49,10 @@ export function AuthForm({ mode, next, demo = false, invitedEmail }: { mode: "lo
       router.replace(safeNext(next));
       return;
     }
+    if (TURNSTILE_SITE_KEY && !captcha) return setFormError("Complete the check below to continue.");
+    const captchaToken = captcha || undefined;
+    setCaptcha("");
+    setCaptchaRound((n) => n + 1); // a token works once
     const { createBrowserSupabase } = await import("@/lib/supabase/browser"); // loaded on submit, so the page itself stays light
     const supabase = createBrowserSupabase();
     if (isSignup) {
@@ -53,6 +60,7 @@ export function AuthForm({ mode, next, demo = false, invitedEmail }: { mode: "lo
         email: values.email,
         password: values.password,
         options: {
+          captchaToken,
           // The database checks this flag and records which documents were in force; it refuses an account made without it.
           data: { full_name: values.fullName, terms_accepted: true },
           emailRedirectTo: `${publicOrigin()}/auth/callback${invitedEmail ? "" : "?next=/start"}`,
@@ -73,7 +81,7 @@ export function AuthForm({ mode, next, demo = false, invitedEmail }: { mode: "lo
         return setInfo("Check your email to confirm your account, then sign in. It can take a few minutes, and it may land in spam.");
       }
     } else {
-      const { error } = await supabase.auth.signInWithPassword({ email: values.email, password: values.password });
+      const { error } = await supabase.auth.signInWithPassword({ email: values.email, password: values.password, options: { captchaToken } });
       if (error) {
         if (error.code === "email_not_confirmed") {
           setUnconfirmed(values.email);
@@ -87,11 +95,14 @@ export function AuthForm({ mode, next, demo = false, invitedEmail }: { mode: "lo
   });
 
   const resend = async () => {
+    if (TURNSTILE_SITE_KEY && !captcha) return setFormError("Complete the check below, then ask for another email.");
     setResending(true);
     setFormError("");
     const { createBrowserSupabase } = await import("@/lib/supabase/browser");
-    const { error } = await createBrowserSupabase().auth.resend({ type: "signup", email: unconfirmed, options: { emailRedirectTo: `${publicOrigin()}/auth/callback` } });
+    const { error } = await createBrowserSupabase().auth.resend({ type: "signup", email: unconfirmed, options: { emailRedirectTo: `${publicOrigin()}/auth/callback`, captchaToken: captcha || undefined } });
     setResending(false);
+    setCaptcha("");
+    setCaptchaRound((n) => n + 1);
     if (error) return setFormError("We could not send another email just now. Wait a minute and try again.");
     setInfo(`We sent another confirmation email to ${unconfirmed}. Check your spam folder too.`);
   };
@@ -157,6 +168,7 @@ export function AuthForm({ mode, next, demo = false, invitedEmail }: { mode: "lo
           {resending ? "Sending…" : "Resend confirmation email"}
         </Button>
       )}
+      {!demo && <Turnstile onToken={setCaptcha} resetKey={captchaRound} />}
       <Button type="submit" size="lg" className="auth-submit w-full" disabled={formState.isSubmitting}>
         {formState.isSubmitting ? "Please wait…" : isSignup ? "Create account" : "Log in"}
         {!formState.isSubmitting && <ChevronRight className="size-4" aria-hidden="true" />}

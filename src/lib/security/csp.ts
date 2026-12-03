@@ -34,19 +34,21 @@ export function supabaseSources(url: string | undefined): { http: string[]; ws: 
 
 export function buildCsp({ nonce, dev = false, supabaseUrl }: { nonce: string; dev?: boolean; supabaseUrl?: string }): string {
   const db = supabaseSources(supabaseUrl);
+  // Cloudflare Turnstile (the sign-in human check) and Plausible (analytics), each only when switched on by its env var.
+  const turnstile = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ? ["https://challenges.cloudflare.com"] : [];
   const directives: [string, string[]][] = [
     ["default-src", ["'self'"]],
     // Scripts: only ones carrying this request's nonce (Next adds it to its own), what those load ('strict-dynamic'), and the
     // fixed theme script by hash. Injected inline script has none of these and is the thing this stops. 'self' is only the
     // fallback for old browsers that do not know 'strict-dynamic'.
-    ["script-src", ["'self'", `'nonce-${nonce}'`, THEME_HASH, "'strict-dynamic'", ...(dev ? ["'unsafe-eval'"] : [])]],
+    ["script-src", ["'self'", `'nonce-${nonce}'`, THEME_HASH, "'strict-dynamic'", ...turnstile, ...(dev ? ["'unsafe-eval'"] : [])]],
     // Styles keep 'unsafe-inline': the interface sets style attributes (menus, popovers, charts), which a nonce cannot cover.
     // Style injection is far less dangerous than script injection; revisit once scripts are enforced.
     ["style-src", ["'self'", "'unsafe-inline'"]],
     ["img-src", ["'self'", "data:", "blob:", ...db.http]],
     ["font-src", ["'self'", "data:"]],
     ["connect-src", ["'self'", ...db.http, ...db.ws, ...(dev ? ["ws://localhost:*", "ws://127.0.0.1:*"] : [])]],
-    ["frame-src", ["'self'", "blob:", ...db.http]],
+    ["frame-src", ["'self'", "blob:", ...db.http, ...turnstile]],
     ["media-src", ["'self'", "blob:", ...db.http]],
     ["worker-src", ["'self'", "blob:"]],
     ["manifest-src", ["'self'"]],

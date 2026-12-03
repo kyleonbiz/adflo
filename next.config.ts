@@ -55,6 +55,16 @@ const nextConfig: NextConfig = {
       { source: "/demo/:path*", destination: "/app/:path*", permanent: true },
     ];
   },
+  // Privacy-friendly analytics (Plausible) for the landing page only, sent through our own address so no third-party request is
+  // made from the visitor's browser and blockers that list the vendor's domain do not hide it. Inert unless
+  // NEXT_PUBLIC_PLAUSIBLE_DOMAIN is set (see docs/analytics.md).
+  async rewrites() {
+    if (!process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN) return [];
+    return [
+      { source: "/stats/js/script.js", destination: "https://plausible.io/js/script.js" },
+      { source: "/stats/api/event", destination: "https://plausible.io/api/event" },
+    ];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

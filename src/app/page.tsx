@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Script from "next/script";
 import { Menu } from "lucide-react";
 import { Brand } from "@/components/brand";
 import { AuthBackdrop } from "@/components/auth/auth-backdrop";
@@ -10,6 +11,10 @@ import { LandingSections } from "@/components/marketing/sections";
 export default function HomePage() {
   return (
     <div className="flex min-h-dvh flex-col bg-[#040826]">
+      {/* Cookie-free, no personal data, no cross-site tracking. Off until NEXT_PUBLIC_PLAUSIBLE_DOMAIN is set. */}
+      {process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN && (
+        <Script src="/stats/js/script.js" data-domain={process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN} data-api="/stats/api/event" strategy="afterInteractive" />
+      )}
       <div className="hero-gradient relative isolate overflow-hidden">
         {/* The same faint grid as the sign-in screen, behind the top of the page and fading out below it. */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[860px] overflow-hidden [mask-image:linear-gradient(to_bottom,#000_78%,transparent)]">
