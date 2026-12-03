@@ -90,6 +90,9 @@ export async function renderAppLayout(children: React.ReactNode): Promise<React.
     );
   }
   const { supabase, user, email, fullName, membership } = access;
+  // Two-factor turned on but the code not entered yet: ask for it before anything is shown (the database refuses the data until then).
+  const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (aal?.nextLevel === "aal2" && aal.currentLevel !== "aal2") redirect("/two-factor");
   // No workspace yet. A free trial explores the app on sample data; once it ends the account is paused until it pays, and
   // payment builds the real workspace. Anyone else new, while sign-up is open, names their company first.
   if (!membership) {

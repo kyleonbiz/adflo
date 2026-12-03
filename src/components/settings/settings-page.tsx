@@ -6,6 +6,7 @@ import { ProfileSection } from "./profile-section";
 import { DemoDataSection } from "@/components/modules/sample-data";
 import { DataSection } from "./data-section";
 import { ImportSection } from "./import-section";
+import { TwoFactorSection } from "./two-factor-section";
 import { TeamSection } from "./team-section";
 import { SetupPage } from "@/components/setup/setup-page";
 import { cn } from "@/lib/utils";
@@ -18,6 +19,7 @@ const SETTINGS_TABS = [
   { id: "approvals", label: "Approvals", blurb: "Who signs off, in what order, before a request or form goes ahead." },
   { id: "setup", label: "Guided setup", blurb: "Five short steps to get your services, templates and checks in place." },
   { id: "demo", label: "Demo data", blurb: "Try AdFlo with sample records, or clear everything back to a blank start." },
+  { id: "two-factor", label: "Two-factor sign-in", blurb: "A code from your phone as well as your password, for extra protection." },
   { id: "data", label: "Data and account", blurb: "Download everything in your workspace, or close it." },
   { id: "import", label: "Import from this browser", blurb: "Bring records kept in this browser from before your workspace was connected into the workspace." },
 ] as const;
@@ -28,7 +30,7 @@ export const parseTab = (v: unknown): SettingsTab => SETTINGS_TABS.find((t) => t
 export function SettingsPage({ tab: requested, mode, base, preview }: { tab: SettingsTab; mode: "live" | "preview"; base: "/app"; preview?: string }) {
   // Sample data is for the browser-only preview: a real workspace's records are never replaced or wiped from here.
   // Importing is the other way round: it only makes sense where there is a workspace to import into.
-  const tabs = SETTINGS_TABS.filter((t) => (mode === "live" ? t.id !== "demo" : t.id !== "import"));
+  const tabs = SETTINGS_TABS.filter((t) => (mode === "live" ? t.id !== "demo" : t.id !== "import" && t.id !== "two-factor"));
   const tab = tabs.some((t) => t.id === requested) ? requested : "profile";
   const current = SETTINGS_TABS.find((t) => t.id === tab)!;
   return (
@@ -55,6 +57,7 @@ export function SettingsPage({ tab: requested, mode, base, preview }: { tab: Set
         <p className="text-sm text-muted-foreground">{current.blurb}</p>
       </div>
       {tab === "profile" && <ProfileSection />}
+      {tab === "two-factor" && <TwoFactorSection mode={mode} />}
       {tab === "team" && <TeamSection mode={mode} />}
       {tab === "notifications" && <NotificationsSection />}
       {tab === "automations" && <AutomationsSection base={base} />}

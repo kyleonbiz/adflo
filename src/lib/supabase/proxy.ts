@@ -34,7 +34,7 @@ export async function updateSession(request: NextRequest) {
   // it only applies when no database is connected, and this code does not run then.
   const isStaffLogin = path === "/control/login";
   const isControl = (path === "/control" || path.startsWith("/control/")) && !isStaffLogin;
-  const isPrivate = path === "/app" || path.startsWith("/app/") || isControl || isApi;
+  const isPrivate = path === "/two-factor" || path === "/app" || path.startsWith("/app/") || isControl || isApi;
 
   if (!data.user && isPrivate) {
     if (isApi) {

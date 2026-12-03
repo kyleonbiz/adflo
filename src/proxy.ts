@@ -6,7 +6,7 @@ import { updateSession } from "@/lib/supabase/proxy";
 /** Pages and APIs that need the signed-in session looked at (refreshed, and gated) on every request. */
 export function needsSession(path: string): boolean {
   return path === "/app" || path.startsWith("/app/") || path === "/control" || path.startsWith("/control/")
-    || path === "/api/dms" || path.startsWith("/api/dms/") || path === "/api/control" || path.startsWith("/api/control/") || path === "/login" || path === "/signup";
+    || path === "/api/dms" || path.startsWith("/api/dms/") || path === "/api/control" || path.startsWith("/api/control/") || path === "/login" || path === "/signup" || path === "/two-factor";
 }
 
 export async function proxy(request: NextRequest) {
@@ -35,7 +35,7 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/app/:path*", "/control/:path*", "/api/dms/:path*", "/api/control/:path*", "/login", "/signup",
+    "/app/:path*", "/control/:path*", "/api/dms/:path*", "/api/control/:path*", "/login", "/signup", "/two-factor",
     // Pages that only need the Content-Security-Policy (no session check): public token pages, the password pages, status.
     "/start", "/status", "/forgot-password", "/reset-password", "/agreement/:path*", "/form/:path*", "/invite/:path*", "/invoice/:path*", "/trial/:path*",
   ],
