@@ -5,6 +5,19 @@
 - If a push is rejected because `main` moved, fetch, integrate the new commits, re-run the checks, and push again. Never force-push `main`.
 - Commit when a piece of work is finished and verified; do not leave finished work uncommitted.
 
+## Staging (switches on at the first paying customer)
+
+Staging is a separate Supabase project (`adflo-staging`) and a Vercel Preview on the `staging` branch; setup is in `docs/staging-setup.md`. **Status: not required yet.** Until the user says AdFlo has its first paying customer, everything above applies and nothing needs to go through staging.
+
+**Once there is a paying customer**, a high-risk change goes to staging first and is tried there before it reaches `main` (and, for migrations, before it is applied to production):
+
+- Database migrations (apply to `adflo-staging` and try the feature, then to production).
+- Billing, Stripe and payment cut-off.
+- Sign-in, two-factor, roles and permissions.
+- Anything that sends email or deletes data (cron jobs, reminders, workspace or client deletion).
+
+Everything else (wording, styling, layout, docs, small fixes that touch none of the above) still goes straight to `main`. If unsure which side a change falls on, treat it as high-risk. Pushing to `staging` for a high-risk change is the explicit exception to the no-extra-branches rule above; keep `staging` level with `main` otherwise.
+
 # Product positioning
 
 Keep this positioning in features, interface copy, docs and marketing.
