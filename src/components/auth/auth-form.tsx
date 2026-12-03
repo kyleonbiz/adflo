@@ -14,7 +14,10 @@ import { safeNext } from "@/lib/safe-redirect";
 import { signInSchema } from "@/lib/dms/validation";
 import { publicOrigin } from "@/lib/public-origin";
 
-const signUpSchema = signInSchema.extend({ fullName: z.string().trim().min(2, "Enter your name").max(80) });
+const signUpSchema = signInSchema.extend({
+  fullName: z.string().trim().min(2, "Enter your name").max(80),
+  terms: z.boolean().refine((v) => v === true, "Tick the box to agree to the terms and create your account."),
+});
 type SignInValues = z.infer<typeof signInSchema>;
 type SignUpValues = z.infer<typeof signUpSchema>;
 
@@ -31,7 +34,7 @@ export function AuthForm({ mode, next, demo = false, invitedEmail }: { mode: "lo
   const form = useForm<SignUpValues>({
     // Demo mode checks nothing, so Log in can be pressed with the fields empty.
     resolver: demo ? undefined : zodResolver(isSignup ? signUpSchema : (signInSchema as unknown as typeof signUpSchema)),
-    defaultValues: { email: invitedEmail ?? "", password: "", fullName: "" },
+    defaultValues: { email: invitedEmail ?? "", password: "", fullName: "", terms: false },
   });
   const { register, handleSubmit, formState } = form;
 
@@ -50,7 +53,8 @@ export function AuthForm({ mode, next, demo = false, invitedEmail }: { mode: "lo
         email: values.email,
         password: values.password,
         options: {
-          data: { full_name: values.fullName },
+          // The database checks this flag and records which documents were in force; it refuses an account made without it.
+          data: { full_name: values.fullName, terms_accepted: true },
           emailRedirectTo: `${publicOrigin()}/auth/callback${invitedEmail ? "" : "?next=/start"}`,
         },
       });
@@ -158,10 +162,18 @@ export function AuthForm({ mode, next, demo = false, invitedEmail }: { mode: "lo
         {!formState.isSubmitting && <ChevronRight className="size-4" aria-hidden="true" />}
       </Button>
       {isSignup && (
-        <p className="text-center text-xs leading-relaxed text-muted-foreground" data-testid="signup-terms">
-          By creating an account you agree to the <Link href="/terms" className="underline underline-offset-2 hover:text-foreground">Terms of Service</Link> and
-          acknowledge the <Link href="/privacy" className="underline underline-offset-2 hover:text-foreground">Privacy Policy</Link>.
-        </p>
+        <div className="space-y-1.5" data-testid="signup-terms">
+          <label className="flex items-start gap-2.5 text-xs leading-relaxed text-muted-foreground">
+            <input type="checkbox" id="terms" className="mt-0.5 size-4 shrink-0 accent-primary" aria-invalid={!!formState.errors.terms} aria-describedby={formState.errors.terms ? "terms-error" : undefined} {...register("terms")} />
+            <span>
+              I agree to the <Link href="/terms" target="_blank" className="underline underline-offset-2 hover:text-foreground">Terms of Service</Link>,
+              the <Link href="/terms/subscription-billing" target="_blank" className="underline underline-offset-2 hover:text-foreground">Subscription &amp; Billing Terms</Link> and
+              the <Link href="/terms/acceptable-use" target="_blank" className="underline underline-offset-2 hover:text-foreground">Acceptable Use Policy</Link>, and
+              I have read the <Link href="/privacy" target="_blank" className="underline underline-offset-2 hover:text-foreground">Privacy Policy</Link>.
+            </span>
+          </label>
+          {formState.errors.terms && <p id="terms-error" role="alert" className="text-xs text-destructive">{formState.errors.terms.message}</p>}
+        </div>
       )}
       {!isSignup && <TroubleHelp />}
       <p className="text-center text-sm text-muted-foreground">

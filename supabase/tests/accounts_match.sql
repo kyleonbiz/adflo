@@ -49,9 +49,9 @@ select t.ok('confirming returns the invited email', public.invite_public_confirm
 select t.ok('confirming twice is harmless', public.invite_public_confirm(repeat('c', 64)) = 'mia@match.test');
 select t.ok('the invitation now shows as confirmed', (select confirmed from public.invite_public_view(repeat('c', 64))));
 select t.ok('the invited owner can sign up, in any letter case', (select count(*) from (select 1 from public.workspace_invites where email = 'mia@match.test' and accepted_at is null) q) = 1);
-insert into auth.users (id, email) values ('ac000000-0000-4000-8000-0000000000f3', 'Mia@Match.test');
+insert into auth.users (id, email, raw_user_meta_data) values ('ac000000-0000-4000-8000-0000000000f3', 'Mia@Match.test', '{"terms_accepted": true}');
 select t.ok('...and the account exists', exists (select 1 from auth.users where id = 'ac000000-0000-4000-8000-0000000000f3'));
-insert into auth.users (id, email) values ('ac000000-0000-4000-8000-0000000000f4', 'STAFF-AM@adflo.test');
+insert into auth.users (id, email, raw_user_meta_data) values ('ac000000-0000-4000-8000-0000000000f4', 'STAFF-AM@adflo.test', '{"terms_accepted": true}');
 select t.ok('staff can sign up with their own email', exists (select 1 from auth.users where id = 'ac000000-0000-4000-8000-0000000000f4'));
 
 update public.workspace_invites set expires_at = now() - interval '1 day' where email = 'mia@match.test';
@@ -67,7 +67,7 @@ reset role;
 -- Self-serve sign-up: open to anyone while the switch is on, and a new account starts a 3-day trial with no workspace until it pays.
 select t.ok('sign-up is on by default in a fresh database', (select open from public.signup_settings) is not null);
 update public.signup_settings set open = true;
-insert into auth.users (id, email) values ('ac000000-0000-4000-8000-0000000000a1', 'Nina@Newco.test');
+insert into auth.users (id, email, raw_user_meta_data) values ('ac000000-0000-4000-8000-0000000000a1', 'Nina@Newco.test', '{"terms_accepted": true}');
 select t.fails('an email that is not an email still cannot sign up', $$insert into auth.users (id, email) values (gen_random_uuid(), 'not-an-email')$$, 'sign-up is by invitation');
 select t.as_user('ac000000-0000-4000-8000-0000000000a1');
 select * from public.start_trial('Newco Builders', 'Nina New');
@@ -89,7 +89,7 @@ select t.ok('after payment the owner has a workspace with the standard folders',
   and (select count(*) from public.document_folders f join public.clients c on c.workspace_id = f.workspace_id where c.name = 'Newco Builders' and f.is_system) = 6);
 select t.ok('and the client is active with the trial over', (select status = 'active' and trial_ends_at is null from public.clients where name = 'Newco Builders'));
 select t.ok('activating twice returns the same workspace', public.activate_trial_workspace((select id from public.clients where name = 'Newco Builders'), 'ac000000-0000-4000-8000-0000000000a1') = (select workspace_id from public.clients where name = 'Newco Builders'));
-insert into auth.users (id, email) values ('ac000000-0000-4000-8000-0000000000a2', 'nora@newco.test');
+insert into auth.users (id, email, raw_user_meta_data) values ('ac000000-0000-4000-8000-0000000000a2', 'nora@newco.test', '{"terms_accepted": true}');
 select t.as_user('ac000000-0000-4000-8000-0000000000a2');
 select t.fails('a company name that is taken is refused', $$select * from public.start_trial('newco builders', 'Nora')$$, 'already exists');
 select t.fails('a one-letter company name is refused', $$select * from public.start_trial('X', 'Nora')$$, 'company name');
@@ -97,7 +97,7 @@ reset role;
 select t.fails('nothing else can create a workspace', $$insert into public.workspaces (name) values ('Sneaky Co')$$, 'only be created for a client');
 -- Someone with an open invitation joins their company's workspace instead of starting another.
 insert into public.workspace_invites (workspace_id, email, role) select workspace_id, 'ned@newco.test', 'editor' from public.clients where name = 'Newco Builders';
-insert into auth.users (id, email) values ('ac000000-0000-4000-8000-0000000000a3', 'ned@newco.test');
+insert into auth.users (id, email, raw_user_meta_data) values ('ac000000-0000-4000-8000-0000000000a3', 'ned@newco.test', '{"terms_accepted": true}');
 select t.as_user('ac000000-0000-4000-8000-0000000000a3');
 select t.fails('an invited person cannot start a second workspace', $$select * from public.start_trial('Ned Co', 'Ned')$$, 'invitation');
 reset role;
@@ -107,7 +107,7 @@ select public.control_set_signup_open(false);
 reset role;
 select t.fails('with sign-up closed a stranger cannot sign up again', $$insert into auth.users (id, email) values (gen_random_uuid(), 'late@nowhere.test')$$, 'sign-up is by invitation');
 insert into public.workspace_invites (workspace_id, email, role) select workspace_id, 'ona@newco.test', 'editor' from public.clients where name = 'Newco Builders';
-insert into auth.users (id, email) values ('ac000000-0000-4000-8000-0000000000a4', 'ona@newco.test');
+insert into auth.users (id, email, raw_user_meta_data) values ('ac000000-0000-4000-8000-0000000000a4', 'ona@newco.test', '{"terms_accepted": true}');
 select t.ok('and the invited can still sign up', exists (select 1 from auth.users where email = 'ona@newco.test'));
 select t.as_user('ac000000-0000-4000-8000-0000000000a2');
 select t.fails('and a person with no workspace cannot start one', $$select * from public.start_trial('Closed Co', 'Nora')$$, 'invitation only');
@@ -115,6 +115,37 @@ reset role;
 select t.as_user('ac000000-0000-4000-8000-0000000000a1');
 select t.fails('an ordinary user cannot flip the switch', $$select public.control_set_signup_open(true)$$, 'forbidden');
 reset role;
+
+-- Agreeing to the terms: no tick, no account; a tick leaves a record the database wrote itself.
+reset role;
+update public.signup_settings set open = true;
+select t.fails('an account made without agreeing to the terms is refused', $$insert into auth.users (id, email) values (gen_random_uuid(), 'untick@terms.test')$$, 'agree to the terms');
+select t.fails('...and so is one that says no', $$insert into auth.users (id, email, raw_user_meta_data) values (gen_random_uuid(), 'no@terms.test', '{"terms_accepted": false}')$$, 'agree to the terms');
+select t.ok('no account or record was left behind', not exists (select 1 from auth.users where email in ('untick@terms.test', 'no@terms.test')) and not exists (select 1 from public.terms_acceptances where email in ('untick@terms.test', 'no@terms.test')));
+insert into public.agreement_templates (title, version, body, effective_date) values
+  ('Terms of Service', 9001, repeat('Terms text. ', 10), current_date - 30),
+  ('Terms of Service', 9002, repeat('New terms text. ', 10), current_date - 1),
+  ('Terms of Service', 9003, repeat('Future terms text. ', 10), current_date + 30),
+  ('Subscription & Billing Terms', 9001, repeat('Billing text. ', 10), current_date - 1)
+on conflict (title, version) do nothing;
+delete from public.agreement_templates where title = 'Acceptable Use Policy';
+insert into auth.users (id, email, raw_user_meta_data) values ('ac000000-0000-4000-8000-0000000000b1', 'Agree@Terms.test', '{"terms_accepted": true}');
+select t.ok('ticking the box leaves one line per document', (select count(*) from public.terms_acceptances where user_id = 'ac000000-0000-4000-8000-0000000000b1') = 4);
+select t.ok('...with the email in lower case', (select count(distinct email) from public.terms_acceptances where user_id = 'ac000000-0000-4000-8000-0000000000b1' and email = 'agree@terms.test') = 1);
+select t.ok('...the newest version already in force (not a future one)', (select version from public.terms_acceptances where user_id = 'ac000000-0000-4000-8000-0000000000b1' and document = 'Terms of Service') = 9002);
+select t.ok('...a document with no published text is still recorded, with no version', (select version is null from public.terms_acceptances where user_id = 'ac000000-0000-4000-8000-0000000000b1' and document = 'Acceptable Use Policy'));
+select t.ok('...and the time is the database''s', (select max(accepted_at) > now() - interval '1 minute' from public.terms_acceptances where user_id = 'ac000000-0000-4000-8000-0000000000b1'));
+select t.as_user('ac000000-0000-4000-8000-0000000000b1'::uuid);
+select t.ok('the person cannot read the record', (select count(*) from public.terms_acceptances) = 0);
+select t.fails('...or write to it', $$insert into public.terms_acceptances (email, document) values ('x@x.test', 'Terms of Service')$$, 'permission denied');
+reset role;
+select t.as_staff(:stf::uuid);
+select t.ok('staff can read it', (select count(*) from public.terms_acceptances where email = 'agree@terms.test') = 4);
+reset role;
+delete from auth.users where id = 'ac000000-0000-4000-8000-0000000000b1';
+select t.ok('the record survives the account being deleted', (select count(*) from public.terms_acceptances where email = 'agree@terms.test' and user_id is null) = 4);
+
+delete from public.agreement_templates where version >= 9000 and title in ('Terms of Service', 'Subscription & Billing Terms');
 
 -- Clean up what this file made, so nothing leaks into later runs.
 set adflo.test_fixture = on;
@@ -128,4 +159,5 @@ delete from auth.users where email in ('Mia@Match.test', 'STAFF-AM@adflo.test') 
 delete from public.staff_members where user_id = :stf;
 delete from public.staff_audit_log where staff_email = 'staff-am@adflo.test';
 delete from auth.users where id = :stf;
+
 \echo ALL ACCOUNTS MATCH TESTS PASSED

@@ -21,7 +21,10 @@ beforeEach(() => {
 });
 
 async function fill(email: string, name?: string) {
-  if (name) await userEvent.type(screen.getByPlaceholderText("Full name"), name);
+  if (name) {
+    await userEvent.type(screen.getByPlaceholderText("Full name"), name);
+    await userEvent.click(screen.getByRole("checkbox")); // agreeing to the terms is required to sign up
+  }
   await userEvent.type(screen.getByPlaceholderText("Email"), email);
   await userEvent.type(screen.getByPlaceholderText("Password"), "correct-horse-battery");
 }
