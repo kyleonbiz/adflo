@@ -1,11 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Brand } from "@/components/brand";
+import { LegalPage } from "@/components/legal/legal-page";
+import { loadLegalDocument } from "@/lib/legal/load";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description: "How AdFlo collects, uses and shares personal information, and how it uses cookies and browser storage.",
 };
+
+export const dynamic = "force-dynamic";
+
+/** A published Privacy Policy shorter than this is a placeholder, so the built-in text below is shown instead. */
+const MIN_PUBLISHED_LENGTH = 300;
 
 const CONTACT = "support@adflo.pro";
 const UPDATED = "November 29, 2026";
@@ -14,7 +21,8 @@ const H2 = "mt-10 text-lg font-semibold";
 const P = "mt-3 leading-relaxed text-muted-foreground";
 const UL = "mt-3 list-disc space-y-1.5 pl-5 leading-relaxed text-muted-foreground";
 
-export default function PrivacyPage() {
+/** The policy written into the app: shown only when no real Privacy Policy has been published in the Control center (Agreements). */
+function BuiltInPrivacy() {
   return (
     <div className="min-h-dvh">
       <header className="mx-auto flex max-w-3xl items-center px-4 py-4 sm:px-6">
@@ -143,4 +151,11 @@ export default function PrivacyPage() {
       </main>
     </div>
   );
+}
+
+/** The Privacy Policy published in the Control center (newest version that has taken effect), so there is one copy to keep right. */
+export default async function PrivacyPage() {
+  const doc = await loadLegalDocument("privacy");
+  if (doc && doc.body.trim().length >= MIN_PUBLISHED_LENGTH) return <LegalPage title="Privacy Policy" doc={doc} current="privacy" />;
+  return <BuiltInPrivacy />;
 }

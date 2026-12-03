@@ -13,6 +13,7 @@ vi.mock("next/navigation", () => ({ notFound: () => { throw new Error("NOT_FOUND
 
 import { LegalPage } from "@/components/legal/legal-page";
 import LegalDocumentPage from "@/app/terms/[slug]/page";
+import PrivacyPage from "@/app/privacy/page";
 import { LEGAL_DOCS, legalDoc, pickEffective } from "@/lib/legal/documents";
 import { loadLegalDocument } from "@/lib/legal/load";
 import sitemap from "@/app/sitemap";
@@ -49,6 +50,30 @@ describe("loadLegalDocument", () => {
     expect(await loadLegalDocument("terms")).toBeNull();
     h.fail = false;
     expect(await loadLegalDocument("terms")).toBeNull();
+  });
+});
+
+describe("the privacy page", () => {
+  const POLICY = `# Privacy Policy\n\n${"We keep what you give us private and use it only to run AdFlo. ".repeat(8)}\n\n## 1. What we collect\n\n- Your account details.`;
+
+  it("shows the Privacy Policy published in the Control center, with its version and date, and no link to itself", async () => {
+    h.rows = [row("Privacy Policy", 3, "2026-11-30", POLICY), row("Privacy Policy", 4, "2999-01-01", POLICY)];
+    render(await PrivacyPage());
+    expect(h.asked).toEqual(["agreement_templates:Privacy Policy"]);
+    expect(screen.getByText(/Version 3 · Effective November 30, 2026/)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "1. What we collect" })).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "Legal documents" })).not.toHaveTextContent("Privacy Policy");
+  });
+
+  it("falls back to the policy built into the app when nothing real is published (no database, none, or a placeholder)", async () => {
+    for (const setup of [() => { h.noDb = true; }, () => { h.rows = []; }, () => { h.rows = [row("Privacy Policy", 1, "2026-11-20", "# Privacy Policy\n\nThe privacy policy will be added here.")]; }]) {
+      h.noDb = false; h.rows = [];
+      setup();
+      const { unmount } = render(await PrivacyPage());
+      expect(screen.getByRole("heading", { level: 1, name: "Privacy Policy" })).toBeInTheDocument();
+      expect(screen.getByText(/1\. Information we collect/)).toBeInTheDocument();
+      unmount();
+    }
   });
 });
 

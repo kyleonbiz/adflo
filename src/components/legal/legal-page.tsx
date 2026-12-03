@@ -33,7 +33,7 @@ export function LegalPage({ title, doc, current }: { title: string; doc: LegalDo
             {LEGAL_DOCS.filter((d) => d.slug !== current).map((d) => (
               <li key={d.slug}><Link href={d.slug === "terms" ? "/terms" : `/terms/${d.slug}`} className="inline-block py-1 underline underline-offset-2 hover:text-foreground">{d.short}</Link></li>
             ))}
-            <li><Link href="/privacy" className="inline-block py-1 underline underline-offset-2 hover:text-foreground">Privacy Policy</Link></li>
+            {current !== "privacy" && <li><Link href="/privacy" className="inline-block py-1 underline underline-offset-2 hover:text-foreground">Privacy Policy</Link></li>}
             <li><Link href="/security" className="inline-block py-1 underline underline-offset-2 hover:text-foreground">Security</Link></li>
           </ul>
         </nav>

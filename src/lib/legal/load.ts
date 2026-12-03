@@ -6,7 +6,7 @@ export interface LegalDocument { title: string; version: number; effectiveOn: st
 
 /** The published text of one legal document, read with the server's own access (agreement templates are otherwise staff-only). Null when it is not published. */
 export async function loadLegalDocument(slug: string, today: string = new Date().toISOString().slice(0, 10)): Promise<LegalDocument | null> {
-  const doc = legalDoc(slug);
+  const doc = legalDoc(slug) ?? (slug === "privacy" ? { title: "Privacy Policy" } : null);
   const admin = createServiceSupabase();
   if (!doc || !admin) return null;
   try {
