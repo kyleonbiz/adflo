@@ -31,6 +31,9 @@ const RECORDS: SnapRow[] = [
   row({ kind: "equipment", name: "Ford F-150", who: "Mike Alvarez", status: "in_service", date: "2026-06-25", extra: "vehicle" }),
   row({ kind: "equipment", name: "Extension Ladder", who: "Shop", status: "in_service", extra: "tool" }),
   row({ kind: "vendor", name: "Ridgeline Supply", who: "Dana Cole", status: "approved", extra: "supplier" }),
+  // The people on the team. "Give the ladder to Sam" only makes sense when there is a Sam to give it to.
+  row({ kind: "person", name: "Sam Ito", who: "Crew lead", status: "active" }),
+  row({ kind: "person", name: "Mike Alvarez", who: "Foreman", status: "active" }),
   row({ kind: "contact", name: "Jane Roe", who: "Roe Roofing", extra: "lead" }),
   row({ kind: "project", name: "Smith Kitchen Remodel", who: "Smith Residence", status: "on_track", date: "2026-08-01" }),
   row({ kind: "task", name: "Call the accountant", status: "open", date: "2026-06-18", extra: "Office" }),
