@@ -1,11 +1,12 @@
 "use client";
 
 import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
+import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /** Where you are: each step is a button back to a higher level, the last step is the current record. */
-export function RecordBreadcrumb({ items }: { items: { label: string; onClick?: () => void }[] }) {
+export function RecordBreadcrumb({ items }: { items: { label: string; href?: string; onClick?: () => void }[] }) {
   return (
     <nav aria-label="Breadcrumb" className="text-sm">
       <ol className="flex flex-wrap items-center gap-1.5 text-muted-foreground">
@@ -14,7 +15,9 @@ export function RecordBreadcrumb({ items }: { items: { label: string; onClick?: 
           return (
             <li key={`${item.label}-${i}`} className="flex min-w-0 items-center gap-1.5">
               {i > 0 && <ChevronRight className="size-3.5 shrink-0" aria-hidden />}
-              {item.onClick && !last ? (
+              {item.href && !last ? (
+                <Link href={item.href} className="rounded-md px-1 py-0.5 hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">{item.label}</Link>
+              ) : item.onClick && !last ? (
                 <button type="button" onClick={item.onClick} className="rounded-md px-1 py-0.5 hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">{item.label}</button>
               ) : (
                 <span className={cn("truncate px-1", last && "font-medium text-foreground")} aria-current={last ? "page" : undefined}>{item.label}</span>

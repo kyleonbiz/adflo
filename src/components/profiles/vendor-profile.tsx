@@ -13,7 +13,8 @@ import { useDashboardSources } from "@/lib/records/sources";
 import { useRecordsLoading } from "@/lib/records/storage";
 import { followUpState, notesOf, unansweredReminders } from "@/lib/vendors/follow-up";
 import { docState, onboardingProgress, vendorAlerts } from "@/lib/vendors/logic";
-import { BackLink, Facts, None, NotFoundProfile, ProfileSkeleton, Section, profileLink } from "./parts";
+import { None, NotFoundProfile, ProfileSkeleton, Section, profileLink } from "./parts";
+import { PropertyList, RecordBreadcrumb, RecordHeader } from "@/components/records/record-layout";
 
 const RISK_LABEL = { standard: "Standard", critical: "Critical to the business" } as const;
 
@@ -38,30 +39,23 @@ export function VendorProfile({ id }: { id: string }) {
 
   return (
     <div className="space-y-4" data-testid="vendor-profile">
-      <BackLink href="/app/vendors">All vendors</BackLink>
-      <header className="space-y-2 rounded-2xl border bg-card p-4 shadow-panel">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h1 className="truncate text-xl font-semibold tracking-tight">{vendor.name}</h1>
-            <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-              <Badge variant={STATUS_BADGE[vendor.status]}>{STATUS_LABEL[vendor.status]}</Badge>
-              <Badge variant="muted">{vendor.category}</Badge>
-              {vendor.riskTier === "critical" && <Badge variant="warning">Critical</Badge>}
-            </p>
-          </div>
-          <Button asChild variant="outline" size="sm"><Link href={`/app/vendors?q=${encodeURIComponent(vendor.name)}`}><Pencil /> Edit in Vendors</Link></Button>
-        </div>
-        {alerts.length > 0 && (
-          <ul className="flex flex-wrap gap-1.5" aria-label="Alerts">
-            {alerts.map((a) => <li key={a.message}><Badge variant={SEVERITY_BADGE[a.severity]}>{a.message}</Badge></li>)}
-          </ul>
-        )}
-        {follow === "ghosted" && <Badge variant="danger">No reply after {unansweredReminders(vendor).length} reminders</Badge>}
-        {follow === "waiting" && <Badge variant="muted">Reminder sent, waiting for a reply</Badge>}
-      </header>
+      <RecordBreadcrumb items={[{ label: "All vendors", href: "/app/vendors" }, { label: vendor.name }]} />
+      <RecordHeader
+        title={vendor.name}
+        subtitle={[vendor.contactName, vendor.category].filter(Boolean).join(" · ") || undefined}
+        badges={
+          <>
+            <Badge variant={STATUS_BADGE[vendor.status]}>{STATUS_LABEL[vendor.status]}</Badge>
+            {vendor.riskTier === "critical" && <Badge variant="warning">Critical</Badge>}
+            {alerts.map((a) => <Badge key={a.message} variant={SEVERITY_BADGE[a.severity]}>{a.message}</Badge>)}
+            {follow === "ghosted" && <Badge variant="danger">No reply after {unansweredReminders(vendor).length} reminders</Badge>}
+            {follow === "waiting" && <Badge variant="muted">Reminder sent, waiting for a reply</Badge>}
+          </>
+        }
+        actions={<Button asChild variant="outline" size="sm"><Link href={`/app/vendors?q=${encodeURIComponent(vendor.name)}`}><Pencil /> Edit in Vendors</Link></Button>}
+      />
 
-      <Section title="Details and terms">
-        <Facts items={[
+      <PropertyList groups={[{ title: "Details and terms", rows: [
           { label: "Contact", value: vendor.contactName || "None" },
           { label: "Email", value: vendor.email ? <a href={`mailto:${vendor.email}`} className={`text-primary ${profileLink}`}>{vendor.email}</a> : "None" },
           { label: "Phone", value: vendor.phone ? <a href={`tel:${vendor.phone.replace(/[^\d+]/g, "")}`} className={`text-primary ${profileLink}`}>{vendor.phone}</a> : "None" },
@@ -72,8 +66,7 @@ export function VendorProfile({ id }: { id: string }) {
           { label: "Spend a year", value: vendor.annualSpend ? `$${vendor.annualSpend.toLocaleString("en-US")}` : "Not set" },
           { label: "Your rating", value: vendor.rating ? `${vendor.rating} of 5` : "Not rated" },
           { label: "Added", value: formatDayLong(vendor.createdOn) },
-        ]} />
-      </Section>
+        ]}]} />
 
       <Section title="Compliance documents" count={vendor.documents.length} testId="vendor-profile-docs">
         {vendor.documents.length === 0 ? <None>No documents tracked for this vendor.</None> : (
