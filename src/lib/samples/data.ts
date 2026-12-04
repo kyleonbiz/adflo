@@ -1,6 +1,7 @@
 import { addDays, addMonths } from "@/lib/dates";
 import type { Contact } from "@/lib/contacts/types";
 import type { AssetEvent, Equipment, EquipmentStatus, EquipmentType } from "@/lib/equipment/types";
+import type { Person, PersonKind } from "@/lib/people/types";
 import type { Invoice } from "@/lib/invoices/types";
 import type { License, LicenseCategory } from "@/lib/licenses/types";
 import type { Project, Task } from "@/lib/projects/types";
@@ -14,6 +15,7 @@ export interface SampleRecords {
   contacts: Contact[];
   projects: Project[];
   equipment: Equipment[];
+  people: Person[];
 }
 
 export type SampleSetId = "contractor" | "small" | "large";
@@ -127,6 +129,11 @@ function smallSample(today: string): SampleRecords {
       equipmentItem({ id: "demo-e-s2", name: "Roland large-format printer", type: "appliance", identifier: "SN-R7100-3392", location: "Print room", assignedTo: "", status: "in_service", today, purchasedAgo: 540, warrantyIn: 90, serviceIn: 14, serviceEvery: 180, lastServiceAgo: 166, serviceVendor: "Print Tech Services" }),
       equipmentItem({ id: "demo-e-s3", name: "Shop key set", type: "key", identifier: "KEY-SHOP-01", location: "Front counter", assignedTo: "Dana Wu", status: "in_service", today, purchasedAgo: 200, serviceVendor: "" }),
     ],
+    people: [
+      personItem({ id: "demo-ps-1", name: "Dana Wu", role: "Owner and designer", kind: "employee", startedAgo: 2100, email: "dana@riverside.example", phone: "", today }),
+      personItem({ id: "demo-ps-2", name: "Chris Ortega", role: "Production and install", kind: "employee", startedAgo: 640, email: "chris@riverside.example", phone: "", today }),
+      personItem({ id: "demo-ps-3", name: "Lena Brooks", role: "Vinyl and wrap installer", kind: "contractor", startedAgo: 180, email: "lena@brookswraps.example", phone: "", today }),
+    ],
   };
 }
 
@@ -141,6 +148,14 @@ function equipmentItem(o: { id: string; name: string; type: EquipmentType; ident
     lastServiceOn: o.lastServiceAgo == null ? null : at(o.lastServiceAgo), nextInspectionOn: o.inspectionIn == null ? null : addDays(o.today, o.inspectionIn),
     reminderDays: [30, 7], serviceVendor: o.serviceVendor, notes: o.notes ?? "", createdOn: at(o.purchasedAgo),
     history: (o.history ?? []).map((h, i) => ({ id: `${o.id}-h${i}`, on: at(h.ago), kind: h.kind, text: h.text, cost: h.cost ?? null })),
+  };
+}
+
+function personItem(o: { id: string; name: string; role: string; kind: PersonKind; startedAgo: number; endedAgo?: number | null; email: string; phone: string; notes?: string; today: string }): Person {
+  return {
+    id: o.id, name: o.name, role: o.role, kind: o.kind, status: o.endedAgo ? "former" : "active", email: o.email, phone: o.phone,
+    startedOn: addDays(o.today, -o.startedAgo), endedOn: o.endedAgo ? addDays(o.today, -o.endedAgo) : null, notes: o.notes ?? "",
+    createdOn: addDays(o.today, -o.startedAgo),
   };
 }
 
@@ -177,6 +192,14 @@ function contractorSample(today: string): SampleRecords {
       contact("demo-c-4", "Rosa Delgado", "Greenway Apartments", "Customer", today, 60, 9),
       contact("demo-c-5", "Casey Daniels", "Daniels Family", "Lead", today, 5, null),
       contact("demo-c-6", "Sam Roe", "Blue Ridge Electric", "Vendor", today, 200, 14),
+    ],
+    people: [
+      personItem({ id: "demo-pp-1", name: "Sam Okafor", role: "Lead roofer", kind: "employee", startedAgo: 1460, email: "sam.okafor@northline.example", phone: "", today }),
+      personItem({ id: "demo-pp-2", name: "Priya Nair", role: "Office manager", kind: "employee", startedAgo: 960, email: "priya.nair@northline.example", phone: "", today }),
+      personItem({ id: "demo-pp-3", name: "Dana Wu", role: "Estimator and project coordinator", kind: "employee", startedAgo: 420, email: "dana.wu@northline.example", phone: "", today }),
+      personItem({ id: "demo-pp-4", name: "Tom Reyes", role: "Maintenance technician", kind: "employee", startedAgo: 730, email: "tom.reyes@northline.example", phone: "", today }),
+      personItem({ id: "demo-pp-5", name: "Morgan Ellis", role: "Crew lead, Blue Ridge Electric", kind: "contractor", startedAgo: 300, email: "morgan.ellis@blueridge.example", phone: "", today }),
+      personItem({ id: "demo-pp-6", name: "Jordan Blake", role: "Apprentice roofer", kind: "employee", startedAgo: 200, endedAgo: 25, email: "jordan.blake@northline.example", phone: "", today, notes: "Left the company. Keep the training records on file." }),
     ],
     equipment: [
       equipmentItem({ id: "demo-e-1", name: "Ford F-250 work truck", type: "vehicle", identifier: "1FTBF2B69NEA10482", location: "Truck 3, yard", assignedTo: "Sam Okafor", status: "in_service", today, purchasedAgo: 610, warrantyIn: -240, serviceIn: 9, serviceEvery: 90, lastServiceAgo: 81, serviceVendor: "Ridgeview Auto Service", history: [{ ago: 81, kind: "service", text: "Oil change, tire rotation, brake inspection", cost: 186 }, { ago: 170, kind: "repair", text: "Replaced alternator", cost: 642 }] }),
@@ -272,6 +295,13 @@ function largeSample(today: string): SampleRecords {
   }));
   return {
     invoices, licenses, vendors, contacts, projects,
+    people: [
+      personItem({ id: "demo-pl-1", name: "Morgan Ellis", role: "Plant operations director", kind: "employee", startedAgo: 3100, email: "morgan.ellis@meridian.example", phone: "", today }),
+      personItem({ id: "demo-pl-2", name: "Tom Reyes", role: "Maintenance supervisor", kind: "employee", startedAgo: 1890, email: "tom.reyes@meridian.example", phone: "", today }),
+      personItem({ id: "demo-pl-3", name: "Priya Nair", role: "Compliance lead", kind: "employee", startedAgo: 1200, email: "priya.nair@meridian.example", phone: "", today }),
+      personItem({ id: "demo-pl-4", name: "Riley Chen", role: "Shift lead, Plant 2", kind: "employee", startedAgo: 760, email: "riley.chen@meridian.example", phone: "", today }),
+      personItem({ id: "demo-pl-5", name: "Devon Hart", role: "Forklift operator", kind: "employee", startedAgo: 410, endedAgo: 40, email: "devon.hart@meridian.example", phone: "", today, notes: "Moved to another site. Forklift certification is on file." }),
+    ],
     equipment: [
       equipmentItem({ id: "demo-e-l1", name: "Forklift, 5,000 lb", type: "vehicle", identifier: "FL-2201", location: "Plant 2, dock", assignedTo: "Shift B", status: "in_service", today, purchasedAgo: 1500, warrantyIn: -300, serviceIn: 3, serviceEvery: 90, lastServiceAgo: 87, inspectionIn: -2, serviceVendor: "Lift Works Inc.", history: [{ ago: 87, kind: "service", text: "Hydraulic fluid and chain service", cost: 420 }] }),
       equipmentItem({ id: "demo-e-l2", name: "Rooftop HVAC, Plant 2", type: "hvac", identifier: "CR-50XC-7741", location: "Plant 2 roof", assignedTo: "", status: "in_service", today, purchasedAgo: 2100, warrantyIn: 200, serviceIn: 22, serviceEvery: 180, lastServiceAgo: 158, inspectionIn: 40, serviceVendor: "Coastal Mechanical", history: [{ ago: 158, kind: "service", text: "Belt and filter replacement", cost: 585 }] }),
