@@ -4,7 +4,7 @@ import { equipmentAlerts, WARRANTY_SOON_DAYS } from "@/lib/equipment/logic";
 import type { Equipment } from "@/lib/equipment/types";
 import type { Invoice } from "@/lib/invoices/types";
 import { compliance, daysLeft, licenseStatus, needsReview, summarize as licenseSummary } from "@/lib/licenses/logic";
-import type { License } from "@/lib/licenses/types";
+import type { License, LicenseStatus } from "@/lib/licenses/types";
 import { summarize as projectSummary, taskAlerts } from "@/lib/projects/logic";
 import type { Project } from "@/lib/projects/types";
 import { needsAttention as vendorsNeedingAttention } from "@/lib/vendors/logic";
@@ -61,10 +61,20 @@ export interface WarrantiesPanel {
   next: { id: string; name: string; source: "Equipment" | "License"; endsOn: string; daysLeft: number; href: string }[];
 }
 
+/** Credentials on the dashboard's Credentials tab: licenses and certifications linked to a person on the team. */
+export interface CredentialsPanel {
+  total: number;
+  expired: number;
+  expiring: number;
+  /** The credentials that expire next (expired ones first), at most six. */
+  next: { id: string; name: string; holder: string; expiresOn: string; daysLeft: number; status: LicenseStatus; href: string }[];
+}
+
 export interface DashboardData {
   kpis: Kpi[];
   licenses: LicensesPanel;
   warranties: WarrantiesPanel;
+  credentials: CredentialsPanel;
   workload: WorkloadRow[];
   upcoming: UpcomingDay[];
   /** Overall state for the status line: something critical, something to look at, or nothing. */
@@ -210,8 +220,21 @@ export function buildDashboard(src: DashboardSources, today: string, base = "/ap
     next: upcomingWarranties.slice(0, 6),
   };
 
+  const credentialLicenses = src.licenses.filter((l) => !!l.personId);
+  const credentialRows = credentialLicenses
+    .map((l) => ({ l, left: daysLeft(l, today), status: licenseStatus(l, today) }))
+    .sort((a, b) => a.l.expiresOn.localeCompare(b.l.expiresOn));
+  const credentials: CredentialsPanel = {
+    total: credentialLicenses.length,
+    expired: credentialRows.filter((r) => r.status === "expired").length,
+    expiring: credentialRows.filter((r) => r.status === "expiring").length,
+    next: credentialRows.slice(0, 6).map(({ l, left, status }) => ({
+      id: l.id, name: l.name, holder: l.holder || "Team member", expiresOn: l.expiresOn, daysLeft: left, status, href: `${base}/people`,
+    })),
+  };
+
   return {
-    kpis, workload, items, licenses, warranties,
+    kpis, workload, items, licenses, warranties, credentials,
     upcoming: upcomingLoad(src, today),
     status: items.some((i) => i.severity === "critical") ? "attention" : items.length > 0 ? "watch" : "clear",
   };

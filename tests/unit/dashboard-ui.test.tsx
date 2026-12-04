@@ -76,6 +76,28 @@ describe("Dashboard", () => {
     expect(screen.queryByTestId("workload")).toBeNull(); // the overview charts are not on this tab
   });
 
+  it("has a Warranties tab and a Credentials tab, each with its own counts", async () => {
+    const user = userEvent.setup();
+    show();
+    await user.click(screen.getByRole("tab", { name: "Warranties" }));
+    expect(screen.getByTestId("warranties-tab")).toBeTruthy();
+    expect(screen.queryByTestId("licenses-tab")).toBeNull();
+    await user.click(screen.getByRole("tab", { name: "Credentials" }));
+    expect(screen.getByTestId("credentials-tab")).toBeTruthy();
+    expect(screen.queryByTestId("warranties-tab")).toBeNull();
+  });
+
+  it("shows credentials linked to a person, expired and expiring first", () => {
+    const cred = (id: string, name: string, expiresOn: string) => ({ id, name, personId: "p1", holder: "Sam", expiresOn, issuedOn: null, category: "license", number: "", issuer: "", renewalTermMonths: null, reminderDays: [30], stage: "not_started", renewals: [], requiredDocuments: [], verifiedOn: null, notes: "", createdOn: today, warrantyEndsOn: null });
+    const d = buildDashboard({
+      invoices: [], projects: [], vendors: [],
+      licenses: [cred("a", "Gas fitting", "2030-01-01") as never, cred("b", "Electrician", "2020-01-01") as never, { ...cred("c", "Company policy", "2030-01-01"), personId: undefined } as never],
+    }, today);
+    expect(d.credentials.total).toBe(2);
+    expect(d.credentials.expired).toBe(1);
+    expect(d.credentials.next.map((c) => c.name)).toEqual(["Electrician", "Gas fitting"]);
+  });
+
   it("invites you to add licenses when there are none", async () => {
     const user = userEvent.setup();
     render(<Dashboard base="/app" data={{ ...data, licenses: { ...data.licenses, total: 0, next: [] } }} serverToday={today} />);

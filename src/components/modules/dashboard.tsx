@@ -12,7 +12,7 @@ import { useToday } from "@/components/modules/use-today";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatDayLong } from "@/lib/dates";
-import type { Area, AttentionItem, DashboardData, Kpi, LicensesPanel, Severity, WarrantiesPanel } from "@/lib/dashboard/logic";
+import type { Area, AttentionItem, CredentialsPanel, DashboardData, Kpi, LicensesPanel, Severity, WarrantiesPanel } from "@/lib/dashboard/logic";
 import { isSnoozed, pruneSnoozed, snooze } from "@/lib/dashboard/snooze";
 import { saveSnoozed, useSnoozed } from "@/lib/dashboard/storage";
 import { buildDashboard } from "@/lib/dashboard/logic";
@@ -172,6 +172,8 @@ function ProgressCard({ today, status }: { today: string; status: DashboardData[
   );
 }
 
+type DashboardTab = "overview" | "licenses" | "warranties" | "credentials";
+
 const LICENSE_STATE = {
   active: { label: "Active", variant: "success" },
   renewal_window: { label: "Renewal open", variant: "default" },
@@ -209,14 +211,13 @@ function WarrantiesSection({ panel }: { panel: WarrantiesPanel }) {
   );
 }
 
-function LicensesTab({ panel, warranties }: { panel: LicensesPanel; warranties: WarrantiesPanel }) {
+function LicensesTab({ panel }: { panel: LicensesPanel }) {
   if (panel.total === 0) {
     return (
       <section aria-label="Licenses & Renewals" className="rounded-2xl border bg-card p-6 shadow-panel" data-testid="licenses-tab">
         <h2 className="text-lg font-semibold">No licenses tracked yet</h2>
         <p className="mt-1 max-w-xl text-sm text-muted-foreground">Add your licenses, permits and insurance to see here what is current, what is about to expire and what is overdue.</p>
         <Button asChild className="mt-4"><Link href="/app/licenses">Start from a template</Link></Button>
-        <div className="mt-5"><WarrantiesSection panel={warranties} /></div>
       </section>
     );
   }
@@ -260,7 +261,75 @@ function LicensesTab({ panel, warranties }: { panel: LicensesPanel; warranties: 
           {panel.missingDocuments > 0 && <p className="mt-3 text-sm text-amber-700">{panel.missingDocuments} {panel.missingDocuments === 1 ? "document" : "documents"} still missing</p>}
         </section>
       </div>
-      <WarrantiesSection panel={warranties} />
+    </section>
+  );
+}
+
+/** The dashboard's Warranties tab: every warranty that is still running, soonest first. */
+function WarrantiesTab({ panel }: { panel: WarrantiesPanel }) {
+  return (
+    <section aria-label="Warranties" className="space-y-5" data-testid="warranties-tab">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="rounded-xl border bg-card p-4 shadow-panel">
+          <p className="text-sm text-muted-foreground">Warranties tracked</p>
+          <p className="mt-1 text-3xl font-semibold tabular-nums">{panel.total}</p>
+        </div>
+        <div className="rounded-xl border bg-card p-4 shadow-panel">
+          <p className="text-sm text-muted-foreground">Ending within 60 days</p>
+          <p className="mt-1 text-3xl font-semibold tabular-nums text-amber-600">{panel.endingSoon}</p>
+        </div>
+      </div>
+      <WarrantiesSection panel={panel} />
+    </section>
+  );
+}
+
+/** The dashboard's Credentials tab: licenses and certifications linked to people on the team, expired and expiring first. */
+function CredentialsTab({ panel }: { panel: CredentialsPanel }) {
+  if (panel.total === 0) {
+    return (
+      <section aria-label="Credentials" className="rounded-2xl border bg-card p-6 shadow-panel" data-testid="credentials-tab">
+        <h2 className="text-lg font-semibold">No credentials tracked yet</h2>
+        <p className="mt-1 max-w-xl text-sm text-muted-foreground">Link a license or certification to a person on your team, and its expiry shows here with the rest.</p>
+        <Button asChild className="mt-4"><Link href="/app/people">Open People</Link></Button>
+      </section>
+    );
+  }
+  return (
+    <section aria-label="Credentials" className="space-y-5" data-testid="credentials-tab">
+      <div className="grid gap-3 sm:grid-cols-3">
+        <div className="rounded-xl border bg-card p-4 shadow-panel">
+          <p className="text-sm text-muted-foreground">Credentials</p>
+          <p className="mt-1 text-3xl font-semibold tabular-nums">{panel.total}</p>
+        </div>
+        <div className="rounded-xl border bg-card p-4 shadow-panel">
+          <p className="text-sm text-muted-foreground">Expiring soon</p>
+          <p className="mt-1 text-3xl font-semibold tabular-nums text-amber-600">{panel.expiring}</p>
+        </div>
+        <div className="rounded-xl border bg-card p-4 shadow-panel">
+          <p className="text-sm text-muted-foreground">Expired</p>
+          <p className="mt-1 text-3xl font-semibold tabular-nums text-red-600">{panel.expired}</p>
+        </div>
+      </div>
+      <section aria-labelledby="credentials-next-heading" className="rounded-2xl border bg-card p-4 shadow-panel">
+        <div className="flex items-center justify-between gap-3">
+          <h2 id="credentials-next-heading" className="text-base font-semibold">Expiring next</h2>
+          <Link href="/app/people" className="text-sm text-primary hover:underline">Open People</Link>
+        </div>
+        <ul className="mt-2 divide-y">
+          {panel.next.map((c) => (
+            <li key={c.id} data-testid="credential-next" className="flex items-center gap-3 py-2.5">
+              <Link href={c.href} className="min-w-0 flex-1 rounded-md outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring">
+                <span className="block truncate text-sm font-medium">{c.name}</span>
+                <span className="block text-xs text-muted-foreground">
+                  {c.holder} · {c.daysLeft < 0 ? `Expired ${formatDayLong(c.expiresOn)}` : `Expires ${formatDayLong(c.expiresOn)}, in ${c.daysLeft} ${c.daysLeft === 1 ? "day" : "days"}`}
+                </span>
+              </Link>
+              <Badge variant={LICENSE_STATE[c.status].variant} className="shrink-0">{LICENSE_STATE[c.status].label}</Badge>
+            </li>
+          ))}
+        </ul>
+      </section>
     </section>
   );
 }
@@ -284,12 +353,12 @@ function FinishSetup() {
 export function Dashboard({ data, health, serverToday }: { base?: "/app"; data: DashboardData; health?: Health; serverToday: string; name?: string }) {
   const today = useToday(serverToday) ?? serverToday;
   const bars = data.workload.map((w) => w.attention);
-  const [tab, setTab] = useState<"overview" | "licenses">("overview");
+  const [tab, setTab] = useState<DashboardTab>("overview");
 
   return (
     <div className="space-y-5" data-testid="dashboard">
       <div role="tablist" aria-label="Dashboard views" className="flex gap-1 border-b">
-        {([["overview", "Overview"], ["licenses", "Licenses & Renewals"]] as const).map(([id, label]) => (
+        {([["overview", "Overview"], ["licenses", "Licenses & Renewals"], ["warranties", "Warranties"], ["credentials", "Credentials"]] as const).map(([id, label]) => (
           <button
             key={id} type="button" role="tab" id={`dash-tab-${id}`} aria-selected={tab === id} aria-controls="dash-panel" onClick={() => setTab(id)}
             className={cn("-mb-px border-b-2 px-3 py-2 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring", tab === id ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}
@@ -301,7 +370,7 @@ export function Dashboard({ data, health, serverToday }: { base?: "/app"; data: 
       <div id="dash-panel" role="tabpanel" aria-labelledby={`dash-tab-${tab}`} className="space-y-5">
       <SampleDataBanner />
       <FinishSetup />
-      {tab === "licenses" ? <LicensesTab panel={data.licenses} warranties={data.warranties} /> : (<>
+      {tab === "licenses" ? <LicensesTab panel={data.licenses} /> : tab === "warranties" ? <WarrantiesTab panel={data.warranties} /> : tab === "credentials" ? <CredentialsTab panel={data.credentials} /> : (<>
       {health && <AdminHealth health={health} />}
       <section aria-label="At a glance" className="grid gap-4 sm:grid-cols-3">
         {data.kpis.map((k) => <KpiCard key={k.id} kpi={k} bars={bars} />)}
