@@ -357,7 +357,7 @@ export function Dashboard({ data, health, serverToday }: { base?: "/app"; data: 
 
   return (
     <div className="space-y-5" data-testid="dashboard">
-      <div role="tablist" aria-label="Dashboard views" className="flex gap-1 border-b">
+      <div role="tablist" aria-label="Dashboard views" className="flex gap-1 overflow-x-auto border-b">
         {([["overview", "Overview"], ["licenses", "Licenses & Renewals"], ["warranties", "Warranties"], ["credentials", "Credentials"]] as const).map(([id, label]) => (
           <button
             key={id} type="button" role="tab" id={`dash-tab-${id}`} aria-selected={tab === id} aria-controls="dash-panel" onClick={() => setTab(id)}
