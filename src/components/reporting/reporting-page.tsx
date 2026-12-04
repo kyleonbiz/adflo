@@ -19,6 +19,7 @@ import { Materials } from "./materials";
 import { Metrics } from "./metrics";
 import { Overview } from "./overview";
 import { ScheduledReports } from "./scheduled-reports";
+import { RecordBreadcrumb } from "@/components/records/record-layout";
 
 const OVERVIEW = "overview";
 const CUSTOM = "custom";
@@ -103,6 +104,7 @@ export function ReportingPage({ sources, initialView, initialSection, preview }:
 
   return (
     <div className="space-y-5">
+<RecordBreadcrumb items={[{ label: "Dashboard", href: "/app/overview" }, { label: "Reporting" }]} />
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Reporting</h1>
         <p className="text-sm text-muted-foreground">See every service at a glance, open a report for any of them, or report on a spreadsheet of your own.</p>

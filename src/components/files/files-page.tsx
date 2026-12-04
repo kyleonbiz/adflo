@@ -16,6 +16,7 @@ import { buildPlan, layoutAfter } from "@/lib/files/plan";
 import { scanBrowserFiles } from "@/lib/files/scan";
 import { moveScript, planToCsv, undoScript } from "@/lib/files/script";
 import type { ChangeKind, FileEntry, PlanOptions, SkippedFile } from "@/lib/files/types";
+import { RecordBreadcrumb } from "@/components/records/record-layout";
 
 const SHOWN = 200;
 const KIND_LABEL: Record<ChangeKind, string> = { rename: "Rename", duplicate: "Duplicate", misplaced: "Misplaced", reorganize: "Reorganize" };
@@ -77,7 +78,8 @@ export function FilesPage({ preview }: { preview?: string }) {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <RecordBreadcrumb items={[{ label: "Dashboard", href: "/app/overview" }, { label: "Tidy Up Files" }]} />
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b pb-5">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Tidy Up Files</h1>
           <p className="text-sm text-muted-foreground">A one-time cleanup: find duplicates, tidy names and sort a messy folder, with a preview and your approval before anything moves.</p>

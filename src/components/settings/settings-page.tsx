@@ -10,6 +10,7 @@ import { TwoFactorSection } from "./two-factor-section";
 import { TeamSection } from "./team-section";
 import { SetupPage } from "@/components/setup/setup-page";
 import { cn } from "@/lib/utils";
+import { RecordBreadcrumb } from "@/components/records/record-layout";
 
 const SETTINGS_TABS = [
   { id: "profile", label: "Business profile", blurb: "Your business details, used across AdFlo." },
@@ -35,6 +36,7 @@ export function SettingsPage({ tab: requested, mode, base, preview }: { tab: Set
   const current = SETTINGS_TABS.find((t) => t.id === tab)!;
   return (
     <div className="space-y-5">
+<RecordBreadcrumb items={[{ label: "Dashboard", href: "/app/overview" }, { label: "Settings" }]} />
       <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
       <nav aria-label="Settings sections">
         <ul className="flex flex-wrap gap-2">

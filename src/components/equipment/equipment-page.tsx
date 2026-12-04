@@ -30,6 +30,7 @@ import { formatDayLong } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { useRecordsLoading, useRecordsState, useStoredRecords } from "@/lib/records/storage";
 import type { Person } from "@/lib/people/types";
+import { RecordBreadcrumb } from "@/components/records/record-layout";
 
 const rid = () => `eq-${Math.random().toString(36).slice(2, 10)}`;
 const SEVERITY_BADGE = { critical: "danger", warning: "warning", info: "muted" } as const;
@@ -190,7 +191,7 @@ export function EquipmentPage({ preview, draft, startNew, initialQuery = "" }: {
 
   return (
     <div className="space-y-5">
-      {!openItem && <div className="flex flex-wrap items-end justify-between gap-3">
+      {!openItem && <><RecordBreadcrumb items={[{ label: "Dashboard", href: "/app/overview" }, { label: "Equipment" }]} /><div className="flex flex-wrap items-end justify-between gap-3 border-b pb-5">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Equipment</h1>
           <p className="text-sm text-muted-foreground">Keep track of tools, vehicles, appliances, HVAC units and keys, and never miss a service, inspection or warranty date.</p>
@@ -200,7 +201,7 @@ export function EquipmentPage({ preview, draft, startNew, initialQuery = "" }: {
           <Button variant="outline" disabled={visible.length === 0} onClick={() => downloadText(equipmentToCsv(visible, today), `equipment-${today}.csv`, "text/csv")}><Download /> Export CSV</Button>
           <Button onClick={() => setEditing("new")}><Plus /> Add equipment</Button>
         </div>
-      </div>}
+      </div></>}
 
       {preview && <PreviewNote>{preview}</PreviewNote>}
       <p role="status" aria-live="polite" className={notice ? "flex items-center gap-2 text-sm text-muted-foreground" : "sr-only"}>

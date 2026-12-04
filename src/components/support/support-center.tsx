@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { TICKET_CATEGORIES, TICKET_CATEGORY_LABEL, ticketKey, type TicketStatus } from "@/lib/control/types";
 import { CLIENT_CATEGORY_HINT, CLIENT_STATUS_LABEL, type MyTicket } from "@/lib/support/types";
 import { cn } from "@/lib/utils";
+import { RecordBreadcrumb } from "@/components/records/record-layout";
 
 const STATUS_VARIANT = { open: "default", pending: "warning", closed: "muted" } as const;
 const TEXTAREA = "w-full rounded-lg border border-input bg-card px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30";
@@ -76,7 +77,8 @@ export function SupportCenter({ tickets }: { tickets: MyTicket[] }) {
   const waiting = tickets.filter((t) => t.status === "pending").length;
   return (
     <div className="mx-auto max-w-3xl space-y-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <RecordBreadcrumb items={[{ label: "Dashboard", href: "/app/overview" }, { label: "Support" }]} />
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b pb-5">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Support</h1>
           <p className="mt-1 text-sm text-muted-foreground">Ask a question, report a problem or make a request. Everyone in your workspace can see and reply.</p>

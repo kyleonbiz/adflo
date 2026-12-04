@@ -5,6 +5,7 @@ import { UsagePanel } from "@/components/usage-panel";
 import { BillingPanel } from "@/components/billing-panel";
 import { PlanLimitsTable } from "@/components/plan-limits";
 import { MODULES, moduleHref } from "@/lib/modules/registry";
+import { RecordBreadcrumb } from "@/components/records/record-layout";
 
 export const metadata: Metadata = { title: "Help & Training" };
 export const dynamic = "force-dynamic";
@@ -19,6 +20,7 @@ const TIPS = [
 export default function HelpRoute() {
   return renderAppShell("/app/help", () => (
     <div className="mx-auto max-w-3xl space-y-6">
+<RecordBreadcrumb items={[{ label: "Dashboard", href: "/app/overview" }, { label: "Help & Training" }]} />
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Help &amp; Training</h1>
         <p className="mt-1 text-sm text-muted-foreground">Quick guides for each part of AdFlo. Need a hand? Send us a request below.</p>

@@ -13,6 +13,7 @@ import { AUDIT_AREAS, formatWhen, type AuditArea } from "@/lib/audit/logic";
 import { useAuditEntries } from "@/lib/audit/storage";
 import { areaLabel } from "@/lib/modules/area-label";
 import { addyWork } from "@/lib/assistant/work";
+import { RecordBreadcrumb } from "@/components/records/record-layout";
 
 /** The current month as YYYY-MM; a function so the render stays free of a direct clock call. */
 const monthNow = () => new Date().toISOString().slice(0, 7);
@@ -41,7 +42,8 @@ export function ActivityPage({ preview }: { preview?: string }) {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <RecordBreadcrumb items={[{ label: "Dashboard", href: "/app/overview" }, { label: "Activity" }]} />
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b pb-5">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Activity</h1>
           <p className="text-sm text-muted-foreground">Who did what, and when.</p>

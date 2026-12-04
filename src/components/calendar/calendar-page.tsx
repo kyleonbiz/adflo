@@ -21,6 +21,7 @@ import { useCalendarSources } from "@/lib/calendar/sources";
 import { addDays, addMonths, formatDayLong, formatDayShort } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { areaLabel } from "@/lib/modules/area-label";
+import { RecordBreadcrumb } from "@/components/records/record-layout";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -110,7 +111,8 @@ export function CalendarPage({ preview, live = false }: { preview?: string; live
           <Button type="button" size="icon-sm" variant="ghost" aria-label="Dismiss" onClick={() => setNotice(null)}><X /></Button>
         </p>
       )}
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <RecordBreadcrumb items={[{ label: "Dashboard", href: "/app/overview" }, { label: "Calendar" }]} />
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b pb-5">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Calendar</h1>
           <p className="text-sm text-muted-foreground">Everything with a date, from every service, in one place.</p>

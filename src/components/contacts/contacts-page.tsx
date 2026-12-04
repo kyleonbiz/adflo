@@ -30,6 +30,7 @@ import { ContactFormDialog } from "./contact-form-dialog";
 import { ImportDialog } from "./import-dialog";
 import { MergeDialog } from "./merge-dialog";
 import { useRecordsLoading, useRecordsState } from "@/lib/records/storage";
+import { RecordBreadcrumb } from "@/components/records/record-layout";
 
 const rid = () => `c-${Math.random().toString(36).slice(2, 10)}`;
 const CATEGORY_BADGE: Record<ContactCategory, "success" | "default" | "warning" | "muted" | "outline"> = {
@@ -174,7 +175,8 @@ export function ContactsPage({ preview, initialQuery = "", initialAdd }: { previ
   return (
     <div className="space-y-5">
       <ContactsTabs current="people" />
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <RecordBreadcrumb items={[{ label: "Dashboard", href: "/app/overview" }, { label: "Contacts" }]} />
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b pb-5">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Contacts</h1>
           <p className="text-sm text-muted-foreground">Keep your contacts in one place: import lists, clean them up, merge duplicates, track who needs a follow-up and export tidy data.</p>

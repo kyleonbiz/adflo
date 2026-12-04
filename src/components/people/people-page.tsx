@@ -24,6 +24,7 @@ import { credentialSummary, equipmentOf, kindLabel, markFormer, peopleToCsv, per
 import { PERSON_KINDS, PERSON_STATUSES, type Person } from "@/lib/people/types";
 import { useRecordsLoading, useRecordsState, useStoredRecords } from "@/lib/records/storage";
 import { cn } from "@/lib/utils";
+import { RecordBreadcrumb } from "@/components/records/record-layout";
 
 const rid = () => `pe-${Math.random().toString(36).slice(2, 10)}`;
 const EMPTY: PersonForm = { name: "", role: "", kind: "employee", status: "active", email: "", phone: "", startedOn: "", endedOn: "", notes: "" };
@@ -136,7 +137,8 @@ export function PeoplePage({ preview, startNew, initialQuery = "" }: { preview?:
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <RecordBreadcrumb items={[{ label: "Dashboard", href: "/app/overview" }, { label: "People" }]} />
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b pb-5">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">People</h1>
           <p className="text-sm text-muted-foreground">Your team, with the credentials and training each person holds and the equipment they have, so nothing lapses unnoticed.</p>

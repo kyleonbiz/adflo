@@ -41,6 +41,7 @@ import { Signatures } from "./signatures";
 import { useAutoSaveToDocuments, useSaveToDocuments } from "@/components/save-to-documents";
 import { DocumentReadyDialog } from "./document-ready-dialog";
 import { PaperworkDialog } from "./paperwork-dialog";
+import { RecordBreadcrumb } from "@/components/records/record-layout";
 
 const rid = (prefix: string) => `${prefix}-${Math.random().toString(36).slice(2, 10)}`;
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "form";
@@ -162,7 +163,8 @@ export function FormsPage({ preview, initialQuery = "", initialFill }: { preview
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <RecordBreadcrumb items={[{ label: "Dashboard", href: "/app/overview" }, { label: "Forms & Paperwork" }]} />
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b pb-5">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Forms &amp; Paperwork</h1>
           <p className="text-sm text-muted-foreground">Build the forms you need, send them to anyone and collect the answers.</p>

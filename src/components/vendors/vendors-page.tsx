@@ -37,6 +37,7 @@ import { SEVERITY_BADGE, STATUS_LABEL } from "./status";
 import { VendorCard, type VendorActions } from "./vendor-card";
 import { VendorFormDialog, type VendorDraft } from "./vendor-form-dialog";
 import { useRecordsLoading, useRecordsState } from "@/lib/records/storage";
+import { RecordBreadcrumb } from "@/components/records/record-layout";
 
 type SortKey = "name" | "status" | "newest";
 const STATUS_ORDER: VendorStatus[] = ["onboarding", "active", "inactive"];
@@ -249,7 +250,8 @@ export function VendorsPage({ preview, startNew, draft }: { preview?: string; st
   return (
     <div className="space-y-5">
       <ContactsTabs current="vendors" />
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <RecordBreadcrumb items={[{ label: "Dashboard", href: "/app/overview" }, { label: "Vendors" }]} />
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b pb-5">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Vendors</h1>
           <p className="text-sm text-muted-foreground">Onboard suppliers, collect their documents and catch expiries and duplicates.</p>

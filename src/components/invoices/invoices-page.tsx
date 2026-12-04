@@ -34,6 +34,7 @@ import { InvoiceFormDialog, type BillableClient, type InvoiceDraft, type SenderD
 import { InvoicePreview } from "./invoice-preview";
 import { useRecordsLoading, useRecordsState } from "@/lib/records/storage";
 import { publicOrigin } from "@/lib/public-origin";
+import { RecordBreadcrumb } from "@/components/records/record-layout";
 
 /** "sent" matches every sent invoice however close to due; the rest match one state. */
 type StatusFilter = "all" | "sent" | Exclude<InvoiceState, "upcoming">;
@@ -243,7 +244,8 @@ export function InvoicesView({
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <RecordBreadcrumb items={[{ label: "Dashboard", href: "/app/overview" }, { label: title }]} />
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b pb-5">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
           <p className="text-sm text-muted-foreground">{subtitle}</p>

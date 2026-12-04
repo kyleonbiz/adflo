@@ -40,6 +40,7 @@ import { SEVERITY_BADGE, STAGE_LABEL, STATUS_LABEL } from "./status";
 import { useRecordsLoading, useRecordsState, useStoredRecords } from "@/lib/records/storage";
 import type { Person } from "@/lib/people/types";
 import { licenseRecords } from "@/lib/records/sources";
+import { RecordBreadcrumb } from "@/components/records/record-layout";
 
 const newId = () => `lic-${Math.random().toString(36).slice(2, 10)}`;
 
@@ -194,7 +195,7 @@ export function LicensesPage({ preview, initialQuery = "", startNew, draft }: { 
 
   return (
     <div className="space-y-5">
-      {!openItem && <div className="flex flex-wrap items-end justify-between gap-3">
+      {!openItem && <><RecordBreadcrumb items={[{ label: "Dashboard", href: "/app/overview" }, { label: "Licenses & Renewals" }]} /><div className="flex flex-wrap items-end justify-between gap-3 border-b pb-5">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Licenses &amp; Renewals</h1>
           <p className="text-sm text-muted-foreground">Track expiry dates, collect required documents and stay ahead of every renewal.</p>
@@ -227,7 +228,7 @@ export function LicensesPage({ preview, initialQuery = "", startNew, draft }: { 
             <Plus /> Add license
           </SplitButton>
         </div>
-      </div>}
+      </div></>}
 
       {preview && (
         <PreviewNote>{preview}</PreviewNote>
