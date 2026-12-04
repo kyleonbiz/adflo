@@ -1,6 +1,6 @@
 "use client";
 
-import { BulkBar, SelectAllRow, useSelection } from "@/components/ui/bulk-bar";
+import { BulkBar, useSelection } from "@/components/ui/bulk-bar";
 import { readParam, useUrlFilters } from "@/lib/url-filters";
 import { createHttpApi } from "@/lib/dms/client/http-api";
 import type { DmsApi } from "@/lib/dms/client/api";
@@ -323,7 +323,6 @@ export function InvoicesView({
           </div>
         </div>
 
-        <SelectAllRow count={sel.size} total={shownIds.length} noun="invoices" onSelectAll={() => sel.set(shownIds)} onClear={sel.clear} />
         <BulkBar count={sel.size} total={shownIds.length} onSelectAll={() => sel.set(shownIds)} onClear={sel.clear}>
           <Button size="sm" variant="outline" onClick={() => bulkPatch(markSent, "marked as sent", (i) => i.status === "draft")}>Mark sent</Button>
           <Button size="sm" variant="outline" onClick={() => bulkPatch((i) => markPaid(i, today), "marked as paid", (i) => i.status === "sent")}>Mark paid today</Button>

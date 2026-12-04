@@ -10,7 +10,7 @@ import { EmptyState } from "@/components/modules/empty-state";
 import { SummaryTile } from "@/components/modules/summary-tile";
 import { useToday } from "@/components/modules/use-today";
 import { Badge } from "@/components/ui/badge";
-import { BulkBar, SelectAllRow, SelectBox, useSelection } from "@/components/ui/bulk-bar";
+import { BulkBar, SelectBox, useSelection } from "@/components/ui/bulk-bar";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -260,7 +260,6 @@ export function EquipmentPage({ preview, draft, startNew, initialQuery = "" }: {
               </div>
             </div>
 
-            <SelectAllRow count={sel.size} total={visible.length} noun="items" onSelectAll={() => sel.set(visible.map((e) => e.id))} onClear={sel.clear} />
             <BulkBar count={sel.size} total={visible.length} onSelectAll={() => sel.set(visible.map((e) => e.id))} onClear={sel.clear}>
               <Button size="sm" variant="outline" onClick={() => downloadText(equipmentToCsv(list.filter((e) => sel.has(e.id)), today), `equipment-selected-${today}.csv`, "text/csv")}><Download /> Export</Button>
               <Button size="sm" variant="destructive" onClick={() => setBulkDelete(true)}>Delete</Button>

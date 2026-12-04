@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { ChevronDown } from "lucide-react";
 
 /** A set of selected record ids, for the bulk-action bar. */
 export function useSelection() {
@@ -22,36 +22,43 @@ export function SelectBox({ checked, onChange, label }: { checked: boolean; onCh
 }
 
 /**
- * A "Select all" box above a list, always visible so it is clear that rows can be selected together. It shows how many are
- * selected once some are, and unticks everything when pressed again.
+ * The bar above a list: a select-all box, a "Bulk Actions" menu for the actions that apply to the selected rows, and how many
+ * are selected. It is always there when the list has rows, so it is clear that rows can be selected together.
  */
-export function SelectAllRow({ count, total, onSelectAll, onClear, noun }: { count: number; total: number; onSelectAll: () => void; onClear: () => void; noun: string }) {
+export function BulkBar({ count, total, onSelectAll, onClear, children, noun = "selected" }: {
+  count: number; total: number; onSelectAll: () => void; onClear: () => void; children: React.ReactNode; noun?: string;
+}) {
+  const [open, setOpen] = useState(false);
   if (total < 1) return null;
   const all = count === total;
   return (
-    <label className="flex w-fit cursor-pointer items-center gap-2 text-sm text-muted-foreground" data-testid="select-all">
+    <div role="region" aria-label="Bulk actions" data-testid="bulk-bar" className="relative flex flex-wrap items-center gap-3 rounded-lg bg-muted/70 px-4 py-2.5 text-sm">
       <input
-        type="checkbox" checked={all} aria-label={`Select all ${total} ${noun}`}
+        type="checkbox" checked={all} aria-label={all ? `Clear selection of ${total}` : `Select all ${total} ${noun}`}
         ref={(el) => { if (el) el.indeterminate = count > 0 && !all; }}
         onChange={() => (all ? onClear() : onSelectAll())}
         className="size-4 shrink-0 rounded border-input accent-primary focus-visible:ring-2 focus-visible:ring-ring"
       />
-      {count > 0 ? `${count} of ${total} ${noun} selected` : `Select all ${total}`}
-    </label>
-  );
-}
-
-/** "3 selected" with the actions that apply to them. Shown only while something is selected. */
-export function BulkBar({ count, total, onSelectAll, onClear, children, noun = "selected" }: {
-  count: number; total: number; onSelectAll: () => void; onClear: () => void; children: React.ReactNode; noun?: string;
-}) {
-  if (count === 0) return null;
-  return (
-    <div role="region" aria-label="Bulk actions" data-testid="bulk-bar" className="flex flex-wrap items-center gap-2 rounded-xl border bg-card px-3 py-2 text-sm shadow-panel">
-      <span className="font-medium" aria-live="polite">{count} {noun}</span>
-      {count < total && <Button size="sm" variant="ghost" onClick={onSelectAll}>Select all {total}</Button>}
-      <div className="ml-auto flex flex-wrap items-center gap-2">{children}</div>
-      <Button size="sm" variant="ghost" onClick={onClear}>Clear</Button>
+      <div className="relative">
+        <button
+          type="button" aria-expanded={open} disabled={count === 0}
+          onClick={() => setOpen((o) => !o)}
+          onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); }}
+          className="inline-flex h-8 items-center gap-2 rounded-md border border-foreground/70 bg-card px-3 font-medium outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:border-border disabled:text-muted-foreground"
+        >
+          Bulk Actions <ChevronDown className="size-4" aria-hidden />
+        </button>
+        {open && count > 0 && (
+          <div
+            role="group" aria-label="Bulk actions for the selected rows"
+            onClick={(e) => { if ((e.target as HTMLElement).closest("button")) setOpen(false); }}
+            className="absolute left-0 top-full z-20 mt-1.5 flex min-w-56 flex-col gap-2 rounded-xl border bg-card p-2 shadow-float"
+          >
+            {children}
+          </div>
+        )}
+      </div>
+      <span className="text-muted-foreground" aria-live="polite">{count} {noun === "selected" ? "Selected" : noun}</span>
     </div>
   );
 }
