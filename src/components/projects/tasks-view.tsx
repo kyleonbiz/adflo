@@ -204,7 +204,7 @@ export function TasksView({ projects, today, query, filter, onFilter, showDone, 
           </div>
         </div>
 
-        <BulkBar count={sel.size} total={items.length} noun="tasks selected" onSelectAll={() => sel.set(items.map((i) => i.task.id))} onClear={sel.clear}>
+        <BulkBar hidden={!selecting} count={sel.size} total={items.length} noun="tasks selected" onSelectAll={() => sel.set(items.map((i) => i.task.id))} onClear={sel.clear}>
           <Button size="sm" variant="outline" onClick={() => { actions.onBulkTasks(items.filter((i) => sel.has(i.task.id) && !i.task.done).map((i) => ({ project: i.project, task: i.task })), "done"); sel.clear(); }}>Mark done</Button>
           <Button size="sm" variant="destructive" onClick={() => { actions.onBulkTasks(items.filter((i) => sel.has(i.task.id)).map((i) => ({ project: i.project, task: i.task })), "remove"); sel.clear(); }}>Remove</Button>
         </BulkBar>

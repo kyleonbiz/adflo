@@ -12,7 +12,7 @@ import { DocumentGrid } from "./document-grid";
 import { DocumentToolbar } from "./document-toolbar";
 import { DocumentsBulkBar } from "./documents-bulk-bar";
 import { ExpiringDocuments } from "./expiring-documents";
-import { SelectAllRow, useSelection } from "@/components/ui/bulk-bar";
+import { useSelection } from "@/components/ui/bulk-bar";
 import { FolderGrid } from "./folder-grid";
 import { EmptyState, ErrorState, LoadingSkeleton } from "./states";
 import { Toaster } from "./toaster";
@@ -136,9 +136,6 @@ export function DocumentManagementPage({ api, startUpload, initialSearch, embedd
                   onUpload={m.perms.write ? openUpload : undefined}
                   onClearFilters={() => m.patchQuery({ search: "", category: null, fileType: null, tag: null })}
                 />
-              )}
-              {m.listState === "ready" && m.items.length > 0 && query.view !== "trash" && m.perms.write && (
-                <SelectAllRow count={sel.size} total={m.items.length} noun="documents" onSelectAll={() => sel.set(m.items.map((d) => d.id))} onClear={sel.clear} />
               )}
               {m.listState === "ready" && m.items.length > 0 && query.view !== "trash" && m.perms.write && (
                 <DocumentsBulkBar

@@ -36,9 +36,11 @@ test.describe("documents preview", () => {
     await page.getByRole("checkbox", { name: "Select NDA_Summit_Property_Group.docx" }).check();
     const bar = page.getByTestId("bulk-bar");
     await expect(bar).toContainText("2 documents selected");
+    await bar.getByRole("button", { name: "Bulk Actions" }).click();
     await bar.getByLabel("Tag to add to selected").fill("q4-review");
     await bar.getByRole("button", { name: "Add tag" }).click();
     await expect(page.getByText(/Tag .q4-review. added to 2 documents/)).toBeVisible();
+    await bar.getByRole("button", { name: "Bulk Actions" }).click();
     await bar.getByRole("button", { name: "Move to trash" }).click();
     await expect(page.getByTestId("document-card")).toHaveCount(2);
   });

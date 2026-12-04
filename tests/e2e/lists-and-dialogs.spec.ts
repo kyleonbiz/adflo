@@ -35,20 +35,21 @@ test.describe("dialogs and lists", () => {
 
   test("Invoices and Licenses show a Select all row, and ticking it opens the bulk actions", async ({ page }) => {
     await page.goto("/app/invoices");
-    const all = page.getByTestId("select-all");
-    await expect(all).toBeVisible();
-    await expect(all).toContainText("Select all");
-    await all.getByRole("checkbox").check();
     const bar = page.getByTestId("bulk-bar");
-    await expect(bar).toContainText("selected");
+    await expect(bar).toBeVisible();
+    await expect(bar).toContainText("0 Selected");
+    await bar.getByRole("checkbox").check();
+    await expect(bar).toContainText("Selected");
+    await bar.getByRole("button", { name: "Bulk Actions" }).click();
     for (const name of ["Mark sent", "Mark paid today", "Void", "Export", "Delete"]) await expect(bar.getByRole("button", { name })).toBeVisible();
-    await all.getByRole("checkbox").uncheck();
-    await expect(bar).toHaveCount(0);
+    await bar.getByRole("checkbox").uncheck();
+    await expect(bar).toContainText("0 Selected");
 
     await page.goto("/app/licenses");
-    await expect(page.getByTestId("select-all")).toBeVisible();
-    await page.getByTestId("select-all").getByRole("checkbox").check();
+    await expect(page.getByTestId("bulk-bar")).toBeVisible();
+    await page.getByTestId("bulk-bar").getByRole("checkbox").check();
     const lbar = page.getByTestId("bulk-bar");
+    await lbar.getByRole("button", { name: "Bulk Actions" }).click();
     await expect(lbar.getByRole("button", { name: "Set reminders" })).toBeDisabled();
     await lbar.getByLabel("Reminder days to set on selected").fill("90, 30");
     await lbar.getByRole("button", { name: "Set reminders" }).click();

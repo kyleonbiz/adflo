@@ -25,7 +25,8 @@ test.describe("forms module", () => {
     await expect(first).toBeVisible();
     const before = await page.getByTestId("form-card").count();
     await first.getByRole("checkbox", { name: /^Select / }).check();
-    await expect(page.getByTestId("bulk-bar")).toContainText("1 selected");
+    await expect(page.getByTestId("bulk-bar")).toContainText("1 Selected");
+    await page.getByTestId("bulk-bar").getByRole("button", { name: "Bulk Actions" }).click();
     await page.getByTestId("bulk-bar").getByRole("button", { name: "Delete" }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
     await expect(page.getByTestId("form-card")).toHaveCount(before - 1);

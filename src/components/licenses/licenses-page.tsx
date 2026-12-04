@@ -1,6 +1,6 @@
 "use client";
 
-import { BulkBar, SelectAllRow, useSelection } from "@/components/ui/bulk-bar";
+import { BulkBar, useSelection } from "@/components/ui/bulk-bar";
 import { parseReminderDays } from "@/lib/reminders/days";
 import { licenseSummaryText, licensesToCsv } from "@/lib/licenses/summary";
 import { useSaveToDocuments } from "@/components/save-to-documents";
@@ -382,7 +382,6 @@ export function LicensesPage({ preview, initialQuery = "", startNew, draft }: { 
           )
         ) : (
           <>
-          <SelectAllRow count={sel.size} total={visible.length} noun="licenses" onSelectAll={() => sel.set(visible.map((l) => l.id))} onClear={sel.clear} />
           <BulkBar count={sel.size} total={visible.length} onSelectAll={() => sel.set(visible.map((l) => l.id))} onClear={sel.clear}>
             <form className="flex items-center gap-1" onSubmit={(e) => {
               e.preventDefault();
