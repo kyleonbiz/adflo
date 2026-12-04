@@ -25,11 +25,13 @@ export function SelectBox({ checked, onChange, label }: { checked: boolean; onCh
  * The bar above a list: a select-all box, a "Bulk Actions" menu for the actions that apply to the selected rows, and how many
  * are selected. It is always there when the list has rows, so it is clear that rows can be selected together.
  */
-export function BulkBar({ count, total, onSelectAll, onClear, children, noun = "selected" }: {
+export function BulkBar({ count, total, onSelectAll, onClear, children, noun = "selected", hidden = false }: {
   count: number; total: number; onSelectAll: () => void; onClear: () => void; children: React.ReactNode; noun?: string;
+  /** Pages with their own selection mode keep the bar away until it is on. */
+  hidden?: boolean;
 }) {
   const [open, setOpen] = useState(false);
-  if (total < 1) return null;
+  if (total < 1 || hidden) return null;
   const all = count === total;
   return (
     <div role="region" aria-label="Bulk actions" data-testid="bulk-bar" className="relative flex flex-wrap items-center gap-3 rounded-lg bg-muted/70 px-4 py-2.5 text-sm">
