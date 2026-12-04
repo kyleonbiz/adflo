@@ -2,7 +2,7 @@
 
 Tick items as you finish them. The technical setup is detailed in the README ([Go live checklist](../README.md#go-live-checklist) and [Environment variables](../README.md#environment-variables)); this list covers it and everything around it: payments, email, legal, marketing and the pilot.
 
-**Two launches.** Do A and B first, then run the pilot (C). Do D (public launch) after pilot feedback.
+**Two launches.** Do A and B first, then run the soft launch (F): open sign-up at adflo.pro with the free 3-day trial and quiet promotion, no paid ads or broad announcement. Do G (public launch) after soft-launch feedback.
 
 ## A. Production setup (technical)
 
@@ -96,18 +96,28 @@ Every automation is off until a workspace switches it on (Settings > Automations
 - [ ] Decide who watches the Monitoring page and error log daily during the pilot.
 - [ ] Status page at `/status` loads and reflects real health.
 
-## F. Pilot (before public launch)
+## F. Soft launch (open sign-up, quiet promotion)
 
-Follows `docs/pilot-plan.md`.
+Replaces the earlier invite-only pilot. Sign-up is open to the public, so the security fixes marked "before public launch" in `docs/security/open-findings-decisions.md` must ship first.
 
-- [ ] Pick 10 candidates, recruit 3 to 5 (at least one solo owner and one team of 3 or more).
-- [ ] Pilot terms drafted in `docs/pilot-terms.md`; have counsel review, then use it for each pilot (6 weeks, price, what happens at the end, cancel any time, data export on request).
-- [ ] Onboard each pilot on a 45-minute call with their real licenses, insurance, vehicles and tools.
-- [ ] Weekly 20-minute check-ins; ask "would you pay for this today?" in week 4.
-- [ ] Fix the top 3 issues they raise; collect testimonials from happy pilots.
-- [ ] Week 6 retro: convert to paid, adjust scope or change course. Review Supabase, Vercel and Anthropic costs.
+**Gates before sign-ups open to strangers**
+- [ ] Finding 12: shared rate limiter on `/share/*`, `/api/demo-request`, `/api/partner-request` and `/api/assistant` (Vercel WAF rule or Upstash Redis).
+- [ ] Finding 14: "Uploaded by" label read from `workspace_members`, not the request; add the case to `supabase/tests/rls.sql`.
+- [ ] Finding 16: revoke a removed member's share links.
+- [ ] Finding 19 (with finding 23): enforce the CSP `script-src` policy after reviewing `[csp-report]` logs.
+- [ ] Confirm the trial, plan and seat limits for a stranger's first sign-up match section B.
 
-## G. Public launch (after the pilot)
+**Soft launch**
+- [ ] Open sign-up at adflo.pro with the 3-day trial and the standard $99/month plus $10/seat price. Pilot terms in `docs/pilot-terms.md` are not needed for this; the standard terms at `/terms` apply, once counsel has reviewed them (section D).
+- [ ] No paid ads or broad announcement. Share with your own network and trade groups.
+- [ ] Watch Control center > Monitoring and the error log daily for the first 2 weeks.
+- [ ] Support on support@adflo.pro within 1 business day (section E). Onboarding help follows `docs/support/onboarding-runbook.md` for anyone who asks for a call.
+- [ ] Ask each new workspace about its first week: what they tried and what confused them.
+- [ ] Week 4 review: sign-ups, activation, trial-to-paid, cancellations, costs (Supabase, Vercel, Anthropic). Decide what to fix next.
+
+**Staging:** once the first customer pays, the staging rule in `CLAUDE.md` applies to billing, sign-in, migrations and email or data-deletion changes. Set up staging (`docs/staging-setup.md`) before then.
+
+## G. Public launch (after the soft launch)
 
 - [ ] Real product demo videos (one problem, one workflow each), with screens readable on mobile.
 - [ ] Ad closing card reads **www.adflo.pro**.

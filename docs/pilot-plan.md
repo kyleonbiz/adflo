@@ -1,5 +1,7 @@
 # Pilot plan: first contractor clients
 
+> **Superseded.** The launch is now a soft launch with open sign-up and quiet promotion. See section F of `docs/go-live-checklist.md`. This page is kept for the outreach message and onboarding call notes, which still apply to any customer you talk to directly.
+
 **Goal:** in 6 weeks, learn whether contractors keep using AdFlo after the first week, and whether 3 or more of them will pay.
 
 AdFlo is an Administrative Operations Platform for contractors: records, compliance deadlines, equipment and paperwork in one place, alongside the accounting, payroll and project software they already use.
