@@ -64,7 +64,7 @@ select t.ok('the client history shows the staff member by name', (select count(*
 reset role;
 
 
--- Self-serve sign-up: open to anyone while the switch is on, and a new account starts a 3-day trial with no workspace until it pays.
+-- Self-serve sign-up: open to anyone while the switch is on, and a new account starts a 14-day trial with no workspace until it pays.
 select t.ok('sign-up is on by default in a fresh database', (select open from public.signup_settings) is not null);
 update public.signup_settings set open = true;
 insert into auth.users (id, email, raw_user_meta_data) values ('ac000000-0000-4000-8000-0000000000a1', 'Nina@Newco.test', '{"terms_accepted": true}');
@@ -72,8 +72,8 @@ select t.fails('an email that is not an email still cannot sign up', $$insert in
 select t.as_user('ac000000-0000-4000-8000-0000000000a1');
 select * from public.start_trial('Newco Builders', 'Nina New');
 reset role;
-select t.ok('a trial starts: a self-serve trial client for 3 days, and no workspace yet',
-  (select c.status || '|' || c.plan || '|' || c.self_serve || '|' || (c.workspace_id is null) || '|' || (c.trial_ends_at between now() + interval '2 days 23 hours' and now() + interval '3 days 1 hour') from public.clients c where c.name = 'Newco Builders') = 'trial|adflo|true|true|true');
+select t.ok('a trial starts: a self-serve trial client for 14 days, and no workspace yet',
+  (select c.status || '|' || c.plan || '|' || c.self_serve || '|' || (c.workspace_id is null) || '|' || (c.trial_ends_at between now() + interval '13 days 23 hours' and now() + interval '14 days 1 hour') from public.clients c where c.name = 'Newco Builders') = 'trial|adflo|true|true|true');
 select t.as_user('ac000000-0000-4000-8000-0000000000a1');
 select t.ok('asking again returns the same trial', (select count(*) from public.start_trial('Another Name', 'Nina')) = 1);
 select t.ok('the trial owner sees their own trial, not paid, no workspace', (select not paid and not has_workspace and company = 'Newco Builders' from public.my_trial()));

@@ -1,5 +1,5 @@
 /** Length of the free trial: a new account explores the app with sample data for this long, then is paused until it subscribes. */
-export const TRIAL_DAYS = 3;
+export const TRIAL_DAYS = 14;
 
 export interface TrialInfo { clientId: string; company: string; endsAt: string | null; paid: boolean; hasWorkspace: boolean }
 

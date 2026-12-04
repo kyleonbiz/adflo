@@ -2,7 +2,7 @@
 
 Tick items as you finish them. The technical setup is detailed in the README ([Go live checklist](../README.md#go-live-checklist) and [Environment variables](../README.md#environment-variables)); this list covers it and everything around it: payments, email, legal, marketing and the pilot.
 
-**Two launches.** Do A and B first, then run the soft launch (F): open sign-up at adflo.pro with the free 3-day trial and quiet promotion, no paid ads or broad announcement. Do G (public launch) after soft-launch feedback.
+**Two launches.** Do A and B first, then run the soft launch (F): open sign-up at adflo.pro with the free 14-day trial and quiet promotion, no paid ads or broad announcement. Do G (public launch) after soft-launch feedback.
 
 ## A. Production setup (technical)
 
@@ -108,7 +108,7 @@ Replaces the earlier invite-only pilot. Sign-up is open to the public, so the se
 - [ ] Confirm the trial, plan and seat limits for a stranger's first sign-up match section B.
 
 **Soft launch**
-- [ ] Open sign-up at adflo.pro with the 3-day trial and the standard $99/month plus $10/seat price. Pilot terms in `docs/pilot-terms.md` are not needed for this; the standard terms at `/terms` apply, once counsel has reviewed them (section D).
+- [ ] Open sign-up at adflo.pro with the 14-day trial and the standard $99/month plus $10/seat price. Pilot terms in `docs/pilot-terms.md` are not needed for this; the standard terms at `/terms` apply, once counsel has reviewed them (section D).
 - [ ] No paid ads or broad announcement. Share with your own network and trade groups.
 - [ ] Watch Control center > Monitoring and the error log daily for the first 2 weeks.
 - [ ] Support on support@adflo.pro within 1 business day (section E). Onboarding help follows `docs/support/onboarding-runbook.md` for anyone who asks for a call.
