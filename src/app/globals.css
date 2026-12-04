@@ -210,6 +210,8 @@
 
   /* Navy sidebar, solid. */
   .sidebar-glass { background: #0b1530; box-shadow: inset -1px 0 0 rgb(255 255 255 / 0.06); }
+  /* Light sidebar for the service app: the card surface with a hairline divider, as in the record layout. */
+  .sidebar-light { background: var(--card); box-shadow: inset -1px 0 0 var(--border); }
 
   /* Cards that are links get a firmer border on hover, no movement. */
   a.bg-card { transition: border-color 0.15s ease, box-shadow 0.15s ease; }

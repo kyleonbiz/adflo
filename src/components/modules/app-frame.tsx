@@ -23,7 +23,7 @@ export function AppFrame({ base, topRight, children, variant = "app", navBadges 
   return (
     <div className="app-mesh min-h-dvh lg:flex">
       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-card focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:shadow-float focus:outline-none focus:ring-2 focus:ring-ring">Skip to content</a>
-      <aside id="sidebar" className={cn("vt-sidebar hidden sidebar-glass transition-[width] duration-200 lg:sticky lg:top-0 lg:block lg:h-dvh lg:shrink-0 lg:overflow-y-auto lg:overflow-x-hidden", collapsed ? "lg:w-[4.5rem]" : "lg:w-64")}>
+      <aside id="sidebar" className={cn("vt-sidebar hidden transition-[width] duration-200 lg:sticky lg:top-0 lg:block lg:h-dvh lg:shrink-0 lg:overflow-y-auto lg:overflow-x-hidden", control ? "sidebar-glass" : "sidebar-light", collapsed ? "lg:w-[4.5rem]" : "lg:w-64")}>
         <Nav base={base as "/app"} collapsed={collapsed} badges={navBadges} />
       </aside>
 
@@ -39,10 +39,10 @@ export function AppFrame({ base, topRight, children, variant = "app", navBadges 
                 </DialogPrimitive.Trigger>
                 <DialogPrimitive.Portal>
                   <DialogPrimitive.Overlay className="fixed inset-0 z-50 animate-fade-in bg-slate-950/30 lg:hidden" />
-                  <DialogPrimitive.Content className="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] animate-fade-in overflow-y-auto overflow-x-hidden sidebar-glass shadow-float outline-none lg:hidden">
+                  <DialogPrimitive.Content className={cn("fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] animate-fade-in overflow-y-auto overflow-x-hidden shadow-float outline-none lg:hidden", control ? "sidebar-glass" : "sidebar-light")}>
                     <DialogPrimitive.Title className="sr-only">Menu</DialogPrimitive.Title>
                     <DialogPrimitive.Description className="sr-only">Choose a service</DialogPrimitive.Description>
-                    <DialogPrimitive.Close aria-label="Close menu" className="absolute right-3 top-3 inline-flex size-9 items-center justify-center rounded-full text-slate-300 hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-brand-sky">
+                    <DialogPrimitive.Close aria-label="Close menu" className="absolute right-3 top-3 inline-flex size-9 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
                       <X className="size-4" aria-hidden />
                     </DialogPrimitive.Close>
                     <Nav base={base as "/app"} onNavigate={() => setOpen(false)} badges={navBadges} />
