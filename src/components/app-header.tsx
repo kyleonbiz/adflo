@@ -24,28 +24,30 @@ export function AppTopBar({ workspaceName, userLabel, badge, notifications, cont
       {notifications && <NotificationBell serverToday={notifications.today} extra={supportItems} />}
       {controlAlerts && <ControlBell items={controlAlerts} />}
       {badge && <span className="rounded-md border px-2 py-1 text-xs font-medium text-muted-foreground">{badge}</span>}
-      {userLabel && (
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="outline" size="sm" aria-label={`Account menu for ${userLabel}`} className="max-w-56 gap-2 pl-1.5">
-              <span aria-hidden className="grid size-6 shrink-0 place-items-center rounded-full bg-brand-blue/15 text-xs font-semibold uppercase text-brand-blue">{userLabel.trim().charAt(0)}</span>
-              <span className="hidden truncate md:inline">{userLabel}</span>
-              <ChevronDown className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-56">
-            {workspaceName && <p className="truncate px-2 py-1.5 text-xs text-muted-foreground">{workspaceName}</p>}
-            <DropdownMenuItem asChild><Link href="/app/setup"><Settings /> My Settings</Link></DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <form action="/auth/signout" method="post">
-              {signOutTo && <input type="hidden" name="to" value={signOutTo} />}
-              <button type="submit" className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-none hover:bg-muted focus-visible:bg-muted">
-                <LogOut className="size-4" aria-hidden /> Log Out
-              </button>
-            </form>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      )}
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="outline" size="sm" aria-label={userLabel ? `Account menu for ${userLabel}` : "Account menu"} className="max-w-56 gap-2 pl-1.5">
+            <span aria-hidden className="grid size-6 shrink-0 place-items-center rounded-full bg-brand-blue/15 text-xs font-semibold uppercase text-brand-blue">{(userLabel ?? "A").trim().charAt(0)}</span>
+            {userLabel && <span className="hidden truncate md:inline">{userLabel}</span>}
+            <ChevronDown className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-56">
+          {workspaceName && <p className="truncate px-2 py-1.5 text-xs text-muted-foreground">{workspaceName}</p>}
+          <DropdownMenuItem asChild><Link href="/app/setup"><Settings /> My Settings</Link></DropdownMenuItem>
+          {userLabel && (
+            <>
+              <DropdownMenuSeparator />
+              <form action="/auth/signout" method="post">
+                {signOutTo && <input type="hidden" name="to" value={signOutTo} />}
+                <button type="submit" className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-none hover:bg-muted focus-visible:bg-muted">
+                  <LogOut className="size-4" aria-hidden /> Log Out
+                </button>
+              </form>
+            </>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
     </>
   );
 }

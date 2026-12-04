@@ -187,7 +187,7 @@ test.describe("back office setup module", () => {
     await page.goto("/app/setup?tab=setup");
     await expect(page.getByRole("heading", { level: 1, name: "Settings" })).toBeVisible();
     await page.goto("/app/overview");
-    await page.getByRole("button", { name: /^Account menu for/ }).click();
+    await page.getByRole("button", { name: /^Account menu/ }).click();
     await expect(page.getByRole("menuitem", { name: "My Settings" })).toHaveAttribute("href", "/app/setup");
   });
 });

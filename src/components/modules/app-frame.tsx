@@ -27,7 +27,7 @@ export function AppFrame({ base, topRight, children, variant = "app", navBadges,
         <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
           <Nav base={base as "/app"} collapsed={collapsed} badges={navBadges} />
         </div>
-        <div className={cn("shrink-0 border-t border-white/10 p-3", collapsed && "px-2")}>
+        <div className={cn("shrink-0 border-t border-white/10 p-3 pb-12", collapsed && "px-2 pb-12")}>
           {workspaceName && !collapsed && <p className="mb-2 truncate px-2 text-sm font-medium text-white/90">{workspaceName}</p>}
           <button type="button" onClick={() => saveSidebarCollapsed(!collapsed)} aria-expanded={!collapsed} aria-controls="sidebar" aria-label={collapsed ? "Expand menu" : undefined} className={cn("flex h-9 w-full items-center gap-2 rounded-lg px-2 text-sm text-slate-300 outline-none hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-brand-sky", collapsed && "justify-center")}>
             {collapsed ? <PanelLeftOpen className="size-4" aria-hidden /> : <PanelLeftClose className="size-4" aria-hidden />}{!collapsed && "Minimize menu"}
