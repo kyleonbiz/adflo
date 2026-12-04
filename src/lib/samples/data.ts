@@ -93,7 +93,7 @@ function smallSample(today: string): SampleRecords {
       inv(102, "Cole & Daughters Plumbing", "Van lettering", 220_000, 34, "sent"),
       inv(103, "Harbor Dental", "Reception signage", 410_000, 20, "sent"),
       inv(104, "Maple Street Bakery", "Menu boards", 56_000, 60, "paid"),
-      inv(105, "Greenway Landscaping", "Yard signs, 50 pack", 38_000, 1, "draft"),
+      inv(105, "Greenway Landscaping", "Yard signs, 50-pack", 38_000, 1, "draft"),
     ],
     licenses: [
       license({ id: "demo-lic-1", name: "City business license", category: "business", issuer: "City Clerk", number: "BL-20418", holder: from, expiresIn: 21, termMonths: 12, stage: "in_progress", today }),
@@ -160,7 +160,7 @@ function contractorSample(today: string): SampleRecords {
     licenses: [
       license({ id: "demo-lic-1", name: "State contractor license", category: "professional", issuer: "State Contractors Board", number: "CL-882140", holder: from, expiresIn: 26, termMonths: 24, stage: "in_progress", today }),
       license({ id: "demo-lic-2", name: "General liability insurance", category: "insurance", issuer: "Travelers", number: "GL-4471920", holder: from, expiresIn: 18, termMonths: 12, today }),
-      license({ id: "demo-lic-3", name: "Workers' compensation insurance", category: "insurance", issuer: "Liberty Mutual", number: "WC-5521908", holder: from, expiresIn: 140, termMonths: 12, today }),
+      license({ id: "demo-lic-3", name: "Workers’ compensation insurance", category: "insurance", issuer: "Liberty Mutual", number: "WC-5521908", holder: from, expiresIn: 140, termMonths: 12, today }),
       license({ id: "demo-lic-4", name: "City business license", category: "business", issuer: "City Clerk", number: "BL-20418", holder: from, expiresIn: -6, termMonths: 12, missing: true, today }),
       license({ id: "demo-lic-5", name: "Contractor surety bond", category: "policy", issuer: "Hartwell Surety", number: "BD-77120", holder: from, expiresIn: 200, termMonths: 12, today }),
     ],
@@ -202,8 +202,8 @@ function contractorSample(today: string): SampleRecords {
 
 /* ---------- large regulated company: many people, many records, plenty overdue ---------- */
 
-const CLIENTS = ["Northwind Health System", "Contoso Energy", "Fabrikam Logistics", "Tailspin Aerospace", "Adventure Works Retail", "Wingtip Financial", "Litware Pharma", "Proseware Telecom", "Lucerne Foods", "Margie's Travel Group", "Alpine Ski House", "Woodgrove Bank"];
-const SERVICES = ["Quarterly compliance audit", "Facilities maintenance, Q", "Managed IT services", "Regulatory filing support", "Training program delivery", "Equipment calibration", "Security assessment", "Staffing, contract labor"];
+const CLIENTS = ["Northwind Health System", "Contoso Energy", "Fabrikam Logistics", "Tailspin Aerospace", "Adventure Works Retail", "Wingtip Financial", "Litware Pharma", "Proseware Telecom", "Lucerne Foods", "Margie’s Travel Group", "Alpine Ski House", "Woodgrove Bank"];
+const SERVICES = ["Quarterly compliance audit", "Quarterly facilities maintenance", "Managed IT services", "Regulatory filing support", "Training program delivery", "Equipment calibration", "Security assessment", "Staffing, contract labor"];
 const VENDOR_NAMES: [string, VendorCategory][] = [
   ["Atlas Facilities Group", "Facilities & maintenance"], ["Beacon Security Services", "Security services"], ["Cobalt IT Solutions", "IT services & support"],
   ["Delta Freight Lines", "Freight & shipping"], ["Evergreen Waste Systems", "Waste & recycling"], ["Frontier Staffing", "Human resources & staffing"],
@@ -222,7 +222,7 @@ const PEOPLE = ["Alex Morgan", "Priya Nair", "Sam Okafor", "Jordan Blake", "Case
 const LICENSE_KINDS: [string, LicenseCategory, string][] = [
   ["State operating license", "business", "Department of Commerce"], ["Hazardous materials permit", "permit", "EPA Region 4"], ["Fire safety certificate", "certification", "Fire Marshal"],
   ["Professional engineer license", "professional", "State Board of Engineers"], ["OSHA training certification", "certification", "OSHA"], ["Pharmacy wholesale license", "professional", "Board of Pharmacy"],
-  ["Commercial auto policy", "insurance", "Keystone Insurance"], ["Workers' compensation policy", "insurance", "Keystone Insurance"], ["Cyber liability policy", "policy", "Cobalt Underwriters"],
+  ["Commercial auto policy", "insurance", "Keystone Insurance"], ["Workers’ compensation policy", "insurance", "Keystone Insurance"], ["Cyber liability policy", "policy", "Cobalt Underwriters"],
   ["Air quality permit", "permit", "State Environmental Agency"], ["Wastewater discharge permit", "permit", "Water Quality Board"], ["Food handler registration", "registration", "County Health"],
   ["Elevator inspection certificate", "certification", "State Labor Dept"], ["Data protection registration", "registration", "Privacy Authority"],
 ];
@@ -233,7 +233,7 @@ function largeSample(today: string): SampleRecords {
   const invoices = Array.from({ length: 48 }, (_, i): Invoice => {
     const status: Invoice["status"] = i % 11 === 10 ? "draft" : i % 7 === 6 ? "void" : i < 18 ? "paid" : "sent";
     return invoice({
-      n: 2000 + i, id: `demo-inv-${i}`, client: pick(CLIENTS, i * 5 + 1), description: `${pick(SERVICES, i)}${i % 8 === 0 ? ` ${(i % 4) + 1}` : ""}`,
+      n: 2000 + i, id: `demo-inv-${i}`, client: pick(CLIENTS, i * 5 + 1), description: `${pick(SERVICES, i)}${i % 8 === 0 ? ` (part ${(i % 4) + 1})` : ""}`,
       cents: (40 + ((i * 37) % 460)) * 100_00 / 10, issuedAgo: 5 + i * 3, termDays: i % 3 === 0 ? 45 : 30, status, today, from,
       recurrence: i % 9 === 0 ? "quarterly" : "none",
     });
