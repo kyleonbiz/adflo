@@ -6,6 +6,7 @@ import { THEME_INIT_SCRIPT } from "@/lib/theme-script";
 import { CANONICAL_ORIGIN } from "@/lib/site-url";
 import { ENFORCED_CSP_META } from "@/lib/security/csp-paths";
 import { ZodNoEval } from "@/components/zod-no-eval";
+import { PwaRegister } from "@/components/pwa-register";
 
 export const metadata: Metadata = {
   metadataBase: new URL(CANONICAL_ORIGIN),
@@ -23,6 +24,9 @@ export const metadata: Metadata = {
   description:
     "AdFlo is the Administrative Operations Platform for contractors and property managers, ready for other industries. It sits alongside your accounting, payroll and construction management software and handles the paperwork they don't specialize in: records, licenses, insurance, vendors, invoices and projects, with reminders so nothing slips.",
   robots: { index: true, follow: true },
+  manifest: "/manifest.webmanifest",
+  icons: { apple: "/icons/apple-touch-icon.png" },
+  appleWebApp: { capable: true, title: "AdFlo", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {
@@ -37,9 +41,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         {/* Enforced on every page. Pages with a per-request policy cannot also send this as a header (see csp-paths.ts), and framing is blocked by X-Frame-Options. */}
         <meta httpEquiv="Content-Security-Policy" content={ENFORCED_CSP_META} />
+        {/* Older iOS versions read this name for "Open as Web App"; Next writes only the newer mobile-web-app-capable tag. */}
+        <meta name="apple-mobile-web-app-capable" content="yes" />
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="min-h-full"><ZodNoEval />{children}</body>
+      <body className="min-h-full"><ZodNoEval /><PwaRegister />{children}</body>
     </html>
   );
 }
