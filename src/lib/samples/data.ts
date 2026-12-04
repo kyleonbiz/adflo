@@ -1,5 +1,6 @@
 import { addDays, addMonths } from "@/lib/dates";
 import type { Contact } from "@/lib/contacts/types";
+import type { AssetEvent, Equipment, EquipmentStatus, EquipmentType } from "@/lib/equipment/types";
 import type { Invoice } from "@/lib/invoices/types";
 import type { License, LicenseCategory } from "@/lib/licenses/types";
 import type { Project, Task } from "@/lib/projects/types";
@@ -12,6 +13,7 @@ export interface SampleRecords {
   vendors: Vendor[];
   contacts: Contact[];
   projects: Project[];
+  equipment: Equipment[];
 }
 
 export type SampleSetId = "contractor" | "small" | "large";
@@ -120,10 +122,27 @@ function smallSample(today: string): SampleRecords {
         task("demo-t-4", "Schedule install crew", "You", addDays(today, 12)),
       ],
     }],
+    equipment: [
+      equipmentItem({ id: "demo-e-s1", name: "Ford Transit van", type: "vehicle", identifier: "1FTYR1ZM4KKA55109", location: "Shop lot", assignedTo: "Dana Wu", status: "in_service", today, purchasedAgo: 800, warrantyIn: -120, serviceIn: -6, serviceEvery: 90, lastServiceAgo: 96, serviceVendor: "Main Street Auto", history: [{ ago: 96, kind: "service", text: "Oil change and tire rotation", cost: 129 }] }),
+      equipmentItem({ id: "demo-e-s2", name: "Roland large-format printer", type: "appliance", identifier: "SN-R7100-3392", location: "Print room", assignedTo: "", status: "in_service", today, purchasedAgo: 540, warrantyIn: 90, serviceIn: 14, serviceEvery: 180, lastServiceAgo: 166, serviceVendor: "Print Tech Services" }),
+      equipmentItem({ id: "demo-e-s3", name: "Shop key set", type: "key", identifier: "KEY-SHOP-01", location: "Front counter", assignedTo: "Dana Wu", status: "in_service", today, purchasedAgo: 200, serviceVendor: "" }),
+    ],
   };
 }
 
 /* ---------- contractor: a small roofing and remodeling company, the audience AdFlo is built for first ---------- */
+
+function equipmentItem(o: { id: string; name: string; type: EquipmentType; identifier: string; location: string; assignedTo: string; status: EquipmentStatus; today: string; purchasedAgo: number; warrantyIn?: number | null; serviceIn?: number | null; serviceEvery?: number | null; lastServiceAgo?: number | null; inspectionIn?: number | null; serviceVendor: string; notes?: string; history?: { ago: number; kind: AssetEvent["kind"]; text: string; cost?: number | null }[] }): Equipment {
+  const at = (ago: number) => addDays(o.today, -ago);
+  return {
+    id: o.id, name: o.name, type: o.type, identifier: o.identifier, location: o.location, assignedTo: o.assignedTo, status: o.status,
+    purchasedOn: at(o.purchasedAgo), warrantyEndsOn: o.warrantyIn == null ? null : addDays(o.today, o.warrantyIn),
+    nextServiceOn: o.serviceIn == null ? null : addDays(o.today, o.serviceIn), serviceEveryDays: o.serviceEvery ?? null,
+    lastServiceOn: o.lastServiceAgo == null ? null : at(o.lastServiceAgo), nextInspectionOn: o.inspectionIn == null ? null : addDays(o.today, o.inspectionIn),
+    reminderDays: [30, 7], serviceVendor: o.serviceVendor, notes: o.notes ?? "", createdOn: at(o.purchasedAgo),
+    history: (o.history ?? []).map((h, i) => ({ id: `${o.id}-h${i}`, on: at(h.ago), kind: h.kind, text: h.text, cost: h.cost ?? null })),
+  };
+}
 
 function contractorSample(today: string): SampleRecords {
   const from = "Northline Roofing & Remodeling";
@@ -158,6 +177,14 @@ function contractorSample(today: string): SampleRecords {
       contact("demo-c-4", "Rosa Delgado", "Greenway Apartments", "Customer", today, 60, 9),
       contact("demo-c-5", "Casey Daniels", "Daniels Family", "Lead", today, 5, null),
       contact("demo-c-6", "Sam Roe", "Blue Ridge Electric", "Vendor", today, 200, 14),
+    ],
+    equipment: [
+      equipmentItem({ id: "demo-e-1", name: "Ford F-250 work truck", type: "vehicle", identifier: "1FTBF2B69NEA10482", location: "Truck 3, yard", assignedTo: "Sam Okafor", status: "in_service", today, purchasedAgo: 610, warrantyIn: -240, serviceIn: 9, serviceEvery: 90, lastServiceAgo: 81, serviceVendor: "Ridgeview Auto Service", history: [{ ago: 81, kind: "service", text: "Oil change, tire rotation, brake inspection", cost: 186 }, { ago: 170, kind: "repair", text: "Replaced alternator", cost: 642 }] }),
+      equipmentItem({ id: "demo-e-2", name: "Hilti rotary hammer", type: "tool", identifier: "TL-0417", location: "Shop, bay 2", assignedTo: "", status: "in_repair", today, purchasedAgo: 430, warrantyIn: 60, serviceVendor: "Hilti Service Center", notes: "Drill chuck is slipping. Sent out for repair.", history: [{ ago: 3, kind: "repair", text: "Sent to Hilti service center" }] }),
+      equipmentItem({ id: "demo-e-3", name: "Carrier rooftop HVAC unit", type: "hvac", identifier: "CR-48TC-2291", location: "Oakmont, Building C roof", assignedTo: "", status: "in_service", today, purchasedAgo: 1100, warrantyIn: 365, serviceIn: 40, serviceEvery: 180, lastServiceAgo: 140, inspectionIn: 25, serviceVendor: "Coastal Mechanical", history: [{ ago: 140, kind: "service", text: "Filters replaced, coil cleaned", cost: 310 }] }),
+      equipmentItem({ id: "demo-e-4", name: "28 ft extension ladder", type: "tool", identifier: "LD-028", location: "Truck 3, roof rack", assignedTo: "Sam Okafor", status: "in_service", today, purchasedAgo: 900, inspectionIn: -4, serviceVendor: "Keystone Safety Co." }),
+      equipmentItem({ id: "demo-e-5", name: "Building C master key set", type: "key", identifier: "KEY-OAK-C-01", location: "Office safe", assignedTo: "Priya Nair", status: "in_service", today, purchasedAgo: 300, serviceVendor: "", notes: "Four copies: office, property manager, two crew leads." }),
+      equipmentItem({ id: "demo-e-6", name: "Air compressor, 60 gal", type: "appliance", identifier: "SN-884512", location: "Shop, bay 1", assignedTo: "", status: "retired", today, purchasedAgo: 2400, warrantyIn: -900, serviceVendor: "Ridgeview Auto Service", notes: "Retired after the pump failed. Replacement ordered." }),
     ],
     projects: [{
       id: "demo-p-1", name: "Whitfield kitchen remodel", client: "Whitfield Residence", description: "Demolition, rough-in, cabinets, countertops and final inspection.",
@@ -243,11 +270,21 @@ function largeSample(today: string): SampleRecords {
       return task(`demo-t-${i}-${t}`, `${["Draft scope", "Collect documents", "Review with legal", "Submit to regulator", "Brief stakeholders", "Close out and file"][t]}`, pick(PEOPLE, i + t), dueOn, done, done ? addDays(dueOn, -1) : null);
     }),
   }));
-  return { invoices, licenses, vendors, contacts, projects };
+  return {
+    invoices, licenses, vendors, contacts, projects,
+    equipment: [
+      equipmentItem({ id: "demo-e-l1", name: "Forklift, 5,000 lb", type: "vehicle", identifier: "FL-2201", location: "Plant 2, dock", assignedTo: "Shift B", status: "in_service", today, purchasedAgo: 1500, warrantyIn: -300, serviceIn: 3, serviceEvery: 90, lastServiceAgo: 87, inspectionIn: -2, serviceVendor: "Lift Works Inc.", history: [{ ago: 87, kind: "service", text: "Hydraulic fluid and chain service", cost: 420 }] }),
+      equipmentItem({ id: "demo-e-l2", name: "Rooftop HVAC, Plant 2", type: "hvac", identifier: "CR-50XC-7741", location: "Plant 2 roof", assignedTo: "", status: "in_service", today, purchasedAgo: 2100, warrantyIn: 200, serviceIn: 22, serviceEvery: 180, lastServiceAgo: 158, inspectionIn: 40, serviceVendor: "Coastal Mechanical", history: [{ ago: 158, kind: "service", text: "Belt and filter replacement", cost: 585 }] }),
+      equipmentItem({ id: "demo-e-l3", name: "Pressure washer", type: "tool", identifier: "PW-0093", location: "Maintenance cage", assignedTo: "Tom Reyes", status: "in_repair", today, purchasedAgo: 700, serviceVendor: "Keystone Equipment", notes: "Pump seal leaking. Waiting on part." }),
+      equipmentItem({ id: "demo-e-l4", name: "Fire extinguisher, bay 4", type: "other", identifier: "FE-4-07", location: "Bay 4 wall", assignedTo: "", status: "in_service", today, purchasedAgo: 1200, serviceVendor: "Safe Fire Systems", serviceIn: -11, serviceEvery: 365, lastServiceAgo: 354, inspectionIn: 60 }),
+      equipmentItem({ id: "demo-e-l5", name: "Company car, Chevy Equinox", type: "vehicle", identifier: "2GNAXUEV8K6172233", location: "Visitor lot", assignedTo: "Morgan Ellis", status: "in_service", today, purchasedAgo: 420, warrantyIn: 480, serviceIn: 60, serviceEvery: 120, lastServiceAgo: 60, serviceVendor: "Main Street Auto" }),
+      equipmentItem({ id: "demo-e-l6", name: "Plant 1 master key set", type: "key", identifier: "KEY-P1-MASTER", location: "Security office", assignedTo: "Security desk", status: "lost", today, purchasedAgo: 900, serviceVendor: "", notes: "One copy reported missing. Core rekey requested." }),
+    ],
+  };
 }
 
 export const SAMPLE_SETS: SampleSet[] = [
-  { id: "contractor", label: "Contractor", blurb: "A roofing and remodeling company: 6 invoices, 5 licenses and insurance policies, 4 subcontractors, 6 contacts and a kitchen remodel. One expired license, insurance expiring soon, a certificate to chase.", build: contractorSample },
+  { id: "contractor", label: "Contractor", blurb: "A roofing and remodeling company: 6 invoices, 5 licenses and insurance policies, 4 subcontractors, 6 contacts, 6 pieces of equipment and a kitchen remodel. One expired license, insurance expiring soon, a certificate to chase.", build: contractorSample },
   { id: "small", label: "Small shop", blurb: "A local sign shop: 5 invoices, 3 licenses, 3 vendors, 5 contacts and one active project. One overdue permit, one late invoice.", build: smallSample },
   { id: "large", label: "Large regulated company", blurb: "A multi-site industrial group: 48 invoices, 28 licenses, 36 vendors, 80 contacts and 10 projects with owners. Plenty overdue, expiring and missing documents.", build: largeSample },
 ];

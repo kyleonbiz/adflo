@@ -4,6 +4,8 @@ import type { DmsApi, DocumentChanges, UploadArgs } from "./api";
 import { DocumentService } from "../service";
 import { DEV_USER_ID, DEV_USER_NAME, DEV_WORKSPACE_ID, createWorkspaceKit } from "../memory/workspace";
 import type { DocumentQuery } from "../types";
+import { seedContractorDocuments } from "./demo-seed";
+import { loadedSampleId } from "@/lib/samples/storage";
 
 /**
  * Runs the real DocumentService against in-browser memory. Used on the public
@@ -22,6 +24,12 @@ export function createLocalApi(kit: Pick<ReturnType<typeof createWorkspaceKit>, 
       role: "owner",
     },
   });
+  // The sample E-Files go in once per page load, and only when the Contractor sample set is loaded.
+  let seeded: Promise<void> | null = null;
+  const ensureSeeded = () => {
+    seeded ??= loadedSampleId() === "contractor" ? seedContractorDocuments(service, kit) : Promise.resolve();
+    return seeded;
+  };
   async function run<T>(fn: () => Promise<T>): Promise<T> {
     try {
       return await fn();
@@ -33,8 +41,8 @@ export function createLocalApi(kit: Pick<ReturnType<typeof createWorkspaceKit>, 
   return {
     mode: "demo",
     capabilities: { share: false, team: false },
-    bootstrap: () => run(() => service.bootstrap()),
-    listDocuments: (q: DocumentQuery) => run(() => service.listDocuments(q)),
+    bootstrap: () => run(async () => { await ensureSeeded(); return service.bootstrap(); }),
+    listDocuments: (q: DocumentQuery) => run(async () => { await ensureSeeded(); return service.listDocuments(q); }),
     getDocument: (id) => run(() => service.getDocument(id)),
     readCertificate: (id) => run(() => service.readCertificate(id)),
     readBill: (id) => run(() => service.readBill(id)),
