@@ -17,16 +17,9 @@ test.describe("dashboard", () => {
     }).toPass({ timeout: 100_000 });
   });
 
-  test("Add new entry opens the matching form", async ({ page }) => {
-    const add = async (item: string) => {
-      await page.goto("/app/overview");
-      await page.getByRole("button", { name: "Add new entry" }).click();
-      await page.getByRole("menuitem", { name: item }).click();
-      await expect(page.getByRole("dialog")).toBeVisible({ timeout: 20_000 }); // the first visit to a page compiles it in development
-    };
-    await add("New invoice");
-    await expect(page).toHaveURL(/\/app\/invoices\?new=1$/);
-    await add("Upload document");
+  test("the sidebar has no Add new entry button", async ({ page }) => {
+    await page.goto("/app/overview");
+    await expect(page.getByRole("button", { name: "Add new entry" })).toHaveCount(0);
   });
 
   test("the menu can be minimized to icons and expanded again", async ({ page }) => {

@@ -3,12 +3,12 @@ import type { Page } from "@playwright/test";
 
 const NAMES = [
   "Dashboard", "Addy", "E-Files", "Invoices", "Licenses & Renewals", "Equipment", "People", "Contacts", "Tasks", "Forms & Paperwork",
-  "Calendar", "Reporting", "Activity", "Settings",
+  "Calendar", "Reporting", "Activity",
 ];
 const nav = (page: Page) => page.getByRole("navigation", { name: "Services" });
 
 test.describe("module sidebar on a wide screen", () => {
-  test("lists every module in a vertical column with Setup apart at the bottom", async ({ page }) => {
+  test("lists every module in a vertical column, with the organisation name and Minimize at the foot", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 1100 }); // tall enough that no item has to scroll
     await page.goto("/app/overview");
     await expect(nav(page)).toBeVisible();
@@ -71,7 +71,7 @@ test.describe("module sidebar on a wide screen", () => {
     const box = await nav(page).getByRole("link", { name: "Dashboard", exact: true }).boundingBox();
     expect(box!.y).toBeGreaterThanOrEqual(0);
     expect(box!.y).toBeLessThan(200);
-    await expect(nav(page).getByRole("link", { name: "Settings" })).toBeInViewport();
+    await expect(page.getByRole("button", { name: "Minimize menu" })).toBeInViewport();
   });
 
   test("has no menu button on a wide screen", async ({ page }) => {

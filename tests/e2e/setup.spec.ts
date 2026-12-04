@@ -183,9 +183,11 @@ test.describe("back office setup module", () => {
     await expect(page.getByRole("button", { name: "Finish setup" })).toBeVisible();
   });
 
-  test("is available in the signed-in app too", async ({ page }) => {
+  test("is available in the signed-in app too, from the account menu", async ({ page }) => {
     await page.goto("/app/setup?tab=setup");
     await expect(page.getByRole("heading", { level: 1, name: "Settings" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Settings", exact: true })).toHaveAttribute("aria-current", "page");
+    await page.goto("/app/overview");
+    await page.getByRole("button", { name: /^Account menu for/ }).click();
+    await expect(page.getByRole("menuitem", { name: "My Settings" })).toHaveAttribute("href", "/app/setup");
   });
 });
