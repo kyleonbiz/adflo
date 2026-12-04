@@ -7,7 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 export function ShellSkeleton() {
   return (
     <div className="app-mesh min-h-dvh lg:flex" aria-busy="true" role="status" aria-label="Loading" data-testid="shell-loading">
-      <aside className="hidden sidebar-light lg:block lg:h-dvh lg:w-64 lg:shrink-0">
+      <aside className="hidden sidebar-glass lg:block lg:h-dvh lg:w-64 lg:shrink-0">
         <div className="space-y-3 p-4">
           <Skeleton className="h-8 w-28" />
           {Array.from({ length: 9 }, (_, i) => <Skeleton key={i} className="h-9" />)}

@@ -30,13 +30,13 @@ export function NavLink({ item, active, onNavigate, collapsed, badge }: { item: 
       title={collapsed ? item.label : undefined}
       className={cn(
         collapsed && "justify-center px-0",
-        "flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring",
-        active ? "bg-primary/10 text-primary shadow-[inset_3px_0_0_0_var(--primary)]" : "text-muted-foreground hover:bg-muted hover:text-foreground",
+        "flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-brand-sky",
+        active ? "bg-white/10 text-white shadow-[inset_2px_0_0_0_var(--brand-sky)]" : "text-slate-300 hover:bg-white/8 hover:text-white",
       )}
     >
       <span className="relative inline-flex shrink-0">
         <Icon className="size-[18px]" aria-hidden />
-        {collapsed && !!badge && <span aria-hidden className="absolute -right-1 -top-1 size-2 rounded-full bg-amber-400 ring-2 ring-card" />}
+        {collapsed && !!badge && <span aria-hidden className="absolute -right-1 -top-1 size-2 rounded-full bg-amber-400 ring-2 ring-[#0b1030]" />}
       </span>
       {!collapsed && <span className="truncate">{item.label}</span>}
       {!collapsed && !!badge && <span className="ml-auto inline-flex min-w-5 items-center justify-center rounded-full bg-amber-400 px-1.5 text-[11px] font-semibold leading-5 text-slate-900" aria-label={`${badge} new`}>{badge}</span>}
@@ -74,20 +74,20 @@ function NavGroup({ item, base, active, onNavigate, collapsed }: { item: Item; b
           aria-expanded={expanded}
           aria-label={`${expanded ? "Hide" : "Show"} ${item.label} sections`}
           onClick={() => setOpen(!expanded)}
-          className="absolute right-1 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+          className="absolute right-1 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-lg text-slate-300 outline-none hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-brand-sky"
         >
           <ChevronDown className={cn("size-4 transition-transform", expanded && "rotate-180")} aria-hidden />
         </button>
       </div>
       {expanded && (
-        <ul aria-label={`${item.label} sections`} className="ml-5 space-y-0.5 border-l border-border pl-2">
+        <ul aria-label={`${item.label} sections`} className="ml-5 space-y-0.5 border-l border-white/10 pl-2">
           {subs.map((s) => (
             <li key={s.label}>
               <Link
                 href={`${base}/${s.path}${s.query ? `?${s.query}` : ""}`}
                 onClick={onNavigate}
                 aria-current={active && isSub(s) ? "location" : undefined}
-                className={cn("flex h-8 items-center rounded-lg px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring", active && isSub(s) ? "font-medium text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground")}
+                className={cn("flex h-8 items-center rounded-lg px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-brand-sky", active && isSub(s) ? "font-medium text-white" : "text-slate-400 hover:bg-white/8 hover:text-white")}
               >
                 {s.label}
               </Link>
@@ -134,17 +134,17 @@ export function SidebarNav({ base, onNavigate, collapsed = false }: { base: "/ap
   return (
     <div className={cn("flex h-full flex-col gap-4 p-4", collapsed && "items-center px-2")}>
       {collapsed ? (
-        <Link href={`${base}/overview`} aria-label="AdFlo home" className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <Link href={`${base}/overview`} aria-label="AdFlo home" className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white outline-none focus-visible:ring-2 focus-visible:ring-brand-sky">
           <AdFloMark className="size-6" />
         </Link>
       ) : (
-        <Brand wordmark href={`${base}/overview`} className="w-44 px-1" />
+        <Brand wordmark light href={`${base}/overview`} className="w-44 px-1" />
       )}
       <nav aria-label="Services" className="flex min-h-0 w-full flex-1 flex-col">
         <ul className="-mx-1 min-h-0 overflow-y-auto overflow-x-hidden px-1">
           {sections.map((g, i) => (
-            <li key={g.label ?? `group-${i}`} className={cn(i > 0 && (collapsed ? "mt-2 border-t border-border pt-2" : "mt-0.5"))}>
-              {g.label && !collapsed && <p id={`nav-group-${g.label}`} className="px-3 pb-0.5 pt-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{g.label}</p>}
+            <li key={g.label ?? `group-${i}`} className={cn(i > 0 && (collapsed ? "mt-2 border-t border-white/10 pt-2" : "mt-0.5"))}>
+              {g.label && !collapsed && <p id={`nav-group-${g.label}`} className="px-3 pb-0.5 pt-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400">{g.label}</p>}
               <ul aria-labelledby={g.label && !collapsed ? `nav-group-${g.label}` : undefined} className="space-y-0.5">
                 {g.items.map((item) => (
                   <li key={item.id}><NavGroup item={item} base={base} active={isActive(pathname, item.href, base) || (item.id === "crm" && isActive(pathname, `${base}/vendors`, base))} onNavigate={onNavigate} collapsed={collapsed} /></li>
@@ -153,7 +153,7 @@ export function SidebarNav({ base, onNavigate, collapsed = false }: { base: "/ap
             </li>
           ))}
         </ul>
-        <div className="mt-auto space-y-3 border-t border-border pt-3">
+        <div className="mt-auto space-y-3 border-t border-white/10 pt-3">
           <AddEntryMenu base={base} onNavigate={onNavigate} collapsed={collapsed} />
           {setup && setupHref && (
             <ul className="space-y-1">
