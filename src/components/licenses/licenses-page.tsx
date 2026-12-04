@@ -32,6 +32,7 @@ import { LICENSE_CATEGORIES, type License, type LicenseStatus, type RenewalStage
 import type { LicenseFormValues } from "@/lib/licenses/validation";
 import { useSetupConfig } from "@/lib/setup/storage";
 import { LicenseCard, type LicenseActions } from "./license-card";
+import { LicenseRecord } from "./license-record";
 import { LICENSE_UPLOAD_ACCEPT } from "@/lib/licenses/upload";
 import { LicenseFormDialog } from "./license-form-dialog";
 import { RenewDialog } from "./renew-dialog";
@@ -66,6 +67,7 @@ export function LicensesPage({ preview, initialQuery = "", startNew, draft }: { 
   const [formFor, setFormFor] = useState<License | "new" | null>(startNew ? "new" : null);
   const [deleting, setDeleting] = useState<License | null>(null);
   const [picking, setPicking] = useState(false);
+  const [openId, setOpenId] = useState<string | null>(null);
   const [template, setTemplate] = useState<LicenseTemplate | undefined>(() => (draft ? draftTemplate(draft) : undefined));
   const [uploadFile, setUploadFile] = useState<File | null>(null);
   const [formSession, setFormSession] = useState(0); // new key per opening, so notes from a previous upload never linger
@@ -120,7 +122,10 @@ export function LicensesPage({ preview, initialQuery = "", startNew, draft }: { 
     setRenewing(null);
   };
 
+  // A license opened from the list is shown as its own record page, in place of the list.
+  const openItem = licenses.find((l) => l.id === openId) ?? null;
   const actions: LicenseActions = {
+    onOpen: (l) => setOpenId(l.id),
     onEdit: (l) => openForm(l),
     onDelete: (l) => setDeleting(l),
     onRenew: (l) => setRenewing(l),
@@ -189,7 +194,7 @@ export function LicensesPage({ preview, initialQuery = "", startNew, draft }: { 
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      {!openItem && <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Licenses &amp; Renewals</h1>
           <p className="text-sm text-muted-foreground">Track expiry dates, collect required documents and stay ahead of every renewal.</p>
@@ -222,7 +227,7 @@ export function LicensesPage({ preview, initialQuery = "", startNew, draft }: { 
             <Plus /> Add license
           </SplitButton>
         </div>
-      </div>
+      </div>}
 
       {preview && (
         <PreviewNote>{preview}</PreviewNote>
@@ -243,6 +248,9 @@ export function LicensesPage({ preview, initialQuery = "", startNew, draft }: { 
         )}
       </div>
 
+      {openItem ? (
+        <LicenseRecord license={openItem} today={today} people={people ?? []} actions={actions} onBack={() => setOpenId(null)} />
+      ) : (<>
       {followUps.length > 0 && (
         <section aria-labelledby="license-followups" className="rounded-2xl border bg-card p-4 shadow-panel" data-testid="license-followups">
           <h2 id="license-followups" className="flex items-center gap-2 text-base font-semibold"><BellRing className="size-4 text-amber-600" aria-hidden /> Follow up today</h2>
@@ -398,6 +406,7 @@ export function LicensesPage({ preview, initialQuery = "", startNew, draft }: { 
           </>
         )}
       </section>
+      </>)}
 
       <LicenseFormDialog
         key={formSession}

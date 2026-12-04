@@ -15,6 +15,8 @@ import { cn } from "@/lib/utils";
 import { SEVERITY_BADGE, STATUS_BADGE, STATUS_LABEL } from "./status";
 
 export interface LicenseActions {
+  /** Opens the license as its own record page. */
+  onOpen?: (license: License) => void;
   onEdit: (license: License) => void;
   onRenew: (license: License) => void;
   onDelete: (license: License) => void;
@@ -59,7 +61,7 @@ export function LicenseCard({ license, today, actions, focusToken = 0, selected,
         <div className="min-w-0 space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
             {onSelect && <SelectBox checked={!!selected} onChange={onSelect} label={`Select ${license.name}`} />}
-            <h3 className="truncate text-base font-semibold">{license.name}</h3>
+            <h3 className="truncate text-base font-semibold">{actions.onOpen ? <button type="button" onClick={() => actions.onOpen?.(license)} className="rounded-sm text-left outline-none hover:text-primary hover:underline focus-visible:ring-2 focus-visible:ring-ring">{license.name}</button> : license.name}</h3>
             <Badge variant={STATUS_BADGE[status]}>{STATUS_LABEL[status]}</Badge>
             <Badge variant="muted">{category}</Badge>
             {needsReview(license) && <Badge variant="warning">Needs review</Badge>}
