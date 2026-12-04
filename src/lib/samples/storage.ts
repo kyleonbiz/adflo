@@ -6,7 +6,7 @@ import { SAMPLE_SETS, type SampleRecords, type SampleSetId } from "./data";
 const KEY = "adflo.sample-set.v1";
 const EVENT = "adflo-sample-change";
 /** The services a sample set fills (the others, like to-dos and settings, are never sample data). */
-const KINDS: (keyof SampleRecords)[] = ["invoices", "licenses", "vendors", "contacts", "projects"];
+const KINDS: (keyof SampleRecords)[] = ["invoices", "licenses", "vendors", "contacts", "projects", "equipment"];
 
 const read = () => { try { return window.localStorage.getItem(KEY) ?? ""; } catch { return ""; } };
 function subscribe(onChange: () => void) {
@@ -19,6 +19,12 @@ function subscribe(onChange: () => void) {
 export function useLoadedSample(): SampleSetId | null {
   const raw = useSyncExternalStore(subscribe, read, () => "");
   return useMemo(() => (SAMPLE_SETS.some((s) => s.id === raw) ? (raw as SampleSetId) : null), [raw]);
+}
+
+/** The loaded sample set's id without a React hook, for code outside components. */
+export function loadedSampleId(): SampleSetId | null {
+  const raw = read();
+  return SAMPLE_SETS.some((s) => s.id === raw) ? (raw as SampleSetId) : null;
 }
 
 /** Replaces every service's records with the chosen sample set. */

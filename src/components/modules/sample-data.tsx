@@ -8,13 +8,13 @@ import { useRecordsInDatabase, useStoredRecords, type RecordKind } from "@/lib/r
 import { SAMPLE_SETS, type SampleSetId } from "@/lib/samples/data";
 import { clearAllRecords, loadSample, useLoadedSample } from "@/lib/samples/storage";
 
-const KINDS: RecordKind[] = ["invoices", "licenses", "vendors", "contacts", "projects"];
+const KINDS: RecordKind[] = ["invoices", "licenses", "vendors", "contacts", "projects", "equipment"];
 
 /** True when any service has saved records of its own (a record count of zero after deleting everything does not count). */
 function useHasSavedRecords(): boolean {
   const lists = [
     useStoredRecords<unknown>(KINDS[0]!), useStoredRecords<unknown>(KINDS[1]!), useStoredRecords<unknown>(KINDS[2]!),
-    useStoredRecords<unknown>(KINDS[3]!), useStoredRecords<unknown>(KINDS[4]!),
+    useStoredRecords<unknown>(KINDS[3]!), useStoredRecords<unknown>(KINDS[4]!), useStoredRecords<unknown>(KINDS[5]!),
   ];
   return lists.some((l) => l !== null && l.length > 0);
 }
