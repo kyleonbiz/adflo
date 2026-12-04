@@ -21,6 +21,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { downloadText } from "@/components/import/csv-source";
 import { EquipmentHistory } from "@/components/equipment/equipment-history";
+import { EquipmentRecord } from "@/components/equipment/equipment-record";
 import { WarrantyDocumentsDialog, warrantyDocHref } from "@/components/equipment/warranty-documents-dialog";
 import { historyText, recordChanges, withEvent } from "@/lib/equipment/history";
 import { DEFAULT_REMINDER_DAYS, REMINDER_PRESETS, equipmentAlerts, equipmentReminderDays, equipmentRegisterText, equipmentToCsv, logService, nextEquipmentReminder, parseReminderDays, statusLabel, summarize, typeLabel, validateEquipment } from "@/lib/equipment/logic";
@@ -142,6 +143,7 @@ export function EquipmentPage({ preview, draft, startNew, initialQuery = "" }: {
   const [deleting, setDeleting] = useState<Equipment | null>(null);
   const [historyOf, setHistoryOf] = useState<string | null>(null);
   const [docsOf, setDocsOf] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
   const [bulkDelete, setBulkDelete] = useState(false);
   const [notice, setNotice] = useState<{ text: string; undo?: () => void } | null>(null);
   const sel = useSelection();
@@ -158,6 +160,8 @@ export function EquipmentPage({ preview, draft, startNew, initialQuery = "" }: {
     .filter((e) => status === "all" || (status === "attention" ? equipmentAlerts(e, today).some((a) => a.severity !== "info") : e.status === status))
     .filter((e) => !q || [e.name, e.identifier, e.location, e.assignedTo, e.serviceVendor].some((f) => f.toLowerCase().includes(q)))
     .sort((a, b) => a.name.localeCompare(b.name));
+  // An item opened from the list is shown as its own record page, in place of the list.
+  const openItem = list.find((e) => e.id === openId) ?? null;
 
   const saveHistory = async (i: Equipment) => {
     const slug = i.name.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).join("-") || "item";
@@ -186,7 +190,7 @@ export function EquipmentPage({ preview, draft, startNew, initialQuery = "" }: {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      {!openItem && <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Equipment</h1>
           <p className="text-sm text-muted-foreground">Keep track of tools, vehicles, appliances, HVAC units and keys, and never miss a service, inspection or warranty date.</p>
@@ -196,7 +200,7 @@ export function EquipmentPage({ preview, draft, startNew, initialQuery = "" }: {
           <Button variant="outline" disabled={visible.length === 0} onClick={() => downloadText(equipmentToCsv(visible, today), `equipment-${today}.csv`, "text/csv")}><Download /> Export CSV</Button>
           <Button onClick={() => setEditing("new")}><Plus /> Add equipment</Button>
         </div>
-      </div>
+      </div>}
 
       {preview && <PreviewNote>{preview}</PreviewNote>}
       <p role="status" aria-live="polite" className={notice ? "flex items-center gap-2 text-sm text-muted-foreground" : "sr-only"}>
@@ -204,7 +208,14 @@ export function EquipmentPage({ preview, draft, startNew, initialQuery = "" }: {
         {notice?.undo && <Button size="sm" variant="outline" className="h-7" onClick={notice.undo}>Undo</Button>}
       </p>
 
-      {list.length === 0 ? (
+      {openItem ? (
+        <EquipmentRecord
+          item={openItem} today={today}
+          onBack={() => setOpenId(null)} onEdit={(i) => setEditing(i)} onDelete={(i) => setDeleting(i)}
+          onHistory={(i) => setHistoryOf(i.id)} onDocs={(i) => setDocsOf(i.id)}
+          onService={(i) => { setSaved(list.map((x) => (x.id === i.id ? logService(x, today) : x))); audit("logged service on", i.name, "Equipment", "/app/equipment"); say(`Service logged for ${i.name}.${i.serviceEveryDays ? ` Next one in ${i.serviceEveryDays} days.` : ""}`, list); }}
+        />
+      ) : list.length === 0 ? (
         <EmptyState
           icon={Wrench} title="Add your first piece of equipment"
           description="Keep each tool, vehicle, appliance, HVAC unit and key in one place, with who has it and when it needs attention."
@@ -265,7 +276,7 @@ export function EquipmentPage({ preview, draft, startNew, initialQuery = "" }: {
                       <SelectBox checked={sel.has(e.id)} onChange={() => sel.toggle(e.id)} label={`Select ${e.name}`} />
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-semibold">{e.name}</span>
+                          <button type="button" onClick={() => setOpenId(e.id)} className="truncate rounded-sm text-left font-semibold outline-none hover:text-primary hover:underline focus-visible:ring-2 focus-visible:ring-ring">{e.name}</button>
                           <Badge variant="muted">{typeLabel(e.type)}</Badge>
                           {e.status !== "in_service" && <Badge variant={e.status === "retired" ? "outline" : "warning"}>{statusLabel(e.status)}</Badge>}
                           {alerts.filter((a) => a.message !== "In repair").map((a) => <Badge key={a.message} variant={SEVERITY_BADGE[a.severity]}>{a.message}</Badge>)}
