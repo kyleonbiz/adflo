@@ -53,7 +53,8 @@ export function BulkBar({ count, total, onSelectAll, onClear, children, noun = "
         {open && count > 0 && (
           <div
             role="group" aria-label="Bulk actions for the selected rows"
-            onClick={(e) => { if ((e.target as HTMLElement).closest("button")) setOpen(false); }}
+            // A form's submit button must not close the menu, or the form is removed before it submits.
+            onClick={(e) => { if ((e.target as HTMLElement).closest('button:not([type="submit"])')) setOpen(false); }}
             className="absolute left-0 top-full z-20 mt-1.5 flex min-w-56 flex-col gap-2 rounded-xl border bg-card p-2 shadow-float"
           >
             {children}
