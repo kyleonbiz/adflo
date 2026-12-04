@@ -30,7 +30,7 @@ export function FolderCard({ name, count, color, active, isAll, onSelect, onRena
   return (
     <div
       className={cn(
-        "group relative rounded-xl border bg-card transition-colors hover:border-primary/40",
+        "group relative rounded-xl border bg-card shadow-panel transition-colors hover:border-primary/40",
         active ? "border-primary ring-1 ring-primary" : "hover:border-input",
       )}
     >
@@ -39,14 +39,14 @@ export function FolderCard({ name, count, color, active, isAll, onSelect, onRena
         onClick={onSelect}
         aria-pressed={active}
         aria-label={`${name}, ${count} ${count === 1 ? "document" : "documents"}`}
-        className="flex w-full items-center gap-3 rounded-xl p-3.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <span className={cn("flex size-8 shrink-0 items-center justify-center")}>
-          <Icon className={cn("size-5", style.icon)} aria-hidden />
+        <span className="flex shrink-0 items-center justify-center">
+          <Icon className={cn("size-4", style.icon)} aria-hidden />
         </span>
         <span className="min-w-0 flex-1 pr-5">
-          <span className={cn("block truncate text-sm font-semibold")}>{name}</span>
-          <span className="block text-xs text-muted-foreground tabular-nums">
+          <span className="block truncate text-sm font-medium">{name}</span>
+          <span className="block text-xs tabular-nums text-muted-foreground">
             {count} {count === 1 ? "file" : "files"}
           </span>
         </span>

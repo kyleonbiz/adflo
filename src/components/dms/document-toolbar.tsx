@@ -83,7 +83,7 @@ export function DocumentToolbar({
 
       <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
         <Select value={query.category ?? ANY} onValueChange={(v) => onChange({ category: v === ANY ? null : (v as DocumentQuery["category"]) })}>
-          <SelectTrigger className="h-11 rounded-xl" aria-label="Filter by category">
+          <SelectTrigger className="h-9 rounded-lg text-sm" aria-label="Filter by category">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -96,7 +96,7 @@ export function DocumentToolbar({
           </SelectContent>
         </Select>
         <Select value={query.fileType ?? ANY} onValueChange={(v) => onChange({ fileType: v === ANY ? null : v })}>
-          <SelectTrigger className="h-11 rounded-xl" aria-label="Filter by file type">
+          <SelectTrigger className="h-9 rounded-lg text-sm" aria-label="Filter by file type">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -110,7 +110,7 @@ export function DocumentToolbar({
           </SelectContent>
         </Select>
         <Select value={query.tag ?? ANY} onValueChange={(v) => onChange({ tag: v === ANY ? null : v })}>
-          <SelectTrigger className="h-11 rounded-xl" aria-label="Filter by tag">
+          <SelectTrigger className="h-9 rounded-lg text-sm" aria-label="Filter by tag">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -123,7 +123,7 @@ export function DocumentToolbar({
           </SelectContent>
         </Select>
         <Select value={query.sort} onValueChange={(v) => onChange({ sort: v as DocumentSort })}>
-          <SelectTrigger className="h-11 rounded-xl" aria-label="Sort documents">
+          <SelectTrigger className="h-9 rounded-lg text-sm" aria-label="Sort documents">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

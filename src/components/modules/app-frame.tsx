@@ -15,7 +15,7 @@ import { ControlNav } from "@/components/control/control-nav";
  * button that opens the same menu as a drawer. `topRight` holds page-specific items (workspace name,
  * sign out, the demo badge).
  */
-export function AppFrame({ base, topRight, children, variant = "app", navBadges }: { base: "/app" | "/control"; topRight?: React.ReactNode; children: React.ReactNode; variant?: "app" | "control"; navBadges?: Record<string, number> }) {
+export function AppFrame({ base, topRight, children, variant = "app", navBadges, workspaceName }: { base: "/app" | "/control"; topRight?: React.ReactNode; children: React.ReactNode; variant?: "app" | "control"; navBadges?: Record<string, number>; /** The organisation name, shown bottom-left under the menu. */ workspaceName?: string }) {
   const control = variant === "control";
   const Nav = control ? ControlNav : SidebarNav;
   const [open, setOpen] = useState(false);
@@ -23,8 +23,16 @@ export function AppFrame({ base, topRight, children, variant = "app", navBadges 
   return (
     <div className="app-mesh min-h-dvh lg:flex">
       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-card focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:shadow-float focus:outline-none focus:ring-2 focus:ring-ring">Skip to content</a>
-      <aside id="sidebar" className={cn("vt-sidebar hidden sidebar-glass transition-[width] duration-200 lg:sticky lg:top-0 lg:block lg:h-dvh lg:shrink-0 lg:overflow-y-auto lg:overflow-x-hidden", collapsed ? "lg:w-[4.5rem]" : "lg:w-64")}>
-        <Nav base={base as "/app"} collapsed={collapsed} badges={navBadges} />
+      <aside id="sidebar" className={cn("vt-sidebar hidden sidebar-glass transition-[width] duration-200 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:shrink-0 lg:flex-col lg:overflow-hidden", collapsed ? "lg:w-[4.5rem]" : "lg:w-64")}>
+        <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
+          <Nav base={base as "/app"} collapsed={collapsed} badges={navBadges} />
+        </div>
+        <div className={cn("shrink-0 border-t border-white/10 p-3", collapsed && "px-2")}>
+          {workspaceName && !collapsed && <p className="mb-2 truncate px-2 text-sm font-medium text-white/90">{workspaceName}</p>}
+          <button type="button" onClick={() => saveSidebarCollapsed(!collapsed)} aria-expanded={!collapsed} aria-controls="sidebar" aria-label={collapsed ? "Expand menu" : undefined} className={cn("flex h-9 w-full items-center gap-2 rounded-lg px-2 text-sm text-slate-300 outline-none hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-brand-sky", collapsed && "justify-center")}>
+            {collapsed ? <PanelLeftOpen className="size-4" aria-hidden /> : <PanelLeftClose className="size-4" aria-hidden />}{!collapsed && "Minimize menu"}
+          </button>
+        </div>
       </aside>
 
       <div className="min-w-0 flex-1">
@@ -51,9 +59,6 @@ export function AppFrame({ base, topRight, children, variant = "app", navBadges 
               </DialogPrimitive.Root>
               <Brand href={control ? "/control" : `${base}/overview`} className="min-w-0" compact />
             </div>
-            <button type="button" onClick={() => saveSidebarCollapsed(!collapsed)} aria-expanded={!collapsed} aria-controls="sidebar" className="hidden h-9 shrink-0 items-center gap-2 rounded-lg px-2 text-sm text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring lg:inline-flex">
-              {collapsed ? <PanelLeftOpen className="size-4" aria-hidden /> : <PanelLeftClose className="size-4" aria-hidden />} {collapsed ? "Expand menu" : "Minimize menu"}
-            </button>
             <div className="hidden min-w-0 flex-1 sm:block">{control ? <span className="text-sm font-medium text-muted-foreground">Control center</span> : <GlobalSearch />}</div>
             <div className="ml-auto flex min-w-0 items-center gap-3">{topRight}</div>
           </div>

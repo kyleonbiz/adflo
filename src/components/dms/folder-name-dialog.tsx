@@ -45,7 +45,7 @@ export function FolderNameDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent variant="alert">
-        <DialogTitle>{rename ? "Rename folder" : "New folder"}</DialogTitle>
+        <DialogTitle>{rename ? "Rename Folder" : "New Folder"}</DialogTitle>
         <DialogDescription className="mt-1">
           {rename ? "Choose a new name for this folder." : "Folders help you group related documents."}
         </DialogDescription>

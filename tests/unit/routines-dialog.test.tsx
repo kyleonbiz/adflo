@@ -16,7 +16,7 @@ afterEach(() => window.localStorage.clear());
 describe("recurring routines on the Tasks page", () => {
   it("lists the routines, adds one to the task list with an undo, and then shows it as added", async () => {
     render(<ProjectsPage />);
-    await userEvent.click(await screen.findByRole("button", { name: /Recurring routines/ }));
+    await userEvent.click(await screen.findByRole("button", { name: /Recurring Routines/ }));
     const routines = await screen.findAllByTestId("routine");
     expect(routines).toHaveLength(5);
     expect(routines[0]).toHaveTextContent("Monthly document review");
@@ -25,7 +25,7 @@ describe("recurring routines on the Tasks page", () => {
     expect(general.tasks.map((t) => t.repeat)).toEqual(["monthly", "monthly", "monthly"]);
     expect(await screen.findByRole("status")).toHaveTextContent("Monthly document review added: 3 repeating tasks");
 
-    await userEvent.click(screen.getByRole("button", { name: /Recurring routines/ }));
+    await userEvent.click(screen.getByRole("button", { name: /Recurring Routines/ }));
     const again = (await screen.findAllByTestId("routine"))[0];
     expect(within(again).getByRole("button", { name: /already on your list/ })).toBeDisabled();
   });

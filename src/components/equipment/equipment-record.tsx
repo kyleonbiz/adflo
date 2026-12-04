@@ -45,7 +45,7 @@ export function EquipmentRecord({ item, today, onBack, onEdit, onDelete, onHisto
         }
         actions={
           <>
-            {canService && <Button variant="outline" aria-label={`Log service for ${item.name}`} onClick={() => onService(item)}><Wrench /> Log service</Button>}
+            {canService && <Button variant="outline" aria-label={`Log service for ${item.name}`} onClick={() => onService(item)}><Wrench /> Log Service</Button>}
             <Button variant="outline" aria-label={`Edit ${item.name}`} onClick={() => onEdit(item)}><Pencil /> Edit</Button>
             <Button variant="ghost" size="icon" aria-label={`Delete ${item.name}`} onClick={() => onDelete(item)}><Trash2 /></Button>
           </>
@@ -115,7 +115,7 @@ export function EquipmentRecord({ item, today, onBack, onEdit, onDelete, onHisto
           if (tab === "documents") {
             return (
               <div className="space-y-4">
-                <div className="flex justify-end"><Button variant="outline" size="sm" aria-label={`Warranty documents for ${item.name}`} onClick={() => onDocs(item)}><Plus /> {docs.length > 0 ? "Manage documents" : "Add warranty documents"}</Button></div>
+                <div className="flex justify-end"><Button variant="outline" size="sm" aria-label={`Warranty documents for ${item.name}`} onClick={() => onDocs(item)}><Plus /> {docs.length > 0 ? "Manage Documents" : "Add Warranty Documents"}</Button></div>
                 {docs.length === 0 ? (
                   <p className="rounded-2xl border border-dashed p-8 text-center text-sm text-muted-foreground">No warranty documents yet. Add the paperwork here and it is also filed under Warranties in E-Files.</p>
                 ) : (

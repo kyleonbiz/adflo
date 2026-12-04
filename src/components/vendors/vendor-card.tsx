@@ -137,6 +137,9 @@ export function VendorCard({ vendor, today, actions, focusKey, selected, onSelec
           )}
           {follow === "ghosted" && <Badge variant="danger">No reply after {sentCount} reminders</Badge>}
           {follow === "waiting" && <Badge variant="muted">Reminder sent, waiting for a reply</Badge>}
+          {vendor.status === "onboarding" && blockers.length > 0 && (
+            <p className="text-xs text-muted-foreground"><span className="font-medium text-foreground">To activate:</span> {blockers.join(", ")}.</p>
+          )}
         </div>
         <div className="flex shrink-0 flex-col gap-2 lg:items-end">
           <div className="flex flex-wrap items-center gap-2 lg:justify-end">
@@ -148,9 +151,6 @@ export function VendorCard({ vendor, today, actions, focusKey, selected, onSelec
             <Button size="icon-sm" variant="ghost" className="size-10 sm:size-8" aria-label={`Edit ${vendor.name}`} onClick={() => actions.onEdit(vendor)}><Pencil /></Button>
             <Button size="icon-sm" variant="ghost" className="size-10 sm:size-8" aria-label={`Delete ${vendor.name}`} onClick={() => actions.onDelete(vendor)}><Trash2 /></Button>
           </div>
-          {vendor.status === "onboarding" && blockers.length > 0 && (
-            <p className="max-w-sm text-xs text-muted-foreground lg:text-right">To activate: {blockers.join(", ")}.</p>
-          )}
         </div>
       </div>
 

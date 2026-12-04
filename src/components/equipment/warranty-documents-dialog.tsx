@@ -47,7 +47,7 @@ export function WarrantyDocumentsDialog({ item, live, onChange, onClose }: { ite
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-lg" data-testid="warranty-docs-dialog">
-        <DialogTitle>Warranty documents</DialogTitle>
+        <DialogTitle>Warranty Documents</DialogTitle>
         <DialogDescription className="mt-1">{item.name}. Link the warranty paperwork from E-Files so it is one click away.</DialogDescription>
 
         <section aria-label="Linked documents" className="mt-3">

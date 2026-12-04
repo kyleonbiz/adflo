@@ -42,21 +42,21 @@ export function FolderGrid({
         </h3>
         {canManage && (
           <Button variant="ghost" size="sm" onClick={() => setCreating(true)}>
-            <Plus /> New folder
+            <Plus /> New Folder
           </Button>
         )}
       </div>
       {loading ? (
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
           {Array.from({ length: 6 }).map((_, i) => (
-            <Skeleton key={i} className="h-[74px] rounded-xl" />
+            <Skeleton key={i} className="h-14 rounded-xl" />
           ))}
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
           <FolderCard
             isAll
-            name="All files"
+            name="All Files"
             count={totalCount}
             color="violet"
             active={activeFolderId === null}

@@ -281,22 +281,32 @@ export function EquipmentPage({ preview, draft, startNew, initialQuery = "" }: {
                           {e.status !== "in_service" && <Badge variant={e.status === "retired" ? "outline" : "warning"}>{statusLabel(e.status)}</Badge>}
                           {alerts.filter((a) => a.message !== "In repair").map((a) => <Badge key={a.message} variant={SEVERITY_BADGE[a.severity]}>{a.message}</Badge>)}
                         </div>
-                        <p className="truncate text-sm text-muted-foreground">
-                          {[e.identifier, e.location && `Kept at ${e.location}`, e.assignedTo && `With ${e.assignedTo}`, e.nextServiceOn && `Next service ${formatDayLong(e.nextServiceOn)}`].filter(Boolean).join(" · ") || "No details yet"}
-                        </p>
-                        {(() => { const r = nextEquipmentReminder(e, today); return r ? <p className="truncate text-sm text-muted-foreground" data-testid="equipment-reminder">Next reminder {formatDayLong(r.on)} ({r.label.toLowerCase()} in {r.daysBefore} {r.daysBefore === 1 ? "day" : "days"})</p> : null; })()}
+                        {(() => {
+                          const facts: [string, string][] = [];
+                          if (e.identifier) facts.push(["ID", e.identifier]);
+                          if (e.location) facts.push(["Kept at", e.location]);
+                          if (e.assignedTo) facts.push(["With", e.assignedTo]);
+                          if (e.nextServiceOn) facts.push(["Next service", formatDayLong(e.nextServiceOn)]);
+                          return facts.length > 0 ? (
+                            <dl className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+                              {facts.map(([k, v]) => (
+                                <div key={k} className="flex min-w-0 gap-1.5"><dt className="text-muted-foreground">{k}</dt><dd className="min-w-0 truncate font-medium">{v}</dd></div>
+                              ))}
+                            </dl>
+                          ) : <p className="text-sm text-muted-foreground">No details yet</p>;
+                        })()}
+                        {(() => { const r = nextEquipmentReminder(e, today); return r ? <p className="mt-0.5 text-sm text-muted-foreground" data-testid="equipment-reminder">Next reminder {formatDayLong(r.on)} ({r.label.toLowerCase()} in {r.daysBefore} {r.daysBefore === 1 ? "day" : "days"})</p> : null; })()}
                         {(e.warrantyEndsOn || (e.warrantyDocs?.length ?? 0) > 0) && (
-                          <p className="flex flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground" data-testid="equipment-warranty">
-                            {e.warrantyEndsOn && <span className="truncate">Warranty {e.warrantyEndsOn < today ? "ended" : "ends"} {formatDayLong(e.warrantyEndsOn)}</span>}
-                            {e.warrantyEndsOn && <span aria-hidden>·</span>}
+                          <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm" data-testid="equipment-warranty">
+                            {e.warrantyEndsOn && <span><span className="text-muted-foreground">Warranty {e.warrantyEndsOn < today ? "ended" : "ends"} </span><span className="font-medium">{formatDayLong(e.warrantyEndsOn)}</span></span>}
                             {(e.warrantyDocs ?? []).map((d) => <Link key={d.id} href={warrantyDocHref(d)} className="max-w-48 truncate text-primary hover:underline" data-testid="equipment-warranty-doc">{d.name}</Link>)}
-                            <button type="button" onClick={() => setDocsOf(e.id)} className="text-primary hover:underline" aria-label={`Warranty documents for ${e.name}`}>{(e.warrantyDocs?.length ?? 0) > 0 ? "Manage documents" : "Warranty documents"}</button>
-                          </p>
+                            <button type="button" onClick={() => setDocsOf(e.id)} className="text-primary hover:underline" aria-label={`Warranty documents for ${e.name}`}>{(e.warrantyDocs?.length ?? 0) > 0 ? "Manage Documents" : "Warranty Documents"}</button>
+                          </div>
                         )}
                       </div>
                       <div className="flex items-center gap-2">
                         {(e.status === "in_service" || e.status === "in_repair") && (
-                          <Button size="sm" variant="outline" aria-label={`Log service for ${e.name}`} onClick={() => { setSaved(list.map((x) => (x.id === e.id ? logService(x, today) : x))); audit("logged service on", e.name, "Equipment", "/app/equipment"); say(`Service logged for ${e.name}.${e.serviceEveryDays ? ` Next one in ${e.serviceEveryDays} days.` : ""}`, list); }}><Wrench /> Log service</Button>
+                          <Button size="sm" variant="outline" aria-label={`Log service for ${e.name}`} onClick={() => { setSaved(list.map((x) => (x.id === e.id ? logService(x, today) : x))); audit("logged service on", e.name, "Equipment", "/app/equipment"); say(`Service logged for ${e.name}.${e.serviceEveryDays ? ` Next one in ${e.serviceEveryDays} days.` : ""}`, list); }}><Wrench /> Log Service</Button>
                         )}
                         <Button size="icon-sm" variant="ghost" aria-label={`History of ${e.name}`} title="History" onClick={() => setHistoryOf(e.id)}><History /></Button>
                         <Button size="icon-sm" variant="ghost" aria-label={`Edit ${e.name}`} onClick={() => setEditing(e)}><Pencil /></Button>

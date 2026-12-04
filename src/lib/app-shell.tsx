@@ -37,11 +37,11 @@ async function loadNotifications() {
   return { today: dayInZone((await headers()).get("x-vercel-ip-timezone")) };
 }
 
-function Frame({ preview = false, topRight, userName, features = null, industries = FALLBACK_LIVE, wrap, children }: { preview?: boolean; topRight: React.ReactNode; userName?: string; features?: string[] | null; industries?: typeof FALLBACK_LIVE; wrap?: (children: React.ReactNode) => React.ReactNode; children: React.ReactNode }) {
+function Frame({ preview = false, topRight, userName, workspaceName, features = null, industries = FALLBACK_LIVE, wrap, children }: { preview?: boolean; topRight: React.ReactNode; userName?: string; workspaceName?: string; features?: string[] | null; industries?: typeof FALLBACK_LIVE; wrap?: (children: React.ReactNode) => React.ReactNode; children: React.ReactNode }) {
   // A signed-in workspace saves its records to the database (`wrap` adds that); the preview keeps them in this browser.
   const sync = <><DocLetterhead />{children}</>;
   const body = wrap ? wrap(sync) : sync;
-  return <PlanFeaturesProvider features={features}><LiveIndustries industries={industries}><AppFrame base="/app" topRight={topRight}><CurrentUserProvider name={userName}><SaveModeProvider preview={preview}>{body}</SaveModeProvider></CurrentUserProvider></AppFrame></LiveIndustries></PlanFeaturesProvider>;
+  return <PlanFeaturesProvider features={features}><LiveIndustries industries={industries}><AppFrame base="/app" topRight={topRight} workspaceName={workspaceName}><CurrentUserProvider name={userName}><SaveModeProvider preview={preview}>{body}</SaveModeProvider></CurrentUserProvider></AppFrame></LiveIndustries></PlanFeaturesProvider>;
 }
 
 function NotInPlan() {
@@ -131,7 +131,7 @@ export async function renderAppLayout(children: React.ReactNode): Promise<React.
   // Loaded only here, so the preview never downloads the database client it does not use.
   const { RecordsProvider } = await import("@/components/records-provider");
   return (
-    <Frame userName={fullName} features={features} industries={industries} wrap={(c) => <RecordsProvider workspaceId={membership.workspaceId}>{c}</RecordsProvider>} topRight={<AppTopBar workspaceName={ws?.name} userLabel={fullName} notifications={notifications} isStaff={!!staff} supportItems={supportItems} />}>
+    <Frame userName={fullName} workspaceName={ws?.name} features={features} industries={industries} wrap={(c) => <RecordsProvider workspaceId={membership.workspaceId}>{c}</RecordsProvider>} topRight={<AppTopBar workspaceName={ws?.name} userLabel={fullName} notifications={notifications} isStaff={!!staff} supportItems={supportItems} />}>
       <IdleLogout surface="app" />
       {ws?.deletion_requested_at && <DeletionBanner requestedAt={ws.deletion_requested_at as string} />}
       {children}

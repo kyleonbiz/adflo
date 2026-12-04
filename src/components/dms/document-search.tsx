@@ -44,7 +44,7 @@ export function DocumentSearch({
         placeholder="Search names, tags, uploaders and document text…"
         value={text}
         onChange={(e) => setText(e.target.value)}
-        className="h-11 rounded-xl bg-card pl-10 pr-9 [&::-webkit-search-cancel-button]:hidden"
+        className="h-9 rounded-lg bg-card pl-9 pr-9 [&::-webkit-search-cancel-button]:hidden"
       />
       {text && (
         <button

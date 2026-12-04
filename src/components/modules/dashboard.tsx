@@ -187,7 +187,7 @@ function WarrantiesSection({ panel }: { panel: WarrantiesPanel }) {
     <section aria-labelledby="warranties-heading" className="rounded-2xl border bg-card p-4 shadow-panel" data-testid="warranties-panel">
       <div className="flex items-center justify-between gap-3">
         <h2 id="warranties-heading" className="text-base font-semibold">Warranties</h2>
-        <Link href="/app?q=warranty" className="text-sm text-primary hover:underline">Warranty documents</Link>
+        <Link href="/app?q=warranty" className="text-sm text-primary hover:underline">Warranty Documents</Link>
       </div>
       {panel.next.length === 0 ? (
         <p className="mt-2 text-sm text-muted-foreground">{panel.total === 0 ? "No warranties tracked yet. Add a warranty end date to a piece of equipment, and file the paperwork in the Warranties folder in E-Files." : "No warranties are ending."}</p>

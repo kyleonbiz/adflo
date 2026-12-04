@@ -6,7 +6,6 @@ import { useState } from "react";
 import { ChevronDown, FileText, type LucideIcon } from "lucide-react";
 import { AdFloMark, Brand } from "@/components/brand";
 import { MODULES, moduleHref } from "@/lib/modules/registry";
-import { AddEntryMenu } from "./add-entry-menu";
 import { MODULE_ICONS } from "./module-icons";
 import { cn } from "@/lib/utils";
 import { itemAllowed } from "@/lib/control/gating";
@@ -110,7 +109,7 @@ const GROUPS: { label: string | null; ids: string[] }[] = [
   { label: "Insights", ids: ["reporting", "activity"] },
 ];
 
-/** The vertical module menu: Dashboard, Addy and the working modules in labelled groups, then Settings apart at the bottom. */
+/** The vertical module menu: Dashboard, Addy and the working modules in labelled groups. Settings lives under the user menu. */
 export function SidebarNav({ base, onNavigate, collapsed = false }: { base: "/app"; onNavigate?: () => void; collapsed?: boolean }) {
   const pathname = usePathname();
   const features = usePlanFeatures();
@@ -118,8 +117,6 @@ export function SidebarNav({ base, onNavigate, collapsed = false }: { base: "/ap
     const href = moduleHref(m, base);
     return href && m.id !== "setup" && m.id !== "vendors" && !m.hidden && itemAllowed(features, m.id) ? [{ id: m.id, label: m.name, href }] : [];
   });
-  const setup = MODULES.find((m) => m.id === "setup");
-  const setupHref = setup ? moduleHref(setup, base) : null;
   const overview: Item = { id: "overview", label: "Dashboard", href: `${base}/overview` };
   const assistant: Item = { id: "assistant", label: "Addy", href: `${base}/assistant` };
   const calendar: Item = { id: "calendar", label: "Calendar", href: `${base}/calendar` };
@@ -153,14 +150,6 @@ export function SidebarNav({ base, onNavigate, collapsed = false }: { base: "/ap
             </li>
           ))}
         </ul>
-        <div className="mt-auto space-y-3 border-t border-white/10 pt-3">
-          <AddEntryMenu base={base} onNavigate={onNavigate} collapsed={collapsed} />
-          {setup && setupHref && (
-            <ul className="space-y-1">
-              <li><NavLink item={{ id: "setup", label: setup.name, href: setupHref }} active={isActive(pathname, setupHref, base)} onNavigate={onNavigate} collapsed={collapsed} /></li>
-            </ul>
-          )}
-        </div>
       </nav>
     </div>
   );

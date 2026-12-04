@@ -16,7 +16,7 @@ export function SelectBox({ checked, onChange, label }: { checked: boolean; onCh
   return (
     <input
       type="checkbox" checked={checked} onChange={onChange} aria-label={label}
-      className="size-4 shrink-0 rounded border-input accent-primary focus-visible:ring-2 focus-visible:ring-ring"
+      className="size-3.5 shrink-0 rounded-[3px] border-input accent-primary focus-visible:ring-2 focus-visible:ring-ring"
     />
   );
 }
@@ -39,7 +39,7 @@ export function BulkBar({ count, total, onSelectAll, onClear, children, noun = "
         type="checkbox" checked={all} aria-label={all ? `Clear selection of ${total}` : `Select all ${total} ${noun}`}
         ref={(el) => { if (el) el.indeterminate = count > 0 && !all; }}
         onChange={() => (all ? onClear() : onSelectAll())}
-        className="size-4 shrink-0 rounded border-input accent-primary focus-visible:ring-2 focus-visible:ring-ring"
+        className="size-3.5 shrink-0 rounded-[3px] border-input accent-primary focus-visible:ring-2 focus-visible:ring-ring"
       />
       <div className="relative">
         <button

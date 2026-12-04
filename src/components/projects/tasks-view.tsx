@@ -179,7 +179,7 @@ export function TasksView({ projects, today, query, filter, onFilter, showDone, 
             {selecting && sel.size === 0 && <Button size="sm" variant="ghost" onClick={() => sel.set(items.map((i) => i.task.id))}>Select all {items.length}</Button>}
             <label className="flex cursor-pointer items-center gap-2 text-sm">
               <input type="checkbox" checked={showDone} onChange={(e) => onShowDone(e.target.checked)} className="size-4 rounded border-input accent-primary" />
-              Show completed
+              Show Completed
             </label>
             {assignees.length > 0 && (
               <div className="w-40">

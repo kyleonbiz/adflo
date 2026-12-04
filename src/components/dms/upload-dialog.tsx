@@ -59,7 +59,7 @@ export function UploadDialog({
               <CloudUpload className="size-5" aria-hidden />
             </span>
             <div className="min-w-0 flex-1">
-              <DialogTitle className="text-base">Upload documents</DialogTitle>
+              <DialogTitle className="text-base">Upload Documents</DialogTitle>
               <DialogDescription id="upload-desc" className="text-xs">
                 Drag and drop or browse your files
               </DialogDescription>
