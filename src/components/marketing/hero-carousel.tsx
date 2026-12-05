@@ -22,7 +22,7 @@ const SLIDES = [
   { file: "invoices", caption: "See what is open and overdue", alt: "Invoices in AdFlo, with sample data: outstanding, overdue and paid amounts with reminders" },
 ] as const;
 
-const EVERY_MS = 5500;
+const EVERY_MS = 9000;
 
 /** The front-screen showcase: screenshots that rotate by themselves, with left and right arrows and dots. */
 export function HeroCarousel() {
@@ -63,7 +63,7 @@ export function HeroCarousel() {
   const videoEnded = useCallback(() => { if (auto) setI(1); }, [auto]);
 
   const arrow = "absolute top-1/2 z-10 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#0b1530] shadow-lg outline-none transition hover:bg-white focus-visible:ring-2 focus-visible:ring-white";
-  const layer = (k: number) => `absolute inset-0 transition-opacity duration-500 ${k === i ? "opacity-100" : "pointer-events-none opacity-0"}`;
+  const layer = (k: number) => `absolute inset-0 transition-opacity duration-700 ${k === i ? "opacity-100" : "pointer-events-none opacity-0"}`;
 
   return (
     <div
