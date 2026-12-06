@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     template: "%s · AdFlo",
   },
   description:
-    "AdFlo is the Administrative Operations Platform for contractors and property managers, ready for other industries. It sits alongside your accounting, payroll and construction management software and handles the paperwork they don't specialize in: records, licenses, insurance, vendors, invoices and projects, with reminders so nothing slips.",
+    "The Administrative Operations Platform for contractors and property managers: licenses, records, equipment and reminders, beside your accounting software.",
   robots: { index: true, follow: true },
 };
 
