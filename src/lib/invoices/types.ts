@@ -56,8 +56,10 @@ export interface Invoice {
   notes: string;
   /** The day a PDF copy was saved to Documents. Absent when it has not been. */
   savedToDocumentsOn?: string;
-  /** The scheduled dates (not send dates) of the automatic payment reminders already emailed to the client, so each goes out once. */
+  /** The dates of payment reminders already emailed to the client, automatic or manual, so none goes out twice. Scheduled reminders use their scheduled date; a manual one uses the day it was sent. */
   remindersSent?: string[];
+  /** Set to the day a manual bulk reminder was sent, so the daily cap can count them. */
+  manualReminderOn?: string;
   /** The day this invoice was created automatically as the next in its recurring series. Absent for invoices made by hand. */
   autoCreatedOn?: string;
 }

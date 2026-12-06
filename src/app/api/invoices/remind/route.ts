@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { logAutomation } from "@/lib/audit/server";
 import { chaseEmail } from "@/lib/invoices/chase";
-import { MAX_BULK_REMINDERS, planBulkReminders, type ReminderSkip } from "@/lib/invoices/bulk-remind";
+import { MAX_BULK_REMINDERS, MAX_MANUAL_REMINDERS_PER_DAY, planBulkReminders, type ReminderSkip } from "@/lib/invoices/bulk-remind";
 import type { Invoice } from "@/lib/invoices/types";
 import { replyAddress } from "@/lib/mail/reply-to";
 import { reminderAddress, reminderMailReady, sendReminderEmail } from "@/lib/mail/send";
@@ -72,16 +72,32 @@ export async function POST(req: Request) {
 
   const today = new Date().toISOString().slice(0, 10);
   const invoices = found.map((r) => ({ ...(r.data as Record<string, unknown>), id: r.id }) as unknown as Invoice);
-  const plan = planBulkReminders(invoices, today);
+
+  // The business's manual reminders sent today, across all requests: the daily cap. Read through the user's own access.
+  const { count: sentToday, error: countError } = await supabase.from("workspace_records").select("id", { count: "exact", head: true })
+    .eq("workspace_id", wsId).eq("kind", "invoices").contains("data", { manualReminderOn: today });
+  if (countError) return reply({ ok: false, error: "Could not check today's reminders." }, 500);
+  const dailyRemaining = Math.max(0, MAX_MANUAL_REMINDERS_PER_DAY - (sentToday ?? 0));
+
+  const plan = planBulkReminders(invoices, today, { dailyRemaining });
   const skipped: ReminderSkip[] = [...plan.skipped];
   const notFound = ids.length - found.length;
+  const rowById = new Map(found.map((r) => [r.id, r.data as Record<string, unknown>]));
 
   let sent = 0, failed = 0;
   const sentIds: Invoice[] = [];
   for (const inv of plan.send) {
+    const original = rowById.get(inv.id)!;
+    // Recorded on the invoice first, as the scheduled job does: the gap and the daily cap see it, and the scheduled job will not
+    // chase the same invoice again today. If the email then cannot be sent, the record is taken back so a retry is possible.
+    const recorded = { ...original, remindersSent: [...(inv.remindersSent ?? []), today], manualReminderOn: today };
+    const writeBack = (data: Record<string, unknown>) =>
+      admin.from("workspace_records").update({ data, updated_at: new Date().toISOString() }).eq("workspace_id", wsId).eq("kind", "invoices").eq("id", inv.id);
+    const save = await writeBack(recorded);
+    if (save.error) { failed++; continue; }
     try {
       const replyTo = await replyAddress(admin, wsId, settingsObj, inv.sender.email);
-      if (!replyTo) { failed++; continue; }
+      if (!replyTo) { await writeBack(original); failed++; continue; }
       const business = oneLine(inv.sender.name) || "Your business";
       const mail = chaseEmail(inv, today);
       await sendReminderEmail({
@@ -91,6 +107,7 @@ export async function POST(req: Request) {
       sent++;
       sentIds.push(inv);
     } catch {
+      await writeBack(original);
       failed++; // never log the record or the error text: it can hold client data
     }
   }
