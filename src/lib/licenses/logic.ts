@@ -140,6 +140,7 @@ export function renewLicense(license: License, today: string, input: RenewalInpu
     verifiedOn: today, // the issuer's new expiry and number were entered and confirmed in the renewal dialog
     requiredDocuments: license.requiredDocuments.map((d) => ({ ...d, received: false })),
     remindedOn: [],
+    autoNudgedOn: [],
     renewals: [...(license.renewals ?? []), { on: today, previousExpiresOn: license.expiresOn, newExpiresOn: expiresOn }],
   };
 }

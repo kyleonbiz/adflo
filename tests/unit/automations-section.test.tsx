@@ -22,8 +22,8 @@ describe("settings: automation", () => {
 
 describe("settings: invoice automation", () => {
   it("is off by default, and only exact values switch it on", () => {
-    expect(defaultSettings().automation).toEqual({ vendorChase: false, invoiceReminders: false, recurringInvoices: "off", packetReminders: false, autoTasks: false, vendorPacket: "off" });
-    expect(parseSettings(JSON.stringify({ version: 1 })).automation).toEqual({ vendorChase: false, invoiceReminders: false, recurringInvoices: "off", packetReminders: false, autoTasks: false, vendorPacket: "off" });
+    expect(defaultSettings().automation).toEqual({ vendorChase: false, licenseChase: false, invoiceReminders: false, recurringInvoices: "off", packetReminders: false, autoTasks: false, vendorPacket: "off" });
+    expect(parseSettings(JSON.stringify({ version: 1 })).automation).toEqual({ vendorChase: false, licenseChase: false, invoiceReminders: false, recurringInvoices: "off", packetReminders: false, autoTasks: false, vendorPacket: "off" });
     for (const bad of ["true", 1, "yes", {}]) expect(parseSettings(JSON.stringify({ version: 1, automation: { invoiceReminders: bad } })).automation.invoiceReminders).toBe(false);
     for (const bad of ["Draft", "on", true, 1, null, "auto"]) expect(parseSettings(JSON.stringify({ version: 1, automation: { recurringInvoices: bad } })).automation.recurringInvoices).toBe("off");
     expect(parseSettings(JSON.stringify({ version: 1, automation: { invoiceReminders: true, recurringInvoices: "draft" } })).automation).toMatchObject({ invoiceReminders: true, recurringInvoices: "draft" });
