@@ -1,5 +1,11 @@
 # Screen audit (2026-11-21)
 
+**Status (2026-12-06).** Items 4, 5 and 9 are now done:
+- **4 (bulk actions):** every list has them. Invoices gained **Send reminders** for the selected unpaid invoices that are due or overdue; the server sends them in the business's name and logs each one.
+- **5 (list controls):** filters are kept in the address bar on Invoices, Licenses, Forms, Projects, Vendors, Contacts and Equipment. Equipment gained a "Next due" sort.
+- **9 (chasing reminders):** licences now have an automatic weekly reminder to owners and admins, under Settings > Automations.
+- Item 1 (the assistant name) and items 2, 3, 6, 7 and 8 are unchanged by this pass.
+
 Method: README read in full for intent and "choices made on purpose" (those are not flagged as gaps), then the screen
 components read for each module. The app was **not run or screenshotted** (no `node_modules` installed), so these are
 code-level findings: visual and runtime issues may be missing. Priority: **H** high value, **M** medium, **L** polish.

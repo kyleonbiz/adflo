@@ -26,6 +26,7 @@ import { WarrantyDocumentsDialog, warrantyDocHref } from "@/components/equipment
 import { historyText, recordChanges, withEvent } from "@/lib/equipment/history";
 import { DEFAULT_REMINDER_DAYS, REMINDER_PRESETS, equipmentAlerts, equipmentReminderDays, equipmentRegisterText, equipmentToCsv, logService, nextEquipmentReminder, parseReminderDays, statusLabel, summarize, typeLabel, validateEquipment } from "@/lib/equipment/logic";
 import { EQUIPMENT_STATUSES, EQUIPMENT_TYPES, type Equipment, type EquipmentStatus, type EquipmentType } from "@/lib/equipment/types";
+import { readParam, useUrlFilters } from "@/lib/url-filters";
 import { formatDayLong } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { useRecordsLoading, useRecordsState, useStoredRecords } from "@/lib/records/storage";
@@ -128,6 +129,14 @@ function EquipmentDialog({ open, item, draft, people = [], onClose, onSave }: { 
 }
 
 /** Equipment and assets: tools, vehicles, appliances, HVAC units and keys, with service, inspection and warranty dates that feed the calendar and dashboard. */
+type EquipmentSort = "name" | "next";
+
+/** The earliest day something on this item is due next (service, inspection or the end of its warranty), or Infinity when none is set. */
+function nextDue(e: Equipment): number {
+  const days = [e.nextServiceOn, e.nextInspectionOn, e.warrantyEndsOn].filter((d): d is string => !!d).map((d) => Date.parse(`${d}T00:00:00Z`)).filter((n) => !Number.isNaN(n));
+  return days.length ? Math.min(...days) : Number.POSITIVE_INFINITY;
+}
+
 export function EquipmentPage({ preview, draft, startNew, initialQuery = "" }: { preview?: string; draft?: Record<string, string>; startNew?: boolean; initialQuery?: string }) {
   const today = useToday();
   const loading = useRecordsLoading();
@@ -137,9 +146,11 @@ export function EquipmentPage({ preview, draft, startNew, initialQuery = "" }: {
   const [saved, setSaved] = useRecordsState<Equipment>("equipment");
   const people = useStoredRecords<Person>("people");
   const list = useMemo(() => saved ?? [], [saved]);
-  const [query, setQuery] = useState(initialQuery);
-  const [type, setType] = useState<"all" | EquipmentType>("all");
-  const [status, setStatus] = useState<"all" | EquipmentStatus | "attention">("all");
+  const [query, setQuery] = useState(() => initialQuery || readParam("q", ""));
+  const [type, setType] = useState<"all" | EquipmentType>(() => readParam<"all" | EquipmentType>("type", "all", ["all", ...EQUIPMENT_TYPES.map((t) => t.value)]));
+  const [status, setStatus] = useState<"all" | EquipmentStatus | "attention">(() => readParam<"all" | EquipmentStatus | "attention">("status", "all", ["all", "attention", ...EQUIPMENT_STATUSES.map((t) => t.value)]));
+  const [sort, setSort] = useState<EquipmentSort>(() => readParam<EquipmentSort>("sort", "name", ["name", "next"]));
+  useUrlFilters({ q: query, type, status, sort }, { type: "all", status: "all", sort: "name" });
   const [editing, setEditing] = useState<Equipment | "new" | null>(startNew ? "new" : null);
   const [deleting, setDeleting] = useState<Equipment | null>(null);
   const [historyOf, setHistoryOf] = useState<string | null>(null);
@@ -160,7 +171,7 @@ export function EquipmentPage({ preview, draft, startNew, initialQuery = "" }: {
     .filter((e) => type === "all" || e.type === type)
     .filter((e) => status === "all" || (status === "attention" ? equipmentAlerts(e, today).some((a) => a.severity !== "info") : e.status === status))
     .filter((e) => !q || [e.name, e.identifier, e.location, e.assignedTo, e.serviceVendor].some((f) => f.toLowerCase().includes(q)))
-    .sort((a, b) => a.name.localeCompare(b.name));
+    .sort((a, b) => (sort === "next" ? nextDue(a) - nextDue(b) || a.name.localeCompare(b.name) : a.name.localeCompare(b.name)));
   // An item opened from the list is shown as its own record page, in place of the list.
   const openItem = list.find((e) => e.id === openId) ?? null;
 
@@ -255,6 +266,15 @@ export function EquipmentPage({ preview, draft, startNew, initialQuery = "" }: {
                     <SelectItem value="all">All statuses</SelectItem>
                     <SelectItem value="attention">Needs attention</SelectItem>
                     {EQUIPMENT_STATUSES.map((t) => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="sm:w-44">
+                <Select value={sort} onValueChange={(v) => setSort(v as EquipmentSort)}>
+                  <SelectTrigger aria-label="Sort equipment"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="name">Sort: Name</SelectItem>
+                    <SelectItem value="next">Sort: Next due</SelectItem>
                   </SelectContent>
                 </Select>
               </div>

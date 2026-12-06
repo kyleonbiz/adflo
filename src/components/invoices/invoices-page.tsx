@@ -25,6 +25,8 @@ import {
   arrangeInvoices, formatMoney, describeItems, type InvoiceGroupBy, type InvoiceSort, hasNextInvoice, invoiceTotals, paymentDateError, reopen, voidInvoice, invoicesToCsv, invoiceState, markPaid, markSent,   nextRecurringInvoice, summarize,
 } from "@/lib/invoices/logic";
 import { chaseEmail } from "@/lib/invoices/chase";
+import { MAX_BULK_REMINDERS, planBulkReminders, skipSummary } from "@/lib/invoices/bulk-remind";
+import { useRecordsInDatabase } from "@/lib/records/storage";
 import { invoiceMailto, invoicePath } from "@/lib/invoices/share";
 import { mailtoLink } from "@/lib/vendors/follow-up";
 import type { Invoice, InvoiceState } from "@/lib/invoices/types";
@@ -102,6 +104,9 @@ export function InvoicesView({
   title = "Invoices", subtitle = "Track what is owed, repeat recurring invoices and chase overdue payments.",
 }: InvoicesViewProps) {
   const today = useToday();
+  const inDatabase = useRecordsInDatabase();
+  const [remindOpen, setRemindOpen] = useState(false);
+  const [reminding, setReminding] = useState(false);
   const [query, setQuery] = useState(() => initialQuery || readParam("q", ""));
   const [stateFilter, setStateFilter] = useState<StatusFilter>(() => readParam<StatusFilter>("status", "all", ["all", "sent", ...FILTERS]));
   const [formFor, setFormFor] = useState<Invoice | "new" | null>(startNew ? "new" : null);
@@ -232,6 +237,29 @@ export function InvoicesView({
   const groups = arrangeInvoices(visible, today, groupBy, sort === "default" ? null : sort);
   const shownIds = groups.flatMap((g) => g.invoices.map((i) => i.id));
   const chosen = invoices.filter((i) => sel.has(i.id));
+  const askReminders = () => {
+    const plan = planBulkReminders(chosen, today);
+    if (plan.send.length === 0) { setNotice(`No reminders to send: ${skipSummary(plan.skipped)}.`); return; }
+    setRemindOpen(true);
+  };
+  const sendReminders = async () => {
+    setRemindOpen(false);
+    setReminding(true);
+    setNotice("Sending payment reminders…");
+    try {
+      const res = await fetch("/api/invoices/remind", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ids: chosen.slice(0, MAX_BULK_REMINDERS).map((i) => i.id) }) });
+      const json = await res.json().catch(() => null) as { ok?: boolean; error?: string; sent?: number; failed?: number; skipped?: { reason: Parameters<typeof skipSummary>[0][number]["reason"] }[] } | null;
+      if (!res.ok || !json?.ok) { setNotice(json?.error ?? "Could not send the reminders. Try again."); return; }
+      const left = skipSummary(json.skipped ?? []);
+      const n = json.sent ?? 0;
+      setNotice(`${n} payment reminder${n === 1 ? "" : "s"} sent${json.failed ? `, ${json.failed} failed` : ""}${left ? `. Left out: ${left}` : ""}.`);
+      sel.clear();
+    } catch {
+      setNotice("Could not reach the server. Try again.");
+    } finally {
+      setReminding(false);
+    }
+  };
   const bulkPatch = (fn: (i: Invoice) => Invoice, verb: string, only: (i: Invoice) => boolean) => {
     const hit = chosen.filter(only);
     if (hit.length === 0) { setNotice("None of the selected invoices can be changed that way."); return; }
@@ -326,6 +354,7 @@ export function InvoicesView({
         <BulkBar count={sel.size} total={shownIds.length} onSelectAll={() => sel.set(shownIds)} onClear={sel.clear}>
           <Button size="sm" variant="outline" onClick={() => bulkPatch(markSent, "marked as sent", (i) => i.status === "draft")}>Mark sent</Button>
           <Button size="sm" variant="outline" onClick={() => bulkPatch((i) => markPaid(i, today), "marked as paid", (i) => i.status === "sent")}>Mark paid today</Button>
+          <Button size="sm" variant="outline" disabled={!inDatabase || reminding} title={inDatabase ? undefined : "Reminders are sent once your workspace is connected."} onClick={askReminders}>Send reminders</Button>
           <Button size="sm" variant="outline" onClick={() => bulkPatch(voidInvoice, "voided", (i) => i.status === "draft" || i.status === "sent")}>Void</Button>
           <Button size="sm" variant="outline" onClick={() => downloadCsv(invoicesToCsv(chosen, today), `invoices-selected-${today}.csv`)}><Download /> Export</Button>
           <Button size="sm" variant="destructive" onClick={() => setBulkDelete(true)}>Delete</Button>
@@ -418,6 +447,16 @@ export function InvoicesView({
         </DialogContent>
       </Dialog>
 
+      <ConfirmDialog
+        open={remindOpen} title={`Send payment reminders?`} confirmLabel="Send reminders" destructive={false}
+        description={(() => {
+          const plan = planBulkReminders(chosen, today);
+          const left = skipSummary(plan.skipped);
+          return <>{plan.send.length} {plan.send.length === 1 ? "reminder" : "reminders"} will be emailed to the client now, in your business name, with replies going to you.{left ? <> Left out: {left}.</> : null}</>;
+        })()}
+        onCancel={() => setRemindOpen(false)}
+        onConfirm={() => void sendReminders()}
+      />
       <ConfirmDialog
         open={bulkDelete} title={`Delete ${sel.size} invoice${sel.size === 1 ? "" : "s"}?`} confirmLabel="Delete"
         description="They will be removed. Void an invoice instead to keep its record."
