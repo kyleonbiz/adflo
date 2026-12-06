@@ -219,6 +219,7 @@ export function FormsPage({ preview, initialQuery = "", initialFill }: { preview
             <Button size="sm" variant="outline" onClick={() => { setEditedSubs(subs.map((x) => (sel.has(x.formId) && x.status === "new" ? markDone(x, true) : x))); audit("marked done the responses to", `${sel.size} forms`, "Forms", "/app/forms"); setNotice("Responses on the selected forms marked done."); sel.clear(); }}>Mark responses done</Button>
             <Button size="sm" variant="destructive" onClick={() => setBulkDelete(true)}>Delete</Button>
           </BulkBar>
+          <h2 className="sr-only">Your forms</h2>
           <ul className="space-y-3">
             {visible.map((f) => <FormCard key={f.id} form={f} submissions={subs.filter((s) => s.formId === f.id)} actions={actions} selected={sel.has(f.id)} onSelect={() => sel.toggle(f.id)} />)}
           </ul>

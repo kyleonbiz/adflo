@@ -8,6 +8,7 @@ import { useAudit } from "@/components/audit/use-audit";
 import { useCurrentUserName } from "@/components/current-user";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { onTabKeyDown } from "@/components/ui/tab-keys";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -317,8 +318,8 @@ function ProjectsView({ today, preview, initialQuery, initialView, startNew, dra
       <div role="tablist" aria-label="Tasks and projects" className="flex gap-1.5">
         {([["tasks", "Tasks"], ["projects", "Projects"]] as const).map(([id, name]) => (
           <button
-            key={id} type="button" role="tab" id={`tasks-tab-${id}`} aria-selected={view === id} aria-controls="tasks-panel"
-            onClick={() => setView(id)}
+            key={id} type="button" role="tab" id={`tasks-tab-${id}`} aria-selected={view === id} aria-controls="tasks-panel" tabIndex={view === id ? 0 : -1}
+            onClick={() => setView(id)} onKeyDown={(e) => onTabKeyDown(e, (n) => setView(n === 0 ? "tasks" : "projects"))}
             className={cn(
               "rounded-full border px-3.5 py-1.5 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
               view === id ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted",

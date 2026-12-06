@@ -3,6 +3,7 @@
 import { PreviewNote } from "@/components/ui/preview-note";
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { onTabKeyDown } from "@/components/ui/tab-keys";
 import { CalendarPlus, ChevronLeft, ChevronRight, Save, X } from "lucide-react";
 import { downloadText } from "@/components/import/csv-source";
 import { toIcs } from "@/lib/ics";
@@ -24,6 +25,7 @@ import { areaLabel } from "@/lib/modules/area-label";
 import { RecordBreadcrumb } from "@/components/records/record-layout";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const CALENDAR_VIEWS = ["month", "week", "agenda", "next"] as const;
 
 const KIND_STYLE: Record<EventKind, string> = {
   Invoices: "bg-sky-100 text-sky-900 dark:bg-sky-950 dark:text-sky-100",
@@ -134,9 +136,10 @@ export function CalendarPage({ preview, live = false }: { preview?: string; live
           <Button type="button" variant="outline" disabled={events.length === 0} onClick={async () => setNotice({ text: (await saveToDocuments(`Calendar, next ${window} days`, textToPdf(agendaText(events, today, window)), `calendar-next-${window}-days-${today}.pdf`)).message })}><Save /> Save</Button>
           <Button type="button" variant="outline" disabled={events.length === 0} onClick={() => downloadText(toIcs(events.filter((e) => !e.late).map((e) => ({ uid: e.id, day: e.day, summary: e.title, description: e.detail })), today), `adflo-calendar-${today}.ics`, "text/calendar")}><CalendarPlus /> Download .ics</Button>
           <div role="tablist" aria-label="Calendar view" className="flex rounded-lg border bg-card p-0.5">
-            {(["month", "week", "agenda", "next"] as const).map((v) => (
+            {CALENDAR_VIEWS.map((v) => (
               <button
-                key={v} type="button" role="tab" aria-selected={view === v} onClick={() => setView(v)}
+                key={v} type="button" role="tab" aria-selected={view === v} tabIndex={view === v ? 0 : -1} onClick={() => setView(v)}
+                onKeyDown={(e) => onTabKeyDown(e, (n) => setView(CALENDAR_VIEWS[n]))}
                 className={cn("rounded-md px-3 py-1.5 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring", view === v ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}
               >
                 {{ month: "Month", week: "Week", agenda: "Agenda", next: "Next month" }[v]}

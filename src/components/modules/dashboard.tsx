@@ -10,6 +10,7 @@ import { SampleDataBanner } from "@/components/modules/sample-data";
 import { TodayTodos } from "@/components/modules/today-todos";
 import { useToday } from "@/components/modules/use-today";
 import { Badge } from "@/components/ui/badge";
+import { onTabKeyDown } from "@/components/ui/tab-keys";
 import { Button } from "@/components/ui/button";
 import { formatDayLong } from "@/lib/dates";
 import type { Area, AttentionItem, CredentialsPanel, DashboardData, Kpi, LicensesPanel, Severity, WarrantiesPanel } from "@/lib/dashboard/logic";
@@ -173,6 +174,7 @@ function ProgressCard({ today, status }: { today: string; status: DashboardData[
 }
 
 type DashboardTab = "overview" | "licenses" | "warranties" | "credentials";
+const DASHBOARD_TABS: readonly (readonly [DashboardTab, string])[] = [["overview", "Overview"], ["licenses", "Licenses & Renewals"], ["warranties", "Warranties"], ["credentials", "Credentials"]];
 
 const LICENSE_STATE = {
   active: { label: "Active", variant: "success" },
@@ -358,9 +360,10 @@ export function Dashboard({ data, health, serverToday }: { base?: "/app"; data: 
   return (
     <div className="space-y-5" data-testid="dashboard">
       <div role="tablist" aria-label="Dashboard views" className="flex gap-1 overflow-x-auto border-b">
-        {([["overview", "Overview"], ["licenses", "Licenses & Renewals"], ["warranties", "Warranties"], ["credentials", "Credentials"]] as const).map(([id, label]) => (
+        {DASHBOARD_TABS.map(([id, label]) => (
           <button
-            key={id} type="button" role="tab" id={`dash-tab-${id}`} aria-selected={tab === id} aria-controls="dash-panel" onClick={() => setTab(id)}
+            key={id} type="button" role="tab" id={`dash-tab-${id}`} aria-selected={tab === id} aria-controls="dash-panel" tabIndex={tab === id ? 0 : -1}
+            onClick={() => setTab(id)} onKeyDown={(e) => onTabKeyDown(e, (n) => setTab(DASHBOARD_TABS[n][0]))}
             className={cn("shrink-0 whitespace-nowrap -mb-px border-b-2 px-3 py-2 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring", tab === id ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}
           >
             {label}

@@ -239,7 +239,7 @@ function IconInput({ icon: Icon, children }: { icon: React.ComponentType<{ class
 function Field({ id, label, error, children }: { id: string; label: string; error?: string; children: React.ReactNode }) {
   return (
     <div className="space-y-1.5">
-      <Label htmlFor={id} className="sr-only">{label}</Label>
+      <Label htmlFor={id} className="block text-sm font-medium text-foreground">{label}</Label>
       {children}
       {error && (
         <p role="alert" className="text-xs text-destructive">

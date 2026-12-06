@@ -37,9 +37,9 @@ export function FolderGrid({
   return (
     <section aria-labelledby="folders-heading">
       <div className="mb-3 flex items-center justify-between">
-        <h3 id="folders-heading" className="text-sm font-semibold">
+        <h2 id="folders-heading" className="text-sm font-semibold">
           Folders
-        </h3>
+        </h2>
         {canManage && (
           <Button variant="ghost" size="sm" onClick={() => setCreating(true)}>
             <Plus /> New Folder

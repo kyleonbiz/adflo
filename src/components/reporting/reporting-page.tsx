@@ -5,6 +5,7 @@ import { useCallback, useMemo, useState } from "react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToday } from "@/components/modules/use-today";
+import { onTabKeyDown } from "@/components/ui/tab-keys";
 import { buildDashboard, type DashboardSources } from "@/lib/dashboard/logic";
 import { useDashboardSources } from "@/lib/records/sources";
 import { e2eSeed } from "@/lib/e2e-seed";
@@ -69,8 +70,8 @@ function Body({ sources, today, view, onView, section, onSection }: { sources: R
       <div role="tablist" aria-label="Reports" className="-mx-3 flex gap-1.5 overflow-x-auto px-3 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
         {tabs.map((t) => (
           <button
-            key={t.id} type="button" role="tab" id={`tab-${t.id}`} aria-selected={active === t.id} aria-controls="report-panel"
-            onClick={() => onView(t.id)}
+            key={t.id} type="button" role="tab" id={`tab-${t.id}`} aria-selected={active === t.id} aria-controls="report-panel" tabIndex={active === t.id ? 0 : -1}
+            onClick={() => onView(t.id)} onKeyDown={(e) => onTabKeyDown(e, (n) => onView(tabs[n].id))}
             className={cn(
               "shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
               active === t.id ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted",
