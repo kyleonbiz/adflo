@@ -59,6 +59,8 @@ export interface License {
   renewals?: RenewalRecord[];
   /** Days on which a renewal reminder email was prepared, oldest first. Cleared when the license is renewed. */
   remindedOn?: string[];
+  /** Days on which AdFlo emailed the owners and admins a reminder that this renewal has not started (the automatic license chase), oldest first. Cleared when the license is renewed. */
+  autoNudgedOn?: string[];
 }
 
 /** Documents a license of each category usually needs at renewal; they prefill the add form. */

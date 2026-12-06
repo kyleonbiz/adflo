@@ -6,6 +6,7 @@ import { GHOSTED_AFTER, REMINDER_GAP_DAYS } from "@/lib/vendors/follow-up";
 import { NEW_VENDOR_DAYS } from "@/lib/vendors/auto-packet";
 import { EQUIPMENT_LEAD_DAYS, INVOICE_LATE_DAYS } from "@/lib/projects/auto-tasks";
 import { OVERDUE_NOTICE_DAYS } from "@/lib/invoices/auto";
+import { MAX_NUDGES as MAX_LICENSE_NUDGES, NUDGE_GAP_DAYS } from "@/lib/licenses/auto-chase";
 import { FIRST_REMINDER_AFTER_DAYS, MAX_PACKET_REMINDERS, REMINDER_GAP_DAYS as PACKET_GAP_DAYS } from "@/lib/packets/logic";
 import { useRecordsInDatabase } from "@/lib/records/storage";
 import { saveSettings, useSettings } from "@/lib/settings/storage";
@@ -45,6 +46,15 @@ export function AutomationsSection({ base }: { base: "/app" }) {
         <li>Up to {GHOSTED_AFTER} emails, {REMINDER_GAP_DAYS} days apart, each a little firmer. Then the vendor shows as gone quiet and it is up to you.</li>
         <li>It stops by itself once you mark the document received, or log the vendor&apos;s reply, on their file.</li>
         <li>Every email is written on the vendor&apos;s file, so you can see who was chased and when. Weekdays only.</li>
+      </Card>
+
+      <Card id="auto-license-chase" title="Remind the owners about renewals that have not started" on={a.licenseChase} onToggle={() => set({ licenseChase: !a.licenseChase })}
+        detail="When a license, permit or insurance policy is inside its renewal window, or has expired, and its renewal has not been submitted, AdFlo emails the owners and admins a reminder, once a week, until it is submitted.">
+        <li>Only licenses whose renewal is not started or in progress. A renewal marked submitted is never chased.</li>
+        <li>It goes to the workspace owners and admins who have a confirmed email. Nobody outside the business is emailed.</li>
+        <li>Up to {MAX_LICENSE_NUDGES} reminders, {NUDGE_GAP_DAYS} days apart. Then it stops, and the license stays on your Follow up list.</li>
+        <li>Each reminder lists the renewals still waiting, with the days left and any documents still needed.</li>
+        <li>Each reminder is written on the license and in the Activity log. Weekdays only.</li>
       </Card>
 
       <Card id="auto-invoice-reminders" title="Remind customers about unpaid invoices" on={a.invoiceReminders} onToggle={() => set({ invoiceReminders: !a.invoiceReminders })}
