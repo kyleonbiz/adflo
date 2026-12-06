@@ -19,7 +19,8 @@ export function Brand({ className, href = "/", light, compact, wordmark }: { cla
     );
   }
   return (
-    <Link href={href} className={cn("flex items-center gap-2.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring", className)}>
+    // On a phone (`compact`) the name is hidden, so the link needs its own accessible name.
+    <Link href={href} aria-label={compact ? "AdFlo home" : undefined} className={cn("flex items-center gap-2.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring", className)}>
       <span className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-black/5">
         <AdFloMark className="size-6" />
       </span>

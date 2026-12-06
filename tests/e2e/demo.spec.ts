@@ -8,7 +8,7 @@ test.describe("documents preview", () => {
     await expect(page.getByText("Preview", { exact: true })).toBeVisible();
     await expect(page.getByRole("note").filter({ hasText: "not saved or uploaded anywhere" })).toBeVisible();
     await expect(page.getByText("No documents yet")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Contracts, 0 documents" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Contracts 0 files" })).toBeVisible();
 
     await addDocuments(page);
     await page.getByRole("searchbox").fill("northwind");

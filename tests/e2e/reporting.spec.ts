@@ -40,7 +40,7 @@ test.describe("reporting module", () => {
 
   test("every service has a report, opened from the card or the tab, with a shareable address", async ({ page }) => {
     await page.goto("/app/reporting");
-    await page.getByRole("button", { name: "View Invoices report" }).click();
+    await page.getByRole("button", { name: "View report: Invoices" }).click();
     await expect(page.getByRole("tab", { name: "Invoices" })).toHaveAttribute("aria-selected", "true");
     await expect(page).toHaveURL(/\?view=invoices$/);
     const report = page.getByTestId("module-report");

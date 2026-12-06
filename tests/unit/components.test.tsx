@@ -47,8 +47,8 @@ describe("workspace (demo data)", () => {
     expect(screen.getByRole("heading", { name: "E-Files" })).toBeInTheDocument();
     expect(screen.getByText(/Organize, store, and manage your business documents securely/)).toBeInTheDocument();
     await ready();
-    expect(screen.getByRole("button", { name: "All Files, 18 documents" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Invoices, 3 documents" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /All Files\s*18 files/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Invoices\s*3 files/ })).toBeInTheDocument();
     expect(screen.getByTestId("storage-usage")).toBeInTheDocument();
   });
 
@@ -56,7 +56,7 @@ describe("workspace (demo data)", () => {
     const user = userEvent.setup();
     render(<DocumentManagementPage api={createLocalApi()} />);
     await ready();
-    await user.click(screen.getByRole("button", { name: "Contracts, 3 documents" }));
+    await user.click(screen.getByRole("button", { name: /Contracts\s*3 files/ }));
     await waitFor(() => expect(cards()).toHaveLength(3));
     expect(cards().every((c) => /Contract/.test(c.textContent ?? ""))).toBe(true);
     await user.click(screen.getByRole("button", { name: /All Files/ }));

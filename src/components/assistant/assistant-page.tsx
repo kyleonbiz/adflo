@@ -57,7 +57,7 @@ function Chat({ today }: { today: string }) {
   const [undone, setUndone] = useState<Set<number>>(new Set());
   const [turns, setTurns] = useState<Turn[]>(() => [greeting(stored ?? emptyConfig())]);
   const [text, setText] = useState("");
-  const end = useRef<HTMLDivElement>(null);
+  const end = useRef<HTMLLIElement>(null);
   useEffect(() => { end.current?.scrollIntoView?.({ block: "end" }); }, [turns]);
 
   const [busy, setBusy] = useState(false);
@@ -321,7 +321,7 @@ function Chat({ today }: { today: string }) {
           </li>
         ))}
         {busy && <li className="text-xs text-muted-foreground" role="status">Thinking…</li>}
-        <div ref={end} />
+        <li ref={end} aria-hidden="true" className="h-0" />
       </ol>
       <div className="space-y-3 border-t p-4">
         {fresh && (

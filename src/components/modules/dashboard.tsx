@@ -114,12 +114,12 @@ function Attention({ items, today }: { items: AttentionItem[]; today: string }) 
 }
 
 const NOTE = {
-  good: { Icon: CheckCircle2, tone: "text-emerald-600" },
+  good: { Icon: CheckCircle2, tone: "text-emerald-700" },
   warn: { Icon: Clock, tone: "text-amber-600" },
   bad: { Icon: ArrowDown, tone: "text-red-600" },
 } as const;
 const KPI_ICON: Record<string, { Icon: LucideIcon; box: string }> = {
-  money: { Icon: Receipt, box: "text-emerald-600" },
+  money: { Icon: Receipt, box: "text-emerald-700" },
   tasks: { Icon: FolderKanban, box: "text-amber-600" },
 };
 
@@ -222,7 +222,7 @@ function LicensesTab({ panel }: { panel: LicensesPanel }) {
     );
   }
   const stats: { label: string; value: number; tone: string }[] = [
-    { label: "Active", value: panel.active, tone: "text-emerald-600" },
+    { label: "Active", value: panel.active, tone: "text-emerald-700" },
     { label: "Renewal open", value: panel.renewalOpen, tone: "text-primary" },
     { label: "Expiring soon", value: panel.expiringSoon, tone: "text-amber-600" },
     { label: "Expired", value: panel.expired, tone: "text-red-600" },
@@ -255,7 +255,7 @@ function LicensesTab({ panel }: { panel: LicensesPanel }) {
           </ul>
         </section>
         <section aria-labelledby="standing-heading" className="rounded-2xl border bg-card p-4 shadow-panel">
-          <h2 id="standing-heading" className="flex items-center gap-2 text-base font-semibold"><ShieldCheck className="size-4 text-emerald-600" aria-hidden /> Good standing</h2>
+          <h2 id="standing-heading" className="flex items-center gap-2 text-base font-semibold"><ShieldCheck className="size-4 text-emerald-700" aria-hidden /> Good standing</h2>
           <p className="mt-2 text-3xl font-semibold tabular-nums" data-testid="licenses-standing">{panel.inGoodStanding}%</p>
           <p className="mt-1 text-sm text-muted-foreground">Not expired, with every required document in.</p>
           {panel.missingDocuments > 0 && <p className="mt-3 text-sm text-amber-700">{panel.missingDocuments} {panel.missingDocuments === 1 ? "document" : "documents"} still missing</p>}
@@ -361,7 +361,7 @@ export function Dashboard({ data, health, serverToday }: { base?: "/app"; data: 
         {([["overview", "Overview"], ["licenses", "Licenses & Renewals"], ["warranties", "Warranties"], ["credentials", "Credentials"]] as const).map(([id, label]) => (
           <button
             key={id} type="button" role="tab" id={`dash-tab-${id}`} aria-selected={tab === id} aria-controls="dash-panel" onClick={() => setTab(id)}
-            className={cn("-mb-px border-b-2 px-3 py-2 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring", tab === id ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}
+            className={cn("shrink-0 whitespace-nowrap -mb-px border-b-2 px-3 py-2 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring", tab === id ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}
           >
             {label}
           </button>

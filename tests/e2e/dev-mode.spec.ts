@@ -64,7 +64,7 @@ test.describe("server API (development store)", () => {
     await page.getByRole("button", { name: "New folder" }).click();
     await page.getByLabel("Folder name").fill("E2E Clients");
     await page.getByRole("button", { name: "Create folder" }).click();
-    const card = page.getByRole("button", { name: /^E2E Clients, 0 documents$/ });
+    const card = page.getByRole("button", { name: /^E2E Clients 0 files$/ });
     await expect(card).toBeVisible();
     await card.click();
     await expect(page.getByTestId("empty-state")).toContainText("This folder is empty");

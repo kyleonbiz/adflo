@@ -122,7 +122,7 @@ export function Overview({ reports, attention, onOpen }: { reports: ModuleReport
                     </td>
                     <td className="px-3 py-3"><span className={cn("whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium", STATUS_LABEL[status].className)}>{STATUS_LABEL[status].text}</span></td>
                     <td className="px-4 py-3 text-right">
-                      <Button size="sm" variant="outline" onClick={() => onOpen(r.id)} aria-label={`View ${r.name} report`}>View report <ArrowRight /></Button>
+                      <Button size="sm" variant="outline" onClick={() => onOpen(r.id)} aria-label={`View report: ${r.name}`}>View report <ArrowRight /></Button>
                     </td>
                   </tr>
                 );

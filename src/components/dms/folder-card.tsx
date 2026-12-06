@@ -38,7 +38,6 @@ export function FolderCard({ name, count, color, active, isAll, onSelect, onRena
         type="button"
         onClick={onSelect}
         aria-pressed={active}
-        aria-label={`${name}, ${count} ${count === 1 ? "document" : "documents"}`}
         className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <span className="flex shrink-0 items-center justify-center">

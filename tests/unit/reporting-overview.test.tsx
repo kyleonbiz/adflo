@@ -27,7 +27,7 @@ describe("reporting overview", () => {
     const onOpen = vi.fn();
     const reports = buildReports(withData, today);
     render(<Overview reports={reports} attention={[]} onOpen={onOpen} />);
-    await userEvent.click(screen.getByRole("button", { name: "View Invoices report" }));
+    await userEvent.click(screen.getByRole("button", { name: "View report: Invoices" }));
     expect(onOpen).toHaveBeenCalledWith("invoices");
   });
 
