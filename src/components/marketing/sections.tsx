@@ -232,7 +232,6 @@ export function LandingSections() {
             </li>
           ))}
         </ol>
-        <Link href="/launch" className={`mt-8 inline-block rounded-full px-6 py-3 ${primaryBtn}`}>Get Started</Link>
       </section>
 
       <section id="different" className={`${container} scroll-mt-4 pb-14 sm:pb-20`} aria-labelledby="different-title">
@@ -270,7 +269,6 @@ export function LandingSections() {
             <li key={a} className="rounded-md border bg-white px-3 py-1.5 text-sm text-foreground">{a}</li>
           ))}
         </ul>
-        <Link href="/launch" className={`mt-6 inline-block rounded-full px-6 py-3 ${primaryBtn}`}>Get Started</Link>
       </section>
 
       <section id="trust" className={`${container} scroll-mt-4 pb-14 sm:pb-20`} aria-labelledby="trust-title">

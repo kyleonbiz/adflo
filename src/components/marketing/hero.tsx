@@ -12,7 +12,7 @@ export function Hero({ children }: { children?: React.ReactNode }) {
         <div aria-hidden="true" className="pointer-events-none absolute -inset-x-6 -inset-y-5 -z-10 bg-[radial-gradient(closest-side,rgba(4,8,38,0.85),rgba(4,8,38,0.6)_65%,transparent)]" />
         <p className="text-sm font-medium text-white/70">For contractors and skilled trades, tailored to your trade</p>
         <h1 id="hero-title" className="mt-3 text-balance text-3xl font-semibold tracking-tight sm:text-4xl lg:text-4xl xl:text-5xl">
-          The Administrative Operations Platform.
+          Stop chasing paperwork. Keep your business in one place.
         </h1>
         <p className="mt-3 text-lg font-medium text-white/90 sm:text-xl">A centralized environment for managing the records, responsibilities and administrative processes behind your business.</p>
         <p className="mx-auto mt-4 hidden max-w-2xl text-lg text-white/90 lg:mx-0 lg:block">
