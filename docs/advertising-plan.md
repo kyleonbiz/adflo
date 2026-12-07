@@ -92,7 +92,7 @@ The owner has a free $500 Google Ads credit and wants to use it during the soft 
 - Keywords (phrase or exact match): "contractor license renewal reminder", "track business licenses and insurance", "keep track of contractor insurance certificates", "track equipment warranties for business", "small business compliance tracking".
 - Negative keywords: free, template, jobs, salary, course, exam, download, and any term about accounting, payroll or project software, since those are the boundary AdFlo does not claim.
 - Ad copy uses the positioning in this doc: "Licenses, insurance, equipment and paperwork in one place, with reminders before anything expires. Works alongside your accounting and project software. Free 3-day trial."
-- Landing page: `/launch`, the launch list (the sign-up button reads "Join the launch list"). Visitors give an email and consent, and no account is created, so the ad does not depend on the sign-up flow.
+- Landing page: `/launch`, the launch list (the button reads "Get my free trial at launch"). Visitors give an email and consent, and no account is created, so the ad does not depend on the sign-up flow.
 
 **Stop rules (any one pauses the campaign):**
 - $150 spent with no launch-list sign-up.

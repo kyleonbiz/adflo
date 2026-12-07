@@ -52,7 +52,7 @@ export function LaunchListForm() {
         </label>
       </div>
       <button type="submit" disabled={status === "sending"} className="mt-5 w-full rounded-lg bg-primary px-5 py-3 font-medium text-white shadow-sm transition-colors hover:bg-[#1757c2] disabled:opacity-60">
-        {status === "sending" ? "Saving your place…" : "Join the launch list"}
+        {status === "sending" ? "Saving your place…" : "Get my free trial at launch"}
       </button>
       <p role="status" className={status === "error" ? "mt-3 text-xs text-red-600" : "mt-3 text-xs text-muted-foreground"}>
         {status === "sent" ? "You're on the list. We'll email you when AdFlo opens, with your free trial." : status === "error" ? error : "No card needed. You'll hear from us when the trial opens."}
