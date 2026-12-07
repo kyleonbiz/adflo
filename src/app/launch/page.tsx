@@ -23,19 +23,22 @@ export default function LaunchPage() {
         <Brand wordmark href="/" className="w-28 sm:w-32" />
         <Link href="/login" className="text-sm font-medium text-primary hover:underline">Sign in</Link>
       </header>
-      <main className="mx-auto grid max-w-5xl gap-10 px-4 pb-20 pt-6 sm:px-6 lg:grid-cols-[1fr_minmax(0,24rem)] lg:items-start">
-        <div>
+      <main className="mx-auto grid max-w-5xl gap-8 px-4 pb-20 pt-6 sm:px-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-x-12">
+        {/* The form follows the headline on a phone, so the button is in view without scrolling past the list. */}
+        <div className="lg:col-start-1 lg:row-start-1">
           <p className="text-sm font-semibold text-primary">Launching soon</p>
           <h1 className="mt-2 max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">Get your free trial the day AdFlo opens.</h1>
           <p className="mt-4 max-w-xl leading-relaxed text-muted-foreground">
             AdFlo is the Administrative Operations Platform for contractors and property managers. It organizes the paperwork and
             administration that keeps a business running, so the owner spends less time on it.
           </p>
-          <ul className="mt-8 space-y-2.5 text-foreground/85">
-            {POINTS.map((p) => <li key={p} className="flex gap-2.5"><Check className="mt-1 size-4 shrink-0 text-primary" aria-hidden="true" />{p}</li>)}
-          </ul>
         </div>
-        <LaunchListForm />
+        <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <LaunchListForm />
+        </div>
+        <ul className="space-y-2.5 text-foreground/85 lg:col-start-1 lg:row-start-2">
+          {POINTS.map((p) => <li key={p} className="flex gap-2.5"><Check className="mt-1 size-4 shrink-0 text-primary" aria-hidden="true" />{p}</li>)}
+        </ul>
       </main>
     </div>
   );
