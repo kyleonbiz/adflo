@@ -288,27 +288,30 @@ export function LandingSections() {
         <div className={`${container} py-14 sm:py-20`}>
           <p className={eyebrow}>Pricing</p>
           <h2 id="pricing-title" className={h2}>One plan. Everything included.</h2>
-          <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,22rem)_1fr] lg:items-start">
-            <div className={card}>
-              <p className="text-sm font-medium text-muted-foreground">AdFlo</p>
-              <p className="mt-1 flex items-baseline gap-1.5">
-                <span className="text-5xl font-semibold tracking-tight text-foreground">${TIERS[0].limits.annualCents / 100}</span>
-                <span className="text-muted-foreground">a year</span>
-              </p>
-              <p className="mt-2 text-sm font-medium text-foreground">Billed at ${TIERS[0].limits.annualCents / 100} a year: about ${(TIERS[0].limits.annualCents / 1200).toFixed(2)} a month, and ${(PRICE_CENTS * 12 - TIERS[0].limits.annualCents) / 100} saved against monthly.</p>
-              <p className="mt-1 text-sm text-foreground/80">Includes your seat. Add teammates for ${SEAT_CENTS / 100} a month each, or ${TIERS[0].limits.seatAnnualCents / 100} a year each when billed yearly.</p>
-              <p className="mt-3 border-t pt-3 text-sm text-foreground/80">Prefer to pay monthly? ${PRICE_CENTS / 100} a month.</p>
-              <p className="mt-1 text-sm text-foreground/80">A team of 5 pays ${(PRICE_CENTS + 4 * SEAT_CENTS) / 100} a month.</p>
-              <Link href="/launch" className={`mt-5 block rounded-full px-6 py-3 text-center ${primaryBtn}`}>Start your free {TRIAL_DAYS}-day trial</Link>
+          <div className="mt-8 grid gap-6 lg:grid-cols-2">
+            <div className={`${card} relative flex flex-col ring-2 ring-primary`}>
+              <span className="absolute right-5 top-5 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-white">Best value</span>
+              <p className="text-sm font-medium text-muted-foreground">AdFlo yearly</p>
+              <p className="mt-2 text-5xl font-semibold tracking-tight text-foreground">${TIERS[0].limits.annualCents / 100} <span className="text-lg font-normal text-muted-foreground">a year</span></p>
+              <p className="mt-2 text-sm font-medium text-foreground">About ${(TIERS[0].limits.annualCents / 1200).toFixed(2)} a month, and ${(PRICE_CENTS * 12 - TIERS[0].limits.annualCents) / 100} saved against monthly.</p>
+              <p className="mt-1 text-sm text-foreground/80">Includes your seat. Extra seats are ${TIERS[0].limits.seatAnnualCents / 100} a year each.</p>
+              <Link href="/launch" className={`mt-6 block rounded-full px-6 py-3 text-center ${primaryBtn}`}>Start your free {TRIAL_DAYS}-day trial</Link>
             </div>
-            <ul className="grid gap-3" aria-label="What the plan includes">
-              {PLAN_INCLUDES.map((v) => (
-                <li key={v} className="flex gap-3 rounded-xl border border-white/80 bg-white/70 p-4 text-foreground/85 shadow-sm">
-                  <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />{v}
-                </li>
-              ))}
-            </ul>
+            <div className={`${card} flex flex-col`}>
+              <p className="text-sm font-medium text-muted-foreground">AdFlo monthly</p>
+              <p className="mt-2 text-5xl font-semibold tracking-tight text-foreground">${PRICE_CENTS / 100} <span className="text-lg font-normal text-muted-foreground">a month</span></p>
+              <p className="mt-2 text-sm font-medium text-foreground">Includes your seat. Add teammates for ${SEAT_CENTS / 100} a month each.</p>
+              <p className="mt-1 text-sm text-foreground/80">A team of 5 pays ${(PRICE_CENTS + 4 * SEAT_CENTS) / 100} a month.</p>
+              <Link href="/launch" className="mt-6 block rounded-full border-2 border-foreground/20 px-6 py-3 text-center font-semibold text-foreground transition hover:bg-foreground/5">Start on monthly billing</Link>
+            </div>
           </div>
+          <ul className="mt-6 grid gap-3 sm:grid-cols-2" aria-label="What the plan includes">
+            {PLAN_INCLUDES.map((v) => (
+              <li key={v} className="flex gap-3 rounded-xl border border-white/80 bg-white/70 p-4 text-foreground/85 shadow-sm">
+                <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />{v}
+              </li>
+            ))}
+          </ul>
           <div id="custom-package" className={`${card} mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between`}>
             <div>
               <h3 className="text-lg font-semibold">Custom package</h3>
