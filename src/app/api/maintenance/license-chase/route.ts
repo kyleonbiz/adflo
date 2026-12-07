@@ -17,7 +17,7 @@ const MAX_RECIPIENTS = 5;
 /** Whatever the records say, one run never emails more than this many people in total. */
 const MAX_PER_RUN = 100;
 
-type Row = { id: string; data: Record<string, unknown> };
+type Row = { id: string; data: Record<string, unknown>; updated_at?: string };
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const isDayString = (v: unknown) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
 // Saved records are plain JSON a person (or an older version of the app) wrote: skip one that lacks the shape the chase needs,
@@ -52,7 +52,7 @@ async function run(req: Request) {
     if (sent + failed >= MAX_PER_RUN) break;
     try {
       const load = async (kind: string): Promise<Row[]> => {
-        const { data } = await admin.from("workspace_records").select("id, data").eq("workspace_id", c.workspace_id).eq("kind", kind).limit(MAX_ROWS);
+        const { data } = await admin.from("workspace_records").select("id, data, updated_at").eq("workspace_id", c.workspace_id).eq("kind", kind).limit(MAX_ROWS);
         return ((data ?? []) as Row[]).filter((r) => isObj(r.data));
       };
       const settings = (await load("settings"))[0]?.data;
@@ -76,15 +76,22 @@ async function run(req: Request) {
       }
       if (emails.length === 0) { noRecipients++; continue; }
 
-      // Written to each license first; if nothing can be emailed below, the nudge is taken back off.
-      const saved: { id: string; original: Record<string, unknown>; next: Record<string, unknown> }[] = [];
+      // Written to each license first, and only if nobody has changed it since this run read it: the write is conditional on its
+      // updated_at, so a person's edit made in the meantime is never overwritten. A licence that changed is left for tomorrow.
+      // If nothing can be emailed below, the nudge is taken back off, again only if the licence is still as we wrote it.
+      const saved: { id: string; original: Row; writtenAt: string }[] = [];
       for (const t of targets) {
         if (sent + failed >= MAX_PER_RUN) break;
         const row = byId.get(t.license.id)!;
+        if (!row.updated_at) continue;
         const next = { ...row.data, autoNudgedOn: logLicenseNudge(t.license, today).autoNudgedOn };
-        const save = await admin.from("workspace_records").update({ data: next, updated_at: new Date().toISOString() }).eq("workspace_id", c.workspace_id).eq("kind", "licenses").eq("id", row.id);
+        const save = await admin.from("workspace_records").update({ data: next })
+          .eq("workspace_id", c.workspace_id).eq("kind", "licenses").eq("id", row.id).eq("updated_at", row.updated_at)
+          .select("id, updated_at");
         if (save.error) { failed++; continue; }
-        saved.push({ id: row.id, original: row.data, next });
+        const written = (save.data ?? [])[0] as { updated_at?: string } | undefined;
+        if (!written?.updated_at) continue; // changed since it was read: leave it for tomorrow
+        saved.push({ id: row.id, original: row, writtenAt: written.updated_at });
       }
       if (saved.length === 0) continue;
 
@@ -96,7 +103,7 @@ async function run(req: Request) {
       }
       if (workspaceSent === 0) {
         // Nothing reached anyone: take the nudges back so tomorrow's run tries again.
-        for (const s of saved) await admin.from("workspace_records").update({ data: s.original, updated_at: new Date().toISOString() }).eq("workspace_id", c.workspace_id).eq("kind", "licenses").eq("id", s.id);
+        for (const s of saved) await admin.from("workspace_records").update({ data: s.original.data }).eq("workspace_id", c.workspace_id).eq("kind", "licenses").eq("id", s.id).eq("updated_at", s.writtenAt);
       } else {
         await logAutomation(admin, c.workspace_id, today, saved.map((s) => {
           const t = picked.find((p) => p.license.id === s.id)!;
