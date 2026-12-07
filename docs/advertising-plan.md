@@ -76,6 +76,33 @@ Review monthly. Cut any channel with no paid workspace after $600 of spend.
 
 `docs/go-live-checklist.md` sets the order: the soft launch (section F) runs with open sign-up and quiet promotion, **no paid ads or broad announcement**. Paid channels start only at the public launch (section G), after the security fixes in section F have shipped, the production checks in sections A to C pass, and the soft-launch feedback is in. Free channels and referrals can run during the soft launch.
 
+## Exception: Google Ads credit test (momentum)
+
+The owner has a free $500 Google Ads credit and wants to use it during the soft launch to build momentum. This is a deliberate exception to section F of `docs/go-live-checklist.md`, which keeps paid ads out until the public launch. It is capped by the credit, so it costs nothing beyond it, but it is still traffic, so the pre-flight checks below must pass first.
+
+**Pre-flight (before the first click):**
+- The soft-launch findings in section F of the checklist are shipped: at least Finding 12 (rate limiter on `/share/*`, `/api/demo-request`, `/api/partner-request` and `/api/assistant`) and Finding 14.
+- Section C of the checklist passes on the live site: sign up, create a workspace, add a license, submit the demo form, and the `/partners` form arrives in the sales inbox.
+- Analytics is set up (`docs/analytics.md`) so each click, sign-up and trial start is counted.
+- Google Ads billing has a hard monthly cap, and the account is set to stop when the credit is used up. Check the credit's expiry date in the Google Ads billing page and spend it inside that window.
+
+**Campaign shape:**
+- One Search campaign, English, limited to the United States and the states or metro areas where you can reach customers in person (`[confirm]`).
+- Daily budget $25, running for about 20 days, so the total stays under $500.
+- Keywords (phrase or exact match): "contractor license renewal reminder", "track business licenses and insurance", "keep track of contractor insurance certificates", "track equipment warranties for business", "small business compliance tracking".
+- Negative keywords: free, template, jobs, salary, course, exam, download, and any term about accounting, payroll or project software, since those are the boundary AdFlo does not claim.
+- Ad copy uses the positioning in this doc: "Licenses, insurance, equipment and paperwork in one place, with reminders before anything expires. Works alongside your accounting and project software. Free 3-day trial."
+- Landing page: the sign-up page with the trial offer, not the home page.
+
+**Stop rules (any one pauses the campaign):**
+- $150 spent with no sign-up.
+- More than 10 errors in the Monitoring page or error log in a day.
+- A sign-up that fails at any step, until it is fixed.
+
+**What to measure:** clicks, cost per click, sign-ups, cost per sign-up, trial starts, and the number of trial users who add a second record in week 1 (the pilot target is 15 or more). A workspace that adds nothing after the trial is a bad signal to optimise for, not a win.
+
+**Decision at the end of the credit:** if cost per trial start is under $60 and week-1 records look like the pilot numbers, keep a paid test of about $150 a month. If not, stop paid search and put the money into direct outreach.
+
 ## Timeline
 
 | When | What |
