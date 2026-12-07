@@ -59,7 +59,7 @@ test.describe("Landing page and the app", () => {
     await expect(tour.getByRole("button", { name: /Find anything in one search/ })).toHaveAttribute("aria-current", "step");
     await tour.getByRole("button", { name: /Keep invoices in view/ }).click();
     await expect(tour.getByRole("button", { name: /Keep invoices in view/ })).toHaveAttribute("aria-current", "step");
-    await expect(tour.getByRole("link", { name: "Start your free trial" })).toHaveAttribute("href", "/signup");
+    await expect(tour.getByRole("link", { name: "Start your free trial" })).toHaveAttribute("href", "/launch");
   });
 
   test("the landing page shows the one plan and its price", async ({ page }) => {
@@ -73,7 +73,7 @@ test.describe("Landing page and the app", () => {
     await expect(pricing).not.toContainText("one-time fee");
     await expect(pricing.getByRole("heading", { name: "Custom package" })).toBeVisible();
     await expect(pricing.getByRole("link", { name: "Request a custom quote" })).toBeVisible();
-    await expect(pricing.getByRole("link", { name: "Start your free 14-day trial" })).toHaveAttribute("href", "/signup");
+    await expect(pricing.getByRole("link", { name: "Start your free 14-day trial" })).toHaveAttribute("href", "/launch");
   });
 
   test("the demo request form sends to the server and confirms on the page", async ({ page }) => {

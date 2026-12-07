@@ -43,7 +43,7 @@ export default function HomePage() {
           <a href="#faq" className="hidden rounded-md px-3 py-1.5 text-sm font-medium text-white/90 hover:text-white sm:block">Resources</a>
           <Link href="/login" className="px-2 py-1.5 text-sm font-medium text-white/90 hover:text-white">Sign In</Link>
           <Button asChild size="sm" className="px-4">
-            <Link href="/signup">Get Started</Link>
+            <Link href="/launch">Get Started</Link>
           </Button>
           <details className="relative sm:hidden">
             <summary aria-label="Menu" className="flex size-9 cursor-pointer list-none items-center justify-center rounded-md text-white/90 hover:text-white [&::-webkit-details-marker]:hidden">

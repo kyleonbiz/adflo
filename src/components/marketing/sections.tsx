@@ -232,7 +232,7 @@ export function LandingSections() {
             </li>
           ))}
         </ol>
-        <Link href="/signup" className={`mt-8 inline-block rounded-full px-6 py-3 ${primaryBtn}`}>Get Started</Link>
+        <Link href="/launch" className={`mt-8 inline-block rounded-full px-6 py-3 ${primaryBtn}`}>Get Started</Link>
       </section>
 
       <section id="different" className={`${container} scroll-mt-4 pb-14 sm:pb-20`} aria-labelledby="different-title">
@@ -270,7 +270,7 @@ export function LandingSections() {
             <li key={a} className="rounded-md border bg-white px-3 py-1.5 text-sm text-foreground">{a}</li>
           ))}
         </ul>
-        <Link href="/signup" className={`mt-6 inline-block rounded-full px-6 py-3 ${primaryBtn}`}>Get Started</Link>
+        <Link href="/launch" className={`mt-6 inline-block rounded-full px-6 py-3 ${primaryBtn}`}>Get Started</Link>
       </section>
 
       <section id="trust" className={`${container} scroll-mt-4 pb-14 sm:pb-20`} aria-labelledby="trust-title">
@@ -300,7 +300,7 @@ export function LandingSections() {
               <p className="mt-2 text-sm font-medium text-foreground">Includes your seat. Add teammates for ${SEAT_CENTS / 100} a month each.</p>
               <p className="mt-1 text-sm text-foreground/80">Or ${TIERS[0].limits.annualCents / 100} a year, plus ${TIERS[0].limits.seatAnnualCents / 100} a year per extra seat: two months free.</p>
               <p className="mt-1 text-sm text-foreground/80">A team of 5 pays ${(PRICE_CENTS + 4 * SEAT_CENTS) / 100} a month.</p>
-              <Link href="/signup" className={`mt-5 block rounded-full px-6 py-3 text-center ${primaryBtn}`}>Start your free {TRIAL_DAYS}-day trial</Link>
+              <Link href="/launch" className={`mt-5 block rounded-full px-6 py-3 text-center ${primaryBtn}`}>Start your free {TRIAL_DAYS}-day trial</Link>
             </div>
             <ul className="grid gap-3" aria-label="What the plan includes">
               {PLAN_INCLUDES.map((v) => (
@@ -345,7 +345,7 @@ export function LandingSections() {
             </p>
             <p className="mt-3 text-sm text-muted-foreground">A personal walkthrough is optional. It is there for larger teams, multiple locations, partners and organizations with a formal purchasing process.</p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/signup" className={`rounded-full px-6 py-3 ${primaryBtn}`}>Get Started</Link>
+              <Link href="/launch" className={`rounded-full px-6 py-3 ${primaryBtn}`}>Get Started</Link>
               <a href="#demo-form" className="rounded-lg border border-brand-blue/30 bg-white/70 px-5 py-3 font-medium text-foreground transition hover:bg-white">Talk to us about a larger team</a>
             </div>
           </div>

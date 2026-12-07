@@ -45,7 +45,7 @@ export function ProductTour() {
               <ArrowLeft className="size-4" aria-hidden="true" />Back
             </button>
             {last ? (
-              <Link href="/signup" className="inline-flex flex-1 items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#1757c2]">Start your free trial</Link>
+              <Link href="/launch" className="inline-flex flex-1 items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#1757c2]">Start your free trial</Link>
             ) : (
               <button type="button" onClick={() => setI(i + 1)} className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#1757c2]">
                 Next<ArrowRight className="size-4" aria-hidden="true" />

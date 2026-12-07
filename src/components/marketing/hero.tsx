@@ -20,7 +20,7 @@ export function Hero({ children }: { children?: React.ReactNode }) {
         </p>
         <div className="mt-5 flex items-center justify-center gap-2.5 sm:mt-7 sm:gap-3 lg:justify-start">
           <Link
-            href="/signup"
+            href="/launch"
             className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-white px-4 py-3 text-sm font-semibold text-[#0b1530] transition-colors hover:bg-white/90 sm:px-6 sm:text-base"
           >
             Get Started <ArrowRight className="size-4" aria-hidden="true" />
