@@ -20,7 +20,7 @@ export default function LaunchPage() {
   return (
     <div className="min-h-dvh">
       <header className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-6">
-        <Link href="/" aria-label="AdFlo home"><Brand wordmark className="w-28 sm:w-32" /></Link>
+        <Brand wordmark href="/" className="w-28 sm:w-32" />
         <Link href="/login" className="text-sm font-medium text-primary hover:underline">Sign in</Link>
       </header>
       <main className="mx-auto grid max-w-5xl gap-10 px-4 pb-20 pt-6 sm:px-6 lg:grid-cols-[1fr_minmax(0,24rem)] lg:items-start">
