@@ -1,0 +1,42 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Check } from "lucide-react";
+import { Brand } from "@/components/brand";
+import { LaunchListForm } from "@/components/marketing/launch-list-form";
+
+export const metadata: Metadata = {
+  title: "Join the launch list",
+  description: "AdFlo is the Administrative Operations Platform for contractors and property managers. Join the launch list for your free trial.",
+};
+
+const POINTS = [
+  "Licenses, insurance certificates and their renewal dates, with reminders before anything expires",
+  "Equipment, vehicles and tools, with warranty and service dates",
+  "Documents, forms and signed agreements in one place",
+  "Works alongside your accounting, payroll and project software. It does not replace them.",
+];
+
+export default function LaunchPage() {
+  return (
+    <div className="min-h-dvh">
+      <header className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-6">
+        <Link href="/" aria-label="AdFlo home"><Brand wordmark className="w-28 sm:w-32" /></Link>
+        <Link href="/login" className="text-sm font-medium text-primary hover:underline">Sign in</Link>
+      </header>
+      <main className="mx-auto grid max-w-5xl gap-10 px-4 pb-20 pt-6 sm:px-6 lg:grid-cols-[1fr_minmax(0,24rem)] lg:items-start">
+        <div>
+          <p className="text-sm font-semibold text-primary">Launching soon</p>
+          <h1 className="mt-2 max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">Get your free trial the day AdFlo opens.</h1>
+          <p className="mt-4 max-w-xl leading-relaxed text-muted-foreground">
+            AdFlo is the Administrative Operations Platform for contractors and property managers. It organizes the paperwork and
+            administration that keeps a business running, so the owner spends less time on it.
+          </p>
+          <ul className="mt-8 space-y-2.5 text-foreground/85">
+            {POINTS.map((p) => <li key={p} className="flex gap-2.5"><Check className="mt-1 size-4 shrink-0 text-primary" aria-hidden="true" />{p}</li>)}
+          </ul>
+        </div>
+        <LaunchListForm />
+      </main>
+    </div>
+  );
+}

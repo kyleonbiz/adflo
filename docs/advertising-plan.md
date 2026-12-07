@@ -92,16 +92,16 @@ The owner has a free $500 Google Ads credit and wants to use it during the soft 
 - Keywords (phrase or exact match): "contractor license renewal reminder", "track business licenses and insurance", "keep track of contractor insurance certificates", "track equipment warranties for business", "small business compliance tracking".
 - Negative keywords: free, template, jobs, salary, course, exam, download, and any term about accounting, payroll or project software, since those are the boundary AdFlo does not claim.
 - Ad copy uses the positioning in this doc: "Licenses, insurance, equipment and paperwork in one place, with reminders before anything expires. Works alongside your accounting and project software. Free 3-day trial."
-- Landing page: the sign-up page with the trial offer, not the home page.
+- Landing page: `/launch`, the launch list (the sign-up button reads "Join the launch list"). Visitors give an email and consent, and no account is created, so the ad does not depend on the sign-up flow.
 
 **Stop rules (any one pauses the campaign):**
-- $150 spent with no sign-up.
+- $150 spent with no launch-list sign-up.
 - More than 10 errors in the Monitoring page or error log in a day.
 - A sign-up that fails at any step, until it is fixed.
 
-**What to measure:** clicks, cost per click, sign-ups, cost per sign-up, trial starts, and the number of trial users who add a second record in week 1 (the pilot target is 15 or more). A workspace that adds nothing after the trial is a bad signal to optimise for, not a win.
+**What to measure:** clicks, cost per click, launch-list sign-ups, and cost per sign-up. When the trial opens, also track trial starts and whether those people add a second record in week 1 (the pilot target is 15 or more). A workspace that adds nothing after the trial is a bad signal to optimise for, not a win.
 
-**Decision at the end of the credit:** if cost per trial start is under $60 and week-1 records look like the pilot numbers, keep a paid test of about $150 a month. If not, stop paid search and put the money into direct outreach.
+**Decision at the end of the credit:** if cost per launch-list sign-up is under $5 `[confirm]` and the list converts to trial starts at the launch, keep a paid test of about $150 a month. If not, stop paid search and put the money into direct outreach.
 
 ## Timeline
 
