@@ -68,6 +68,12 @@ Review monthly. Cut any channel with no paid workspace after $600 of spend.
 
 ## Compliance and conduct
 
+**Launch and marketing emails: what each one must do.**
+- Put `unsubscribeUrl(email, secret, origin)` (`src/lib/marketing/unsubscribe.ts`) in the footer, with the postal address of the business.
+- Before sending to an address, check `isUnsubscribed(email)` (`src/lib/marketing/unsubscribe-store.ts`) and skip it if the answer is true. That check also says true when it cannot read the table, so a database fault means nothing is sent.
+- Needs `MARKETING_UNSUBSCRIBE_SECRET` (32+ characters) on Vercel, and the migration `supabase/migrations/20261207100000_marketing_unsubscribes.sql` applied to the database.
+
+
 - Email marketing: only to people who asked to hear from us, with an unsubscribe link and the sender address (see `docs/email-authentication.md`).
 - Ads and posts go through the owner before they go live. Keep a copy of each one.
 - Protect visitors' data: analytics and any tracking pixel must follow `docs/analytics.md`, and cookie or consent wording must be checked before any paid social campaign.
