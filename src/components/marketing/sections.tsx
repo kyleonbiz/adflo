@@ -152,11 +152,11 @@ export function LandingSections() {
         <p className={eyebrow}>Four core areas</p>
         <h2 id="core-title" className={h2}>What the platform organizes</h2>
         <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {CORE_AREAS.map(({ icon: Icon, name, text }) => (
-            <li key={name} className={card}>
+          {CORE_AREAS.map(({ icon: Icon, name, text }, k) => (
+            <li key={name} className={`${card.replace("bg-white ", "")} ${k % 2 === 0 ? "bg-[#e6eaf0]" : "bg-[#dcecfa]"} shadow-none hover:shadow-none`}>
               <span className="flex size-10 items-center justify-center text-primary"><Icon className="size-5" aria-hidden="true" /></span>
               <h3 className="mt-3 font-semibold">{name}</h3>
-              <p className="mt-1 text-sm text-muted-foreground">{text}</p>
+              <p className="mt-1 text-sm text-foreground/75">{text}</p>
             </li>
           ))}
         </ul>
