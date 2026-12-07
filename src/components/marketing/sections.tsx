@@ -15,9 +15,11 @@ const swipe = "-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-3 
 const swipeItem = "w-[78%] shrink-0 snap-center sm:w-auto sm:shrink";
 const container = "mx-auto w-full max-w-6xl px-5 sm:px-8";
 const card = "rounded-[28px] bg-white p-6 shadow-[0_6px_18px_rgba(0,0,0,0.10)] transition-shadow duration-150 hover:shadow-[0_10px_24px_rgba(0,0,0,0.14)]";
-const eyebrow = "inline-block rounded-full border border-primary/30 bg-primary/10 px-4 py-1 text-sm font-semibold text-primary"
+const eyebrow = "mx-auto block w-fit rounded-full border border-primary/30 bg-primary/10 px-4 py-1 text-sm font-semibold text-primary"
+const eyebrowLeft = "block w-fit rounded-full border border-primary/30 bg-primary/10 px-4 py-1 text-sm font-semibold text-primary"
 const primaryBtn = "bg-primary text-white shadow-sm transition-colors hover:bg-[#1757c2]";
-const h2 = "mt-3 text-3xl font-semibold leading-tight tracking-normal text-foreground sm:text-[44px] sm:leading-[1.15]";
+const h2 = "mt-3 text-center text-3xl font-semibold leading-tight tracking-normal text-foreground sm:text-[44px] sm:leading-[1.15]";
+const h2Left = h2.replace("text-center", "text-left");
 
 const USE_CASES = [
   { title: "Contractors", tag: "Our focus", items: ["Contractor license and renewal tracking", "Insurance certificates and expiry alerts", "Subcontractor and vendor files", "Tools, vehicles and equipment records", "Forms and signed agreements", "Invoices and project tasks"] },
@@ -127,8 +129,8 @@ export function LandingSections() {
       <section id="platform" className={`${container} scroll-mt-4 pb-14 pt-12 sm:pb-20 sm:pt-16`} aria-labelledby="problem-title">
         <div className="grid gap-10 lg:grid-cols-2 lg:items-start">
           <div>
-            <p className={eyebrow}>The problem</p>
-            <h2 id="problem-title" className={h2}>A business has more to keep track of than the work it performs.</h2>
+            <p className={eyebrowLeft}>The problem</p>
+            <h2 id="problem-title" className={h2Left}>A business has more to keep track of than the work it performs.</h2>
             <ul className="mt-6 space-y-3 text-foreground/80">
               {PROBLEMS.map((p) => (
                 <li key={p} className="flex gap-3"><AlertTriangle className="mt-1 size-4 shrink-0 text-primary" aria-hidden="true" />{p}</li>
@@ -136,7 +138,7 @@ export function LandingSections() {
             </ul>
           </div>
           <div className={`${card} bg-muted p-7`}>
-            <p className={eyebrow}>The answer</p>
+            <p className={eyebrowLeft}>The answer</p>
             <h3 className="mt-2 text-2xl font-semibold tracking-tight">One place for the records, with reminders ahead of renewal dates.</h3>
             <p className="mt-3 text-foreground/80">
               AdFlo keeps your records, documents and deadlines in one place. Recurring chores repeat on their own, and anything
@@ -170,7 +172,7 @@ export function LandingSections() {
         <section id="walkthrough" className={`${container} scroll-mt-4 pb-14 sm:pb-20`} aria-labelledby="walkthrough-title">
           <p className={eyebrow}>Quick walkthrough</p>
           <h2 id="walkthrough-title" className={h2}>AdFlo in about a minute</h2>
-          <p className="mt-2 max-w-2xl text-muted-foreground">A short tour of the main modules, with sample data.</p>
+          <p className="mx-auto mt-2 max-w-2xl text-center text-muted-foreground">A short tour of the main modules, with sample data.</p>
           <video controls preload="metadata" playsInline poster="/screenshots/dashboard.png" className="mt-8 w-full max-w-4xl rounded-lg border shadow-sm" aria-label="AdFlo product walkthrough video">
             <source src={WALKTHROUGH_VIDEO_URL} />
           </video>
@@ -180,7 +182,7 @@ export function LandingSections() {
       <section className={`${container} pb-14 sm:pb-20`} aria-labelledby="capabilities-title">
         <p className={eyebrow}>Platform</p>
         <h2 id="capabilities-title" className={h2}>What AdFlo keeps track of for you</h2>
-        <p className="mt-2 max-w-2xl text-muted-foreground">Every part of the app works from the same records, so the Dashboard, the bell and Reporting always agree. Here is what each one is best for.</p>
+        <p className="mx-auto mt-2 max-w-2xl text-center text-muted-foreground">Every part of the app works from the same records, so the Dashboard, the bell and Reporting always agree. Here is what each one is best for.</p>
         <ul tabIndex={0} aria-label="Platform capabilities, swipe to see more" className={`mt-8 ${swipe} sm:grid-cols-2 lg:grid-cols-3`}>
           {CAPABILITIES.map(({ icon: Icon, name, best, time }) => (
             <li key={name} className={`${card} ${swipeItem}`}>
@@ -198,8 +200,8 @@ export function LandingSections() {
 
       <section id="addy" className={`${container} scroll-mt-4 pb-14 sm:pb-20`} aria-labelledby="addy-title">
         <p className={eyebrow}>Optional assistant</p>
-        <h2 id="addy-title" className={`${h2} max-w-3xl`}>Meet Addy, the optional built-in assistant.</h2>
-        <p className="mt-3 max-w-2xl text-muted-foreground">AdFlo organizes your business administration. Addy helps cut down the work of managing it: ask in plain language, and every important step stays in your hands.</p>
+        <h2 id="addy-title" className={`${h2} mx-auto max-w-3xl`}>Meet Addy, the optional built-in assistant.</h2>
+        <p className="mx-auto mt-3 max-w-2xl text-center text-muted-foreground">AdFlo organizes your business administration. Addy helps cut down the work of managing it: ask in plain language, and every important step stays in your hands.</p>
         <ul tabIndex={0} aria-label="What Addy does, swipe to see more" className={`mt-8 ${swipe} sm:grid-cols-2 lg:grid-cols-3`}>
           {ADDY_DOES.map(({ icon: Icon, title, text }) => (
             <li key={title} className={`${card} ${swipeItem}`}>
@@ -235,7 +237,7 @@ export function LandingSections() {
 
       <section id="different" className={`${container} scroll-mt-4 pb-14 sm:pb-20`} aria-labelledby="different-title">
         <p className={eyebrow}>What makes AdFlo different</p>
-        <h2 id="different-title" className={`${h2} max-w-3xl`}>An administrative layer, not another system to replace</h2>
+        <h2 id="different-title" className={`${h2} mx-auto max-w-3xl`}>An administrative layer, not another system to replace</h2>
         <ul className="mt-8 grid gap-4 md:grid-cols-3">
           {DIFFERENT.map((d) => (
             <li key={d.title} className={card}>
@@ -248,8 +250,8 @@ export function LandingSections() {
 
       <section id="solutions" className={`${container} scroll-mt-4 pb-14 sm:pb-20`} aria-labelledby="who-title">
         <p className={eyebrow}>Who it’s for</p>
-        <h2 id="who-title" className={`${h2} max-w-3xl`}>Built for contractors and skilled trades. Useful for any business with paperwork to keep on top of.</h2>
-        <p className="mt-3 max-w-2xl text-muted-foreground">Start from what is already built for your line of work, then make it yours. AdFlo is not limited to one trade or industry.</p>
+        <h2 id="who-title" className={`${h2} mx-auto max-w-3xl`}>Built for contractors and skilled trades. Useful for any business with paperwork to keep on top of.</h2>
+        <p className="mx-auto mt-3 max-w-2xl text-center text-muted-foreground">Start from what is already built for your line of work, then make it yours. AdFlo is not limited to one trade or industry.</p>
         <div className="mt-8 grid gap-4 md:grid-cols-2">
           {USE_CASES.map((u) => (
             <div key={u.title} className={card}>
@@ -337,7 +339,7 @@ export function LandingSections() {
       <section id="demo" className={`${container} scroll-mt-4 pb-14 sm:pb-20`} aria-labelledby="cta-title">
         <div className="grid gap-10 lg:grid-cols-2 lg:items-start">
           <div>
-            <h2 id="cta-title" className={h2}>A centralized place for your business’s administrative records.</h2>
+            <h2 id="cta-title" className={h2Left}>A centralized place for your business’s administrative records.</h2>
             <p className="mt-3 text-foreground/80">
               Start a free trial and add your licenses, permits, insurance, workforce credentials and equipment records. AdFlo organizes them, tracks their dates and sends reminders. You can sign up on your own, with no meeting required.
             </p>
