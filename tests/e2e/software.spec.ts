@@ -3,7 +3,7 @@ import { expect, test } from "./fixtures";
 test.describe("Landing page and the app", () => {
   test("the site address shows the landing page, and /login Log in enters the demo app", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1, name: "Stop chasing paperwork. Keep your business in one place." })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "The Administrative Operations Platform." })).toBeVisible();
     await page.goto("/login");
     await page.getByRole("button", { name: "Log in" }).click();
     await expect(page).toHaveURL(/\/app\/overview$/);
@@ -11,7 +11,7 @@ test.describe("Landing page and the app", () => {
 
   test("the landing page at / shows the hero, and Log in goes to the log in screen", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1, name: "Stop chasing paperwork. Keep your business in one place." })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "The Administrative Operations Platform." })).toBeVisible();
     await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Sign In", exact: true }).click();
     await expect(page).toHaveURL(/\/login$/);
   });
@@ -40,7 +40,7 @@ test.describe("Landing page and the app", () => {
 
   test("the landing page keeps its hero and demo, and adds the story and demo request form below", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1, name: "Stop chasing paperwork. Keep your business in one place." })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "The Administrative Operations Platform." })).toBeVisible();
     await expect(page.getByRole("heading", { name: "From sign-up to organized: what to expect" })).toBeVisible();
     await page.getByRole("link", { name: "Talk to us about a larger team" }).first().click();
     const form = page.getByRole("form", { name: "Request a demo" });

@@ -292,11 +292,12 @@ export function LandingSections() {
             <div className={card}>
               <p className="text-sm font-medium text-muted-foreground">AdFlo</p>
               <p className="mt-1 flex items-baseline gap-1.5">
-                <span className="text-5xl font-semibold tracking-tight text-foreground">${PRICE_CENTS / 100}</span>
-                <span className="text-muted-foreground">per month</span>
+                <span className="text-5xl font-semibold tracking-tight text-foreground">${TIERS[0].limits.annualCents / 100}</span>
+                <span className="text-muted-foreground">a year</span>
               </p>
-              <p className="mt-2 text-sm font-medium text-foreground">Includes your seat. Add teammates for ${SEAT_CENTS / 100} a month each.</p>
-              <p className="mt-1 text-sm text-foreground/80">Or ${TIERS[0].limits.annualCents / 100} a year, plus ${TIERS[0].limits.seatAnnualCents / 100} a year per extra seat: two months free.</p>
+              <p className="mt-2 text-sm font-medium text-foreground">Billed at ${TIERS[0].limits.annualCents / 100} a year: about ${(TIERS[0].limits.annualCents / 1200).toFixed(2)} a month, and ${(PRICE_CENTS * 12 - TIERS[0].limits.annualCents) / 100} saved against monthly.</p>
+              <p className="mt-1 text-sm text-foreground/80">Includes your seat. Add teammates for ${SEAT_CENTS / 100} a month each, or ${TIERS[0].limits.seatAnnualCents / 100} a year each when billed yearly.</p>
+              <p className="mt-3 border-t pt-3 text-sm text-foreground/80">Prefer to pay monthly? ${PRICE_CENTS / 100} a month.</p>
               <p className="mt-1 text-sm text-foreground/80">A team of 5 pays ${(PRICE_CENTS + 4 * SEAT_CENTS) / 100} a month.</p>
               <Link href="/launch" className={`mt-5 block rounded-full px-6 py-3 text-center ${primaryBtn}`}>Start your free {TRIAL_DAYS}-day trial</Link>
             </div>
