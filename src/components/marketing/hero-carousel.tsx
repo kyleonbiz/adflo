@@ -1,19 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-/** The 15-second walkthrough: the real app running on the contractor sample data. */
-const VIDEO = {
-  src: "/videos/adflo-demo-15s.mp4",
-  poster: "/videos/adflo-demo-poster.jpg",
-  label: "A 15-second walkthrough of AdFlo, with sample data: E-Files, Licenses & Renewals and Equipment",
-} as const;
-
-/** The first slide is the video; the rest are the app's strongest screens, made from the contractor sample data (scripts/capture-screenshots.js, the "hero" set). */
+/** The app's strongest screens, made from the contractor sample data (scripts/capture-screenshots.js, the "hero" set). The demo film plays behind the hero instead. */
 const SLIDES = [
-  { file: "video", caption: "See AdFlo in 15 seconds", alt: VIDEO.label },
   { file: "dashboard", caption: "See what needs attention first", alt: "The AdFlo Dashboard, with sample data: open items, upcoming renewals and what needs attention first" },
   { file: "addy", caption: "Ask Addy to prepare it. You approve.", alt: "Addy, the AdFlo assistant, preparing a draft invoice from one sentence, with Approve, Reject and Edit buttons" },
   { file: "licenses", caption: "Renewal dates in one place", alt: "Licenses & Renewals in AdFlo, with sample data: follow-ups due today, renewal tasks and upcoming expiry dates" },
@@ -29,45 +21,25 @@ export function HeroCarousel() {
   const [i, setI] = useState(0);
   const [auto, setAuto] = useState(true);
   const [paused, setPaused] = useState(false);
-  const [videoPlays, setVideoPlays] = useState(true); // false when the browser blocks autoplay or the visitor prefers reduced motion
   const touchX = useRef<number | null>(null);
-  const wideVideo = useRef<HTMLVideoElement>(null);
-  const phoneVideo = useRef<HTMLVideoElement>(null);
   const n = SLIDES.length;
   const go = (to: number) => setI((to + n) % n);
   const choose = (to: number) => { setAuto(false); go(to); };
-  const onVideo = i === 0 && videoPlays;
 
-  // The video slide plays once and then hands over to the next slide; the others rotate on a timer.
+  // The screenshots rotate on a timer, unless the visitor has chosen a slide or prefers reduced motion.
   useEffect(() => {
-    if (!auto || paused || onVideo) return;
+    if (!auto || paused) return;
     if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const t = window.setInterval(() => setI((x) => (x + 1) % n), EVERY_MS);
     return () => window.clearInterval(t);
-  }, [auto, paused, onVideo, n]);
-
-  // Play only the video that is on screen (wide or phone layout), from the start, while its slide is showing.
-  useEffect(() => {
-    const wide = window.matchMedia("(min-width: 768px)").matches;
-    const show = wide ? wideVideo.current : phoneVideo.current;
-    const other = wide ? phoneVideo.current : wideVideo.current;
-    other?.pause();
-    if (!show) return;
-    if (i !== 0) { show.pause(); return; }
-    show.currentTime = 0;
-    // Reduced motion, or a browser that blocks autoplay: leave the poster up with the player controls showing.
-    const start = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? Promise.reject(new Error("reduced motion")) : show.play();
-    start.catch(() => { show.pause(); setVideoPlays(false); });
-  }, [i]);
-
-  const videoEnded = useCallback(() => { if (auto) setI(1); }, [auto]);
+  }, [auto, paused, n]);
 
   const arrow = "absolute top-1/2 z-10 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#0b1530] shadow-lg outline-none transition hover:bg-white focus-visible:ring-2 focus-visible:ring-white";
   const layer = (k: number) => `absolute inset-0 transition-opacity duration-700 ${k === i ? "opacity-100" : "pointer-events-none opacity-0"}`;
 
   return (
     <div
-      role="region" aria-roledescription="carousel" aria-label="Product video and screenshots"
+      role="region" aria-roledescription="carousel" aria-label="Product screenshots"
       onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}
       onKeyDown={(e) => { if (e.key === "ArrowRight") { e.preventDefault(); choose(i + 1); } else if (e.key === "ArrowLeft") { e.preventDefault(); choose(i - 1); } }}
@@ -87,23 +59,15 @@ export function HeroCarousel() {
         <div className="relative hidden aspect-[1440/900] w-full overflow-hidden rounded-lg md:block">
           {SLIDES.map((s, k) => (
             <div key={s.file} role="group" aria-roledescription="slide" aria-label={`${k + 1} of ${n}`} aria-hidden={k !== i} className={layer(k)}>
-              {s.file === "video" ? (
-                <video ref={wideVideo} src={VIDEO.src} poster={VIDEO.poster} muted playsInline preload="metadata" controls={!videoPlays} onEnded={videoEnded} aria-label={s.alt} className="size-full bg-[#f6f8fc] object-contain" />
-              ) : (
-                <Image src={`/screenshots/hero-${s.file}.png`} alt={s.alt} fill priority={k === 1} sizes="(min-width: 1024px) 960px, 100vw" className="object-cover object-top" />
-              )}
+              <Image src={`/screenshots/hero-${s.file}.png`} alt={s.alt} fill priority={k === 0} sizes="(min-width: 1024px) 960px, 100vw" className="object-cover object-top" />
             </div>
           ))}
         </div>
         {/* Phones: the app's own phone layout. */}
-        <div className={`relative mx-auto w-full overflow-hidden rounded-lg md:hidden ${i === 0 ? "aspect-video" : "aspect-[780/1520] max-w-[280px]"}`}>
+        <div className="relative mx-auto aspect-[780/1520] w-full max-w-[280px] overflow-hidden rounded-lg md:hidden">
           {SLIDES.map((s, k) => (
             <div key={s.file} role="group" aria-roledescription="slide" aria-label={`${k + 1} of ${n}`} aria-hidden={k !== i} className={layer(k)}>
-              {s.file === "video" ? (
-                <video ref={phoneVideo} src={VIDEO.src} poster={VIDEO.poster} muted playsInline preload="none" controls={!videoPlays} onEnded={videoEnded} aria-label={s.alt} className="size-full bg-[#f6f8fc] object-contain" />
-              ) : (
-                <Image src={`/screenshots/hero-${s.file}-phone.png`} alt={`${s.alt} (phone layout)`} fill priority={false} sizes="280px" className="object-cover object-top" />
-              )}
+              <Image src={`/screenshots/hero-${s.file}-phone.png`} alt={`${s.alt} (phone layout)`} fill priority={false} sizes="280px" className="object-cover object-top" />
             </div>
           ))}
         </div>

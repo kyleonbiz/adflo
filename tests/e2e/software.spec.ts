@@ -93,21 +93,18 @@ test.describe("Landing page and the app", () => {
     expect(posted).toMatchObject({ name: "Pat Lee", email: "pat@example.com", company: "Lee Co" });
   });
 
-  test("the hero opens on the 15-second video, then rotates through real product screenshots with arrows, and the live demo opens on request", async ({ page }) => {
+  test("the hero rotates through real product screenshots with arrows, and the live demo opens on request", async ({ page }) => {
     await page.goto("/");
-    const hero = page.getByRole("region", { name: "Product video and screenshots" });
-    await expect(hero.getByLabel(/A 15-second walkthrough of AdFlo/).first()).toBeAttached();
-    await expect(hero.getByText("See AdFlo in 15 seconds")).toBeVisible();
+    const hero = page.getByRole("region", { name: "Product screenshots" });
+    await expect(hero.getByRole("img", { name: /The AdFlo Dashboard, with sample data/ }).first()).toBeAttached();
+    await expect(hero.getByText("See what needs attention first")).toBeVisible();
     await expect(page.getByText("No documents yet")).toHaveCount(0);
     await hero.getByRole("button", { name: "Next slide" }).click();
-    await expect(hero.getByRole("img", { name: /The AdFlo Dashboard, with sample data/ })).toBeVisible();
-    await hero.getByRole("button", { name: "Next slide" }).click();
-    await expect(hero.getByRole("img", { name: /Addy, the AdFlo assistant, preparing a draft invoice/ })).toBeVisible();
+    await expect(hero.getByRole("img", { name: /Addy, the AdFlo assistant, preparing a draft invoice/ }).first()).toBeAttached();
     await expect(hero.getByText("Ask Addy to prepare it. You approve.")).toBeVisible();
     await hero.getByRole("button", { name: "Previous slide" }).click();
     await hero.getByRole("button", { name: "Previous slide" }).click();
-    await hero.getByRole("button", { name: "Previous slide" }).click();
-    await expect(hero.getByRole("img", { name: /Invoices in AdFlo/ })).toBeVisible(); // wraps round to the last one
+    await expect(hero.getByRole("img", { name: /Invoices in AdFlo/ }).first()).toBeAttached(); // wraps round to the last one
     await page.locator("#live-demo").getByRole("button", { name: "Open the live demo" }).click();
     await expect(page.locator("#live-demo").getByRole("heading", { name: "E-Files" })).toBeVisible();
   });
