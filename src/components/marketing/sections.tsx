@@ -14,10 +14,10 @@ import { TRIAL_DAYS } from "@/lib/billing/trial";
 const swipe = "-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-3 sm:mx-0 sm:grid sm:snap-none sm:overflow-visible sm:px-0 sm:pb-0";
 const swipeItem = "w-[78%] shrink-0 snap-center sm:w-auto sm:shrink";
 const container = "mx-auto w-full max-w-6xl px-5 sm:px-8";
-const card = "rounded-xl border bg-white p-5 shadow-sm transition-colors duration-150 hover:border-brand-blue/40";
-const eyebrow = "text-sm font-semibold text-primary"
+const card = "rounded-[28px] bg-white p-6 shadow-[0_6px_18px_rgba(0,0,0,0.10)] transition-shadow duration-150 hover:shadow-[0_10px_24px_rgba(0,0,0,0.14)]";
+const eyebrow = "inline-block rounded-full border border-primary/30 bg-primary/10 px-4 py-1 text-sm font-semibold text-primary"
 const primaryBtn = "bg-primary text-white shadow-sm transition-colors hover:bg-[#1757c2]";
-const h2 = "mt-2 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl";
+const h2 = "mt-3 text-3xl font-semibold leading-tight tracking-normal text-foreground sm:text-[44px] sm:leading-[1.15]";
 
 const USE_CASES = [
   { title: "Contractors", tag: "Our focus", items: ["Contractor license and renewal tracking", "Insurance certificates and expiry alerts", "Subcontractor and vendor files", "Tools, vehicles and equipment records", "Forms and signed agreements", "Invoices and project tasks"] },
@@ -230,7 +230,7 @@ export function LandingSections() {
             </li>
           ))}
         </ol>
-        <Link href="/signup" className={`mt-8 inline-block rounded-lg px-5 py-3 font-medium ${primaryBtn}`}>Get Started</Link>
+        <Link href="/signup" className={`mt-8 inline-block rounded-full px-6 py-3 ${primaryBtn}`}>Get Started</Link>
       </section>
 
       <section id="different" className={`${container} scroll-mt-4 pb-14 sm:pb-20`} aria-labelledby="different-title">
@@ -268,7 +268,7 @@ export function LandingSections() {
             <li key={a} className="rounded-md border bg-white px-3 py-1.5 text-sm text-foreground">{a}</li>
           ))}
         </ul>
-        <Link href="/signup" className={`mt-6 inline-block rounded-lg px-5 py-3 font-medium ${primaryBtn}`}>Get Started</Link>
+        <Link href="/signup" className={`mt-6 inline-block rounded-full px-6 py-3 ${primaryBtn}`}>Get Started</Link>
       </section>
 
       <section id="trust" className={`${container} scroll-mt-4 pb-14 sm:pb-20`} aria-labelledby="trust-title">
@@ -298,7 +298,7 @@ export function LandingSections() {
               <p className="mt-2 text-sm font-medium text-foreground">Includes your seat. Add teammates for ${SEAT_CENTS / 100} a month each.</p>
               <p className="mt-1 text-sm text-foreground/80">Or ${TIERS[0].limits.annualCents / 100} a year, plus ${TIERS[0].limits.seatAnnualCents / 100} a year per extra seat: two months free.</p>
               <p className="mt-1 text-sm text-foreground/80">A team of 5 pays ${(PRICE_CENTS + 4 * SEAT_CENTS) / 100} a month.</p>
-              <Link href="/signup" className={`mt-5 block rounded-lg px-5 py-3 text-center font-medium ${primaryBtn}`}>Start your free {TRIAL_DAYS}-day trial</Link>
+              <Link href="/signup" className={`mt-5 block rounded-full px-6 py-3 text-center ${primaryBtn}`}>Start your free {TRIAL_DAYS}-day trial</Link>
             </div>
             <ul className="grid gap-3" aria-label="What the plan includes">
               {PLAN_INCLUDES.map((v) => (
@@ -343,7 +343,7 @@ export function LandingSections() {
             </p>
             <p className="mt-3 text-sm text-muted-foreground">A personal walkthrough is optional. It is there for larger teams, multiple locations, partners and organizations with a formal purchasing process.</p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/signup" className={`rounded-lg px-5 py-3 font-medium ${primaryBtn}`}>Get Started</Link>
+              <Link href="/signup" className={`rounded-full px-6 py-3 ${primaryBtn}`}>Get Started</Link>
               <a href="#demo-form" className="rounded-lg border border-brand-blue/30 bg-white/70 px-5 py-3 font-medium text-foreground transition hover:bg-white">Talk to us about a larger team</a>
             </div>
           </div>

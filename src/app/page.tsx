@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Script from "next/script";
+import { Poppins } from "next/font/google";
 import { Menu } from "lucide-react";
 import { Brand } from "@/components/brand";
 import { AuthBackdrop } from "@/components/auth/auth-backdrop";
@@ -8,9 +9,11 @@ import { Hero } from "@/components/marketing/hero";
 import { HeroCarousel } from "@/components/marketing/hero-carousel";
 import { LandingSections } from "@/components/marketing/sections";
 
+const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600"], display: "swap" });
+
 export default function HomePage() {
   return (
-    <div className="flex min-h-dvh flex-col bg-[#040826]">
+    <div className={`${poppins.className} flex min-h-dvh flex-col bg-[#040826]`}>
       {/* Cookie-free, no personal data, no cross-site tracking. Off until NEXT_PUBLIC_PLAUSIBLE_DOMAIN is set. */}
       {process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN && (
         <Script src="/stats/js/script.js" data-domain={process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN} data-api="/stats/api/event" strategy="afterInteractive" />
@@ -65,6 +68,10 @@ export default function HomePage() {
             </div>
           </Hero>
         </main>
+        {/* A wave that joins the navy hero to the light page below. */}
+        <svg aria-hidden="true" viewBox="0 0 1440 120" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-14 w-full sm:h-24">
+          <path d="M0,64 C240,8 480,8 720,56 C960,104 1200,104 1440,48 L1440,120 L0,120 Z" fill="#f6f7fb" />
+        </svg>
       </div>
       {/* Below the demo the page switches to the app's own look: a quiet grey page with flat white cards. */}
       <div className="landing-light relative flex-1 text-foreground">
