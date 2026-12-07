@@ -43,6 +43,7 @@ RUN "$PSQL -d dms -f '$HERE/usage.sql'" 2>&1 | grep -E "PASS|FAIL|ALL USAGE|ERRO
 RUN "$PSQL -d dms -f '$HERE/seats.sql'" 2>&1 | grep -E "PASS|FAIL|ALL SEATS|ERROR" | sed 's/^psql:[^ ]* //'
 RUN "$PSQL -d dms -f '$HERE/storage_plan.sql'" 2>&1 | grep -E "PASS|FAIL|ALL STORAGE PLAN|ERROR" | sed 's/^psql:[^ ]* //'
 RUN "$PSQL -d dms -f '$HERE/accounts_match.sql'" 2>&1 | grep -E "PASS|FAIL|ALL ACCOUNTS|ERROR" | sed 's/^psql:[^ ]* //'
+RUN "$PSQL -d dms -f '$HERE/trial_workspace.sql'" 2>&1 | grep -E "PASS|FAIL|ALL TRIAL WORKSPACE|ERROR" | sed 's/^psql:[^ ]* //'
 RUN "$PSQL -d dms -f '$HERE/client_workspace_delete.sql'" 2>&1 | grep -E "PASS|FAIL|ALL CLIENT WORKSPACE DELETE|ERROR" | sed 's/^psql:[^ ]* //'
 RUN "$PSQL -d dms -f '$HERE/orphan_workspace_delete.sql'" 2>&1 | grep -E "PASS|FAIL|ALL ORPHAN WORKSPACE DELETE|ERROR" | sed 's/^psql:[^ ]* //'
 RUN "$PSQL -d dms -f '$HERE/client_delete_all.sql'" 2>&1 | grep -E "PASS|FAIL|ALL CLIENT DELETE ALL|ERROR" | sed 's/^psql:[^ ]* //'

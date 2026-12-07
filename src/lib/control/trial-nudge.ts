@@ -18,11 +18,11 @@ export interface TrialClient {
 }
 
 /**
- * Which email, if any, a self-serve trial is due today: a nudge before it ends and one after it has. Only an unpaid trial that has
- * no workspace yet, and each email only once. Pure.
+ * Which email, if any, a self-serve trial is due today: a nudge before it ends and one after it has. Only an unpaid trial (its
+ * workspace or not), and each email only once. Pure.
  */
 export function dueNudge(c: TrialClient, now: Date = new Date()): TrialNudge | null {
-  if (!c.selfServe || c.status !== "trial" || c.workspaceId || c.hasSubscription || !c.endsAt) return null;
+  if (!c.selfServe || c.status !== "trial" || c.hasSubscription || !c.endsAt) return null;
   const ends = Date.parse(c.endsAt);
   if (Number.isNaN(ends)) return null;
   const hoursLeft = (ends - now.getTime()) / 3_600_000;

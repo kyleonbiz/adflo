@@ -72,22 +72,20 @@ select t.fails('an email that is not an email still cannot sign up', $$insert in
 select t.as_user('ac000000-0000-4000-8000-0000000000a1');
 select * from public.start_trial('Newco Builders', 'Nina New');
 reset role;
-select t.ok('a trial starts: a self-serve trial client for 14 days, and no workspace yet',
-  (select c.status || '|' || c.plan || '|' || c.self_serve || '|' || (c.workspace_id is null) || '|' || (c.trial_ends_at between now() + interval '13 days 23 hours' and now() + interval '14 days 1 hour') from public.clients c where c.name = 'Newco Builders') = 'trial|adflo|true|true|true');
+select t.ok('a trial starts: a self-serve trial client for 14 days, with its own workspace',
+  (select c.status || '|' || c.plan || '|' || c.self_serve || '|' || (c.workspace_id is not null) || '|' || (c.trial_ends_at between now() + interval '13 days 23 hours' and now() + interval '14 days 1 hour') from public.clients c where c.name = 'Newco Builders') = 'trial|adflo|true|true|true');
 select t.as_user('ac000000-0000-4000-8000-0000000000a1');
 select t.ok('asking again returns the same trial', (select count(*) from public.start_trial('Another Name', 'Nina')) = 1);
-select t.ok('the trial owner sees their own trial, not paid, no workspace', (select not paid and not has_workspace and company = 'Newco Builders' from public.my_trial()));
+select t.ok('the trial owner sees their own trial, not paid, with its workspace', (select not paid and has_workspace and company = 'Newco Builders' from public.my_trial()));
 select t.fails('a trial owner cannot activate a workspace themselves', $$select public.activate_trial_workspace((select client_id from public.my_trial()), 'ac000000-0000-4000-8000-0000000000a1')$$, 'permission denied');
 reset role;
 select t.ok('still only one client for Nina', (select count(*) from public.clients where lower(owner_email) = 'nina@newco.test') = 1);
-select t.fails('activation is refused until payment is confirmed', $$select public.activate_trial_workspace((select id from public.clients where name = 'Newco Builders'), 'ac000000-0000-4000-8000-0000000000a1')$$, 'Payment has not been confirmed');
-update public.clients set stripe_subscription_id = 'sub_test_1', billing_status = 'active' where name = 'Newco Builders';
-select t.fails('and refused for a different account', $$select public.activate_trial_workspace((select id from public.clients where name = 'Newco Builders'), 'ac000000-0000-4000-8000-0000000000a2')$$, 'does not own');
-select public.activate_trial_workspace((select id from public.clients where name = 'Newco Builders'), 'ac000000-0000-4000-8000-0000000000a1');
-select t.ok('after payment the owner has a workspace with the standard folders',
+-- The trial already owns its workspace, so payment only changes the client's status (the Stripe webhook does this).
+update public.clients set stripe_subscription_id = 'sub_test_1', billing_status = 'active', status = 'active' where name = 'Newco Builders';
+select t.ok('after payment the trial keeps its own workspace, with the owner and the standard folders',
   (select m.role from public.workspace_members m join public.clients c on c.workspace_id = m.workspace_id where c.name = 'Newco Builders' and m.user_id = 'ac000000-0000-4000-8000-0000000000a1') = 'owner'
   and (select count(*) from public.document_folders f join public.clients c on c.workspace_id = f.workspace_id where c.name = 'Newco Builders' and f.is_system) = 6);
-select t.ok('and the client is active with the trial over', (select status = 'active' and trial_ends_at is null from public.clients where name = 'Newco Builders'));
+select t.ok('and the client is active', (select status = 'active' from public.clients where name = 'Newco Builders'));
 select t.ok('activating twice returns the same workspace', public.activate_trial_workspace((select id from public.clients where name = 'Newco Builders'), 'ac000000-0000-4000-8000-0000000000a1') = (select workspace_id from public.clients where name = 'Newco Builders'));
 insert into auth.users (id, email, raw_user_meta_data) values ('ac000000-0000-4000-8000-0000000000a2', 'nora@newco.test', '{"terms_accepted": true}');
 select t.as_user('ac000000-0000-4000-8000-0000000000a2');

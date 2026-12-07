@@ -12,7 +12,7 @@ import { createServerSupabase } from "@/lib/supabase/server";
 export const metadata: Metadata = { title: "Set up your company" };
 export const dynamic = "force-dynamic";
 
-/** Where a new account lands after confirming its email: name the company, then open the trial (sample data, no workspace). */
+/** Where a new account lands after confirming its email: name the company, then start the trial (with its own workspace). */
 export default async function StartPage() {
   if (!getSupabaseEnv()) redirect("/app/overview");
   const supabase = await createServerSupabase();

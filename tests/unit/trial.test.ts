@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { trialDaysLeft, trialPhase, type TrialInfo } from "@/lib/billing/trial";
+import { trialDaysLeft, trialPhase, workspaceTrialPhase, type TrialInfo } from "@/lib/billing/trial";
 import { trialStaffNotice, trialWelcomeEmail } from "@/lib/mail/trial-email";
 
 const now = new Date("2026-11-24T12:00:00Z");
@@ -20,6 +20,18 @@ describe("trial phase", () => {
     expect(trialDaysLeft("2026-11-24T13:00:00Z", now)).toBe(1);
     expect(trialDaysLeft("2026-11-01T00:00:00Z", now)).toBe(0);
     expect(trialDaysLeft(null, now)).toBe(0);
+  });
+});
+
+describe("workspace trial phase", () => {
+  it("is running until the end time, then expired (read-only until they subscribe or close)", () => {
+    const ws = { ...base, hasWorkspace: true };
+    expect(workspaceTrialPhase(ws, now)).toBe("trial");
+    expect(workspaceTrialPhase({ ...ws, endsAt: "2026-11-24T11:59:00Z" }, now)).toBe("expired");
+    expect(workspaceTrialPhase({ ...ws, endsAt: null }, now)).toBe("expired");
+  });
+  it("paying wins over an ended trial", () => {
+    expect(workspaceTrialPhase({ ...base, hasWorkspace: true, endsAt: "2026-11-20T00:00:00Z", paid: true }, now)).toBe("paid");
   });
 });
 

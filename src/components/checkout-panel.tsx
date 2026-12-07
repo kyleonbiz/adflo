@@ -19,7 +19,7 @@ const INCLUDED = [
 ];
 
 /** Pay to continue after the free trial: pick monthly or yearly, then go to Stripe's secure checkout. Payment sets up the workspace. */
-export function CheckoutPanel({ expired }: { expired: boolean }) {
+export function CheckoutPanel({ expired, workspace = false }: { expired: boolean; workspace?: boolean }) {
   const [interval, setInterval] = useState<Interval>("month");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -41,7 +41,10 @@ export function CheckoutPanel({ expired }: { expired: boolean }) {
   return (
     <div className="space-y-5">
       <p className="text-sm text-muted-foreground">
-        {expired ? "Your free trial has ended and your account is paused. Nothing was deleted." : "Keep going with AdFlo any time."} Subscribe and we set up your own workspace right away.
+        {expired
+          ? workspace ? "Your free trial has ended. Your records are read-only until you subscribe. Nothing was deleted." : "Your free trial has ended and your account is paused. Nothing was deleted."
+          : "Keep going with AdFlo any time."}{" "}
+        {workspace ? "Subscribing keeps your workspace and records exactly as they are." : "Subscribe and we set up your own workspace right away."}
       </p>
       <div role="radiogroup" aria-label="Billing interval" className="grid grid-cols-2 gap-2 rounded-xl bg-muted p-1 text-sm font-medium">
         {([["month", "Monthly"], ["year", "Yearly · 2 months free"]] as const).map(([v, label]) => (

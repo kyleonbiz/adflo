@@ -12,6 +12,12 @@ export function trialPhase(t: TrialInfo, now: Date = new Date()): TrialPhase {
   return t.endsAt && new Date(t.endsAt).getTime() > now.getTime() ? "trial" : "expired";
 }
 
+/** A trial that already has its own workspace: running (the owner can write), or ended (read-only until they subscribe or close it). */
+export function workspaceTrialPhase(t: TrialInfo, now: Date = new Date()): "trial" | "expired" | "paid" {
+  if (t.paid) return "paid";
+  return t.endsAt && new Date(t.endsAt).getTime() > now.getTime() ? "trial" : "expired";
+}
+
 /** Whole days left, rounded up (so the last day still reads "1 day left"), never below zero. */
 export function trialDaysLeft(endsAt: string | null, now: Date = new Date()): number {
   if (!endsAt) return 0;

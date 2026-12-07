@@ -33,7 +33,7 @@ async function run(req: Request) {
 
   const { data, error } = await admin.from("clients")
     .select("id, name, status, owner_name, owner_email, workspace_id, stripe_subscription_id, billing_status, trial_ends_at, trial_ending_sent_at, trial_ended_sent_at")
-    .eq("self_serve", true).eq("status", "trial").is("workspace_id", null).not("trial_ends_at", "is", null);
+    .eq("self_serve", true).eq("status", "trial").not("trial_ends_at", "is", null);
   if (error) { await recordJobRun("trial-nudges", false, "could not load trials"); return reply({ ok: false, error: "Could not load trials." }, 500); }
 
   const now = new Date();

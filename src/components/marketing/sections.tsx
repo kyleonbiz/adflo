@@ -82,8 +82,8 @@ const PLAN_INCLUDES = [
 const ADDY_NEVER = ["Delete anything", "Approve or pay", "Send or sign for you", "Finalize anything without your say-so"];
 
 const HOW = [
-  { n: "1", title: "Start your free trial", text: `Create an account and explore AdFlo with sample data for ${TRIAL_DAYS} days. No credit card needed. Setup takes a few minutes.` },
-  { n: "2", title: "Subscribe when you are ready", text: "When the trial ends, the account pauses until you subscribe. Subscribing opens your own workspace, empty and ready for your records." },
+  { n: "1", title: "Start your free trial", text: `Create an account and add your own records to a workspace of your own for ${TRIAL_DAYS} days. No credit card needed. Setup takes a few minutes.` },
+  { n: "2", title: "Subscribe when you are ready", text: "When the trial ends your records stay readable but cannot be changed until you subscribe. Subscribing keeps everything you added. Or close the account instead." },
   { n: "3", title: "Choose your industry", text: "Guided setup asks what you do and which services you use, then sets up templates and reminders." },
   { n: "4", title: "Add your records", text: "Upload documents and photos of licenses and certificates, or add vendors, invoices, equipment and employee credentials. Start with as much or as little as you like and build it up over time." },
   { n: "5", title: "Bring in your team", text: "Invite teammates by email and give each a role. Everyone works from the same records, and renewal dates appear on the Dashboard, the calendar and in reminder emails." },
@@ -114,7 +114,7 @@ const FAQS = [
   { q: "Who is AdFlo for?", a: "Contractors and skilled trades are our initial focus. AdFlo is also built for property managers and other businesses that carry a lot of paperwork." },
   { q: "What does it help me organize?", a: "Licenses, permits and insurance with their renewal dates; equipment and assets such as tools, vehicles and keys; employee records and credentials; and business documents and records. It also covers vendors, forms and signing, and invoices." },
   { q: "Does it replace my accounting or project software?", a: "No. AdFlo is the administrative layer alongside your accounting, payroll and construction or property management software. Invoices are organized for administration, not bookkeeping." },
-  { q: "How does the trial lead to a subscription?", a: `Sign up and explore with sample data for ${TRIAL_DAYS} days, with no credit card. When the trial ends the account pauses until you subscribe. Subscribing opens your own workspace.` },
+  { q: "How does the trial lead to a subscription?", a: `Sign up and add your records to your own workspace for ${TRIAL_DAYS} days, with no credit card. When the trial ends the records are read-only until you subscribe, and subscribing keeps them. You can also close the account.` },
   { q: "What does it cost?", a: `One plan at $${PRICE_CENTS / 100} a month, or $${TIERS[0].limits.annualCents / 100} a year, with everything included. Your seat is included; each additional teammate is $${SEAT_CENTS / 100} a month.` },
   { q: "How do I bring in my existing records?", a: "Upload documents and photos of licenses and certificates, or add vendors, invoices and equipment directly. Guided setup picks templates and reminders for your industry." },
   { q: "Can my team use it?", a: "Yes. Invite teammates by email and give each a role: Read-only, Employee, Administrator or Owner." },

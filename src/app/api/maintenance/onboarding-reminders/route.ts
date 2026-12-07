@@ -31,9 +31,9 @@ async function run(req: Request) {
   const dry = new URL(req.url).searchParams.get("dry") === "1";
   if (!dry && !onboardingMailReady()) return reply({ ok: false, error: "Email is not set up (SMTP_USER and SMTP_PASSWORD)." }, 503);
 
-  const { data: clientRows, error } = await admin.from("clients").select("id, name, status, owner_name, owner_email, workspace_id").in("status", ["trial", "active"]);
+  const { data: clientRows, error } = await admin.from("clients").select("id, name, status, owner_name, owner_email, workspace_id, self_serve").in("status", ["trial", "active"]);
   if (error) return reply({ ok: false, error: "Could not load clients." }, 500);
-  const clients = (clientRows ?? []) as ClientRow[];
+  const clients = ((clientRows ?? []) as (ClientRow & { self_serve?: boolean | null })[]).filter((c) => !c.self_serve); // self-serve trials have their own emails
   const ids = clients.map((c) => c.id);
   const wsIds = clients.map((c) => c.workspace_id).filter((w): w is string => !!w);
   if (ids.length === 0) return reply({ ok: true, due: 0, sent: 0, failed: 0 }, 200);

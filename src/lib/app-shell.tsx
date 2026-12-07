@@ -20,8 +20,8 @@ import { DeletionBanner } from "@/components/settings/deletion-banner";
 import { IdleLogout } from "@/components/auth/idle-logout";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 import { findStaff } from "@/lib/control/gate";
-import { TrialBanner } from "@/components/trial-banner";
-import { trialDaysLeft, trialPhase } from "@/lib/billing/trial";
+import { TrialBanner, WorkspaceTrialBanner, WorkspaceTrialEndedBanner } from "@/components/trial-banner";
+import { trialDaysLeft, trialPhase, workspaceTrialPhase } from "@/lib/billing/trial";
 import { loadTrial } from "@/lib/billing/trial-server";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { loadMyTickets } from "@/lib/support/data";
@@ -115,7 +115,7 @@ export async function renderAppLayout(children: React.ReactNode): Promise<React.
     return <NoWorkspaceNotice email={email} />;
   }
   // Everything below only needs the workspace id, so it is fetched together instead of one after another.
-  const [standing, { data: ws }, { data: planFeatures }, industries, staff, supportItems, notifications] = await Promise.all([
+  const [standing, { data: ws }, { data: planFeatures }, industries, staff, supportItems, notifications, trial] = await Promise.all([
     // A client switched off in the Control Center sees a plain notice instead of the app. Nothing is deleted.
     getWorkspaceStanding(supabase, membership.workspaceId),
     supabase.from("workspaces").select("name, deletion_requested_at").eq("id", membership.workspaceId).maybeSingle(),
@@ -125,8 +125,12 @@ export async function renderAppLayout(children: React.ReactNode): Promise<React.
     findStaff(supabase, user),
     loadSupportItems(supabase),
     loadNotifications(),
+    // A self-serve trial that has its own workspace: running, or ended (read-only until it subscribes or closes).
+    loadTrial(),
   ]);
   if (isPaused(standing)) return <PausedNotice standing={standing} email={email} />;
+  const trialPhaseNow = trial?.hasWorkspace ? workspaceTrialPhase(trial) : null;
+  const trialEndsOn = new Date(trial?.endsAt ?? Date.now()).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" });
   const features = Array.isArray(planFeatures) ? (planFeatures as string[]) : null;
   // Loaded only here, so the preview never downloads the database client it does not use.
   const { RecordsProvider } = await import("@/components/records-provider");
@@ -134,6 +138,8 @@ export async function renderAppLayout(children: React.ReactNode): Promise<React.
     <Frame userName={fullName} workspaceName={ws?.name} features={features} industries={industries} wrap={(c) => <RecordsProvider workspaceId={membership.workspaceId}>{c}</RecordsProvider>} topRight={<AppTopBar workspaceName={ws?.name} userLabel={fullName} notifications={notifications} isStaff={!!staff} supportItems={supportItems} />}>
       <IdleLogout surface="app" />
       {ws?.deletion_requested_at && <DeletionBanner requestedAt={ws.deletion_requested_at as string} />}
+      {trialPhaseNow === "trial" && trial && <WorkspaceTrialBanner daysLeft={trialDaysLeft(trial.endsAt)} endsOn={trialEndsOn} />}
+      {trialPhaseNow === "expired" && <WorkspaceTrialEndedBanner />}
       {children}
     </Frame>
   );

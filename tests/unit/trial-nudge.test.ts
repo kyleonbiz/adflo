@@ -24,8 +24,12 @@ describe("dueNudge", () => {
     expect(dueNudge(trial({ endsAt: hours(-2), endingSentAt: hours(-20) }), NOW)).toBe("ended"); // the earlier one does not stop the later one
   });
 
-  it("leaves out anyone who has paid, has a workspace, is not a self-serve trial, or has no end date", () => {
-    for (const o of [{ hasSubscription: true }, { workspaceId: "w1" }, { selfServe: false }, { status: "active" }, { endsAt: null }, { endsAt: "nonsense" }]) expect(dueNudge(trial(o), NOW)).toBeNull();
+  it("nudges a trial whether or not it has its own workspace yet", () => {
+    expect(dueNudge(trial({ workspaceId: "w1" }), NOW)).toBe("ending");
+  });
+
+  it("leaves out anyone who has paid, is not a self-serve trial, or has no end date", () => {
+    for (const o of [{ hasSubscription: true }, { selfServe: false }, { status: "active" }, { endsAt: null }, { endsAt: "nonsense" }]) expect(dueNudge(trial(o), NOW)).toBeNull();
   });
 });
 
