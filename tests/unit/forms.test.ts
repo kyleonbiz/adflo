@@ -60,12 +60,19 @@ describe("generateDocument", () => {
   const sub = sampleSubmissions(TODAY).find((s) => s.id === "s-2")!;
   // Hand-written wording with {{placeholders}}, the way a client can write their own document template.
   const worded = { ...vendor, documentTemplate: "Vendor: {{Company name}}\nContact: {{Contact email}}\nW-9 on file: {{W-9 on file}}\n\nNotes:\n{{Notes}}" };
-  it("fills the template", () => {
+  it("lays the answers out as a professional document", () => {
     const doc = generateDocument(worded, sub);
-    expect(doc).toContain("NEW VENDOR INTAKE\nSubmitted by Dana Whitfield on Oct 16, 2026");
-    expect(doc).toContain("Vendor: Globex Software");
-    expect(doc).toContain("W-9 on file: Yes");
+    expect(doc).toContain("NEW VENDOR INTAKE");
+    expect(doc).toContain("Submitted by Dana Whitfield on Oct 16, 2026");
+    expect(doc).toContain("Company name: Globex Software");
+    expect(doc).toContain("[X] W-9 on file");
+    expect(doc).toContain("1. CONFIRMATIONS");
+    expect(doc).toContain("SIGNATURES");
     expect(doc).not.toMatch(/Status:|Decision/);
+  });
+  it("keeps every line within the 78-column page", () => {
+    const widest = Math.max(...generateDocument(worded, sub).split("\n").map((l) => l.length));
+    expect(widest).toBeLessThanOrEqual(78);
   });
   it("uses a default layout without a template, with formatted dates", () => {
     const visitor = forms.find((x) => x.id === "form-visitor")!;
@@ -75,8 +82,9 @@ describe("generateDocument", () => {
   it("expands placeholders once, so submitted text cannot inject more", () => {
     const sneaky = { ...sub, values: { ...sub.values, "v-notes": "{{Contact email}}", "v-name": "{{Notes}}" } };
     const doc = generateDocument(worded, sneaky);
-    expect(doc).toContain("Vendor: {{Notes}}");
-    expect(doc).toContain("Notes:\n{{Contact email}}");
+    expect(doc).toContain("Company name: {{Notes}}");
+    expect(doc).toContain("{{Contact email}}");
+    expect(doc).not.toContain("Company name: Globex");
   });
   it("blanks unknown placeholders and matches labels case-insensitively", () => {
     const t = { ...vendor, documentTemplate: "[{{ nothing here }}] {{company NAME}}" };

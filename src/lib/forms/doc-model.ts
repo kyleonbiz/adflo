@@ -17,7 +17,7 @@ export type DocBlock =
   | { t: "terms"; text: string }
   | { t: "para"; text: string };
 
-export interface Doc { title: string; subtitle?: string; business?: DocBusiness; blocks: DocBlock[] }
+export interface Doc { title: string; subtitle?: string; /** "Submitted by ... on ...", for a filled-in form. */ submitted?: string; business?: DocBusiness; blocks: DocBlock[] }
 
 /* ---------- What each kind of paperwork says and who signs it ---------- */
 
@@ -246,8 +246,9 @@ function build(form: FormTemplate, values: Record<string, string>, filled: boole
 }
 
 /** A filled-in form as a finished document. */
-export function formDocument(form: FormTemplate, s: Pick<Submission, "values">, business?: DocBusiness): Doc {
-  return build(form, s.values, true, business);
+export function formDocument(form: FormTemplate, s: Pick<Submission, "values" | "submittedBy" | "submittedOn">, business?: DocBusiness): Doc {
+  const doc = build(form, s.values, true, business);
+  return { ...doc, submitted: `Submitted by ${s.submittedBy} on ${isDay(s.submittedOn) ? formatDayLong(s.submittedOn) : s.submittedOn}` };
 }
 
 /** The same page with every answer left empty, to print and fill in by hand. */

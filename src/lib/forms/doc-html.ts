@@ -58,7 +58,7 @@ export function docToHtml(doc: Doc): string {
     ? `<div class="letterhead">${b.name ? `<h2>${esc(b.name)}</h2>` : ""}${lines.map((l, i) => `<p>${i === 0 ? esc(l!) : l}</p>`).join("")}${b.license ? `<span class="lic">LIC. #${esc(b.license)}</span>` : ""}</div>`
     : "";
   return `<!doctype html><html lang="en"><meta charset="utf-8"><title>${esc(doc.title)}</title><style>${CSS}</style>`
-    + `<body><div class="frame"><div class="band"><h1>${esc(doc.title)}</h1>${doc.subtitle ? `<p>${esc(doc.subtitle)}</p>` : ""}</div>${head}${doc.blocks.map(block).join("")}</div></body></html>`;
+    + `<body><div class="frame"><div class="band"><h1>${esc(doc.title)}</h1>${doc.subtitle ? `<p>${esc(doc.subtitle)}</p>` : ""}${doc.submitted ? `<p>${esc(doc.submitted)}</p>` : ""}</div>${head}${doc.blocks.map(block).join("")}</div></body></html>`;
 }
 
 /** Opens the browser's print sheet for a document (which is also how to "Save as PDF" from the print dialog). */

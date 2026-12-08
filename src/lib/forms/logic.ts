@@ -1,5 +1,7 @@
 import { formatDayLong, isDay } from "@/lib/dates";
 import { toCsv } from "@/lib/csv";
+import { formDocument, type DocBusiness } from "./doc-model";
+import { docToText } from "./doc-text";
 import type { FormField, FormTemplate, Submission } from "./types";
 
 const MAX_SHORT = 200;
@@ -71,20 +73,9 @@ export function displayValue(f: FormField, raw: string | undefined): string {
  * Fills `{{Field label}}` placeholders from a submission in a single pass, so a value that itself
  * contains "{{...}}" is never expanded again. Unknown placeholders become empty.
  */
-export function generateDocument(form: FormTemplate, s: Submission): string {
-  const byLabel = new Map(form.fields.map((f) => [f.label.toLowerCase(), f]));
-  const filled = (template: string) =>
-    template.replace(/\{\{\s*([^{}]+?)\s*\}\}/g, (_m, label: string) => {
-      const f = byLabel.get(label.toLowerCase());
-      return f ? displayValue(f, s.values[f.id]) : "";
-    });
-
-  const body = form.documentTemplate.trim()
-    ? filled(form.documentTemplate)
-    : form.fields.map((f) => `${f.label}: ${displayValue(f, s.values[f.id])}`).join("\n");
-
-  const lines = [form.name.toUpperCase(), `Submitted by ${s.submittedBy} on ${formatDayLong(s.submittedOn)}`, "", body];
-  return lines.join("\n") + "\n";
+/** A filled-in form as plain text, laid out like the printed document. */
+export function generateDocument(form: FormTemplate, s: Submission, business?: DocBusiness): string {
+  return docToText(formDocument(form, s, business));
 }
 
 export function submissionsToCsv(form: FormTemplate, subs: Submission[]): string {
