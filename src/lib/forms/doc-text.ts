@@ -53,9 +53,14 @@ function columns(weights: number[], build: (i: number, width: number) => string[
 
 /** "Label: value", or "Label: ____" with a writing line when the answer is empty. */
 function cellLines(c: DocCell, width: number): string[] {
+  return wrap(cellText(c, width), width);
+}
+
+/** The single-line form of a cell, used to decide whether it fits its column. */
+function cellText(c: DocCell, width = W): string {
   const value = (c.value ?? "").trim();
   const shown = value || "_".repeat(Math.max(8, Math.min(24, width - c.label.length - 2)));
-  return wrap(`${c.label}: ${shown}`, width);
+  return `${c.label}: ${shown}`;
 }
 
 const blankLines = (count: number) => Array.from({ length: count }, () => WRITE);
@@ -66,13 +71,17 @@ function renderCells(cells: DocCell[], sign: boolean): string[] {
     const weights = cells.map((c) => c.weight ?? 1);
     return columns(weights, (i, width) => [cells[i]!.label, "", "_".repeat(Math.max(4, width - 2))]);
   }
-  // Cells share a row while they fit, as they do on the printed form.
+  // Cells share a row while every "Label: value" fits its column on one line. When one does not, the row's
+  // cells stack at full width instead, so no label or value is broken across lines in a narrow column.
   const out: string[] = [];
   let row: DocCell[] = [];
   const flush = () => {
     if (!row.length) return;
     const weights = row.map((c) => c.weight ?? 1);
-    out.push(...columns(weights, (i, width) => cellLines(row[i]!, width)));
+    const widths = widthsFor(weights);
+    const fits = row.every((c, i) => cellText(c, widths[i]).length <= widths[i]!);
+    if (row.length === 1 || fits) out.push(...columns(weights, (i, width) => cellLines(row[i]!, width)));
+    else for (const c of row) out.push(...cellLines(c, W));
     row = [];
   };
   for (const c of cells) {
