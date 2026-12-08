@@ -125,7 +125,7 @@ function measure(block: DocBlock): Item {
 
 function headerItems(doc: Doc): Item[] {
   const items: Item[] = [];
-  const sub = doc.subtitle ? wrapText(doc.subtitle, "sans", 8, IN - 60) : [];
+  const sub = [doc.subtitle, doc.submitted].filter(Boolean).flatMap((t) => wrapText(t!, "sans", 8, IN - 60));
   items.push({
     h: 40 + sub.length * 10 + (sub.length ? 2 : 0),
     draw: (p, top, hh) => {

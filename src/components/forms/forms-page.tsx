@@ -120,7 +120,7 @@ export function FormsPage({ preview, initialQuery = "", initialFill }: { preview
       audit(done ? "marked done a response to" : "reopened a response to", _f.name, "Forms", "/app/forms");
       setNotice(`Response by ${s.submittedBy} ${done ? "marked done" : "reopened"}.`);
     },
-    onDocument: (f, s) => download(generateDocument(f, s), fileName(f, s, "txt"), "text/plain"),
+    onDocument: (f, s) => download(generateDocument(f, s, docBusiness()), fileName(f, s, "txt"), "text/plain"),
     onSave: (f, s) => void saveAndTell(`${f.name}, ${s.submittedBy}`, docToPdf(formDocument(f, s, docBusiness())), fileName(f, s, "pdf")),
     onPdf: (f, s) => { const pdf = docToPdf(formDocument(f, s, docBusiness())); autoSave(`${f.name}, ${s.submittedBy}`, pdf, fileName(f, s, "pdf")); download(pdf, fileName(f, s, "pdf"), "application/pdf"); },
     onPrint: (f, s) => printDoc(formDocument(f, s, docBusiness())),
@@ -246,7 +246,7 @@ export function FormsPage({ preview, initialQuery = "", initialFill }: { preview
         by="You"
         submissions={subs.flatMap((s) => {
           const f = forms.find((x) => x.id === s.formId);
-          return f ? [{ id: s.id, label: `${f.name}, ${s.submittedBy}, ${formatDayLong(s.submittedOn)}`, text: generateDocument(f, s) }] : [];
+          return f ? [{ id: s.id, label: `${f.name}, ${s.submittedBy}, ${formatDayLong(s.submittedOn)}`, text: generateDocument(f, s, docBusiness()) }] : [];
         })}
       />
 
@@ -270,7 +270,7 @@ export function FormsPage({ preview, initialQuery = "", initialFill }: { preview
         onSave={() => (ready ? saveToDocuments(ready.form.name, docToPdf(formDocument(ready.form, ready.sub, docBusiness())), fileName(ready.form, ready.sub, "pdf")) : Promise.resolve({ ok: false, message: "Nothing to save." }))}
         onPrint={() => ready && printDoc(formDocument(ready.form, ready.sub, docBusiness()))}
         onPdf={() => { if (!ready) return; const pdf = docToPdf(formDocument(ready.form, ready.sub, docBusiness())); autoSave(ready.form.name, pdf, fileName(ready.form, ready.sub, "pdf")); download(pdf, fileName(ready.form, ready.sub, "pdf"), "application/pdf"); }}
-        onText={() => ready && download(generateDocument(ready.form, ready.sub), fileName(ready.form, ready.sub, "txt"), "text/plain")}
+        onText={() => ready && download(generateDocument(ready.form, ready.sub, docBusiness()), fileName(ready.form, ready.sub, "txt"), "text/plain")}
       />
 
       <FormBuilderDialog
