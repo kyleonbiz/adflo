@@ -246,8 +246,9 @@ function build(form: FormTemplate, values: Record<string, string>, filled: boole
 }
 
 /** A filled-in form as a finished document. */
-export function formDocument(form: FormTemplate, s: Pick<Submission, "values" | "submittedBy" | "submittedOn">, business?: DocBusiness): Doc {
+export function formDocument(form: FormTemplate, s: Pick<Submission, "values"> & Partial<Pick<Submission, "submittedBy" | "submittedOn">>, business?: DocBusiness): Doc {
   const doc = build(form, s.values, true, business);
+  if (!s.submittedBy || !s.submittedOn) return doc;
   return { ...doc, submitted: `Submitted by ${s.submittedBy} on ${isDay(s.submittedOn) ? formatDayLong(s.submittedOn) : s.submittedOn}` };
 }
 
