@@ -5,6 +5,7 @@ import {
 import { sampleForms, sampleSubmissions } from "../support/forms-sample-data";
 import type { FormTemplate } from "@/lib/forms/types";
 import { formBuilderSchema } from "@/lib/forms/validation";
+import { docToText } from "@/lib/forms/doc-text";
 
 const TODAY = "2026-10-25";
 const forms = sampleForms();
@@ -73,6 +74,14 @@ describe("generateDocument", () => {
   it("keeps every line within the 78-column page", () => {
     const widest = Math.max(...generateDocument(worded, sub).split("\n").map((l) => l.length));
     expect(widest).toBeLessThanOrEqual(78);
+  });
+  it("keeps long labels and values on one line when they do not fit side by side", () => {
+    const text = docToText({ title: "T", blocks: [{ t: "cells", cells: [
+      { label: "Address, city, state and zip", value: "123 Main Street, Springfield, CA", weight: 1 },
+      { label: "This proposal is valid for (days)", value: "30", weight: 1 },
+    ] }] });
+    expect(text).toContain("Address, city, state and zip: 123 Main Street, Springfield, CA");
+    expect(text).toContain("This proposal is valid for (days): 30");
   });
   it("uses a default layout without a template, with formatted dates", () => {
     const visitor = forms.find((x) => x.id === "form-visitor")!;
