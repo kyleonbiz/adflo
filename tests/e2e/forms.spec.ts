@@ -227,7 +227,8 @@ test.describe("forms module", () => {
     await card.getByRole("button", { name: /^Document for response/ }).click();
     let text = "";
     for await (const chunk of await (await download).createReadStream()) text += chunk;
-    expect(text).toContain("Request from Jo: Monitor");
+    expect(text).toContain("Name: Jo");
+    expect(text).toContain("Item: Monitor");
 
     await card.getByRole("button", { name: "Edit Equipment request" }).click();
     await page.getByRole("dialog").getByLabel("Form name").fill("Equipment requests");
