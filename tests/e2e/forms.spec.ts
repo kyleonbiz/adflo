@@ -155,6 +155,7 @@ test.describe("forms module", () => {
   test("a new form can be sent straight after it is made, or later from its card", async ({ page }) => {
     await page.goto("/app/forms");
     await page.getByRole("button", { name: "New form" }).click();
+    await page.getByRole("button", { name: "Start a blank form" }).click();
     const builder = page.getByRole("dialog");
     await builder.getByLabel("Form name").fill("Site visit");
     await builder.getByLabel("Label of field 1").fill("Visitor name");
@@ -176,6 +177,7 @@ test.describe("forms module", () => {
   test("builds a form, uses it, edits it and deletes it", async ({ page }) => {
     await page.goto("/app/forms");
     await page.getByRole("button", { name: "New form" }).click();
+    await page.getByRole("button", { name: "Start a blank form" }).click();
     const dialog = page.getByRole("dialog");
     const create = dialog.getByRole("button", { name: "Create form" });
     const problems = dialog.getByRole("alert");
@@ -200,8 +202,7 @@ test.describe("forms module", () => {
     await expect(problems).toContainText("at least two options");
     await dialog.getByLabel("Options of field 2").fill("Laptop, Monitor");
 
-    await expect(dialog).not.toContainText("pproval");
-    await dialog.getByLabel("Document template (optional)").fill("Request from {{Name}}: {{Item}}");
+    await expect(dialog).not.toContainText("Document template");
     await create.click();
 
     // A new form is made to be sent, so the Send dialog opens straight away.
@@ -267,8 +268,7 @@ test.describe("forms module", () => {
   });
   test("choose paperwork by business type, fill it in, then print or download it", async ({ page }) => {
     await page.goto("/app/forms");
-    await page.getByRole("button", { name: "More ways to start a form" }).click();
-    await page.getByRole("menuitem", { name: "Choose paperwork" }).click();
+    await page.getByRole("button", { name: "New form" }).click();
     const picker = page.getByRole("dialog");
     await picker.getByRole("combobox", { name: "Your business" }).click();
     await page.getByRole("option", { name: "Restaurant or food service" }).click();

@@ -11,8 +11,6 @@ import { FIELD_TYPES, type FieldType, type FormField, type FormTemplate } from "
 import { formBuilderSchema, type FormBuilderValues } from "@/lib/forms/validation";
 
 const rid = () => `f-${Math.random().toString(36).slice(2, 8)}`;
-const textareaClass =
-  "flex w-full rounded-lg border border-input bg-card px-3 py-2 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30";
 
 interface Draft {
   name: string;
@@ -67,7 +65,7 @@ function BuilderBody({ form, onClose, onSave }: { form?: FormTemplate; onClose: 
     <>
       <div className="border-b px-5 py-4 pr-14">
         <DialogTitle>{form ? "Edit form" : "New form"}</DialogTitle>
-        <DialogDescription className="mt-1">Define the fields, who approves, and the document it produces.</DialogDescription>
+        <DialogDescription className="mt-1">Add the fields people fill in. The printed document is laid out for you.</DialogDescription>
       </div>
       <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
         <div className="grid gap-4 sm:grid-cols-2">
@@ -112,12 +110,6 @@ function BuilderBody({ form, onClose, onSave }: { form?: FormTemplate; onClose: 
             <Plus /> Add field
           </Button>
         </fieldset>
-
-        <div className="space-y-1.5">
-          <Label htmlFor="fb-template">Document template (optional)</Label>
-          <textarea id="fb-template" rows={5} value={draft.documentTemplate} onChange={(e) => setDraft({ ...draft, documentTemplate: e.target.value })} className={textareaClass}
-            placeholder={"Write the document and drop in fields like {{Field label}}.\nLeave empty for a simple list of answers."} />
-        </div>
 
         {problems.length > 0 && (
           <ul role="alert" className="space-y-1 py-1 pl-3 text-sm border-l-2 border-red-500 text-destructive">
