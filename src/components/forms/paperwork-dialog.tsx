@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Plus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -14,7 +15,7 @@ import { INDUSTRIES, paperworkFor, type IndustryId, type Paperwork } from "@/lib
 const livePaperwork = (): IndustryId[] => ["general", ...liveIndustries().map((i) => PRESETS[i].paperwork)];
 
 /** "Which paperwork do you need?" Pick your kind of business, then the piece of paper. */
-export function PaperworkDialog({ open, onOpenChange, onPick }: { open: boolean; onOpenChange: (open: boolean) => void; onPick: (p: Paperwork) => void }) {
+export function PaperworkDialog({ open, onOpenChange, onPick, onBlank }: { open: boolean; onOpenChange: (open: boolean) => void; onPick: (p: Paperwork) => void; onBlank: () => void }) {
   const [industry, setIndustry] = useState<IndustryId>("general");
   const [repeatingOnly, setRepeatingOnly] = useState(false);
   const list = paperworkFor(industry).filter((p) => !repeatingOnly || p.repeats);
@@ -22,8 +23,8 @@ export function PaperworkDialog({ open, onOpenChange, onPick }: { open: boolean;
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="p-6 max-w-lg">
-        <DialogTitle>Choose paperwork</DialogTitle>
-        <DialogDescription className="mt-1">Pick your kind of business, then the form you need. You can print it, save it as a PDF or download it once it is filled in.</DialogDescription>
+        <DialogTitle>New form</DialogTitle>
+        <DialogDescription className="mt-1">Pick a ready-made form for your kind of business, or start a blank one and add your own fields.</DialogDescription>
         <div className="mt-4 space-y-1.5">
           <Label htmlFor="paperwork-industry">Your business</Label>
           <Select value={industry} onValueChange={(v) => setIndustry(v as IndustryId)}>
@@ -47,6 +48,9 @@ export function PaperworkDialog({ open, onOpenChange, onPick }: { open: boolean;
             </li>
           ))}
         </ul>
+        <div className="mt-4 flex justify-end border-t pt-4">
+          <Button variant="outline" onClick={onBlank}><Plus /> Start a blank form</Button>
+        </div>
       </DialogContent>
     </Dialog>
   );

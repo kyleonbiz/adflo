@@ -9,7 +9,6 @@ import { PreviewNote } from "@/components/ui/preview-note";
 import { useMemo, useState } from "react";
 import { CheckCircle2, FileInput, Inbox, Plus, Search, Send } from "lucide-react";
 import { useAudit } from "@/components/audit/use-audit";
-import { SplitButton } from "@/components/ui/split-button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -170,13 +169,7 @@ export function FormsPage({ preview, initialQuery = "", initialFill }: { preview
           <p className="text-sm text-muted-foreground">Build the forms you need, send them to anyone and collect the answers.</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <SplitButton
-            onClick={() => setBuilderFor("new")}
-            menuLabel="More ways to start a form"
-            actions={[{ label: "Choose paperwork", onSelect: () => setChoosing(true) }]}
-          >
-            <Plus /> New form
-          </SplitButton>
+          <Button onClick={() => setChoosing(true)}><Plus /> New form</Button>
         </div>
       </div>
 
@@ -253,6 +246,7 @@ export function FormsPage({ preview, initialQuery = "", initialFill }: { preview
       <PaperworkDialog
         open={choosing}
         onOpenChange={setChoosing}
+        onBlank={() => { setChoosing(false); setBuilderFor("new"); }}
         onPick={(p: Paperwork) => {
           setChoosing(false);
           // The form joins your list the first time you use it, so repeating paperwork stays one click away.
