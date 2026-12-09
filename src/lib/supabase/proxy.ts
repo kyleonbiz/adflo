@@ -52,12 +52,12 @@ export async function updateSession(request: NextRequest) {
     url.searchParams.set("next", path + request.nextUrl.search);
     return NextResponse.redirect(url);
   }
-  // Someone already signed in is sent on, except when they open an invitation's sign-up for a different email:
-  // the page then tells them to sign out first, instead of dropping them in an app that has no workspace for them.
+  // Someone already signed in is sent on. An invitation's sign-up is the exception: the page itself explains what to do
+  // (sign out for a different email, or continue to set-up for the same one), so it is never skipped.
   // A safe `next` (a link that asked to log in first, then sent them here) is honoured rather than replaced by the dashboard.
   const invited = request.nextUrl.searchParams.get("email")?.trim().toLowerCase();
-  const otherInvite = path === "/signup" && !!invited && invited !== (data.user?.email ?? "").toLowerCase();
-  if (data.user && (path === "/login" || path === "/signup") && !otherInvite) {
+  const invitedSignup = path === "/signup" && !!invited;
+  if (data.user && (path === "/login" || path === "/signup") && !invitedSignup) {
     const target = new URL(safeNext(request.nextUrl.searchParams.get("next")), request.nextUrl.origin);
     return NextResponse.redirect(target);
   }

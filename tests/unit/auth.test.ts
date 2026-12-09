@@ -96,13 +96,16 @@ describe("proxy / route gating", () => {
     currentUser = { id: "u1", email: "kyleonbiz@gmail.com" };
     expect((await updateSession(req("/signup?email=kyle%40adflo.pro"))).status).toBe(200);
   });
-  it("still sends a signed-in user to the app from /signup when there is no invitation or it is their own email", async () => {
+  it("still sends a signed-in user to the app from /signup when there is no invitation", async () => {
     withSupabase();
     currentUser = { id: "u1", email: "kyle@adflo.pro" };
-    for (const path of ["/signup", "/signup?email=KYLE%40adflo.pro"]) {
-      const res = await updateSession(req(path));
-      expect(new URL(res.headers.get("location")!).pathname).toBe("/app/overview");
-    }
+    const res = await updateSession(req("/signup"));
+    expect(new URL(res.headers.get("location")!).pathname).toBe("/app/overview");
+  });
+  it("lets a signed-in invitee open their own invitation's sign-up, so the page can say they are already set up", async () => {
+    withSupabase();
+    currentUser = { id: "u1", email: "kyle@adflo.pro" };
+    expect((await updateSession(req("/signup?email=KYLE%40adflo.pro"))).status).toBe(200);
   });
   it("reads the staff session for the Control center and the client session for the app, and tells the server which", async () => {
     withSupabase();
