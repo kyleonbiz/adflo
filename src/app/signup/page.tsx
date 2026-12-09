@@ -1,5 +1,6 @@
 import { TRIAL_DAYS } from "@/lib/billing/trial";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { LogOut } from "lucide-react";
 import { AuthCard } from "@/components/auth/auth-card";
 import { AuthForm } from "@/components/auth/auth-form";
@@ -19,6 +20,16 @@ export default async function SignupPage({ searchParams }: PageProps<"/signup">)
   if (invited && getSupabaseEnv()) {
     const { data } = await (await createServerSupabase()).auth.getUser();
     const current = data.user?.email;
+    // Already signed in as the invited person: the account exists, so there is nothing to create. Continue to set-up,
+    // which accepts the invitation and opens the app.
+    if (current && current.toLowerCase() === invited.toLowerCase()) {
+      return (
+        <AuthCard title="You are already signed in" subtitle={`This browser is signed in as ${current}.`}>
+          <p className="mb-4 text-sm text-muted-foreground">Your account for <strong className="text-foreground">{invited}</strong> is already set up. Continue to AdFlo to finish joining.</p>
+          <Button asChild size="lg" className="w-full"><Link href="/start">Continue to AdFlo</Link></Button>
+        </AuthCard>
+      );
+    }
     if (current && current.toLowerCase() !== invited.toLowerCase()) {
       return (
         <AuthCard title="Sign out to continue" subtitle={`This browser is signed in as ${current}.`}>
