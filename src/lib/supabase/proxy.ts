@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { safeNext } from "@/lib/safe-redirect";
 import { getSupabaseEnv } from "./env";
 import { cookieOptionsFor, SURFACE_HEADER, surfaceOfPath } from "./surface";
 
@@ -44,21 +45,21 @@ export async function updateSession(request: NextRequest) {
       );
     }
     const url = request.nextUrl.clone();
-    // Staff get their own sign-in; clients get the normal one.
+    // Staff get their own sign-in; clients get the normal one. The return path keeps its query string, so a link with
+    // filters or ids opens the same place after signing in.
     url.pathname = isControl ? "/control/login" : "/login";
     url.search = "";
-    url.searchParams.set("next", path);
+    url.searchParams.set("next", path + request.nextUrl.search);
     return NextResponse.redirect(url);
   }
-  // Someone already signed in is sent to the app, except when they open an invitation's sign-up for a different email:
+  // Someone already signed in is sent on, except when they open an invitation's sign-up for a different email:
   // the page then tells them to sign out first, instead of dropping them in an app that has no workspace for them.
+  // A safe `next` (a link that asked to log in first, then sent them here) is honoured rather than replaced by the dashboard.
   const invited = request.nextUrl.searchParams.get("email")?.trim().toLowerCase();
   const otherInvite = path === "/signup" && !!invited && invited !== (data.user?.email ?? "").toLowerCase();
   if (data.user && (path === "/login" || path === "/signup") && !otherInvite) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/app/overview";
-    url.search = "";
-    return NextResponse.redirect(url);
+    const target = new URL(safeNext(request.nextUrl.searchParams.get("next")), request.nextUrl.origin);
+    return NextResponse.redirect(target);
   }
   return response;
 }

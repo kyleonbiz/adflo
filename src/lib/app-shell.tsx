@@ -155,7 +155,7 @@ export async function renderAppShell(
 ): Promise<React.ReactNode> {
   const access = await getAppAccess();
   if (access.kind === "preview") return content("preview");
-  if (access.kind === "anonymous") redirect(`/login?next=${nextPath}`);
+  if (access.kind === "anonymous") redirect(`/login?next=${encodeURIComponent(nextPath)}`);
   // Without a workspace this is the free trial's sample-data app (the layout sends everyone else elsewhere).
   if (!access.membership) return content("preview", { name: access.fullName });
   // A failed lookup leaves everything available rather than locking a client out.
