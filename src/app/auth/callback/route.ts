@@ -6,7 +6,9 @@ import { safeNext } from "@/lib/safe-redirect";
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const code = url.searchParams.get("code");
-  const next = safeNext(url.searchParams.get("next"));
+  // A confirmation with no `next` (or one the allow-list dropped) goes to set-up: /start accepts any invitation for this
+  // email and then opens the dashboard, so a new or invited person is never dropped on the dashboard first.
+  const next = safeNext(url.searchParams.get("next"), "/start");
   if (code) {
     const supabase = await createServerSupabase();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
