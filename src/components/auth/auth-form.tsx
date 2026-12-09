@@ -99,7 +99,7 @@ export function AuthForm({ mode, next, demo = false, invitedEmail }: { mode: "lo
     setResending(true);
     setFormError("");
     const { createBrowserSupabase } = await import("@/lib/supabase/browser");
-    const { error } = await createBrowserSupabase().auth.resend({ type: "signup", email: unconfirmed, options: { emailRedirectTo: `${publicOrigin()}/auth/callback`, captchaToken: captcha || undefined } });
+    const { error } = await createBrowserSupabase().auth.resend({ type: "signup", email: unconfirmed, options: { emailRedirectTo: `${publicOrigin()}/auth/callback${invitedEmail ? "" : "?next=/start"}`, captchaToken: captcha || undefined } });
     setResending(false);
     setCaptcha("");
     setCaptchaRound((n) => n + 1);

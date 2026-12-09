@@ -70,6 +70,27 @@ describe("proxy / route gating", () => {
     const res = await updateSession(req("/login"));
     expect(new URL(res.headers.get("location")!).pathname).toBe("/app/overview");
   });
+  it("keeps the requested page when a signed-in user opens /login with a safe next", async () => {
+    withSupabase();
+    currentUser = { id: "u1" };
+    const res = await updateSession(req("/login?next=%2Fapp%2Fclients%3Fid%3D7"));
+    const loc = new URL(res.headers.get("location")!);
+    expect(loc.pathname).toBe("/app/clients");
+    expect(loc.searchParams.get("id")).toBe("7");
+  });
+  it("ignores an unsafe next for a signed-in user and falls back to the dashboard", async () => {
+    withSupabase();
+    currentUser = { id: "u1" };
+    const res = await updateSession(req("/login?next=%2F%2Fevil.example"));
+    expect(new URL(res.headers.get("location")!).pathname).toBe("/app/overview");
+  });
+  it("keeps the query string of a page when sending an anonymous visitor to log in", async () => {
+    withSupabase();
+    const res = await updateSession(req("/app/clients?id=7&tab=docs"));
+    const loc = new URL(res.headers.get("location")!);
+    expect(loc.pathname).toBe("/login");
+    expect(loc.searchParams.get("next")).toBe("/app/clients?id=7&tab=docs");
+  });
   it("lets someone signed in as another account open an invitation's sign-up, so the page can ask them to sign out", async () => {
     withSupabase();
     currentUser = { id: "u1", email: "kyleonbiz@gmail.com" };
