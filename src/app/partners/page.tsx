@@ -32,7 +32,7 @@ export default function PartnersPage() {
   return (
     <div className="min-h-dvh">
       <header className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-6">
-        <Link href="/" aria-label="AdFlo home"><Brand wordmark className="w-28 sm:w-32" /></Link>
+        <Brand wordmark className="w-28 sm:w-32" />
         <Link href="/launch" className="text-sm font-medium text-primary hover:underline">Start free trial</Link>
       </header>
       <main className="mx-auto max-w-5xl px-4 pb-20 pt-6 sm:px-6">

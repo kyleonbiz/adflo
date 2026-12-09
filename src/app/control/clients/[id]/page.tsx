@@ -28,7 +28,7 @@ export default async function ClientRoute({ params }: PageProps<"/control/client
         <ClientDetail client={client} plans={SAMPLE_PLANS} canEdit={false} isOwner={false} today={today} sample openTickets={tickets.filter((t) => isOpen(t.status)).length}>
           <ClientBilling client={client} today={today} sample />
           <div id="agreements" className="scroll-mt-4"><SendAgreement clientId={id} templates={SAMPLE_TEMPLATES} sent={[]} canEdit={false} /></div>
-          <ClientExtras clientId={id} ownerEmail={client.ownerEmail} tickets={tickets} timeline={[]} canEdit={false} />
+          <ClientExtras clientId={id} ownerEmail={client.ownerEmail} tickets={tickets} timeline={[]} canEdit={false} sample />
         </ClientDetail>
       );
     }

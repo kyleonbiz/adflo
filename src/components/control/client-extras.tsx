@@ -13,7 +13,7 @@ import { TicketBadges, when } from "./support-page";
 const stamp = (iso: string) => new Date(iso).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }) + " UTC";
 
 /** Password reset, tickets and history, shown under a client's details. */
-export function ClientExtras({ clientId, ownerEmail, tickets, timeline, canEdit }: { clientId: string; ownerEmail: string; tickets: Ticket[]; timeline: TimelineEvent[]; canEdit: boolean }) {
+export function ClientExtras({ clientId, ownerEmail, tickets, timeline, canEdit, sample = false }: { clientId: string; ownerEmail: string; tickets: Ticket[]; timeline: TimelineEvent[]; canEdit: boolean; sample?: boolean }) {
   const [email, setEmail] = useState(ownerEmail);
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -40,7 +40,12 @@ export function ClientExtras({ clientId, ownerEmail, tickets, timeline, canEdit 
       <section id="support" className="scroll-mt-4 rounded-2xl border bg-card p-5 shadow-panel" aria-label="Tickets">
         <div className="flex items-baseline justify-between gap-2"><h2 className="font-semibold">Tickets</h2><Link href="/control/support" className="text-sm text-primary hover:underline">Open the queue</Link></div>
         {tickets.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">No tickets for this client.</p> : (
-          <ul className="mt-2 divide-y">{tickets.map((t) => (<li key={t.id}><Link href={`/control/support/${t.id}`} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm hover:underline"><span className="min-w-0 truncate">{t.subject} <span className="text-xs text-muted-foreground">· {when(t.createdAt)}</span></span><TicketBadges t={t} /></Link></li>))}</ul>
+          <ul className="mt-2 divide-y">{tickets.map((t) => {
+            // Sample tickets (the preview) have no detail page, so they are shown without a link.
+            const cls = "flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm";
+            const inner = (<><span className="min-w-0 truncate">{t.subject} <span className="text-xs text-muted-foreground">· {when(t.createdAt)}</span></span><TicketBadges t={t} /></>);
+            return <li key={t.id}>{sample ? <div className={cls}>{inner}</div> : <Link href={`/control/support/${t.id}`} className={`${cls} hover:underline`}>{inner}</Link>}</li>;
+          })}</ul>
         )}
       </section>
       <section id="history" className="scroll-mt-4 rounded-2xl border bg-card p-5 shadow-panel" aria-label="Timeline">
