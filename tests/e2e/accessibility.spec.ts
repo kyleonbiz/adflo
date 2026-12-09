@@ -17,7 +17,9 @@ for (const [device, viewport] of [["desktop", { width: 1440, height: 900 }], ["p
     await page.emulateMedia({ reducedMotion: "reduce" }); // pages fade in; measure the final colours, not a frame of the fade
     const failures: string[] = [];
     for (const path of PAGES) {
-      await page.goto(path);
+      await page.goto(path, { waitUntil: "load" });
+      // Wait for the app to finish loading (its scripts can still replace the page's context after "load"), then measure.
+      await page.waitForLoadState("networkidle");
       await page.waitForTimeout(500);
       await page.addScriptTag({ content: axeSource });
       const found = await page.evaluate(async () => {

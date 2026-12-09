@@ -6,7 +6,7 @@ import type { Locator, Page } from "@playwright/test";
  * Responsive checks at tablet (820 px) and small-phone (360 px) widths:
  * no horizontal page scroll, nothing clipped off-screen, floating panels fit
  * the viewport, and touch targets are usable. Screenshots land in
- * test-results/layout/ for a visual review.
+ * the test output folder for a visual review.
  */
 const VIEWPORTS = [
   { name: "tablet-820", width: 820, height: 1180 },
@@ -57,8 +57,9 @@ async function nothingClippedHorizontally(page: Page, scope: Locator, what: stri
 for (const vp of VIEWPORTS) {
   test.describe(`layout @ ${vp.name}`, () => {
     test.use({ viewport: { width: vp.width, height: vp.height }, hasTouch: true });
+    // Written to the test output folder, not the project: files inside the project make the dev server reload in a loop.
     const shot = (page: Page, name: string, fullPage = false) =>
-      page.screenshot({ path: `test-results/layout/${vp.name}-${name}.png`, fullPage });
+      page.screenshot({ path: test.info().outputPath(`layout-${vp.name}-${name}.png`), fullPage });
 
     test("documents page", async ({ page }) => {
       await gotoReady(page, "/app");
@@ -123,7 +124,7 @@ for (const vp of VIEWPORTS) {
 
     test("filters and folders do not overflow", async ({ page }) => {
       await gotoReady(page, "/app");
-      await page.getByRole("button", { name: /^Receipts, / }).click();
+      await page.getByRole("button", { name: /^Receipts\b/ }).click();
       await expect(page.getByTestId("empty-state")).toBeVisible();
       await nothingClippedHorizontally(page, page.getByTestId("workspace"), "workspace");
       await page.getByRole("button", { name: "Starred" }).click();
