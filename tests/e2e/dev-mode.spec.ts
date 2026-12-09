@@ -115,7 +115,12 @@ test.describe("server API (development store)", () => {
     await page.getByRole("button", { name: "Create account" }).click();
     await expect(page).toHaveURL(/\/app\/overview$/);
     await page.goto("/forgot-password");
-    await page.getByLabel("Email").fill("demo@example.com");
+    await page.waitForLoadState("networkidle");
+    // Fill again until the value sticks: a fill made before the page finishes loading can be reset by it.
+    await expect(async () => {
+      await page.getByLabel("Email").fill("demo@example.com");
+      await expect(page.getByLabel("Email")).toHaveValue("demo@example.com", { timeout: 500 });
+    }).toPass();
     await page.getByRole("button", { name: "Send reset link" }).click();
     await expect(page.getByText(/no email is actually sent/)).toBeVisible();
   });
