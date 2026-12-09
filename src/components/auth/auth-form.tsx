@@ -63,7 +63,7 @@ export function AuthForm({ mode, next, demo = false, invitedEmail }: { mode: "lo
           captchaToken,
           // The database checks this flag and records which documents were in force; it refuses an account made without it.
           data: { full_name: values.fullName, terms_accepted: true },
-          emailRedirectTo: `${publicOrigin()}/auth/callback${invitedEmail ? "" : "?next=/start"}`,
+          emailRedirectTo: `${publicOrigin()}/auth/callback?next=/start`,
         },
       });
       if (error) {
@@ -99,7 +99,7 @@ export function AuthForm({ mode, next, demo = false, invitedEmail }: { mode: "lo
     setResending(true);
     setFormError("");
     const { createBrowserSupabase } = await import("@/lib/supabase/browser");
-    const { error } = await createBrowserSupabase().auth.resend({ type: "signup", email: unconfirmed, options: { emailRedirectTo: `${publicOrigin()}/auth/callback${invitedEmail ? "" : "?next=/start"}`, captchaToken: captcha || undefined } });
+    const { error } = await createBrowserSupabase().auth.resend({ type: "signup", email: unconfirmed, options: { emailRedirectTo: `${publicOrigin()}/auth/callback?next=/start`, captchaToken: captcha || undefined } });
     setResending(false);
     setCaptcha("");
     setCaptchaRound((n) => n + 1);
