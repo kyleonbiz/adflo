@@ -33,6 +33,14 @@ test.describe("internal links", () => {
 
     while (queue.length) {
       const path = queue.shift()!;
+      // Files such as images are checked with a plain request: opening them in a tab is not a page load.
+      if (/\.[a-z0-9]{2,5}$/i.test(path.split("?")[0])) {
+        const res = await context.request.get(origin + path).catch(() => null);
+        visited++;
+        if (!res) problems.push(`${path}: request failed`);
+        else if (res.status() >= 400) problems.push(`${path}: HTTP ${res.status()}`);
+        continue;
+      }
       const page = await context.newPage();
       const pageErrors: string[] = [];
       const badRequests = new Set<string>();
