@@ -71,6 +71,12 @@ export const LICENSE_TEMPLATES: readonly LicenseTemplate[] = [
   t("realestate", "re-broker", "Real estate broker license", "professional", "State real estate commission", 24, ["Continuing education proof", "Renewal fee receipt"], "", [90, 60, 30]),
   t("realestate", "re-eo", "Errors and omissions insurance", "insurance", "Insurance carrier", 12, ["Updated certificate of insurance"]),
   t("realestate", "re-trust", "Trust account reconciliation attestation", "policy", "State real estate commission", 12, ["Signed attestation"], "", [30, 7]),
+  t("realestate", "re-pm-license", "Property management license", "professional", "State real estate commission", 24, ["Continuing education proof", "Renewal fee receipt"], "Some states license property managers on their own, others through the broker license. Keep this one only if yours does.", [90, 60, 30]),
+  t("realestate", "re-rental-registration", "Rental property registration", "registration", "City or county housing department", 12, ["Registration certificate", "Renewal fee receipt"], "One record for each city or building that requires it."),
+  t("realestate", "re-fire", "Fire safety inspection", "permit", "Local fire marshal", 12, ["Inspection report", "Corrections completed"], "One record for each building."),
+  t("realestate", "re-elevator", "Elevator or boiler inspection certificate", "permit", "State or local inspection office", 12, ["Inspection certificate"], "Only for buildings that have one."),
+  t("realestate", "re-liability", "Property liability insurance", "insurance", "Insurance carrier", 12, ["Updated certificate of insurance"]),
+  t("realestate", "re-fidelity", "Employee dishonesty (fidelity) bond", "insurance", "Insurance carrier", 12, ["Bond copy"], "Often required where you handle owners' or tenants' money."),
 
   t("health", "hc-clinical", "Clinical license", "professional", "State health professions board", 24, ["Continuing education proof", "Renewal fee receipt"], "", [90, 60, 30]),
   t("health", "hc-dea", "DEA registration", "registration", "Drug Enforcement Administration", 36, ["Renewal confirmation"], "", [90, 60, 30]),

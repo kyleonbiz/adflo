@@ -47,10 +47,12 @@ const BY_INDUSTRY: Record<Industry, Recommendation[]> = {
     { id: "reporting", reason: "Reports for funders and the board." },
   ],
   "Real estate": [
-    { id: "crm", reason: "Clients, owners and tenants." },
-    { id: "forms", reason: "Applications and disclosures." },
-    { id: "licenses", reason: "Agent and brokerage licenses renew." },
-    { id: "projects", reason: "Listings and renovations." },
+    { id: "crm", reason: "Owners, tenants and clients." },
+    { id: "vendors", reason: "Maintenance contractors need insurance and contracts on file." },
+    { id: "equipment", reason: "Appliances, HVAC units and keys, each with service and warranty dates." },
+    { id: "licenses", reason: "Rental registrations, inspections, insurance and broker licenses renew." },
+    { id: "forms", reason: "Move-in inspections, notices to enter and disclosures." },
+    { id: "projects", reason: "Unit turnovers, inspections and renovations." },
   ],
   "Auto & fleet": [
     { id: "licenses", reason: "Registrations, tags, inspections and insurance expire vehicle by vehicle." },

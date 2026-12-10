@@ -177,6 +177,17 @@ export const PAPERWORK: readonly Paperwork[] = [
     f("Reason", "select", true, ["Inspection", "Repair", "Showing", "Pest control", "Other"]), f("Details", "longtext", false),
     f("How the notice was given", "select", true, ["Hand delivered", "Posted on the door", "Mailed", "Emailed"]),
   ], { repeats: true }),
+  paper("realestate", "maintenance-request", "Maintenance request", "Record a repair request and who it was assigned to", [
+    f("Property address"), f("Unit", "text", false), f("Requested by"), f("Date reported", "date"),
+    f("Type", "select", true, ["Plumbing", "Electrical", "HVAC", "Appliance", "Locks and keys", "Pests", "Other"]),
+    f("Urgency", "select", true, ["Emergency", "Soon", "Routine"]), f("Describe the problem", "longtext"), f("Permission to enter if no one is home", "checkbox", false),
+    f("Assigned to", "text", false),
+  ], { repeats: true }),
+  paper("realestate", "unit-inspection", "Annual unit inspection", "Condition and safety checks, kept on file for each unit", [
+    f("Property address"), f("Unit"), f("Date", "date"), f("Inspected by"),
+    f("Smoke and carbon monoxide alarms tested", "checkbox"), f("Fire extinguisher present and in date", "checkbox", false), f("HVAC filter changed", "checkbox", false),
+    f("Water heater, plumbing and leaks checked", "checkbox", false), f("Issues found", "longtext", false), f("Follow-up needed", "checkbox", false),
+  ], { repeats: true }),
 
   // Healthcare practices
   paper("health", "hipaa-ack", "HIPAA acknowledgment", "Patient received the privacy notice", [
