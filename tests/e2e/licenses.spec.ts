@@ -4,8 +4,9 @@ test.describe("platform modules", () => {
   test("the dashboard links through to the licenses module", async ({ page }) => {
     await page.goto("/app/overview");
     await expect(page.getByTestId("dashboard")).toBeVisible();
+    await page.waitForLoadState("networkidle"); // a click before the page is ready can be lost on a slow machine
     await page.getByRole("navigation", { name: "Services" }).getByRole("link", { name: "Licenses & Renewals" }).click();
-    await expect(page.getByRole("heading", { level: 1, name: "Licenses & Renewals" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Licenses & Renewals" })).toBeVisible({ timeout: 15_000 });
   });
 
   test("licenses: summary, tasks, filtering, documents checklist and renewal", async ({ page }) => {
