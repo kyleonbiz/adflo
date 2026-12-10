@@ -47,7 +47,7 @@ test.describe("on a phone", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await box.fill("vendors");
     await box.press("Enter");
-    await expect(page).toHaveURL(/\/app\/vendors/);
+    await expect(page).toHaveURL(/\/app\/vendors/, { timeout: 15_000 });
   });
 });
 

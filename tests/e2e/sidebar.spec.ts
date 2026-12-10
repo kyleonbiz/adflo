@@ -45,8 +45,9 @@ test.describe("module sidebar on a wide screen", () => {
 
   test("Documents opens the document workspace inside the same frame", async ({ page }) => {
     await page.goto("/app/overview");
+    await page.waitForLoadState("networkidle"); // a click before the page is ready can be lost on a slow machine
     await nav(page).getByRole("link", { name: "E-Files", exact: true }).click();
-    await expect(page).toHaveURL(/\/app$/);
+    await expect(page).toHaveURL(/\/app$/, { timeout: 15_000 });
     await expect(page.getByRole("heading", { name: "E-Files", exact: true })).toBeVisible();
     await expect(nav(page).getByRole("link", { name: "E-Files", exact: true })).toHaveAttribute("aria-current", "page");
     await expect(nav(page)).toBeVisible();

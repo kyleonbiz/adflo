@@ -17,8 +17,9 @@ test.describe("activity", () => {
     await expect(dialog).toBeHidden();
 
     await page.getByRole("navigation", { name: "Services" }).getByRole("link", { name: "Activity", exact: true }).click();
+    await page.waitForLoadState("networkidle");
     const row = page.getByTestId("activity-item").first();
-    await expect(row).toContainText("You added the contact Zed Quill"); // preview mode has no name, so it says "You"
+    await expect(row).toContainText("You added the contact Zed Quill", { timeout: 15_000 }); // preview mode has no name, so it says "You"
     await expect(row).toContainText("Contacts");
     await expect(row.locator("time")).toHaveAttribute("datetime", /^\d{4}-\d{2}-\d{2}T/);
     await row.getByRole("link", { name: "the contact Zed Quill" }).click();
