@@ -3,7 +3,7 @@ import { dueNudge, trialNudgeEmail, type TrialClient } from "@/lib/control/trial
 
 const NOW = new Date("2026-11-24T15:00:00Z");
 const hours = (h: number) => new Date(NOW.getTime() + h * 3_600_000).toISOString();
-const trial = (o: Partial<TrialClient> = {}): TrialClient => ({ selfServe: true, status: "trial", workspaceId: null, hasSubscription: false, endsAt: hours(20), endingSentAt: null, endedSentAt: null, ...o });
+const trial = (o: Partial<TrialClient> = {}): TrialClient => ({ selfServe: true, status: "trial", workspaceId: null, hasSubscription: false, endsAt: hours(20), endingSentAt: null, endedSentAt: null, midwaySentAt: null, ...o });
 
 describe("dueNudge", () => {
   it("sends the ending email once the trial is within a day and a bit of ending, and not before", () => {
@@ -30,6 +30,21 @@ describe("dueNudge", () => {
 
   it("leaves out anyone who has paid, is not a self-serve trial, or has no end date", () => {
     for (const o of [{ hasSubscription: true }, { selfServe: false }, { status: "active" }, { endsAt: null }, { endsAt: "nonsense" }]) expect(dueNudge(trial(o), NOW)).toBeNull();
+  });
+});
+
+describe("dueNudge halfway", () => {
+  it("sends the halfway email from a week out until the last two days, once", () => {
+    expect(dueNudge(trial({ endsAt: hours(7 * 24) }), NOW)).toBe("midway");
+    expect(dueNudge(trial({ endsAt: hours(100) }), NOW)).toBe("midway");
+    expect(dueNudge(trial({ endsAt: hours(7 * 24 + 5) }), NOW)).toBeNull();
+    expect(dueNudge(trial({ endsAt: hours(48) }), NOW)).toBeNull();
+    expect(dueNudge(trial({ endsAt: hours(100), midwaySentAt: hours(-1) }), NOW)).toBeNull();
+  });
+
+  it("is never due once paid, and the ending email still comes later", () => {
+    expect(dueNudge(trial({ endsAt: hours(100), hasSubscription: true }), NOW)).toBeNull();
+    expect(dueNudge(trial({ endsAt: hours(20), midwaySentAt: hours(-80) }), NOW)).toBe("ending");
   });
 });
 

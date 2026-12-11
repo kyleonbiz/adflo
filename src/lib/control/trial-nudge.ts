@@ -1,11 +1,14 @@
 import { brandedEmail } from "@/lib/mail/layout";
 
-export type TrialNudge = "ending" | "ended";
+export type TrialNudge = "midway" | "ending" | "ended";
 
 /** The "trial ends soon" email goes out once the trial has this many hours or fewer left (a daily job always lands in the window once). */
 export const ENDING_WITHIN_HOURS = 30;
 /** The "trial ended" email goes out for a trial that ended up to this many days ago, then never. */
 export const ENDED_WITHIN_DAYS = 4;
+/** The halfway email goes out once a trial has this many hours or fewer left (a 14-day trial: day 7), but not within the last two days, where the ending email takes over. */
+export const MIDWAY_WITHIN_HOURS = 7 * 24;
+const MIDWAY_NOT_AFTER_HOURS = 48;
 
 export interface TrialClient {
   selfServe: boolean;
@@ -15,6 +18,7 @@ export interface TrialClient {
   endsAt: string | null;
   endingSentAt: string | null;
   endedSentAt: string | null;
+  midwaySentAt?: string | null;
 }
 
 /**
@@ -26,14 +30,17 @@ export function dueNudge(c: TrialClient, now: Date = new Date()): TrialNudge | n
   const ends = Date.parse(c.endsAt);
   if (Number.isNaN(ends)) return null;
   const hoursLeft = (ends - now.getTime()) / 3_600_000;
-  if (hoursLeft > 0) return hoursLeft <= ENDING_WITHIN_HOURS && !c.endingSentAt ? "ending" : null;
+  if (hoursLeft > 0) {
+    if (hoursLeft <= ENDING_WITHIN_HOURS) return !c.endingSentAt ? "ending" : null;
+    return hoursLeft <= MIDWAY_WITHIN_HOURS && hoursLeft > MIDWAY_NOT_AFTER_HOURS && !c.midwaySentAt ? "midway" : null;
+  }
   return -hoursLeft <= ENDED_WITHIN_DAYS * 24 && !c.endedSentAt ? "ended" : null;
 }
 
 const oneLine = (s: string) => s.replace(/[\r\n\u0000-\u001f<>]+/g, " ").replace(/\s{2,}/g, " ").trim();
 
 /** The email itself. It says plainly what happens to the account and links to the page where they continue. */
-export function trialNudgeEmail(kind: TrialNudge, d: { company: string; ownerName: string; continueUrl: string }): { subject: string; text: string; html: string } {
+export function trialNudgeEmail(kind: Exclude<TrialNudge, "midway">, d: { company: string; ownerName: string; continueUrl: string }): { subject: string; text: string; html: string } {
   const who = oneLine(d.ownerName).split(" ")[0] || "there";
   const company = oneLine(d.company) || "your company";
   const ending = kind === "ending";
