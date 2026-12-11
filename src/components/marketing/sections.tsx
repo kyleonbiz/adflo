@@ -23,7 +23,7 @@ const h2Left = h2.replace("text-center", "text-left");
 
 const USE_CASES = [
   { title: "Contractors", tag: "Our focus", items: ["Contractor license and renewal tracking", "Insurance certificates and expiry alerts", "Subcontractor and vendor files", "Tools, vehicles and equipment records", "Forms and signed agreements", "Invoices and project tasks"] },
-  { title: "Property managers", tag: "Also built for", items: ["Vendor contracts and renewals", "Appliance, HVAC and key tracking", "Leases, notices and forms", "Inspection and maintenance reminders", "Invoices and due dates", "Team tasks and reporting"] },
+  { title: "Property managers", tag: "Now open", items: ["Vendor contracts and renewals", "Appliance, HVAC and key tracking", "Move-in inspections, notices and forms", "Inspection and maintenance reminders", "Invoices and due dates", "Team tasks and reporting"] },
 ];
 
 const CORE_AREAS = [
@@ -111,7 +111,7 @@ const DIFFERENT = [
 ];
 
 const FAQS = [
-  { q: "Who is AdFlo for?", a: "Contractors and skilled trades are our initial focus. AdFlo is also built for property managers and other businesses that carry a lot of paperwork." },
+  { q: "Who is AdFlo for?", a: "Contractors and skilled trades are our main focus, and property managers can sign up too. AdFlo also suits other businesses that carry a lot of paperwork." },
   { q: "What does it help me organize?", a: "Licenses, permits and insurance with their renewal dates; equipment and assets such as tools, vehicles and keys; employee records and credentials; and business documents and records. It also covers vendors, forms and signing, and invoices." },
   { q: "Does it replace my accounting or project software?", a: "No. AdFlo is the administrative layer alongside your accounting, payroll and construction or property management software. Invoices are organized for administration, not bookkeeping." },
   { q: "How does the trial lead to a subscription?", a: `Sign up and add your records to your own workspace for ${TRIAL_DAYS} days, with no credit card. When the trial ends the records are read-only until you subscribe, and subscribing keeps them. You can also close the account.` },
