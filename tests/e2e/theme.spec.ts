@@ -1,5 +1,10 @@
 import { expect, test } from "@playwright/test";
 
+// These tests start from an empty workspace; the preview opens with the contractor sample for a first-time visitor.
+test.beforeEach(async ({ context }) => {
+  await context.addInitScript(() => { try { window.localStorage.setItem("adflo.sample-opt-out.v1", "1"); } catch { /* storage blocked */ } });
+});
+
 test.describe("AdFlo is Day only", () => {
   test.use({ colorScheme: "dark" });
   test("stays in Day on a dark device, a saved Night choice is cleared, and Settings has no Appearance tab", async ({ page }) => {

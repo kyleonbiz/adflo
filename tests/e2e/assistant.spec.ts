@@ -1,5 +1,10 @@
 import { expect, test } from "@playwright/test";
 
+// These tests start from an empty workspace; the preview opens with the contractor sample for a first-time visitor.
+test.beforeEach(async ({ context }) => {
+  await context.addInitScript(() => { try { window.localStorage.setItem("adflo.sample-opt-out.v1", "1"); } catch { /* storage blocked */ } });
+});
+
 test("the assistant sits under Dashboard and leaves setup to Settings", async ({ page }) => {
   await page.goto("/app/overview");
   const links = page.getByRole("navigation", { name: "Services" }).getByRole("link");

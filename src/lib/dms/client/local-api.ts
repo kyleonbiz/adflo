@@ -5,7 +5,8 @@ import { DocumentService } from "../service";
 import { DEV_USER_ID, DEV_USER_NAME, DEV_WORKSPACE_ID, createWorkspaceKit } from "../memory/workspace";
 import type { DocumentQuery } from "../types";
 import { seedContractorDocuments } from "./demo-seed";
-import { loadedSampleId } from "@/lib/samples/storage";
+import { todayLocal } from "@/lib/dates";
+import { autoLoadSample, loadedSampleId } from "@/lib/samples/storage";
 
 /**
  * Runs the real DocumentService against in-browser memory. Used on the public
@@ -24,9 +25,10 @@ export function createLocalApi(kit: Pick<ReturnType<typeof createWorkspaceKit>, 
       role: "owner",
     },
   });
-  // The sample E-Files go in once per page load, and only when the Contractor sample set is loaded.
+  // The sample E-Files go in once per page load, and only when the Contractor sample set is loaded (a first-time visitor gets it automatically).
   let seeded: Promise<void> | null = null;
   const ensureSeeded = () => {
+    if (!seeded) autoLoadSample(todayLocal()); // a first-time visitor gets the contractor sample, so E-Files opens with files
     seeded ??= loadedSampleId() === "contractor" ? seedContractorDocuments(service, kit) : Promise.resolve();
     return seeded;
   };

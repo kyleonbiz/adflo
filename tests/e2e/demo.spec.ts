@@ -67,6 +67,7 @@ test.describe("documents preview", () => {
 
   test("mobile layout: single column, full-height details sheet, no horizontal scroll", async ({ browser, browserName }) => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, ...renderOptions(browserName) });
+    await ctx.addInitScript(() => { try { window.localStorage.setItem("adflo.sample-opt-out.v1", "1"); } catch { /* storage blocked */ } }); // start from an empty workspace
     await softenWebkit(ctx, browserName);
     const page = await ctx.newPage();
     await page.goto("/app");

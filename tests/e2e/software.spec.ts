@@ -1,4 +1,4 @@
-import { expect, test } from "./fixtures";
+import { expect, renderOptions, softenWebkit, test } from "./fixtures";
 
 test.describe("Landing page and the app", () => {
   test("the site address shows the landing page, and /login Log in enters the demo app", async ({ page }) => {
@@ -134,6 +134,27 @@ test.describe("Landing page and the app", () => {
     await expect(page.getByRole("heading", { name: "E-Files", exact: true })).toBeVisible();
     await expect(page.getByText("No documents yet")).toBeVisible();
     await expect(page.getByRole("note").filter({ hasText: "not saved or uploaded anywhere" })).toBeVisible();
+  });
+
+  test("a first-time visitor's preview opens with the contractor sample, and clearing it sticks", async ({ browser, browserName }) => {
+    // A fresh browser profile: the shared fixture opts out of the sample, a real first visitor has not.
+    const context = await browser.newContext(renderOptions(browserName));
+    const page = await context.newPage();
+    await softenWebkit(page, browserName);
+    await page.goto("/app");
+    await expect(page.getByRole("heading", { name: "E-Files", exact: true })).toBeVisible();
+    await expect(page.getByText("No documents yet")).toHaveCount(0);
+    await expect(page.getByTestId("document-card").first()).toBeVisible();
+    await page.getByRole("link", { name: "Invoices", exact: true }).first().click();
+    await expect(page.getByText("INV-0201").first()).toBeVisible();
+    await page.getByRole("link", { name: "Dashboard", exact: true }).first().click();
+    await expect(page.getByTestId("sample-loaded")).toContainText("sample data (contractor)");
+    await page.getByRole("button", { name: "Clear sample data" }).click();
+    await expect(page.getByTestId("sample-loaded")).toHaveCount(0);
+    await page.reload();
+    await expect(page.getByRole("heading", { level: 1, name: "Dashboard" })).toBeVisible();
+    await expect(page.getByTestId("sample-loaded")).toHaveCount(0);
+    await context.close();
   });
 
   test("old /demo links still work by redirecting into the app", async ({ request }) => {

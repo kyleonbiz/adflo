@@ -18,6 +18,7 @@ import { loadLiveIndustries } from "@/lib/setup/live-server";
 import { FALLBACK_LIVE } from "@/lib/setup/types";
 import { DeletionBanner } from "@/components/settings/deletion-banner";
 import { IdleLogout } from "@/components/auth/idle-logout";
+import { AutoSample } from "@/components/auto-sample";
 import { FunnelBeacon } from "@/components/funnel-beacon";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 import { findStaff } from "@/lib/control/gate";
@@ -87,6 +88,7 @@ export async function renderAppLayout(children: React.ReactNode): Promise<React.
     return (
       <Frame preview topRight={<AppTopBar badge="Preview" notifications={await loadNotifications()} />}>
         <FunnelBeacon event="demo_open" />
+        <AutoSample />
         {children}
       </Frame>
     );

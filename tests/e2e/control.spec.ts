@@ -1,5 +1,10 @@
 import { expect, test } from "@playwright/test";
 
+// These tests start from an empty workspace; the preview opens with the contractor sample for a first-time visitor.
+test.beforeEach(async ({ context }) => {
+  await context.addInitScript(() => { try { window.localStorage.setItem("adflo.sample-opt-out.v1", "1"); } catch { /* storage blocked */ } });
+});
+
 // Without a database the Control center opens as a read-only preview with labelled sample clients.
 test("control center preview: overview, clients and audit log open", async ({ page }) => {
   test.setTimeout(180_000); // a cold dev server compiles each of these pages on first visit

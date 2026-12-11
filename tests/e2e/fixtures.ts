@@ -39,6 +39,8 @@ export const test = base.extend({
     };
     await page.addInitScript((s) => {
       (window as unknown as { __E2E_SEED__: unknown }).__E2E_SEED__ = s;
+      // The preview opens with the contractor sample for a first-time visitor; these tests start from an empty workspace.
+      try { window.localStorage.setItem("adflo.sample-opt-out.v1", "1"); } catch { /* storage blocked */ }
     }, seed);
     await provide(page);
   },
