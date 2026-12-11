@@ -8,6 +8,7 @@ import { LaunchListForm } from "@/components/marketing/launch-list-form";
 export const metadata: Metadata = {
   title: "Join the launch list",
   description: "AdFlo is the Administrative Operations Platform for contractors and property managers. Join the launch list for your free trial.",
+  alternates: { canonical: "/launch" },
 };
 
 const POINTS = [

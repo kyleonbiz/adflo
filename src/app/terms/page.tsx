@@ -5,6 +5,7 @@ import { loadLegalDocument } from "@/lib/legal/load";
 export const metadata: Metadata = {
   title: "Terms of Service",
   description: "The terms that apply when you use AdFlo, the Administrative Operations Platform for contractors and property managers.",
+  alternates: { canonical: "/terms" },
 };
 export const dynamic = "force-dynamic";
 

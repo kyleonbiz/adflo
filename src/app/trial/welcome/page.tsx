@@ -5,7 +5,7 @@ import { loadTrial } from "@/lib/billing/trial-server";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 import { createServerSupabase, createServiceSupabase } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Setting up your workspace" };
+export const metadata: Metadata = { title: "Setting up your workspace", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 /**

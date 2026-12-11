@@ -6,6 +6,7 @@ import { ROLE_CAN } from "@/lib/dms/roles";
 export const metadata: Metadata = {
   title: "Security",
   description: "How AdFlo protects your records: encrypted connections, access controls, private file storage, activity history, staff access, and how deletion and export work.",
+  alternates: { canonical: "/security" },
 };
 
 const CONTACT = "support@adflo.pro";

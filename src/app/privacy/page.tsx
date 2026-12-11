@@ -7,6 +7,7 @@ import { loadLegalDocument } from "@/lib/legal/load";
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description: "How AdFlo collects, uses and shares personal information, and how it uses cookies and browser storage.",
+  alternates: { canonical: "/privacy" },
 };
 
 export const dynamic = "force-dynamic";

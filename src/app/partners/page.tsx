@@ -7,6 +7,7 @@ import { PartnerRequestForm } from "@/components/marketing/partner-request-form"
 export const metadata: Metadata = {
   title: "Partners",
   description: "Work with AdFlo, the Administrative Operations Platform for contractors and property managers. For associations, trade schools, insurance agencies, consultants and suppliers who serve them.",
+  alternates: { canonical: "/partners" },
 };
 
 const PARTNERS = [

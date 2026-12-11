@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { trialPhase, workspaceTrialPhase } from "@/lib/billing/trial";
 import { loadTrial } from "@/lib/billing/trial-server";
 
-export const metadata: Metadata = { title: "Continue with AdFlo" };
+export const metadata: Metadata = { title: "Continue with AdFlo", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 /**

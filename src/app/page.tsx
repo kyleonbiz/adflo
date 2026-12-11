@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import Script from "next/script";
 import { Menu } from "lucide-react";
@@ -8,10 +9,51 @@ import { FunnelBeacon } from "@/components/funnel-beacon";
 import { Hero } from "@/components/marketing/hero";
 import { HeroCarousel } from "@/components/marketing/hero-carousel";
 import { LandingSections } from "@/components/marketing/sections";
+import { CANONICAL_ORIGIN } from "@/lib/site-url";
+
+const DESCRIPTION =
+  "The Administrative Operations Platform for contractors and property managers: licenses, records, equipment and reminders, beside your accounting software.";
+
+export const metadata: Metadata = {
+  description: DESCRIPTION,
+  alternates: { canonical: "/" },
+  openGraph: { url: `${CANONICAL_ORIGIN}/`, description: DESCRIPTION },
+};
+
+/** Describes AdFlo to search engines. Plain facts only, matching the page copy. */
+const STRUCTURED_DATA = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${CANONICAL_ORIGIN}/#organization`,
+      name: "AdFlo",
+      url: `${CANONICAL_ORIGIN}/`,
+      logo: `${CANONICAL_ORIGIN}/logo-mark.png`,
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${CANONICAL_ORIGIN}/#website`,
+      name: "AdFlo",
+      url: `${CANONICAL_ORIGIN}/`,
+      publisher: { "@id": `${CANONICAL_ORIGIN}/#organization` },
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "AdFlo",
+      applicationCategory: "BusinessApplication",
+      operatingSystem: "Web",
+      description: DESCRIPTION,
+      url: `${CANONICAL_ORIGIN}/`,
+      publisher: { "@id": `${CANONICAL_ORIGIN}/#organization` },
+    },
+  ],
+};
 
 export default function HomePage() {
   return (
     <div className="flex min-h-dvh flex-col bg-[#040826]">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED_DATA).replace(/</g, "\\u003c") }} />
       <FunnelBeacon event="visit" />
       {/* Cookie-free, no personal data, no cross-site tracking. Off until NEXT_PUBLIC_PLAUSIBLE_DOMAIN is set. */}
       {process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN && (
