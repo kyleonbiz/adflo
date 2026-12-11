@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Check } from "lucide-react";
+import { FunnelBeacon } from "@/components/funnel-beacon";
 import { Brand } from "@/components/brand";
 import { LaunchListForm } from "@/components/marketing/launch-list-form";
 
@@ -19,6 +20,7 @@ const POINTS = [
 export default function LaunchPage() {
   return (
     <div className="min-h-dvh">
+      <FunnelBeacon event="signup_view" />
       <header className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-6">
         <Brand wordmark href="/" className="w-28 sm:w-32" />
         <Link href="/login" className="text-sm font-medium text-primary hover:underline">Sign in</Link>

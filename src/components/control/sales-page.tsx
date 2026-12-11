@@ -12,6 +12,7 @@ import type { Invoice } from "@/lib/invoices/types";
 import { useSavedInvoices } from "@/lib/control/billing-storage";
 import { DEFAULT_GOAL_CENTS, parseGoal, summarizeSales, trendOf, type Snapshot } from "@/lib/control/sales";
 import { formatMoney, type ClientRecord, type Plan } from "@/lib/control/types";
+import type { FunnelStep } from "@/lib/funnel/events";
 
 const KEY = "adflo.control.salesGoal";
 const EVENT = "adflo-control-sales-goal";
@@ -24,7 +25,7 @@ const saveGoal = (cents: number) => { try { window.localStorage.setItem(KEY, Str
  * many clients were added each month. Revenue comes from the clients' plans, prices and seats; the money collected
  * comes from the billing invoices.
  */
-export function SalesPage({ clients, plans, snapshots, today, sample, invoices: fromDatabase }: { clients: ClientRecord[]; plans: Plan[]; snapshots: Snapshot[]; today: string; sample: boolean; invoices?: Invoice[] }) {
+export function SalesPage({ clients, plans, snapshots, today, sample, invoices: fromDatabase, funnel }: { clients: ClientRecord[]; plans: Plan[]; snapshots: Snapshot[]; today: string; sample: boolean; invoices?: Invoice[]; funnel?: FunnelStep[] | null }) {
   const goal = useSyncExternalStore(subscribe, read, () => DEFAULT_GOAL_CENTS);
   const saved = useSavedInvoices();
   const day = useToday() ?? today;
@@ -90,6 +91,8 @@ export function SalesPage({ clients, plans, snapshots, today, sample, invoices: 
         <SummaryTile icon={Banknote} label="Collected this month" value={s.collectedThisMonthCents === null ? "—" : formatMoney(s.collectedThisMonthCents)} tone="text-emerald-600" href="/control/billing" />
         <SummaryTile icon={CircleDollarSign} label="Invoiced, not yet paid" value={s.outstandingCents === null ? "—" : formatMoney(s.outstandingCents)} tone={s.outstandingCents ? "text-amber-600" : "text-emerald-600"} href="/control/billing" />
       </div>
+
+      <TrialFunnel steps={funnel ?? null} sample={sample} />
 
       <RevenueTrend snapshots={snapshots} trend={trend} goalCents={goal} sample={sample} />
 
@@ -173,6 +176,28 @@ function RevenueTrend({ snapshots, trend, goalCents, sample }: { snapshots: Snap
           </>
         );
       })()}
+    </section>
+  );
+}
+
+/** Where people drop off between the website and a paid subscription, over the last 30 days. */
+function TrialFunnel({ steps, sample }: { steps: FunnelStep[] | null; sample: boolean }) {
+  const top = steps ? Math.max(1, ...steps.map((x) => x.count)) : 1;
+  return (
+    <section aria-label="Trial funnel" className="rounded-2xl border bg-card p-5 shadow-panel">
+      <h2 className="text-lg font-semibold">Trial funnel · last 30 days{sample ? " (sample)" : ""}</h2>
+      {!steps ? <p className="mt-2 text-sm text-muted-foreground">The funnel counters are not available yet.</p> : (
+        <ol className="mt-3 space-y-2.5">
+          {steps.map((x) => (
+            <li key={x.key} className="grid grid-cols-[minmax(0,12rem)_1fr_auto] items-center gap-3 text-sm">
+              <span className="font-medium">{x.label}</span>
+              <span className="h-3 overflow-hidden rounded-full bg-muted" aria-hidden="true"><span className="block h-full rounded-full bg-brand-blue" style={{ width: `${Math.max(2, Math.round((x.count / top) * 100))}%` }} /></span>
+              <span className="tabular-nums text-muted-foreground"><strong className="text-foreground">{x.count.toLocaleString("en-US")}</strong>{x.pctOfPrevious !== null ? ` · ${x.pctOfPrevious}% of the step before` : ""}</span>
+            </li>
+          ))}
+        </ol>
+      )}
+      <p className="mt-3 text-xs text-muted-foreground">The first three steps are anonymous daily counts, one per browser session, and skip anyone who sends Do Not Track. The rest come from the trial accounts.</p>
     </section>
   );
 }

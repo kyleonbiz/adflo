@@ -88,7 +88,9 @@ function BuiltInPrivacy() {
         </p>
         <p className={P}>
           <strong>What we don&rsquo;t use.</strong> AdFlo does not use advertising cookies, third-party analytics or tracking cookies,
-          or social media pixels. We don&rsquo;t sell or share your personal information for cross-context behavioral advertising.
+          or social media pixels. We do keep simple anonymous daily counts of how many people visit the website, open the demo and view
+          the sign-up page. They set no cookie and store no address or identifier, and we skip them if your browser sends Do Not Track
+          or Global Privacy Control. We don&rsquo;t sell or share your personal information for cross-context behavioral advertising.
         </p>
         <p className={P}>
           If we add analytics or other non-essential cookies in the future, we&rsquo;ll update this policy and ask for your consent

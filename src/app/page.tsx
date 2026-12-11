@@ -4,6 +4,7 @@ import { Menu } from "lucide-react";
 import { Brand } from "@/components/brand";
 import { AuthBackdrop } from "@/components/auth/auth-backdrop";
 import { Button } from "@/components/ui/button";
+import { FunnelBeacon } from "@/components/funnel-beacon";
 import { Hero } from "@/components/marketing/hero";
 import { HeroCarousel } from "@/components/marketing/hero-carousel";
 import { LandingSections } from "@/components/marketing/sections";
@@ -11,6 +12,7 @@ import { LandingSections } from "@/components/marketing/sections";
 export default function HomePage() {
   return (
     <div className="flex min-h-dvh flex-col bg-[#040826]">
+      <FunnelBeacon event="visit" />
       {/* Cookie-free, no personal data, no cross-site tracking. Off until NEXT_PUBLIC_PLAUSIBLE_DOMAIN is set. */}
       {process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN && (
         <Script src="/stats/js/script.js" data-domain={process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN} data-api="/stats/api/event" strategy="afterInteractive" />

@@ -18,6 +18,7 @@ import { loadLiveIndustries } from "@/lib/setup/live-server";
 import { FALLBACK_LIVE } from "@/lib/setup/types";
 import { DeletionBanner } from "@/components/settings/deletion-banner";
 import { IdleLogout } from "@/components/auth/idle-logout";
+import { FunnelBeacon } from "@/components/funnel-beacon";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 import { findStaff } from "@/lib/control/gate";
 import { TrialBanner, WorkspaceTrialBanner, WorkspaceTrialEndedBanner } from "@/components/trial-banner";
@@ -85,6 +86,7 @@ export async function renderAppLayout(children: React.ReactNode): Promise<React.
     // browser, so nothing is shared between visitors and nothing is stored on the server.
     return (
       <Frame preview topRight={<AppTopBar badge="Preview" notifications={await loadNotifications()} />}>
+        <FunnelBeacon event="demo_open" />
         {children}
       </Frame>
     );
