@@ -18,7 +18,7 @@ export interface SampleRecords {
   people: Person[];
 }
 
-export type SampleSetId = "contractor" | "small" | "large";
+export type SampleSetId = "contractor" | "property" | "small" | "large";
 
 interface SampleSet {
   id: SampleSetId;
@@ -223,6 +223,82 @@ function contractorSample(today: string): SampleRecords {
   };
 }
 
+/* ---------- property manager: a small residential management company, the secondary audience ---------- */
+
+function propertySample(today: string): SampleRecords {
+  const from = "Cedar Row Property Management";
+  const inv = (n: number, client: string, description: string, cents: number, issuedAgo: number, status: Invoice["status"], termDays = 30) =>
+    invoice({ n, id: `demo-inv-${n}`, client, description, cents, issuedAgo, termDays, status, today, from });
+  return {
+    invoices: [
+      inv(301, "Maple Court Owners LLC", "Management fee, this month", 420_000, 35, "sent"),
+      inv(302, "Riverside Lofts Association", "Management fee, this month", 560_000, 33, "sent"),
+      inv(303, "Oak Terrace Partners", "Tenant placement fee, Unit 4A", 180_000, 14, "sent"),
+      inv(304, "Maple Court Owners LLC", "Management fee, last month", 420_000, 66, "paid"),
+      inv(305, "Riverside Lofts Association", "Annual inspection coordination", 240_000, 80, "paid"),
+      inv(306, "Oak Terrace Partners", "Management fee, this month", 380_000, 1, "draft"),
+    ],
+    licenses: [
+      license({ id: "demo-lic-1", name: "Property management license", category: "professional", issuer: "State Real Estate Commission", number: "PM-330412", holder: from, expiresIn: 34, termMonths: 24, stage: "in_progress", today }),
+      license({ id: "demo-lic-2", name: "Property liability insurance", category: "insurance", issuer: "Chubb", number: "PL-9921047", holder: from, expiresIn: 21, termMonths: 12, today }),
+      license({ id: "demo-lic-3", name: "Employee dishonesty (fidelity) bond", category: "insurance", issuer: "Travelers", number: "FB-221904", holder: from, expiresIn: 150, termMonths: 12, today }),
+      license({ id: "demo-lic-4", name: "Rental property registration, Riverside Lofts", category: "registration", issuer: "City Housing Department", number: "RR-4418", holder: "Riverside Lofts Association", expiresIn: -8, termMonths: 12, missing: true, today }),
+      license({ id: "demo-lic-5", name: "Fire safety inspection, Maple Court", category: "permit", issuer: "Local Fire Marshal", number: "FS-20771", holder: "Maple Court Owners LLC", expiresIn: 70, termMonths: 12, today }),
+      license({ id: "demo-lic-6", name: "Elevator inspection certificate, Riverside Lofts", category: "permit", issuer: "State Inspection Office", number: "EL-5530", holder: "Riverside Lofts Association", expiresIn: 12, termMonths: 12, today }),
+    ],
+    vendors: [
+      vendor({ id: "demo-v-1", name: "Summit HVAC Services", category: "Construction & trades", contact: "Lena Ortiz", domain: "summithvac.example", status: "active", today, spend: 38_000, coiExpiresIn: 15 }),
+      vendor({ id: "demo-v-2", name: "Brightwater Plumbing", category: "Construction & trades", contact: "Dev Patel", domain: "brightwater.example", status: "active", today, spend: 27_000, coiExpiresIn: -9 }),
+      vendor({ id: "demo-v-3", name: "Greenleaf Landscaping", category: "Supplies", contact: "Maria Gomez", domain: "greenleaf.example", status: "onboarding", today, missing: true, ago: 5 }),
+      vendor({ id: "demo-v-4", name: "Northgate Locksmith", category: "Security services", contact: "Ray Kim", domain: "northgate.example", status: "active", today, spend: 9_000 }),
+      vendor({ id: "demo-v-5", name: "Clearview Pest Control", category: "Waste & recycling", contact: "Ana Silva", domain: "clearview.example", status: "active", today, spend: 6_500 }),
+    ],
+    contacts: [
+      contact("demo-c-1", "Elaine Marsh", "Maple Court Owners LLC", "Customer", today, 400, 6),
+      contact("demo-c-2", "Victor Hale", "Riverside Lofts Association", "Customer", today, 330, 11),
+      contact("demo-c-3", "Grace Tan", "Oak Terrace Partners", "Customer", today, 120, 3),
+      contact("demo-c-4", "Noah Brooks", "Maple Court, Unit 2C", "Other", today, 200, 25),
+      contact("demo-c-5", "Fatima Ali", "Prospective owner", "Lead", today, 7, null),
+      contact("demo-c-6", "Lena Ortiz", "Summit HVAC Services", "Vendor", today, 260, 18),
+    ],
+    people: [
+      personItem({ id: "demo-pp-1", name: "Dana Whitfield", role: "Property manager", kind: "employee", startedAgo: 1300, email: "dana.whitfield@cedarrow.example", phone: "", today }),
+      personItem({ id: "demo-pp-2", name: "Marcus Lee", role: "Maintenance supervisor", kind: "employee", startedAgo: 900, email: "marcus.lee@cedarrow.example", phone: "", today }),
+      personItem({ id: "demo-pp-3", name: "Sofia Reyes", role: "Leasing agent", kind: "employee", startedAgo: 380, email: "sofia.reyes@cedarrow.example", phone: "", today }),
+      personItem({ id: "demo-pp-4", name: "Ben Carter", role: "On-call maintenance technician", kind: "contractor", startedAgo: 250, email: "ben.carter@cedarrow.example", phone: "", today }),
+      personItem({ id: "demo-pp-5", name: "Hannah Cole", role: "Leasing assistant", kind: "employee", startedAgo: 210, endedAgo: 30, email: "hannah.cole@cedarrow.example", phone: "", today, notes: "Left the company. Keep her signed forms on file." }),
+    ],
+    equipment: [
+      equipmentItem({ id: "demo-e-1", name: "Maple Court rooftop HVAC unit", type: "hvac", identifier: "TR-YZC-5520", location: "Maple Court, roof", assignedTo: "", status: "in_service", today, purchasedAgo: 1500, warrantyIn: 120, serviceIn: 14, serviceEvery: 180, lastServiceAgo: 166, inspectionIn: 40, serviceVendor: "Summit HVAC Services", history: [{ ago: 166, kind: "service", text: "Filters replaced, coils cleaned" }] }),
+      equipmentItem({ id: "demo-e-2", name: "Riverside Lofts boiler", type: "hvac", identifier: "BLR-7721", location: "Riverside Lofts, basement", assignedTo: "", status: "in_service", today, purchasedAgo: 2800, warrantyIn: -600, serviceIn: -5, serviceEvery: 365, lastServiceAgo: 370, inspectionIn: 12, serviceVendor: "Summit HVAC Services" }),
+      equipmentItem({ id: "demo-e-3", name: "Refrigerator, Maple Court Unit 2C", type: "appliance", identifier: "SN-GE-48812", location: "Maple Court, Unit 2C", assignedTo: "Noah Brooks", status: "in_service", today, purchasedAgo: 700, warrantyIn: 25, serviceVendor: "Metro Appliance Repair" }),
+      equipmentItem({ id: "demo-e-4", name: "Dishwasher, Oak Terrace Unit 4A", type: "appliance", identifier: "SN-WP-90314", location: "Oak Terrace, Unit 4A", assignedTo: "", status: "in_repair", today, purchasedAgo: 900, warrantyIn: -120, serviceVendor: "Metro Appliance Repair", notes: "Not draining. Repair booked before the next tenant moves in.", history: [{ ago: 2, kind: "repair", text: "Technician booked" }] }),
+      equipmentItem({ id: "demo-e-5", name: "Maple Court master key set", type: "key", identifier: "KEY-MC-01", location: "Office safe", assignedTo: "Dana Whitfield", status: "in_service", today, purchasedAgo: 800, serviceVendor: "", notes: "Four copies: office, maintenance, leasing, emergency lockbox." }),
+      equipmentItem({ id: "demo-e-6", name: "Maintenance van", type: "vehicle", identifier: "1FTBR1C80MKA33120", location: "Riverside Lofts lot", assignedTo: "Marcus Lee", status: "in_service", today, purchasedAgo: 540, warrantyIn: 200, serviceIn: 20, serviceEvery: 120, lastServiceAgo: 100, serviceVendor: "Ridgeview Auto Service" }),
+    ],
+    projects: [{
+      id: "demo-p-1", name: "Maple Court Unit 2C turnover", client: "Maple Court Owners LLC", description: "Move-out inspection, repairs, paint, new locks and the move-in inspection.",
+      status: "active", startOn: addDays(today, -9), dueOn: addDays(today, 12), owner: "You",
+      tasks: [
+        task("demo-t-1", "Complete the move-out inspection and photos", "You", addDays(today, -8), true, addDays(today, -8)),
+        task("demo-t-2", "Book the dishwasher repair", "You", addDays(today, -1)),
+        task("demo-t-3", "Collect a certificate of insurance from Brightwater Plumbing", "You", addDays(today, 4)),
+        task("demo-t-4", "Re-key the locks and log the keys", "You", addDays(today, 8)),
+        task("demo-t-5", "Do the move-in inspection with the new tenant", "You", addDays(today, 11)),
+      ],
+    }, {
+      id: "demo-p-2", name: "Riverside Lofts annual inspections", client: "Riverside Lofts Association", description: "Notice to tenants, unit inspections, elevator and boiler certificates.",
+      status: "active", startOn: addDays(today, -14), dueOn: addDays(today, 31), owner: "You",
+      tasks: [
+        task("demo-t-6", "Give tenants written notice to enter", "You", addDays(today, -7), true, addDays(today, -9)),
+        task("demo-t-7", "Renew the rental property registration", "You", addDays(today, -2)),
+        task("demo-t-8", "Schedule the elevator inspection", "You", addDays(today, 6)),
+        task("demo-t-9", "Inspect all units and file the reports", "You", addDays(today, 28)),
+      ],
+    }],
+  };
+}
+
 /* ---------- large regulated company: many people, many records, plenty overdue ---------- */
 
 const CLIENTS = ["Northwind Health System", "Contoso Energy", "Fabrikam Logistics", "Tailspin Aerospace", "Adventure Works Retail", "Wingtip Financial", "Litware Pharma", "Proseware Telecom", "Lucerne Foods", "Margie’s Travel Group", "Alpine Ski House", "Woodgrove Bank"];
@@ -315,6 +391,7 @@ function largeSample(today: string): SampleRecords {
 
 export const SAMPLE_SETS: SampleSet[] = [
   { id: "contractor", label: "Contractor", blurb: "A roofing and remodeling company: 6 invoices, 5 licenses and insurance policies, 4 subcontractors, 6 contacts, 6 pieces of equipment and a kitchen remodel. One expired license, insurance expiring soon, a certificate to chase.", build: contractorSample },
+  { id: "property", label: "Property manager", blurb: "A residential property management company: 6 invoices, 6 licenses, inspections and insurance policies, 5 maintenance vendors, 6 contacts, 6 appliances, HVAC units, keys and vehicles, and a unit turnover and annual inspections. One lapsed rental registration, insurance and an elevator certificate expiring soon, a vendor certificate to chase.", build: propertySample },
   { id: "small", label: "Small shop", blurb: "A local sign shop: 5 invoices, 3 licenses, 3 vendors, 5 contacts and one active project. One overdue permit, one late invoice.", build: smallSample },
   { id: "large", label: "Large regulated company", blurb: "A multi-site industrial group: 48 invoices, 28 licenses, 36 vendors, 80 contacts and 10 projects with owners. Plenty overdue, expiring and missing documents.", build: largeSample },
 ];

@@ -41,3 +41,17 @@ describe("sample sets differ in scale", () => {
     expect(large.invoices.length).toBeGreaterThan(small.invoices.length * 5);
   });
 });
+
+describe("property manager sample", () => {
+  const data = SAMPLE_SETS.find((s) => s.id === "property")!.build(T);
+  it("tells a property story: building systems, appliances and keys, with something lapsed and something coming up", () => {
+    const types = new Set(data.equipment.map((e) => e.type));
+    for (const t of ["hvac", "appliance", "key"]) expect(types.has(t as never)).toBe(true);
+    expect(data.licenses.filter((l) => licenseStatus(l, T) === "expired").length).toBeGreaterThan(0);
+    expect(data.licenses.some((l) => licenseStatus(l, T) === "expiring")).toBe(true);
+    expect(data.equipment.some((e) => e.nextServiceOn && e.nextServiceOn < T)).toBe(true);
+  });
+  it("is not the contractor's data", () => {
+    expect(JSON.stringify(data)).not.toMatch(/Northline|roofing|Roofing|Whitfield Residence/);
+  });
+});
