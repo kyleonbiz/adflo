@@ -22,6 +22,14 @@ select t.ok('the document records the member''s own name, not the client-supplie
 select t.ok('the version records the member''s own name too',
   (select created_by_name from public.document_versions where document_id = :doc1) = 'Eddie Editor');
 
+-- ------------------------------------------------ the uploader's name cannot be edited afterwards
+select t.as_user(:oe);
+select t.fails('an editor cannot rename the uploader of a document',
+  format($q$update public.documents set uploaded_by_name = 'Forged' where id = %L$q$, :doc1), 'protected_column');
+reset role;
+select t.ok('the uploader name is unchanged after the refused edit',
+  (select uploaded_by_name from public.documents where id = :doc1) = 'Eddie Editor');
+
 -- ------------------------------------------------ at most 20 pending uploads per person
 select t.as_user(:oe);
 select public.dms_begin_upload(:'wso', null, gen_random_uuid(), 'f' || g || '.pdf', 'f' || g || '.pdf', null, 'other',

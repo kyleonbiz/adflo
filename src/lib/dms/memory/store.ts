@@ -496,6 +496,11 @@ export class MemoryRepository implements DocumentRepository, TeamRepository {
 
   async removeMember(ws: string, userId: string) {
     if (!this.store.members.delete(`${ws}:${userId}`)) throw new DmsError("not_found", "Member not found.");
+    // Same as dms_remove_member: the links the removed person created stop working.
+    const revokedAt = this.now().toISOString();
+    for (const link of this.store.shares) {
+      if (link.workspaceId === ws && link.createdBy === userId && !link.revokedAt) link.revokedAt = revokedAt;
+    }
   }
 
   async recordAudit(ws: string, userId: string, entry: AuditEntry) {

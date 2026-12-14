@@ -142,6 +142,17 @@ describe("team: roles and removal", () => {
     expect(await code(admin.removeMember(MAYA))).toBe("not_found");
     expect(audit("member.removed")).toHaveLength(1);
   });
+  it("revokes the share links a removed member created, and leaves other links alone", async () => {
+    const at = "2026-01-01T00:00:00.000Z";
+    const link = (id: string, createdBy: string) => ({
+      id, createdAt: at, revokedAt: null, workspaceId: WS_A, documentId: DOC, tokenHash: `h-${id}`,
+      expiresAt: "2099-01-01T00:00:00.000Z", createdBy,
+    });
+    w.store.shares.push(link("maya-link", MAYA), link("kyle-link", KYLE));
+    expect(await code(as("admin", ADMIN_ID).removeMember(MAYA))).toBe("ok");
+    expect(w.store.shares.find((l) => l.id === "maya-link")?.revokedAt).not.toBeNull();
+    expect(w.store.shares.find((l) => l.id === "kyle-link")?.revokedAt).toBeNull();
+  });
   it("cannot reach members of another workspace", async () => {
     expect(await code(as("owner", KYLE).removeMember(USER_B))).toBe("not_found");
     expect(await code(as("owner", KYLE).changeMemberRole(USER_B, { role: "viewer" }))).toBe("not_found");

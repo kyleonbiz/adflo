@@ -45,6 +45,7 @@ A finding is closed when it is accepted or fixed.
 - Today an admin can revoke links from the document panel, but removing a member does not do it. For contractors, with turnover and subcontractors, a departed worker keeping working share links is a realistic complaint.
 - Simplest fix: when a member is removed, revoke the links they created. Alternative: show "created by a former member" and prompt the admin.
 - For the pilot, add one line to the offboarding steps in the onboarding runbook: revoke the leaver's share links.
+- **Status:** done. `dms_remove_member` revokes the removed member's active links (`20261112201947`, tested in `supabase/tests/open_items.sql`); the in-memory store now does the same (`tests/unit/team.test.ts`).
 
 ## 17. Stored `Content-Type` is not compared with the file extension
 **Decision: accept.**
