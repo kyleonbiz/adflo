@@ -53,4 +53,31 @@ test.describe("people", () => {
     await expect(row).toContainText("Credentials and training");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   });
+
+  test("keeps a personnel file: add a review with the next one due, see it flagged, and save the file", async ({ page }) => {
+    await page.goto("/app/people");
+    await page.getByRole("button", { name: "Add person" }).first().click();
+    await page.getByRole("dialog").getByLabel("Name").fill("Sam Rivera");
+    await page.getByRole("dialog").getByRole("button", { name: "Add person" }).click();
+    const row = page.getByTestId("person-row").filter({ hasText: "Sam Rivera" });
+
+    await row.getByRole("button", { name: "Sam Rivera", exact: true }).click();
+    const profile = page.getByRole("dialog");
+    await expect(profile).toContainText("Nothing in Sam Rivera's file yet");
+
+    await profile.getByRole("button", { name: "Add to file" }).click();
+    await expect(profile.getByRole("alert")).toContainText("Say what happened.");
+
+    await profile.getByLabel("Details").fill("Annual review, meets expectations");
+    await profile.getByLabel("Next review due (optional)").fill("2020-01-15");
+    await profile.getByRole("button", { name: "Add to file" }).click();
+    await expect(profile.getByTestId("file-line").first()).toContainText("Annual review, meets expectations");
+    await expect(profile.getByTestId("file-next-review")).toContainText("Overdue");
+
+    await profile.getByRole("button", { name: "Save file" }).click();
+    await expect(profile.getByRole("status").filter({ hasText: "kept in this browser" })).toBeVisible();
+
+    await profile.getByRole("button", { name: "Close" }).first().click();
+    await expect(row).toContainText("Review overdue");
+  });
 });

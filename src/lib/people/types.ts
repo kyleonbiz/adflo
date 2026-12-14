@@ -11,6 +11,25 @@ export const PERSON_KINDS = [
 ] as const;
 export type PersonKind = (typeof PERSON_KINDS)[number]["value"];
 
+export const RECORD_KINDS = [
+  { value: "review", label: "Review" },
+  { value: "training", label: "Training" },
+  { value: "safety", label: "Safety" },
+  { value: "conduct", label: "Conduct" },
+  { value: "leave", label: "Time off" },
+  { value: "note", label: "Note" },
+] as const;
+export type RecordKind = (typeof RECORD_KINDS)[number]["value"];
+
+/** One line in a person's file: a review, training, a safety talk or incident, a warning or recognition, time off, or a note. */
+export interface PersonRecord {
+  id: string;
+  /** `YYYY-MM-DD`. */
+  on: string;
+  kind: RecordKind;
+  text: string;
+}
+
 /**
  * One person on the team: an employee, crew member or contractor. An administrative record only. Pay, tax and HR details
  * stay in your payroll system. Credentials and certifications are Licenses linked to this person (`License.personId`).
@@ -30,4 +49,8 @@ export interface Person {
   endedOn: string | null;
   notes: string;
   createdOn: string;
+  /** The personnel file, oldest first. Absent until something is recorded. */
+  records?: PersonRecord[];
+  /** `YYYY-MM-DD`: when this person's next review is due. Absent or null: none set. */
+  nextReviewOn?: string | null;
 }

@@ -1,8 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { AlertTriangle, ChevronDown, Download, Pencil, Plus, Search, ShieldCheck, Trash2, UserCheck, Users } from "lucide-react";
+import { AlertTriangle, ChevronDown, ClipboardList, Download, Pencil, Plus, Search, ShieldCheck, Trash2, UserCheck, Users } from "lucide-react";
 import { useAudit } from "@/components/audit/use-audit";
+import { useSaveToDocuments } from "@/components/save-to-documents";
+import { textToPdf } from "@/lib/forms/pdf";
 import { downloadText } from "@/components/import/csv-source";
 import { EmptyState } from "@/components/modules/empty-state";
 import { SummaryTile } from "@/components/modules/summary-tile";
@@ -21,14 +23,15 @@ import { formatDayLong } from "@/lib/dates";
 import type { Equipment } from "@/lib/equipment/types";
 import type { License } from "@/lib/licenses/types";
 import { credentialSummary, equipmentOf, kindLabel, markFormer, peopleToCsv, personFromForm, summarize, validatePerson, type PersonForm } from "@/lib/people/logic";
-import { PERSON_KINDS, PERSON_STATUSES, type Person } from "@/lib/people/types";
+import { fileText, reviewState, withRecord } from "@/lib/people/records";
+import { PERSON_KINDS, PERSON_STATUSES, type Person, type PersonRecord } from "@/lib/people/types";
 import { useRecordsLoading, useRecordsState, useStoredRecords } from "@/lib/records/storage";
 import { cn } from "@/lib/utils";
 import { RecordBreadcrumb } from "@/components/records/record-layout";
 
 const rid = () => `pe-${Math.random().toString(36).slice(2, 10)}`;
-const EMPTY: PersonForm = { name: "", role: "", kind: "employee", status: "active", email: "", phone: "", startedOn: "", endedOn: "", notes: "" };
-const fromPerson = (p: Person): PersonForm => ({ name: p.name, role: p.role, kind: p.kind, status: p.status, email: p.email, phone: p.phone, startedOn: p.startedOn ?? "", endedOn: p.endedOn ?? "", notes: p.notes });
+const EMPTY: PersonForm = { name: "", role: "", kind: "employee", status: "active", email: "", phone: "", startedOn: "", endedOn: "", notes: "", nextReviewOn: "" };
+const fromPerson = (p: Person): PersonForm => ({ name: p.name, role: p.role, kind: p.kind, status: p.status, email: p.email, phone: p.phone, startedOn: p.startedOn ?? "", endedOn: p.endedOn ?? "", notes: p.notes, nextReviewOn: p.nextReviewOn ?? "" });
 
 function PersonDialog({ open, item, onClose, onSave }: { open: boolean; item: Person | null; onClose: () => void; onSave: (v: PersonForm) => void }) {
   const [form, setForm] = useState<PersonForm>(EMPTY);
@@ -71,6 +74,7 @@ function PersonDialog({ open, item, onClose, onSave }: { open: boolean; item: Pe
             {field("phone", "Phone", { maxLength: 40, inputMode: "tel" })}
             {field("startedOn", "Started", { type: "date" })}
             {form.status === "former" && field("endedOn", "Left", { type: "date" })}
+            {field("nextReviewOn", "Next review due", { type: "date" })}
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="pe-notes">Notes</Label>
@@ -91,6 +95,7 @@ export function PeoplePage({ preview, startNew, initialQuery = "" }: { preview?:
   const today = useToday();
   const loading = useRecordsLoading();
   const audit = useAudit();
+  const saveToDocuments = useSaveToDocuments("People", "/app/people");
   const [saved, setSaved] = useRecordsState<Person>("people");
   const licenses = useStoredRecords<License>("licenses");
   const equipment = useStoredRecords<Equipment>("equipment");
@@ -113,15 +118,27 @@ export function PeoplePage({ preview, startNew, initialQuery = "" }: { preview?:
   const say = (text: string, before?: Person[]) => setNotice({ text, undo: before ? () => { setSaved(before); setNotice({ text: "Restored." }); } : undefined });
   const q = query.trim().toLowerCase();
   const summary = summarize(list, lic, today);
-  const needsAttention = (p: Person) => p.status === "active" && (() => { const s = credentialSummary(p, lic, today); return s.expired > 0 || s.expiring > 0; })();
+  const needsAttention = (p: Person) => p.status === "active" && (() => { const s = credentialSummary(p, lic, today); return s.expired > 0 || s.expiring > 0 || reviewState(p, today) !== null; })();
   const visible = list
     .filter((p) => filter === "all" || (filter === "attention" ? needsAttention(p) : p.status === filter))
     .filter((p) => !q || [p.name, p.role, p.email, p.phone].some((f) => f.toLowerCase().includes(q)))
     .sort((a, b) => a.name.localeCompare(b.name));
 
+  const addRecord = (personId: string, record: PersonRecord, nextReviewOn?: string) => {
+    const who = list.find((p) => p.id === personId);
+    if (!who) return;
+    setSaved(list.map((p) => (p.id === personId ? withRecord(p, record, nextReviewOn) : p)));
+    audit("added to the file of", who.name, "People", "/app/people");
+    say(`Added to ${who.name}'s file.`);
+  };
+  const saveFile = async (p: Person) => {
+    const slug = p.name.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).join("-") || "person";
+    return (await saveToDocuments(`Personnel file of ${p.name}`, textToPdf(fileText(p, today)), `personnel-file-${slug}-${today}.pdf`)).message;
+  };
+
   const save = (v: PersonForm) => {
     if (editing && editing !== "new") {
-      const next = personFromForm(v, editing.id, today, editing.createdOn);
+      const next = personFromForm(v, editing.id, today, editing.createdOn, editing);
       setSaved(list.map((p) => (p.id === editing.id ? next : p)));
       audit("updated", next.name, "People", "/app/people");
       const holding = next.status === "former" ? equipmentOf(next, gear).length : 0;
@@ -165,10 +182,11 @@ export function PeoplePage({ preview, startNew, initialQuery = "" }: { preview?:
         </EmptyState>
       ) : (
         <>
-          <section aria-label="Summary" className="grid gap-3 sm:grid-cols-3">
+          <section aria-label="Summary" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <SummaryTile icon={UserCheck} label="Active people" value={summary.active} tone="text-primary" onClick={() => setFilter("active")} pressed={filter === "active"} />
             <SummaryTile icon={AlertTriangle} label="Expired credentials" value={summary.withExpired} tone="text-red-600" onClick={() => setFilter("attention")} pressed={filter === "attention"} />
             <SummaryTile icon={ShieldCheck} label="Expiring soon" value={summary.withExpiring} tone="text-amber-600" onClick={() => setFilter("attention")} />
+            <SummaryTile icon={ClipboardList} label="Reviews due" value={summary.reviewsDue} tone="text-sky-600" onClick={() => setFilter("attention")} />
           </section>
 
           <section aria-label="People list" className="space-y-3">
@@ -182,7 +200,7 @@ export function PeoplePage({ preview, startNew, initialQuery = "" }: { preview?:
                   <SelectTrigger aria-label="Filter people"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="active">Active</SelectItem>
-                    <SelectItem value="attention">Credentials need attention</SelectItem>
+                    <SelectItem value="attention">Credentials or reviews need attention</SelectItem>
                     <SelectItem value="former">Former</SelectItem>
                     <SelectItem value="all">Everyone</SelectItem>
                   </SelectContent>
@@ -215,6 +233,8 @@ export function PeoplePage({ preview, startNew, initialQuery = "" }: { preview?:
                           {p.status === "former" && <Badge variant="outline">Former</Badge>}
                           {p.status === "active" && s.expired > 0 && <Badge variant="danger">{s.expired} expired</Badge>}
                           {p.status === "active" && s.expired === 0 && s.expiring > 0 && <Badge variant="warning">{s.expiring} expiring soon</Badge>}
+                          {reviewState(p, today) === "overdue" && <Badge variant="danger">Review overdue</Badge>}
+                          {reviewState(p, today) === "soon" && <Badge variant="warning">Review due soon</Badge>}
                         </div>
                         <p className="truncate text-sm text-muted-foreground">
                           {[p.role, s.total > 0 ? `${s.total} credential${s.total === 1 ? "" : "s"}` : "No credentials yet", s.nextExpiry && `Next expiry ${formatDayLong(s.nextExpiry.on)}`].filter(Boolean).join(" · ")}
@@ -246,7 +266,7 @@ export function PeoplePage({ preview, startNew, initialQuery = "" }: { preview?:
         </>
       )}
 
-      <PersonProfile person={list.find((p) => p.id === viewing) ?? null} licenses={lic} equipment={gear} today={today} onClose={() => setViewing(null)} onEdit={(p) => { setViewing(null); setEditing(p); }} />
+      <PersonProfile person={list.find((p) => p.id === viewing) ?? null} licenses={lic} equipment={gear} today={today} onClose={() => setViewing(null)} onEdit={(p) => { setViewing(null); setEditing(p); }} onAddRecord={addRecord} onSaveFile={saveFile} />
       <PersonDialog open={editing !== null} item={editing && editing !== "new" ? editing : null} onClose={() => setEditing(null)} onSave={save} />
       <ConfirmDialog
         open={!!deleting} title="Delete this person?" description={<>{deleting?.name} will be removed. Mark them as former instead to keep their record. Credentials linked to them stay in Licenses.</>}

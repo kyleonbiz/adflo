@@ -10,7 +10,8 @@ import type { Equipment } from "@/lib/equipment/types";
 import { daysLeft, expiryText, licenseStatus } from "@/lib/licenses/logic";
 import type { License, LicenseStatus } from "@/lib/licenses/types";
 import { credentialsOf, equipmentOf, kindLabel } from "@/lib/people/logic";
-import type { Person } from "@/lib/people/types";
+import type { Person, PersonRecord } from "@/lib/people/types";
+import { PersonRecords } from "./person-records";
 
 const STATUS_BADGE: Record<LicenseStatus, { label: string; variant: "success" | "warning" | "danger" | "muted" }> = {
   active: { label: "Current", variant: "success" },
@@ -70,8 +71,11 @@ export function PersonDetails({ person, licenses, equipment, today }: { person: 
  * One person in one place: their credentials (Licenses linked to them), the equipment they have, and a way to find their documents.
  * It only reads from the other services, so nothing is stored twice.
  */
-export function PersonProfile({ person, licenses, equipment, today, onClose, onEdit }: {
+export function PersonProfile({ person, licenses, equipment, today, onClose, onEdit, onAddRecord, onSaveFile }: {
   person: Person | null; licenses: License[]; equipment: Equipment[]; today: string; onClose: () => void; onEdit: (p: Person) => void;
+  /** Adds a line to the personnel file. Leave out to show the profile without the file. */
+  onAddRecord?: (personId: string, record: PersonRecord, nextReviewOn?: string) => void;
+  onSaveFile?: (person: Person) => Promise<string>;
 }) {
   return (
     <Dialog open={!!person} onOpenChange={(o) => !o && onClose()}>
@@ -85,6 +89,7 @@ export function PersonProfile({ person, licenses, equipment, today, onClose, onE
             {(person.email || person.phone) && <p className="mt-2 text-sm text-muted-foreground">{[person.email, person.phone].filter(Boolean).join(" · ")}</p>}
 
             <div className="mt-5"><PersonDetails person={person} licenses={licenses} equipment={equipment} today={today} /></div>
+            {onAddRecord && <div className="mt-5"><PersonRecords person={person} today={today} onAdd={onAddRecord} onSave={onSaveFile} /></div>}
 
             <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
               <Link href={`/app?q=${encodeURIComponent(person.name)}`} className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"><FileSearch className="size-4" aria-hidden /> Find documents for {person.name}</Link>

@@ -57,7 +57,7 @@ describe("summary and lifecycle", () => {
   it("counts only active people toward credential alerts", () => {
     const people = [person(), person({ id: "p2", name: "Pat", status: "former" })];
     const list = [lic({ personId: "p1", expiresOn: "2026-11-01" }), lic({ id: "x", personId: "p2", expiresOn: "2026-11-01" })];
-    expect(summarize(people, list, today)).toEqual({ total: 2, active: 1, former: 1, withExpired: 1, withExpiring: 0 });
+    expect(summarize(people, list, today)).toEqual({ total: 2, active: 1, former: 1, withExpired: 1, withExpiring: 0, reviewsDue: 0 });
   });
   it("keeps the record when someone leaves, and stamps the end date once", () => {
     const gone = markFormer(person(), today);
