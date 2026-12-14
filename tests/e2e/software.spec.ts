@@ -136,6 +136,17 @@ test.describe("Landing page and the app", () => {
     await expect(page.getByRole("note").filter({ hasText: "not saved or uploaded anywhere" })).toBeVisible();
   });
 
+  test("the landing page offers the 30-second walkthrough, click to play with nothing loaded up front", async ({ page }) => {
+    await page.goto("/");
+    const video = page.locator("#live-demo video");
+    await video.scrollIntoViewIfNeeded();
+    await expect(video).toBeVisible();
+    await expect(video).toHaveAttribute("src", "/videos/adflo-walkthrough-30s.mp4");
+    await expect(video).toHaveAttribute("preload", "none");
+    await expect(video).not.toHaveAttribute("autoplay", /.*/);
+    expect((await page.request.get("/videos/adflo-walkthrough-30s.mp4")).status()).toBe(200);
+  });
+
   test("a first-time visitor's preview opens with the contractor sample, and clearing it sticks", async ({ browser, browserName }) => {
     // A fresh browser profile: the shared fixture opts out of the sample, a real first visitor has not.
     const context = await browser.newContext(renderOptions(browserName));
