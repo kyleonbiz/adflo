@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Download, FileSpreadsheet, FileText, Printer, Save } from "lucide-react";
+import { Download, FileSpreadsheet, FileText, Printer, Save, Send } from "lucide-react";
 import { useAutoSaveToDocuments, useSaveToDocuments } from "@/components/save-to-documents";
+import { useSendDocument } from "@/components/send-document";
 import { Button } from "@/components/ui/button";
 import { toCsv } from "@/lib/csv";
 import { textToPdf } from "@/lib/forms/pdf";
@@ -25,6 +26,7 @@ export function Materials({ reports, today }: { reports: ModuleReport[]; today: 
   const summary = overviewText(reports, today);
   const saveToDocuments = useSaveToDocuments("Reports", "/app/reporting");
   const autoSave = useAutoSaveToDocuments("Reports", "/app/reporting");
+  const { send: sendFile, dialog: sendDialog } = useSendDocument("Reports", "/app/reporting");
   const [notice, setNotice] = useState("");
   const save = async (title: string, text: string, name: string) => setNotice((await saveToDocuments(title, textToPdf(text), name)).message);
   return (
@@ -41,7 +43,9 @@ export function Materials({ reports, today }: { reports: ModuleReport[]; today: 
         <div className="flex gap-2">
           <Button size="sm" onClick={() => void save("Business summary", summary, `business-summary-${today}.pdf`)}><Save /> Save</Button>
           <Button size="sm" variant="outline" onClick={() => { const pdf = textToPdf(summary); autoSave("Business summary", pdf, `business-summary-${today}.pdf`); downloadBlob(pdf, `business-summary-${today}.pdf`, "application/pdf"); }}><Download /> PDF</Button>
+          <Button size="sm" variant="outline" onClick={() => sendFile({ title: "Business summary", fileName: `business-summary-${today}.pdf`, data: textToPdf(summary) })}><Send /> Send</Button>
           <Button size="sm" variant="outline" onClick={() => printText("Business summary", summary)}><Printer /> Print</Button>
+          {sendDialog}
         </div>
       </section>
 
@@ -55,6 +59,7 @@ export function Materials({ reports, today }: { reports: ModuleReport[]; today: 
                 <p className="text-xs text-muted-foreground">{r.count === 0 ? "No records yet" : `${r.count} ${r.noun}`}</p>
               </div>
               <Button size="sm" variant="outline" aria-label={`Save ${r.name} report`} onClick={() => void save(`${r.name} report`, reportText(r, today), `${slug(r.name)}-report-${today}.pdf`)}><Save /> Save</Button>
+              <Button size="sm" variant="outline" aria-label={`Send ${r.name} report`} onClick={() => sendFile({ title: `${r.name} report`, fileName: `${slug(r.name)}-report-${today}.pdf`, data: textToPdf(reportText(r, today)), alternatives: r.table.rows.length ? [{ label: "CSV", fileName: `${slug(r.name)}-${today}.csv`, data: toCsv([r.table.headers, ...r.table.rows]) }] : [] })}><Send /> Send</Button>
               <Button size="sm" variant="outline" aria-label={`${r.name} PDF`} onClick={() => { const pdf = textToPdf(reportText(r, today)); autoSave(`${r.name} report`, pdf, `${slug(r.name)}-report-${today}.pdf`); downloadBlob(pdf, `${slug(r.name)}-report-${today}.pdf`, "application/pdf"); }}><Download /> PDF</Button>
               <Button size="sm" variant="outline" aria-label={`${r.name} spreadsheet`} disabled={r.table.rows.length === 0} onClick={() => downloadBlob(toCsv([r.table.headers, ...r.table.rows]), `${slug(r.name)}-${today}.csv`, "text/csv")}><FileSpreadsheet /> CSV</Button>
             </li>

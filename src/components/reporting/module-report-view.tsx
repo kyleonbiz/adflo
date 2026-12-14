@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Download, FileSpreadsheet, FileText, Play, Save, SearchX, Table2 } from "lucide-react";
+import { Download, FileSpreadsheet, FileText, Play, Save, SearchX, Send, Table2 } from "lucide-react";
 import { downloadText } from "@/components/import/csv-source";
 import { IconSquare } from "@/components/modules/icon-square";
 import { MODULE_ICONS } from "@/components/modules/module-icons";
 import { useAutoSaveToDocuments, useSaveToDocuments } from "@/components/save-to-documents";
+import { useSendDocument } from "@/components/send-document";
 import { Button } from "@/components/ui/button";
 import { ExportMenu } from "@/components/ui/split-button";
 import { toCsv } from "@/lib/csv";
@@ -42,6 +43,7 @@ export function ModuleReportView({ report, today }: { report: ModuleReport; toda
   const [sheetsNote, setSheetsNote] = useState("");
   const saveToDocuments = useSaveToDocuments("Reports", "/app/reporting");
   const autoSave = useAutoSaveToDocuments("Reports", "/app/reporting");
+  const { send: sendFile, dialog: sendDialog } = useSendDocument("Reports", "/app/reporting");
 
   /** Rebuilds the report from the latest records and stamps when it was run. */
   const run = () => setLastRun(new Date().toLocaleString([], { dateStyle: "medium", timeStyle: "short" }));
@@ -80,6 +82,8 @@ export function ModuleReportView({ report, today }: { report: ModuleReport; toda
           <Button asChild size="sm" variant="outline"><Link href={report.href}>Open {report.name}</Link></Button>
           <Button size="sm" onClick={run}><Play /> Run report</Button>
           <Button size="sm" variant="outline" onClick={async () => setSheetsNote((await saveToDocuments(`${report.name} report`, textToPdf(reportText(report, today)), `${file}.pdf`)).message)}><Save /> Save</Button>
+          <Button size="sm" variant="outline" onClick={() => sendFile({ title: `${report.name} report`, fileName: `${file}.pdf`, data: textToPdf(reportText(report, today)), alternatives: [{ label: "CSV", fileName: `${file}.csv`, data: toCsv([report.table.headers, ...report.table.rows]) }] })}><Send /> Send</Button>
+          {sendDialog}
           <ExportMenu label="Download" actions={[
             { label: "PDF", icon: <FileText />, onSelect: () => { const pdf = textToPdf(reportText(report, today)); autoSave(`${report.name} report`, pdf, `${file}.pdf`); downloadFile(`${file}.pdf`, pdf as BlobPart, "application/pdf"); } },
             { label: "Excel", icon: <FileSpreadsheet />, onSelect: () => downloadXlsx(report, `${file}.xlsx`) },

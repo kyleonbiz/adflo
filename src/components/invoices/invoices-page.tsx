@@ -4,11 +4,13 @@ import { BulkBar, useSelection } from "@/components/ui/bulk-bar";
 import { readParam, useUrlFilters } from "@/lib/url-filters";
 import { createHttpApi } from "@/lib/dms/client/http-api";
 import type { DmsApi } from "@/lib/dms/client/api";
+import { useSendDocument } from "@/components/send-document";
+import { invoiceToPdf } from "@/lib/invoices/pdf";
 import { saveInvoiceToDocuments } from "@/lib/invoices/save-to-documents";
 import { PreviewNote } from "@/components/ui/preview-note";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, CalendarClock, CheckCircle2, Download, Plus, Receipt, Search } from "lucide-react";
+import { AlertTriangle, CalendarClock, CheckCircle2, Download, Plus, Receipt, Search, Send } from "lucide-react";
 import { useAudit } from "@/components/audit/use-audit";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -127,6 +129,7 @@ export function InvoicesView({
   const emit = (next: Invoice[]) => { latest.current = next; onChange(next); };
   const [undoer, setUndoer] = useState<{ text: string; run: () => void } | null>(null);
   const sel = useSelection();
+  const { send: sendFile, dialog: sendDialog } = useSendDocument("Invoices", "/app/invoices");
 
   if (!today || loading) {
     return (
@@ -140,6 +143,12 @@ export function InvoicesView({
 
   const update = (fn: (all: Invoice[]) => Invoice[]) => emit(fn(latest.current));
   const patch = (id: string, change: (i: Invoice) => Invoice) => update((all) => all.map((i) => (i.id === id ? change(i) : i)));
+
+  /** Opens the Send dialog for one invoice: its PDF to the customer's email, marking a draft as sent once it goes. */
+  const sendInvoice = (i: Invoice) => sendFile({
+    title: `Invoice ${i.number}`, fileName: `invoice-${i.number.replace(/[^\w.-]+/g, "_")}.pdf`, data: invoiceToPdf(i), to: i.clientEmail,
+    onSent: () => { if (i.status === "draft") patch(i.id, markSent); setNotice(`Invoice ${i.number} emailed${i.status === "draft" ? " and marked as sent" : ""}.`); },
+  });
 
   /** Saves a PDF copy of the invoice to E-Files and remembers the day on the invoice. */
   const saveCopy = async (i: Invoice): Promise<string> => {
@@ -193,6 +202,7 @@ export function InvoicesView({
     },
     // Offered wherever invoices are the workspace's own: signed in (files a PDF) or the preview (says it is kept in this browser).
     ...(documentsApi || preview ? { onSaveToDocuments: (i: Invoice) => void saveCopy(i) } : {}),
+    onSendFile: sendInvoice,
     onNext: (i) => {
       if (hasNextInvoice(i, invoices)) { setNotice(`The next invoice after ${i.number} already exists.`); return; }
       const next = nextRecurringInvoice(i, invoices, newId());
@@ -287,6 +297,7 @@ export function InvoicesView({
           >
             <Download /> Export CSV ({visible.length})
           </Button>
+          <Button variant="outline" disabled={visible.length === 0} onClick={() => sendFile({ title: "Invoice report", fileName: `invoice-report-${today}.csv`, data: invoicesToCsv(groups.flatMap((g) => g.invoices), today) })}><Send /> Send CSV</Button>
           <Button onClick={() => setFormFor("new")}><Plus /> New invoice</Button>
         </div>
       </div>
@@ -399,7 +410,7 @@ export function InvoicesView({
         senderDefaults={senderDefaults}
       />
 
-      <InvoicePreview invoice={viewing} today={today} onOpenChange={(o) => !o && setViewing(null)} onEdit={(i) => setFormFor(i)} onSave={documentsApi || preview ? saveCopy : undefined} />
+      <InvoicePreview invoice={viewing} today={today} onOpenChange={(o) => !o && setViewing(null)} onEdit={(i) => setFormFor(i)} onSave={documentsApi || preview ? saveCopy : undefined} onSendFile={sendInvoice} />{sendDialog}
 
       <ConfirmDialog open={!!voiding} title="Void invoice?" description={<>
             {voiding?.number} for {voiding?.client} will stop counting as owed. You can reopen it later.

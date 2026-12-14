@@ -38,6 +38,7 @@ import { SendFormDialog } from "./send-form-dialog";
 import { Packets } from "./packets";
 import { Signatures } from "./signatures";
 import { useAutoSaveToDocuments, useSaveToDocuments } from "@/components/save-to-documents";
+import { useSendDocument } from "@/components/send-document";
 import { DocumentReadyDialog } from "./document-ready-dialog";
 import { PaperworkDialog } from "./paperwork-dialog";
 import { RecordBreadcrumb } from "@/components/records/record-layout";
@@ -64,6 +65,7 @@ export function FormsPage({ preview, initialQuery = "", initialFill }: { preview
   const audit = useAudit();
   const saveToDocuments = useSaveToDocuments("Forms", "/app/forms");
   const autoSave = useAutoSaveToDocuments("Forms", "/app/forms");
+  const { send: sendFile, dialog: sendDialog } = useSendDocument("Forms", "/app/forms");
   // Saved like the other services (in this browser, or the workspace database once signed in), so a deleted form stays deleted.
   const loading = useRecordsLoading();
   const [editedForms, setEditedForms] = useRecordsState<FormTemplate>("forms");
@@ -121,6 +123,7 @@ export function FormsPage({ preview, initialQuery = "", initialFill }: { preview
     },
     onDocument: (f, s) => download(generateDocument(f, s, docBusiness()), fileName(f, s, "txt"), "text/plain"),
     onSave: (f, s) => void saveAndTell(`${f.name}, ${s.submittedBy}`, docToPdf(formDocument(f, s, docBusiness())), fileName(f, s, "pdf")),
+    onSendResponse: (f, s) => sendFile({ title: `${f.name}, ${s.submittedBy}`, fileName: fileName(f, s, "pdf"), data: docToPdf(formDocument(f, s, docBusiness())) }),
     onPdf: (f, s) => { const pdf = docToPdf(formDocument(f, s, docBusiness())); autoSave(`${f.name}, ${s.submittedBy}`, pdf, fileName(f, s, "pdf")); download(pdf, fileName(f, s, "pdf"), "application/pdf"); },
     onPrint: (f, s) => printDoc(formDocument(f, s, docBusiness())),
     onExport: (f, list) => download(submissionsToCsv(f, list), `${slug(f.name)}-submissions-${today}.csv`, "text/csv"),
@@ -262,11 +265,13 @@ export function FormsPage({ preview, initialQuery = "", initialFill }: { preview
         contact={ready ? (() => { const p = personFromSubmission(ready.form, ready.sub.values, ready.sub.submittedBy); return p ? { name: p.name, href: addContactLink(p) } : null; })() : null}
         onOpenChange={(o) => !o && setReady(null)}
         onSave={() => (ready ? saveToDocuments(ready.form.name, docToPdf(formDocument(ready.form, ready.sub, docBusiness())), fileName(ready.form, ready.sub, "pdf")) : Promise.resolve({ ok: false, message: "Nothing to save." }))}
+        onSend={() => ready && sendFile({ title: ready.form.name, fileName: fileName(ready.form, ready.sub, "pdf"), data: docToPdf(formDocument(ready.form, ready.sub, docBusiness())) })}
         onPrint={() => ready && printDoc(formDocument(ready.form, ready.sub, docBusiness()))}
         onPdf={() => { if (!ready) return; const pdf = docToPdf(formDocument(ready.form, ready.sub, docBusiness())); autoSave(ready.form.name, pdf, fileName(ready.form, ready.sub, "pdf")); download(pdf, fileName(ready.form, ready.sub, "pdf"), "application/pdf"); }}
         onText={() => ready && download(generateDocument(ready.form, ready.sub, docBusiness()), fileName(ready.form, ready.sub, "txt"), "text/plain")}
       />
 
+      {sendDialog}
       <FormBuilderDialog
         open={builderFor !== null}
         form={builderFor && builderFor !== "new" ? builderFor : undefined}

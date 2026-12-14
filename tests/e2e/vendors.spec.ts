@@ -31,6 +31,15 @@ test.describe("vendors module", () => {
     await expect(page.getByText("Vendor compliance summary is kept in this browser")).toBeVisible();
   });
 
+  test("offers to email the compliance summary, and says the preview cannot", async ({ page }) => {
+    await page.goto("/app/vendors");
+    await page.getByRole("button", { name: "Send summary" }).click();
+    const dialog = page.getByTestId("send-dialog");
+    await expect(dialog).toContainText("Send by email");
+    await expect(dialog).toContainText("vendor-compliance-summary-");
+    await expect(dialog.getByRole("status")).toContainText("Sending needs a connected workspace");
+  });
+
   test("onboarding: collect documents, then activate", async ({ page }) => {
     await page.goto("/app/vendors");
     const initech = card(page, "Initech Staffing LLC");

@@ -3,8 +3,9 @@
 import { PreviewNote } from "@/components/ui/preview-note";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { ChevronDown, Clock, Download, FileText, GitMerge, Mail, Pencil, Phone, Plus, Save, Search, Trash2, Upload, Users, X } from "lucide-react";
+import { ChevronDown, Clock, Download, FileText, GitMerge, Mail, Pencil, Phone, Plus, Save, Search, Send, Trash2, Upload, Users, X } from "lucide-react";
 import { useAudit } from "@/components/audit/use-audit";
+import { useSendDocument } from "@/components/send-document";
 import { useSaveToDocuments } from "@/components/save-to-documents";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -60,6 +61,7 @@ export function ContactsPage({ preview, initialQuery = "", initialAdd }: { previ
   const loading = useRecordsLoading(); // saved contacts are still arriving from the database
   const audit = useAudit();
   const saveToDocuments = useSaveToDocuments("Contacts", "/app/contacts");
+  const { send: sendFile, dialog: sendDialog } = useSendDocument("Contacts", "/app/contacts");
   const [edited, setEdited] = useRecordsState<Contact>("contacts");
   const [query, setQuery] = useState(() => initialQuery || readParam("q", ""));
   const [category, setCategory] = useState<"all" | ContactCategory>(() => readParam<"all" | ContactCategory>("category", "all", ["all", ...CONTACT_CATEGORIES]));
@@ -185,6 +187,8 @@ export function ContactsPage({ preview, initialQuery = "", initialAdd }: { previ
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" disabled={visible.length === 0} onClick={() => void saveList()}><Save /> Save list</Button>
+          <Button variant="outline" disabled={visible.length === 0} onClick={() => sendFile({ title: filtered ? "Contact list (filtered)" : "Contact list", fileName: `contact-list-${today}.pdf`, data: textToPdf(contactsListText(visible, today)) })}><Send /> Send list</Button>
+          {sendDialog}
           <Button variant="outline" disabled={visible.length === 0} onClick={exportCsv}>
             <Download /> Export CSV{filtered && visible.length > 0 ? ` (${visible.length} shown)` : ""}
           </Button>

@@ -107,6 +107,9 @@ test.describe("invoices module", () => {
     const download = page.waitForEvent("download");
     await view.getByRole("button", { name: "Save invoice" }).click();
     await expect(view.getByRole("status")).toContainText("kept in this browser");
+    await view.getByRole("button", { name: "Send invoice" }).click();
+    await expect(page.getByTestId("send-dialog")).toContainText(/invoice-INV-.*\.pdf/);
+    await page.getByTestId("send-dialog").getByRole("button", { name: "Close" }).first().click();
     await view.getByRole("button", { name: "Download invoice" }).click();
     expect((await download).suggestedFilename()).toMatch(/^invoice-INV-.*\.pdf$/);
     await view.getByRole("button", { name: "Close" }).click();

@@ -3,13 +3,14 @@
 import { BulkBar, useSelection } from "@/components/ui/bulk-bar";
 import { parseReminderDays } from "@/lib/reminders/days";
 import { licenseSummaryText, licensesToCsv } from "@/lib/licenses/summary";
+import { useSendDocument } from "@/components/send-document";
 import { useSaveToDocuments } from "@/components/save-to-documents";
 import { textToPdf } from "@/lib/forms/pdf";
 import { printText } from "@/lib/forms/print";
 import { readParam, useUrlFilters } from "@/lib/url-filters";
 import { PreviewNote } from "@/components/ui/preview-note";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, BellRing, CalendarClock, CalendarPlus, FileText, Download, FileWarning, Hourglass, Plus, Printer, Save, Search, ShieldCheck, Upload } from "lucide-react";
+import { AlertTriangle, BellRing, CalendarClock, CalendarPlus, Download, FileText, FileWarning, Hourglass, Plus, Printer, Save, Search, Send, ShieldCheck, Upload } from "lucide-react";
 import { useAudit } from "@/components/audit/use-audit";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -56,6 +57,7 @@ export function LicensesPage({ preview, initialQuery = "", startNew, draft }: { 
   const today = useToday();
   const audit = useAudit();
   const saveToDocuments = useSaveToDocuments("Licenses", "/app/licenses");
+  const { send: sendFile, dialog: sendDialog } = useSendDocument("Licenses", "/app/licenses");
   const uploadInput = useRef<HTMLInputElement>(null);
   const loading = useRecordsLoading();
   const [edited, setEdited] = useRecordsState<License>("licenses");
@@ -202,6 +204,8 @@ export function LicensesPage({ preview, initialQuery = "", startNew, draft }: { 
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" disabled={licenses.length === 0} onClick={async () => say((await saveToDocuments("Licenses and renewals summary", textToPdf(licenseSummaryText(licenses, today)), `licenses-and-renewals-summary-${today}.pdf`)).message)}><Save /> Save summary</Button>
+          <Button variant="outline" disabled={licenses.length === 0} onClick={() => sendFile({ title: "Licenses and renewals summary", fileName: `licenses-and-renewals-summary-${today}.pdf`, data: textToPdf(licenseSummaryText(licenses, today)) })}><Send /> Send summary</Button>
+          {sendDialog}
           <Button variant="outline" disabled={licenses.length === 0} onClick={() => printText("Licenses and renewals summary", licenseSummaryText(licenses, today))}><Printer /> Print summary</Button>
           <Button variant="outline" disabled={licenses.length === 0} onClick={() => downloadText(toIcs(licenseCalendarEvents(licenses, today), today), `renewals-${today}.ics`, "text/calendar")}><CalendarPlus /> Add to calendar</Button>
           <input

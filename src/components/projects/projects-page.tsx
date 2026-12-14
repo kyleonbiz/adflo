@@ -3,7 +3,7 @@
 import { readParam, useUrlFilters } from "@/lib/url-filters";
 import { PreviewNote } from "@/components/ui/preview-note";
 import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, CheckCircle2, Download, FolderKanban, ListTodo, Plus, Repeat, Save, Search, X } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Download, FolderKanban, ListTodo, Plus, Repeat, Save, Search, Send, X } from "lucide-react";
 import { useAudit } from "@/components/audit/use-audit";
 import { useCurrentUserName } from "@/components/current-user";
 import { Badge } from "@/components/ui/badge";
@@ -29,6 +29,7 @@ import { ProjectCard, type ProjectActions, type ReportFormat } from "./project-c
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { downloadFile } from "@/lib/download";
 import { useAutoSaveToDocuments, useSaveToDocuments } from "@/components/save-to-documents";
+import { useSendDocument } from "@/components/send-document";
 import { textToPdf } from "@/lib/forms/pdf";
 import { ProjectFormDialog, type ProjectDraft } from "./project-form-dialog";
 import { STATUS_LABEL, TASK_BADGE } from "./status";
@@ -113,6 +114,7 @@ function ProjectsView({ today, preview, initialQuery, initialView, startNew, dra
   const [routinesOpen, setRoutinesOpen] = useState(false);
   const saveToDocuments = useSaveToDocuments("Tasks", "/app/projects");
   const autoSave = useAutoSaveToDocuments("Tasks", "/app/projects");
+  const { send: sendFile, dialog: sendDialog } = useSendDocument("Tasks", "/app/projects");
   const filePdf = (pdf: Uint8Array, fileName: string) => autoSave("Status report", pdf, fileName);
 
   const setNotice = (text: string, undo?: () => void) => setNoticeState((prev) => ({ n: (prev?.n ?? 0) + 1, text, undo }));
@@ -296,7 +298,7 @@ function ProjectsView({ today, preview, initialQuery, initialView, startNew, dra
         </div>
         <div className="flex gap-2">
           {view === "projects" && (
-            <DropdownMenu>
+            <><DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" disabled={visible.length === 0} title={filtered ? "Only the projects matching your filters are included" : undefined}>
                   <Download /> {filtered ? `Report for ${plural(visible.length, "project")}` : "Status report"}
@@ -304,11 +306,12 @@ function ProjectsView({ today, preview, initialQuery, initialView, startNew, dra
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuItem onSelect={async () => setNotice((await saveToDocuments("Status report", textToPdf(projectsReport(visible, today)), `status-report-${today}.pdf`)).message)}><Save /> Save to E-Files</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => sendFile({ title: "Status report", fileName: `status-report-${today}.pdf`, data: textToPdf(projectsReport(visible, today)), alternatives: [{ label: "CSV", fileName: `status-report-${today}.csv`, data: projectsReportCsv(visible, today) }] })}><Send /> Send by email</DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => downloadReport(visible, today, "pdf", `status-report-${today}`, filePdf)}>Download as PDF</DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => downloadReport(visible, today, "txt", `status-report-${today}`)}>Download as TXT</DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => downloadReport(visible, today, "csv", `status-report-${today}`)}>Download as CSV</DropdownMenuItem>
               </DropdownMenuContent>
-            </DropdownMenu>
+            </DropdownMenu>{sendDialog}</>
           )}
           {view === "tasks" && <Button variant="outline" onClick={() => setRoutinesOpen(true)}><Repeat /> Recurring Routines</Button>}
           <Button variant={view === "tasks" ? "outline" : "default"} onClick={() => setFormFor("new")}><Plus /> New project</Button>

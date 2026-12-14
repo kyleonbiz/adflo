@@ -27,6 +27,8 @@ export interface InvoiceActions {
   onCopyLink: (invoice: Invoice) => void;
   /** Signed in only: save a PDF copy to E-Files. */
   onSaveToDocuments?: (invoice: Invoice) => void;
+  /** Emails the invoice PDF to the customer from AdFlo (the dialog asks who to). */
+  onSendFile?: (invoice: Invoice) => void;
 }
 
 /** One compact row. Clicking the left side opens the invoice; the right side holds the actions. */
@@ -96,6 +98,7 @@ export function InvoiceCard({ invoice, today, actions, selected, onSelect }: { i
             <DropdownMenuItem onSelect={() => actions.onView(invoice)}><Eye /> View</DropdownMenuItem>
             <DropdownMenuItem onSelect={() => actions.onEdit(invoice)}><Pencil /> Edit</DropdownMenuItem>
             <DropdownMenuItem onSelect={() => actions.onCopyLink(invoice)}><Link2 /> Copy link</DropdownMenuItem>
+            {actions.onSendFile && invoice.status !== "void" && <DropdownMenuItem onSelect={() => actions.onSendFile?.(invoice)}><Send /> Email PDF</DropdownMenuItem>}
             {invoice.status === "draft" && (
               <DropdownMenuItem onSelect={() => actions.onSend(invoice)}><Send /> Mark sent</DropdownMenuItem>
             )}

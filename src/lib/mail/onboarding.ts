@@ -21,11 +21,14 @@ export async function sendBillingEmail(m: { to: string; subject: string; text: s
   await sendMail({ from, replyTo: from, ...m });
 }
 
+/** A file sent with an email. */
+export type MailAttachment = { filename: string; content: Buffer; contentType: string };
+
 /** Sends one email through the SMTP mailbox: the branded HTML when there is one, with the plain text as the fallback. Throws if the mailbox is not set up or sending fails. */
-export async function sendMail(m: { from: string; replyTo?: string; to: string; subject: string; text: string; html?: string }): Promise<void> {
+export async function sendMail(m: { from: string; replyTo?: string; to: string | string[]; subject: string; text: string; html?: string; attachments?: MailAttachment[] }): Promise<void> {
   const user = process.env.SMTP_USER;
   const pass = process.env.SMTP_PASSWORD;
   if (!user || !pass) throw new Error("mail_not_configured");
   const mail = nodemailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user, pass } });
-  await mail.sendMail({ from: m.from, replyTo: m.replyTo ?? m.from, to: m.to, subject: m.subject, text: m.text, ...(m.html ? { html: m.html } : {}) });
+  await mail.sendMail({ from: m.from, replyTo: m.replyTo ?? m.from, to: m.to, subject: m.subject, text: m.text, ...(m.html ? { html: m.html } : {}), ...(m.attachments?.length ? { attachments: m.attachments } : {}) });
 }

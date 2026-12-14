@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { AlertTriangle, CalendarClock, Download, History, Pencil, Plus, Save, Search, Trash2, Wrench } from "lucide-react";
+import { AlertTriangle, CalendarClock, Download, History, Pencil, Plus, Save, Search, Send, Trash2, Wrench } from "lucide-react";
 import { useAudit } from "@/components/audit/use-audit";
+import { useSendDocument } from "@/components/send-document";
 import { useIsPreview, useSaveToDocuments } from "@/components/save-to-documents";
 import { textToPdf } from "@/lib/forms/pdf";
 import { EmptyState } from "@/components/modules/empty-state";
@@ -142,6 +143,7 @@ export function EquipmentPage({ preview, draft, startNew, initialQuery = "" }: {
   const loading = useRecordsLoading();
   const audit = useAudit();
   const saveToDocuments = useSaveToDocuments("Equipment", "/app/equipment");
+  const { send: sendFile, dialog: sendDialog } = useSendDocument("Equipment", "/app/equipment");
   const isPreview = useIsPreview();
   const [saved, setSaved] = useRecordsState<Equipment>("equipment");
   const people = useStoredRecords<Person>("people");
@@ -209,6 +211,8 @@ export function EquipmentPage({ preview, draft, startNew, initialQuery = "" }: {
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" disabled={visible.length === 0} onClick={async () => say((await saveToDocuments("Equipment register", textToPdf(equipmentRegisterText(visible, today)), `equipment-register-${today}.pdf`)).message)}><Save /> Save list</Button>
+          <Button variant="outline" disabled={visible.length === 0} onClick={() => sendFile({ title: "Equipment register", fileName: `equipment-register-${today}.pdf`, data: textToPdf(equipmentRegisterText(visible, today)), alternatives: [{ label: "CSV", fileName: `equipment-${today}.csv`, data: equipmentToCsv(visible, today) }] })}><Send /> Send list</Button>
+          {sendDialog}
           <Button variant="outline" disabled={visible.length === 0} onClick={() => downloadText(equipmentToCsv(visible, today), `equipment-${today}.csv`, "text/csv")}><Download /> Export CSV</Button>
           <Button onClick={() => setEditing("new")}><Plus /> Add equipment</Button>
         </div>

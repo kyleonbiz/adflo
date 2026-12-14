@@ -4,9 +4,10 @@ import { PreviewNote } from "@/components/ui/preview-note";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { onTabKeyDown } from "@/components/ui/tab-keys";
-import { CalendarPlus, ChevronLeft, ChevronRight, Save, X } from "lucide-react";
+import { CalendarPlus, ChevronLeft, ChevronRight, Save, Send, X } from "lucide-react";
 import { downloadText } from "@/components/import/csv-source";
 import { toIcs } from "@/lib/ics";
+import { useSendDocument } from "@/components/send-document";
 import { useSaveToDocuments } from "@/components/save-to-documents";
 import { textToPdf } from "@/lib/forms/pdf";
 import { useToday } from "@/components/modules/use-today";
@@ -64,6 +65,7 @@ export function CalendarPage({ preview, live = false }: { preview?: string; live
   const [selected, setSelected] = useState<string | null>(null);
   const reminders = useReminders();
   const saveToDocuments = useSaveToDocuments("Calendar", "/app/calendar");
+  const { send: sendFile, dialog: sendDialog } = useSendDocument("Calendar", "/app/calendar");
   const [note, setNote] = useState("");
   const [notice, setNotice] = useState<{ text: string; undo?: () => void } | null>(null);
   const [window, setWindow] = useState<30 | 60 | 90>(60);
@@ -134,6 +136,8 @@ export function CalendarPage({ preview, live = false }: { preview?: string; live
             </Select>
           )}
           <Button type="button" variant="outline" disabled={events.length === 0} onClick={async () => setNotice({ text: (await saveToDocuments(`Calendar, next ${window} days`, textToPdf(agendaText(events, today, window)), `calendar-next-${window}-days-${today}.pdf`)).message })}><Save /> Save</Button>
+          <Button type="button" variant="outline" disabled={events.length === 0} onClick={() => sendFile({ title: `Calendar, next ${window} days`, fileName: `calendar-next-${window}-days-${today}.pdf`, data: textToPdf(agendaText(events, today, window)) })}><Send /> Send</Button>
+          {sendDialog}
           <Button type="button" variant="outline" disabled={events.length === 0} onClick={() => downloadText(toIcs(events.filter((e) => !e.late).map((e) => ({ uid: e.id, day: e.day, summary: e.title, description: e.detail })), today), `adflo-calendar-${today}.ics`, "text/calendar")}><CalendarPlus /> Download .ics</Button>
           <div role="tablist" aria-label="Calendar view" className="flex rounded-lg border bg-card p-0.5">
             {CALENDAR_VIEWS.map((v) => (

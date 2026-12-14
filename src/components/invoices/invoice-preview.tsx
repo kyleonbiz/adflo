@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { BellRing, Building2, CreditCard, Download, Mail, MapPin, Pencil, Phone, Save } from "lucide-react";
+import { BellRing, Building2, CreditCard, Download, Mail, MapPin, Pencil, Phone, Save, Send } from "lucide-react";
 import { formatDayLong } from "@/lib/dates";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -16,7 +16,7 @@ function Contact({ icon: Icon, children }: { icon: typeof Mail; children?: strin
 
 /** Read-only view of one invoice, with download and edit. */
 export function InvoicePreview({
-  invoice, today, onOpenChange, onEdit, onSave,
+  invoice, today, onOpenChange, onEdit, onSave, onSendFile,
 }: {
   invoice: Invoice | null;
   today: string;
@@ -24,17 +24,18 @@ export function InvoicePreview({
   onEdit: (invoice: Invoice) => void;
   /** Files the invoice in Documents and says what happened. Left out where there is nothing to save into. */
   onSave?: (invoice: Invoice) => Promise<string>;
+  onSendFile?: (invoice: Invoice) => void;
 }) {
   return (
     <Dialog open={!!invoice} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-2xl">
-        {invoice && <Body invoice={invoice} today={today} onDownload={() => downloadInvoice(invoice)} onSave={onSave ? () => onSave(invoice) : undefined} onEdit={() => { onOpenChange(false); onEdit(invoice); }} />}
+        {invoice && <Body invoice={invoice} today={today} onDownload={() => downloadInvoice(invoice)} onSave={onSave ? () => onSave(invoice) : undefined} onSendFile={onSendFile ? () => onSendFile(invoice) : undefined} onEdit={() => { onOpenChange(false); onEdit(invoice); }} />}
       </DialogContent>
     </Dialog>
   );
 }
 
-function Body({ invoice, today, onDownload, onSave, onEdit }: { invoice: Invoice; today: string; onDownload: () => void; onSave?: () => Promise<string>; onEdit: () => void }) {
+function Body({ invoice, today, onDownload, onSave, onSendFile, onEdit }: { invoice: Invoice; today: string; onDownload: () => void; onSave?: () => Promise<string>; onSendFile?: () => void; onEdit: () => void }) {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState("");
   const { subtotalCents, taxCents, totalCents } = invoiceTotals(invoice.items, invoice.taxRate);
@@ -135,6 +136,7 @@ function Body({ invoice, today, onDownload, onSave, onEdit }: { invoice: Invoice
             <p role="status" aria-live="polite" className={saved ? "text-xs text-muted-foreground" : "sr-only"}>{saved}</p>
           </>
         )}
+        {onSendFile && <Button variant="outline" className="w-full" onClick={onSendFile}><Send /> Send invoice</Button>}
         <Button variant="outline" className="w-full" onClick={onDownload}><Download /> Download invoice</Button>
         <Button className="w-full" onClick={onEdit}><Pencil /> Edit invoice</Button>
       </div>
