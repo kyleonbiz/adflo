@@ -6,7 +6,7 @@ import { trialStaffNotice, trialWelcomeEmail, TRIAL_NOTIFY_DEFAULT } from "@/lib
 import { onboardingMailReady, sendMail, sendOnboardingEmail } from "@/lib/mail/onboarding";
 import { ONBOARDING_FROM_DEFAULT } from "@/lib/mail/onboarding-email";
 import { CANONICAL_ORIGIN, siteOrigin } from "@/lib/site-url";
-import { SAMPLE_SETS } from "@/lib/samples/data";
+import { parseTrialKind, starterRecords, type TrialKind } from "@/lib/samples/starter";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 import { createServerSupabase } from "@/lib/supabase/server";
 
@@ -15,19 +15,19 @@ export interface StartState { error?: string }
 type Db = Awaited<ReturnType<typeof createServerSupabase>>;
 
 /**
- * A few example records in a new trial's workspace (three licenses and two vendors from the contractor sample), so the
+ * A few example records in a new trial's workspace (three licenses and two vendors from the contractor or property manager sample), so the
  * owner sees how things look. Only when the workspace has no licenses yet, so a repeat start never adds them twice.
  * The owner can delete them like any record.
  */
-async function addExamples(supabase: Db, userId: string): Promise<void> {
+async function addExamples(supabase: Db, userId: string, kind: TrialKind): Promise<void> {
   const { data: m } = await supabase.from("workspace_members").select("workspace_id").eq("user_id", userId).maybeSingle();
   const workspaceId = m?.workspace_id as string | undefined;
   if (!workspaceId) return;
   const { count } = await supabase.from("workspace_records").select("id", { count: "exact", head: true }).eq("workspace_id", workspaceId).eq("kind", "licenses");
   if ((count ?? 0) > 0) return;
-  const sample = SAMPLE_SETS.find((s) => s.id === "contractor")?.build(new Date().toISOString().slice(0, 10));
+  const sample = starterRecords(kind, new Date().toISOString().slice(0, 10));
   if (!sample) return;
-  const picks: [string, { id: string }[]][] = [["licenses", sample.licenses.slice(0, 3)], ["vendors", sample.vendors.slice(0, 2)]];
+  const picks: [string, { id: string }[]][] = [["licenses", sample.licenses], ["vendors", sample.vendors]];
   for (const [kind, rows] of picks) {
     const { error } = await supabase.from("workspace_records").upsert(
       rows.map((r) => ({ workspace_id: workspaceId, kind, id: r.id, data: r })), { onConflict: "workspace_id,kind,id" });
@@ -42,6 +42,7 @@ const dateLabel = (iso: string) => new Date(iso).toLocaleDateString("en-US", { y
 export async function startTrial(_prev: StartState, form: FormData): Promise<StartState> {
   const company = String(form.get("company") ?? "").trim();
   const name = String(form.get("name") ?? "").trim();
+  const kind = parseTrialKind(form.get("kind"));
   if (company.length < 2 || company.length > 80) return { error: "Enter your company name (2 to 80 characters)." };
   if (name.length < 2 || name.length > 120) return { error: "Enter your name." };
   if (!getSupabaseEnv()) redirect("/app/overview");
@@ -55,7 +56,7 @@ export async function startTrial(_prev: StartState, form: FormData): Promise<Sta
     return { error: known ? error.message : "We could not start your trial. Try again, or email support@adflo.pro." };
   }
   // A failure adding examples never stops the trial from starting.
-  await addExamples(supabase, auth.user.id).catch(() => undefined);
+  await addExamples(supabase, auth.user.id, kind).catch(() => undefined);
   const row = (Array.isArray(data) ? data[0] : data) as { trial_ends_at?: string } | null;
   // Only a brand-new trial sends mail (asking again returns the same trial, ending TRIAL_DAYS days from now).
   const endsAt = row?.trial_ends_at;

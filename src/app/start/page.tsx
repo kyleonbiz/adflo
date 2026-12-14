@@ -28,7 +28,7 @@ export default async function StartPage() {
   const { data: open } = await supabase.rpc("signup_is_open");
   if (open !== true || (await findStaff(supabase))) return <NoWorkspaceNotice email={email} />;
   return (
-    <AuthCard title="Set up your company" subtitle={`Two quick questions, then explore AdFlo free for ${TRIAL_DAYS} days. No card needed.`}>
+    <AuthCard title="Set up your company" subtitle={`Three quick questions, then explore AdFlo free for ${TRIAL_DAYS} days. No card needed.`}>
       <StartForm defaultName={fullName} />
     </AuthCard>
   );
