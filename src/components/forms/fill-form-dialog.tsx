@@ -7,7 +7,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { validateSubmission, type FieldErrors } from "@/lib/forms/logic";
 import type { FormTemplate } from "@/lib/forms/types";
+import { boxStyle, splitFields } from "@/lib/forms/page";
 import { FieldInput } from "./field-input";
+
+/** Inputs placed on the paper take the size of their box, so the form reads as the page it was copied from. */
+const ON_PAGE = "[&_input]:h-full [&_input]:min-h-0 [&_input]:py-0 [&_input]:text-[11px] [&_input]:leading-tight [&_input]:bg-white/90 [&_textarea]:h-full [&_textarea]:resize-none [&_textarea]:bg-white/90 [&_textarea]:text-[11px] [&_[data-slot=select-trigger]]:h-full [&_[data-slot=select-trigger]]:bg-white/90 [&_[data-slot=select-trigger]]:text-[11px]";
 
 /** Fill out a form. Validation runs on submit, and the same rules guard what gets stored. */
 export function FillFormDialog({
@@ -58,7 +62,28 @@ export function FillFormDialog({
                   <Label htmlFor="fill-by">Your name</Label>
                   <Input id="fill-by" autoComplete="off" value={by} onChange={(e) => setBy(e.target.value)} maxLength={80} />
                 </div>
-                {form.fields.map((f) => (
+                {form.page ? (
+                  <>
+                    <div className="relative w-full overflow-hidden rounded-lg border bg-white" style={{ aspectRatio: `${form.page.width} / ${form.page.height}` }} data-testid="fill-page">
+                      {/* eslint-disable-next-line @next/next/no-img-element -- a stored data URL, not a remote image */}
+                      <img src={form.page.src} alt="" className="absolute inset-0 size-full object-fill" />
+                      {splitFields(form.fields).placed.map((f) => (
+                        <div key={f.id} className={`absolute ${ON_PAGE}`} style={boxStyle(f.box)}>
+                          <Label htmlFor={`fill-${f.id}`} className="sr-only">{f.label}{f.required && " (required)"}</Label>
+                          <FieldInput field={f} value={values[f.id] ?? ""} error={errors[f.id]} onChange={(v) => setValues((s) => ({ ...s, [f.id]: v }))} />
+                        </div>
+                      ))}
+                    </div>
+                    {splitFields(form.fields).placed.map((f) => errors[f.id] && <p key={f.id} id={`fill-${f.id}-error`} role="alert" className="text-xs text-destructive">{f.label}: {errors[f.id]}</p>)}
+                    {splitFields(form.fields).unplaced.map((f) => (
+                      <div key={f.id} className="space-y-1.5">
+                        <Label htmlFor={`fill-${f.id}`}>{f.label}{f.required && <span className="text-destructive"> *</span>}</Label>
+                        <FieldInput field={f} value={values[f.id] ?? ""} error={errors[f.id]} onChange={(v) => setValues((s) => ({ ...s, [f.id]: v }))} />
+                        {errors[f.id] && <p id={`fill-${f.id}-error`} role="alert" className="text-xs text-destructive">{errors[f.id]}</p>}
+                      </div>
+                    ))}
+                  </>
+                ) : form.fields.map((f) => (
                   <div key={f.id} className="space-y-1.5">
                     <Label htmlFor={`fill-${f.id}`}>{f.label}{f.required && <span className="text-destructive"> *</span>}</Label>
                     <FieldInput field={f} value={values[f.id] ?? ""} error={errors[f.id]} onChange={(v) => setValues((s) => ({ ...s, [f.id]: v }))} />

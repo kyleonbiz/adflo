@@ -1,4 +1,5 @@
 import { FIELD_TYPES, type FieldType, type FormField, type FormTemplate } from "./types";
+import { cleanBox } from "./page";
 
 /**
  * Turns a photo or PDF of a paper form into a draft template. The model reads the page; this file checks what it said,
@@ -39,7 +40,11 @@ export function normalizePaperDraft(raw: unknown): PaperDraft | null {
     const options = type === "select" && Array.isArray(f.options)
       ? [...new Set(f.options.map((x) => clean(x, MAX_LABEL)).filter(Boolean))].slice(0, MAX_OPTIONS)
       : [];
-    fields.push({ label, type: type === "select" && options.length === 0 ? "text" : type, required: f.required === true, options });
+    const box = cleanBox(f.box);
+    fields.push({
+      label, type: type === "select" && options.length === 0 ? "text" : type, required: f.required === true, options,
+      ...(box ? { box } : {}),
+    });
   }
   if (fields.length === 0) return null;
   const labels = new Set(fields.map((f) => f.label.toLowerCase()));

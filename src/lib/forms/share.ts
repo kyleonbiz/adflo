@@ -34,7 +34,9 @@ const MAX_TOKEN = 14_000;
 
 /** The form packed into a URL-safe token, so a plain link carries everything the page needs. */
 export function encodeForm(form: FormTemplate, replyTo: string): string {
-  const shared: SharedForm = { v: 1, id: form.id, name: form.name, description: form.description, fields: form.fields, replyTo };
+  // The page photo is not sent: it would not fit in a link. Recipients get the same questions, without the paper layout.
+  const fields = form.fields.map((f) => ({ id: f.id, label: f.label, type: f.type, required: f.required, options: f.options }));
+  const shared: SharedForm = { v: 1, id: form.id, name: form.name, description: form.description, fields, replyTo };
   return toBase64Url(JSON.stringify(shared));
 }
 

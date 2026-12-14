@@ -7,10 +7,14 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { FIELD_TYPES, type FieldType, type FormField, type FormTemplate } from "@/lib/forms/types";
+import { FIELD_TYPES, type FieldBox, type FieldType, type FormField, type FormPage, type FormTemplate } from "@/lib/forms/types";
+import { boxStyle } from "@/lib/forms/page";
+import { pageFromImage } from "@/lib/forms/page-image";
 import { formBuilderSchema, type FormBuilderValues } from "@/lib/forms/validation";
 import type { PaperDraft } from "@/lib/forms/from-paper";
 import { Input as FileInput } from "@/components/ui/input";
+
+const POSITION: [keyof FieldBox, string][] = [["x", "Left"], ["y", "Top"], ["w", "Width"], ["h", "Height"]];
 
 const rid = () => `f-${Math.random().toString(36).slice(2, 8)}`;
 
@@ -19,15 +23,19 @@ interface Draft {
   description: string;
   fields: (Omit<FormField, "options"> & { optionsText: string })[];
   documentTemplate: string;
+  page?: FormPage;
 }
+
+/** Where a field goes when it is first placed on the page: the middle, one line high. */
+const DEFAULT_BOX: FieldBox = { x: 0.35, y: 0.45, w: 0.3, h: 0.04 };
 
 function toDraft(form?: FormTemplate): Draft {
   if (!form) {
     return { name: "", description: "", fields: [{ id: rid(), label: "Name", type: "text", required: true, optionsText: "" }], documentTemplate: "" };
   }
   return {
-    name: form.name, description: form.description, documentTemplate: form.documentTemplate,
-    fields: form.fields.map((f) => ({ id: f.id, label: f.label, type: f.type, required: f.required, optionsText: f.options.join(", ") })),
+    name: form.name, description: form.description, documentTemplate: form.documentTemplate, page: form.page,
+    fields: form.fields.map((f) => ({ id: f.id, label: f.label, type: f.type, required: f.required, optionsText: f.options.join(", "), box: f.box })),
   };
 }
 
@@ -41,24 +49,46 @@ function BuilderBody({ form, onClose, onSave }: { form?: FormTemplate; onClose: 
   /** Reads a photo or PDF of a paper form into the draft. Only for a new form: the fields are replaced, and the person reviews them. */
   async function readFile(file: File) {
     setReading(true); setProblems([]); setReadNote("");
-    const body = new FormData();
-    body.append("file", file);
     try {
+      // A photo keeps its page: it is scaled down, stored with the form, and sent to the reader so the boxes line up with it.
+      const image = await pageFromImage(file).catch(() => null);
+      const body = new FormData();
+      body.append("file", image ? new File([image.blob], "page.jpg", { type: "image/jpeg" }) : file);
       const res = await fetch("/api/forms/from-paper", { method: "POST", body });
       const json = await res.json().catch(() => null);
       if (!res.ok || !json?.ok) { setProblems([json?.error?.message ?? "Could not read that file. Try again."]); return; }
       const d = json.data as PaperDraft;
+      const page = image?.page;
       setDraft({
-        name: d.name, description: d.description, documentTemplate: d.documentTemplate,
-        fields: d.fields.map((f) => ({ id: rid(), label: f.label, type: f.type, required: f.required, optionsText: f.options.join(", ") })),
+        name: d.name, description: d.description, documentTemplate: d.documentTemplate, page,
+        fields: d.fields.map((f) => ({ id: rid(), label: f.label, type: f.type, required: f.required, optionsText: f.options.join(", "), box: page ? f.box : undefined })),
       });
-      setReadNote(`Read ${d.fields.length} ${d.fields.length === 1 ? "field" : "fields"}. Check the labels, types and order before you create the form. Nothing is saved yet.`);
+      const placed = page ? d.fields.filter((f) => f.box).length : 0;
+      const count = `Read ${d.fields.length} ${d.fields.length === 1 ? "field" : "fields"}.`;
+      setReadNote(`${count}${page ? ` ${placed} of them placed on the page${placed < d.fields.length ? "; place the rest with Place on page" : ""}.` : " This file cannot be copied exactly, so the layout is rebuilt from the text. Use a photo of the page for an exact copy."} Check the labels, types and places before you create the form. Nothing is saved yet.`);
     } catch {
       setProblems(["Could not reach the server. Try again."]);
     } finally {
       setReading(false);
     }
   }
+
+  /** Sets, moves or clears one field's place on the page. Values are fractions of the page. */
+  const setBox = (id: string, change: Partial<FieldBox> | null) =>
+    setDraft((d) => ({
+      ...d,
+      fields: d.fields.map((f) => {
+        if (f.id !== id) return f;
+        if (change === null) return { ...f, box: undefined };
+        const b = { ...(f.box ?? DEFAULT_BOX), ...change };
+        // Keep the box on the page: its size first, then its position.
+        const w = Math.min(Math.max(b.w, 0.01), 1);
+        const h = Math.min(Math.max(b.h, 0.01), 1);
+        const x = Math.min(Math.max(b.x, 0), 1 - w);
+        const y = Math.min(Math.max(b.y, 0), 1 - h);
+        return { ...f, box: { x, y, w, h } };
+      }),
+    }));
 
   const setField = (id: string, change: Partial<Draft["fields"][number]>) =>
     setDraft((d) => ({ ...d, fields: d.fields.map((f) => (f.id === id ? { ...f, ...change } : f)) }));
@@ -121,6 +151,22 @@ function BuilderBody({ form, onClose, onSave }: { form?: FormTemplate; onClose: 
           </div>
         )}
 
+        {draft.page && (
+          <div className="space-y-2">
+            <p className="text-sm font-medium">Page</p>
+            <div className="relative w-full overflow-hidden rounded-lg border bg-white" style={{ aspectRatio: `${draft.page.width} / ${draft.page.height}` }} data-testid="builder-page">
+              {/* eslint-disable-next-line @next/next/no-img-element -- a stored data URL, not a remote image */}
+              <img src={draft.page.src} alt="The paper form" className="absolute inset-0 size-full object-fill" />
+              {draft.fields.map((f) => f.box && (
+                <div key={f.id} className="absolute overflow-hidden rounded-sm border border-primary bg-primary/10" style={boxStyle(f.box)} data-testid="builder-box">
+                  <span className="block truncate px-0.5 text-[10px] leading-tight text-primary">{f.label || "Field"}</span>
+                </div>
+              ))}
+            </div>
+            <p className="text-xs text-muted-foreground">Each outlined box is where an answer is written. Adjust a field&apos;s place with its position controls below.</p>
+          </div>
+        )}
+
         <fieldset className="space-y-2">
           <legend className="text-sm font-medium">Fields</legend>
           <ul className="space-y-2">
@@ -142,6 +188,28 @@ function BuilderBody({ form, onClose, onSave }: { form?: FormTemplate; onClose: 
                     <Button type="button" size="icon-sm" variant="ghost" aria-label={`Remove field ${i + 1}`} disabled={draft.fields.length === 1} onClick={() => setDraft((d) => ({ ...d, fields: d.fields.filter((x) => x.id !== f.id) }))}><Trash2 /></Button>
                   </div>
                 </div>
+                {draft.page && (f.box ? (
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    {POSITION.map(([k, name]) => (
+                      <label key={k} className="flex items-center gap-1">
+                        <span className="text-muted-foreground">{name}</span>
+                        <Input
+                          type="number" min={0} max={100} step={0.5}
+                          aria-label={`${name} of field ${i + 1} (percent of the page)`}
+                          value={Math.round(f.box![k] * 1000) / 10}
+                          onChange={(e) => { const v = e.target.value === "" ? 0 : Number(e.target.value); if (Number.isFinite(v)) setBox(f.id, { [k]: v / 100 }); }}
+                          className="h-7 w-16 px-1.5"
+                        />
+                      </label>
+                    ))}
+                    <Button type="button" size="sm" variant="ghost" onClick={() => setBox(f.id, null)}>Remove from page</Button>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2 text-xs">
+                    <span className="text-muted-foreground">Not on the page, so it is listed below it.</span>
+                    <Button type="button" size="sm" variant="outline" onClick={() => setBox(f.id, {})}>Place on page</Button>
+                  </div>
+                ))}
                 {f.type === "select" && (
                   <Input value={f.optionsText} onChange={(e) => setField(f.id, { optionsText: e.target.value })} placeholder="Options, separated by commas" aria-label={`Options of field ${i + 1}`} className="h-9" />
                 )}

@@ -33,6 +33,8 @@ import type { FormBuilderValues } from "@/lib/forms/validation";
 import { AddResponsesDialog } from "./add-responses-dialog";
 import { FillFormDialog } from "./fill-form-dialog";
 import { FormBuilderDialog } from "./form-builder-dialog";
+import { pageHtml } from "@/lib/forms/page";
+import { printPageHtml } from "@/lib/forms/page-print";
 import { FormCard, type FormActions } from "./form-card";
 import { SendFormDialog } from "./send-form-dialog";
 import { Packets } from "./packets";
@@ -122,7 +124,11 @@ export function FormsPage({ preview, initialQuery = "", initialFill }: { preview
     onDocument: (f, s) => download(generateDocument(f, s, docBusiness()), fileName(f, s, "txt"), "text/plain"),
     onSave: (f, s) => void saveAndTell(`${f.name}, ${s.submittedBy}`, docToPdf(formDocument(f, s, docBusiness())), fileName(f, s, "pdf")),
     onPdf: (f, s) => { const pdf = docToPdf(formDocument(f, s, docBusiness())); autoSave(`${f.name}, ${s.submittedBy}`, pdf, fileName(f, s, "pdf")); download(pdf, fileName(f, s, "pdf"), "application/pdf"); },
-    onPrint: (f, s) => printDoc(formDocument(f, s, docBusiness())),
+    onPrint: (f, s) => {
+      // A form copied from paper prints on its original page, with the answers written into their boxes.
+      const onPage = pageHtml(f, s.values, s.submittedBy);
+      if (onPage) printPageHtml(onPage); else printDoc(formDocument(f, s, docBusiness()));
+    },
     onExport: (f, list) => download(submissionsToCsv(f, list), `${slug(f.name)}-submissions-${today}.csv`, "text/csv"),
     onDeleteSubmission: (_f, s) => {
       audit("deleted a response to", _f.name, "Forms", "/app/forms");
@@ -134,7 +140,7 @@ export function FormsPage({ preview, initialQuery = "", initialFill }: { preview
   const saveForm = (v: FormBuilderValues) => {
     const fields = v.fields.map((f) => ({ ...f, type: f.type as FormTemplate["fields"][number]["type"] }));
     const old = builderFor && builderFor !== "new" ? builderFor.fields : fields;
-    const next = { name: v.name, description: v.description, fields, documentTemplate: renameInTemplate(v.documentTemplate, old, fields) };
+    const next = { name: v.name, description: v.description, fields, documentTemplate: renameInTemplate(v.documentTemplate, old, fields), page: v.page };
     if (builderFor && builderFor !== "new") {
       const id = builderFor.id;
       setEditedForms(forms.map((f) => (f.id === id ? { ...f, ...next } : f)));

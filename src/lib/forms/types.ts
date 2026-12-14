@@ -9,8 +9,16 @@ export const FIELD_TYPES = [
 ] as const;
 export type FieldType = (typeof FIELD_TYPES)[number]["value"];
 
+/** A rectangle as fractions (0 to 1) of the page's width and height, measured from the top-left corner. */
+export interface FieldBox { x: number; y: number; w: number; h: number }
+
+/** The photo of the paper the form was copied from, downscaled to a JPEG data URL. */
+export interface FormPage { src: string; width: number; height: number }
+
 export interface FormField {
   id: string;
+  /** Where the answer goes on the page, when the form was copied from paper. Fields without one are listed under the page. */
+  box?: FieldBox;
   /** Unique within a form (case-insensitive); also the `{{placeholder}}` name in the document template. */
   label: string;
   type: FieldType;
@@ -28,6 +36,8 @@ export interface FormTemplate {
   sentCount: number;
   /** Text with `{{Field label}}` placeholders. Empty means the default layout. */
   documentTemplate: string;
+  /** Set when the form was copied from a photo: the page is the background and each field with a box is placed on it. */
+  page?: FormPage;
 }
 
 /** A response is "new" until someone has dealt with it, then "done". */
