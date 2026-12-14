@@ -6,6 +6,7 @@ import { BillingPanel } from "@/components/billing-panel";
 import { PlanLimitsTable } from "@/components/plan-limits";
 import { MODULES, moduleHref } from "@/lib/modules/registry";
 import { RecordBreadcrumb } from "@/components/records/record-layout";
+import { IndustryGuide } from "@/components/help/industry-guide";
 
 export const metadata: Metadata = { title: "Help & Training" };
 export const dynamic = "force-dynamic";
@@ -25,6 +26,7 @@ export default function HelpRoute() {
         <h1 className="text-2xl font-semibold tracking-tight">Help &amp; Training</h1>
         <p className="mt-1 text-sm text-muted-foreground">Quick guides for each part of AdFlo. Need a hand? Send us a request below.</p>
       </div>
+      <IndustryGuide />
       <section aria-label="Contact support" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-6 shadow-panel">
         <div>
           <h2 className="text-base font-semibold">Contact support</h2>
