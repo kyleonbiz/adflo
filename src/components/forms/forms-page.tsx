@@ -18,8 +18,7 @@ import { formatDayLong } from "@/lib/dates";
 import { createSubmission, generateDocument, markDone, submissionsToCsv, summarize } from "@/lib/forms/logic";
 import { docBusiness } from "@/lib/forms/doc-business";
 import { printDoc } from "@/lib/forms/doc-html";
-import { blankFormDocument, formDocument } from "@/lib/forms/doc-model";
-import { docToPdf } from "@/lib/forms/doc-pdf";
+import { formDocument } from "@/lib/forms/doc-model";
 import { renameInTemplate } from "@/lib/forms/layout";
 import { PAPERWORK, type Paperwork } from "@/lib/forms/paperwork";
 import { industryForms } from "@/lib/setup/industries";
@@ -34,6 +33,7 @@ import { AddResponsesDialog } from "./add-responses-dialog";
 import { FillFormDialog } from "./fill-form-dialog";
 import { FormBuilderDialog } from "./form-builder-dialog";
 import { pageHtml } from "@/lib/forms/page";
+import { blankFormPdf, formPdf } from "@/lib/forms/page-pdf";
 import { printPageHtml } from "@/lib/forms/page-print";
 import { FormCard, type FormActions } from "./form-card";
 import { SendFormDialog } from "./send-form-dialog";
@@ -112,7 +112,7 @@ export function FormsPage({ preview, initialQuery = "", initialFill }: { preview
   const actions: FormActions = {
     onSend: (f) => setSending(f),
     onFill: (f) => setFilling(f),
-    onBlank: (f) => download(docToPdf(blankFormDocument(f, docBusiness())), `${slug(f.name)}-blank.pdf`, "application/pdf"),
+    onBlank: (f) => download(blankFormPdf(f, docBusiness()), `${slug(f.name)}-blank.pdf`, "application/pdf"),
     onAddResponses: (f) => setAdding(f),
     onEdit: (f) => setBuilderFor(f),
     onDelete: (f) => setDeleting(f),
@@ -122,8 +122,8 @@ export function FormsPage({ preview, initialQuery = "", initialFill }: { preview
       setNotice(`Response by ${s.submittedBy} ${done ? "marked done" : "reopened"}.`);
     },
     onDocument: (f, s) => download(generateDocument(f, s, docBusiness()), fileName(f, s, "txt"), "text/plain"),
-    onSave: (f, s) => void saveAndTell(`${f.name}, ${s.submittedBy}`, docToPdf(formDocument(f, s, docBusiness())), fileName(f, s, "pdf")),
-    onPdf: (f, s) => { const pdf = docToPdf(formDocument(f, s, docBusiness())); autoSave(`${f.name}, ${s.submittedBy}`, pdf, fileName(f, s, "pdf")); download(pdf, fileName(f, s, "pdf"), "application/pdf"); },
+    onSave: (f, s) => void saveAndTell(`${f.name}, ${s.submittedBy}`, formPdf(f, s.values, s.submittedBy, docBusiness()), fileName(f, s, "pdf")),
+    onPdf: (f, s) => { const pdf = formPdf(f, s.values, s.submittedBy, docBusiness()); autoSave(`${f.name}, ${s.submittedBy}`, pdf, fileName(f, s, "pdf")); download(pdf, fileName(f, s, "pdf"), "application/pdf"); },
     onPrint: (f, s) => {
       // A form copied from paper prints on its original page, with the answers written into their boxes.
       const onPage = pageHtml(f, s.values, s.submittedBy);
@@ -267,9 +267,13 @@ export function FormsPage({ preview, initialQuery = "", initialFill }: { preview
         title={ready?.form.name ?? ""}
         contact={ready ? (() => { const p = personFromSubmission(ready.form, ready.sub.values, ready.sub.submittedBy); return p ? { name: p.name, href: addContactLink(p) } : null; })() : null}
         onOpenChange={(o) => !o && setReady(null)}
-        onSave={() => (ready ? saveToDocuments(ready.form.name, docToPdf(formDocument(ready.form, ready.sub, docBusiness())), fileName(ready.form, ready.sub, "pdf")) : Promise.resolve({ ok: false, message: "Nothing to save." }))}
-        onPrint={() => ready && printDoc(formDocument(ready.form, ready.sub, docBusiness()))}
-        onPdf={() => { if (!ready) return; const pdf = docToPdf(formDocument(ready.form, ready.sub, docBusiness())); autoSave(ready.form.name, pdf, fileName(ready.form, ready.sub, "pdf")); download(pdf, fileName(ready.form, ready.sub, "pdf"), "application/pdf"); }}
+        onSave={() => (ready ? saveToDocuments(ready.form.name, formPdf(ready.form, ready.sub.values, ready.sub.submittedBy, docBusiness()), fileName(ready.form, ready.sub, "pdf")) : Promise.resolve({ ok: false, message: "Nothing to save." }))}
+        onPrint={() => {
+          if (!ready) return;
+          const onPage = pageHtml(ready.form, ready.sub.values, ready.sub.submittedBy);
+          if (onPage) printPageHtml(onPage); else printDoc(formDocument(ready.form, ready.sub, docBusiness()));
+        }}
+        onPdf={() => { if (!ready) return; const pdf = formPdf(ready.form, ready.sub.values, ready.sub.submittedBy, docBusiness()); autoSave(ready.form.name, pdf, fileName(ready.form, ready.sub, "pdf")); download(pdf, fileName(ready.form, ready.sub, "pdf"), "application/pdf"); }}
         onText={() => ready && download(generateDocument(ready.form, ready.sub, docBusiness()), fileName(ready.form, ready.sub, "txt"), "text/plain")}
       />
 

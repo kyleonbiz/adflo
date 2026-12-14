@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import path from "node:path";
 import { expect, test } from "./fixtures";
 
@@ -42,5 +43,14 @@ test.describe("forms: exact copy from a photo", () => {
     await dialog.getByLabel("Your name").fill("Dana");
     await dialog.getByRole("button", { name: "Submit" }).click();
     await expect(page.getByRole("heading", { name: "Your paperwork is ready" })).toBeVisible();
+
+    // The PDF is the original page with the answers on it, so the photo is embedded in the file.
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      page.getByRole("button", { name: "Download PDF" }).click(),
+    ]);
+    const bytes = fs.readFileSync((await download.path())!).toString("latin1");
+    expect(bytes).toContain("/DCTDecode");
+    expect(bytes).toContain("Acme Roofing");
   });
 });
