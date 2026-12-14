@@ -25,7 +25,7 @@ describe("funnel", () => {
 });
 
 describe("POST /api/funnel", () => {
-  it("counts a known step and refuses an unknown one", async () => {
+  it("counts a known step and silently ignores an unknown one", async () => {
     const rpc = vi.fn().mockResolvedValue({ error: null });
     vi.resetModules();
     vi.doMock("@/lib/supabase/server", () => ({ createServiceSupabase: () => ({ rpc }) }));
@@ -33,7 +33,7 @@ describe("POST /api/funnel", () => {
     const post = (event: string) => POST(new Request("http://localhost/api/funnel", { method: "POST", headers: { "content-type": "application/json", host: "localhost" }, body: JSON.stringify({ event }) }));
     expect((await post("visit")).status).toBe(204);
     expect(rpc).toHaveBeenCalledWith("funnel_bump", { p_event: "visit" });
-    expect((await post("paid")).status).toBe(400);
+    expect((await post("paid")).status).toBe(204); // silent, but not counted
     expect(rpc).toHaveBeenCalledTimes(1);
     vi.doUnmock("@/lib/supabase/server");
   });
