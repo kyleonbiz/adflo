@@ -90,6 +90,8 @@ export interface DocumentRepository {
 
   /** Atomically enforces the workspace quota and records a pending document/version. */
   beginUpload(args: BeginUploadArgs): Promise<BeginUploadResult>;
+  /** The text read from a document, for previews; null when none was read. */
+  getDocumentText(workspaceId: string, documentId: string): Promise<string | null>;
   getVersion(
     workspaceId: string,
     documentId: string,

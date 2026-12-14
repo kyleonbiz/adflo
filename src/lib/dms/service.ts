@@ -543,6 +543,14 @@ export class DocumentService {
 
   /* -------------------------- file access --------------------------- */
 
+  /** The text read from a document (its first 20,000 characters), for a preview of a file the browser cannot show. */
+  async getDocumentText(id: string): Promise<string | null> {
+    this.require("read");
+    await this.loadDocument(id); // not found, or not this workspace's: refused before any text is read
+    return this.repo.getDocumentText(this.ctx.workspaceId, id);
+  }
+
+
   async getFileLink(
     id: string,
     opts: { versionNumber?: number; disposition?: "inline" | "attachment" } = {},

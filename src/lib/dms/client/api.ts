@@ -53,6 +53,8 @@ export interface DmsApi {
   deleteDocument(id: string): Promise<void>;
   restoreDocument(id: string): Promise<DocumentRecord>;
   purgeDocument(id: string): Promise<void>;
+  /** The text read from a document, or null. */
+  getDocumentText(id: string): Promise<string | null>;
   getFileLink(
     id: string,
     opts?: { versionNumber?: number; disposition?: "inline" | "attachment" },

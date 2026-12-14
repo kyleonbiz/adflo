@@ -20,6 +20,8 @@ vi.mock("@/lib/supabase/server", () => ({
       const chain: Record<string, unknown> = {};
       for (const m of ["select", "eq", "order", "limit"]) chain[m] = () => chain;
       chain.maybeSingle = async () => ({ data: supa.membership, error: null });
+      // findMembership reads every membership the person has (oldest first) and picks one.
+      chain.then = (resolve: (v: unknown) => unknown) => resolve({ data: supa.membership ? [supa.membership] : [], error: null });
       return chain;
     },
   }),

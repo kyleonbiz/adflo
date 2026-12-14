@@ -19,7 +19,6 @@ const view = () => render(<Packets today={TODAY} onFillForm={() => undefined} on
 const calls: string[] = [];
 beforeEach(() => {
   window.localStorage.clear(); calls.length = 0; state.connected = true;
-  vi.stubGlobal("confirm", vi.fn(() => true));
   vi.stubGlobal("fetch", vi.fn(async (url: string, init?: { body?: string }) => {
     calls.push(`${url} ${init?.body ?? ""}`);
     return new Response(JSON.stringify({ ok: true, data: { emailedTo: "jordan@example.com", sentOn: TODAY, remindedOn: [] } }), { status: 200 });
@@ -32,6 +31,7 @@ describe("Packets: emailing and reminders", () => {
     seed(hire());
     view();
     await userEvent.click(screen.getByRole("button", { name: "Email packet to Jordan Cruz" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Send packet" }));
     await waitFor(() => expect(calls).toHaveLength(1));
     expect(calls[0]).toContain("/api/packets/send");
     expect(calls[0]).toContain('"id":"p1"');
@@ -41,11 +41,12 @@ describe("Packets: emailing and reminders", () => {
     expect(screen.getByText(/emailed Nov 20/)).toBeInTheDocument();
   });
 
-  it("sends nothing when the confirm is declined", async () => {
-    vi.stubGlobal("confirm", vi.fn(() => false));
+  it("sends nothing when the confirmation is cancelled", async () => {
     seed(hire());
     view();
     await userEvent.click(screen.getByRole("button", { name: "Email packet to Jordan Cruz" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("button", { name: "Send packet" })).toBeNull();
     expect(calls).toHaveLength(0);
     expect(saved()[0].sentOn).toBeUndefined();
   });
@@ -55,6 +56,7 @@ describe("Packets: emailing and reminders", () => {
     seed(hire());
     view();
     await userEvent.click(screen.getByRole("button", { name: "Email packet to Jordan Cruz" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Send packet" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Add your business email first.");
     expect(saved()[0].sentOn).toBeUndefined();
   });

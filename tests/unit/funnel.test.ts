@@ -34,7 +34,8 @@ describe("POST /api/funnel", () => {
     expect((await post("visit")).status).toBe(204);
     expect(rpc).toHaveBeenCalledWith("funnel_bump", { p_event: "visit" });
     expect((await post("paid")).status).toBe(204); // silent, but not counted
-    expect(rpc).toHaveBeenCalledTimes(1);
+    // The shared rate limiter makes its own calls on the same client; only the counter calls are counted here.
+    expect(rpc.mock.calls.filter((c) => c[0] === "funnel_bump")).toHaveLength(1);
     vi.doUnmock("@/lib/supabase/server");
   });
 });

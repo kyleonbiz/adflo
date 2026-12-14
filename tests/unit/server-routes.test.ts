@@ -113,8 +113,9 @@ describe("GET /share/[token]", () => {
   });
   it("returns 404 for malformed, unknown, revoked or expired tokens without touching the database", async () => {
     const { rpc } = admin(null);
+    const lookups = () => rpc.mock.calls.filter((c) => (c as unknown[])[0] === "dms_resolve_share"); // the limiter's own counter call is separate
     expect((await call("short")).status).toBe(404);
-    expect(rpc).not.toHaveBeenCalled();
+    expect(lookups()).toHaveLength(0);
     expect((await call()).status).toBe(404); // resolve returned no row (revoked/expired/unknown)
   });
   it("is 503 when sharing is not configured", async () => {

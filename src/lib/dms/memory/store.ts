@@ -243,6 +243,10 @@ export class MemoryRepository implements DocumentRepository, TeamRepository {
     return { document, version: stripVersion(version) };
   }
 
+  async getDocumentText(): Promise<string | null> {
+    return null; // the preview keeps files in memory and does not read their text
+  }
+
   async getVersion(ws: string, documentId: string, versionNumber: number) {
     const d = await this.getDocument(ws, documentId);
     if (!d) return null;

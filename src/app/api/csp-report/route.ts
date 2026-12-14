@@ -1,4 +1,4 @@
-import { checkRate, clientKey } from "@/lib/dms/server/rate-limit";
+import { checkRateShared, clientKey } from "@/lib/dms/server/rate-limit";
 import { summarizeReports } from "@/lib/security/csp-report";
 
 export const dynamic = "force-dynamic";
@@ -11,7 +11,7 @@ const noContent = () => new Response(null, { status: 204, headers: { "cache-cont
  * understood, keeps nothing but a short log line per report, and does not need a sign-in: browsers send these on their own.
  */
 export async function POST(req: Request) {
-  if (!checkRate(clientKey(req), { name: "csp-report", max: 60, windowMs: 60_000 }).ok) return noContent();
+  if (!(await checkRateShared(clientKey(req), { name: "csp-report", max: 60, windowMs: 60_000 })).ok) return noContent();
   const declared = Number(req.headers.get("content-length") ?? 0);
   if (declared > MAX_BYTES) return noContent();
   const type = req.headers.get("content-type") ?? "";

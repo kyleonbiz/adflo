@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { isFunnelEvent } from "@/lib/funnel/events";
-import { checkRate } from "@/lib/dms/server/rate-limit";
+import { checkRateShared } from "@/lib/dms/server/rate-limit";
 import { readSmallJson, sameOrigin } from "@/lib/dms/server/respond";
 import { createServiceSupabase } from "@/lib/supabase/server";
 
@@ -16,7 +16,7 @@ const done = () => new NextResponse(null, { status: 204, headers: { "cache-contr
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return done();
   const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
-  if (!checkRate(ip, { name: "funnel", max: 30, windowMs: 10 * 60_000 }).ok) return done();
+  if (!(await checkRateShared(ip, { name: "funnel", max: 30, windowMs: 10 * 60_000 })).ok) return done();
   const body = await readSmallJson(req);
   const event = body && typeof body === "object" ? (body as Record<string, unknown>).event : null;
   if (!isFunnelEvent(event)) return done();

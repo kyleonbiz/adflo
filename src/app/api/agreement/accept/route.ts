@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { checkRate } from "@/lib/dms/server/rate-limit";
+import { checkRateShared } from "@/lib/dms/server/rate-limit";
 import { sameOrigin } from "@/lib/dms/server/respond";
 import { fakeAgreementAccept, fakeAgreementReset, isFakeAgreement } from "@/lib/control/fake-agreement";
 import { parseAcceptInput } from "@/lib/control/validation";
@@ -26,7 +26,7 @@ export async function POST(req: Request) {
     return fakeAgreementAccept(fake.value.name) ? NextResponse.json({ ok: true }, { headers: { "cache-control": "no-store" } }) : bad(409, "This link has expired or was already used. Ask AdFlo for a new one.");
   }
   const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
-  if (!checkRate(ip, { name: "agreement-accept", max: 10, windowMs: 10 * 60_000 }).ok) return bad(429, "Too many tries. Wait a few minutes and try again.");
+  if (!(await checkRateShared(ip, { name: "agreement-accept", max: 10, windowMs: 10 * 60_000 })).ok) return bad(429, "Too many tries. Wait a few minutes and try again.");
   const parsed = parseAcceptInput(await req.json().catch(() => null));
   if (!parsed.ok) return bad(400, "Check the highlighted fields.", parsed.errors);
   const { token, name, email } = parsed.value;

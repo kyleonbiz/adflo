@@ -96,13 +96,10 @@ describe("indexing through the service (memory adapters)", () => {
     expect((await search("secretzebra")).length).toBe(0);
   });
 
-  it("types without text are recorded as unsupported, without reading the file", async () => {
-    const read = vi.spyOn(w.storage, "read");
+  it("a picture that cannot be read is recorded as unsupported, not left pending", async () => {
     const png = await uploadFile(w, w.as(WS_A, "editor"), { name: "scan.png", type: "image/png", bytes: new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]) });
     expect(await w.as(WS_A, "editor").indexDocument(png.id, 1)).toBe("unsupported");
-    expect(read).not.toHaveBeenCalled();
-    const d = await w.repo.getDocument(WS_A, png.id);
-    expect(d).toMatchObject({ contentStatus: "unsupported", contentReason: "unsupported_type" });
+    expect(await w.repo.getDocument(WS_A, png.id)).toMatchObject({ contentStatus: "unsupported" });
   });
 
   it("a file with no letters or digits is unsupported (no_text_found)", async () => {

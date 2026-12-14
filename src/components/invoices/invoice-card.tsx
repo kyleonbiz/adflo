@@ -1,6 +1,6 @@
 "use client";
 
-import { Ban, BellRing, CheckCircle2, Copy, Download, Eye, Link2, Mail, MoreHorizontal, Pencil, Repeat, Save, Send, Trash2, Undo2 } from "lucide-react";
+import { Ban, BellRing, CheckCircle2, Copy, Download, Eye, Link2, Mail, MoreHorizontal, Pencil, Printer, Repeat, Save, Send, Trash2, Undo2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SelectBox } from "@/components/ui/bulk-bar";
@@ -8,7 +8,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { formatDayShort } from "@/lib/dates";
 import { formatMoney, invoiceAlerts, invoiceState } from "@/lib/invoices/logic";
 import { RECURRENCES, type Invoice } from "@/lib/invoices/types";
-import { downloadInvoice } from "./download";
+import { downloadInvoice, printInvoice } from "./download";
 import { SEVERITY_BADGE, STATE_BADGE, STATE_LABEL } from "./status";
 
 import { canChase } from "@/lib/invoices/chase";
@@ -95,6 +95,7 @@ export function InvoiceCard({ invoice, today, actions, selected, onSelect }: { i
           <DropdownMenuContent align="end">
             <DropdownMenuItem onSelect={() => actions.onView(invoice)}><Eye /> View</DropdownMenuItem>
             <DropdownMenuItem onSelect={() => actions.onEdit(invoice)}><Pencil /> Edit</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => printInvoice(invoice)}><Printer /> Print</DropdownMenuItem>
             <DropdownMenuItem onSelect={() => actions.onCopyLink(invoice)}><Link2 /> Copy link</DropdownMenuItem>
             {invoice.status === "draft" && (
               <DropdownMenuItem onSelect={() => actions.onSend(invoice)}><Send /> Mark sent</DropdownMenuItem>

@@ -20,7 +20,7 @@ don't specialize in. That is why it holds no money, banking or accounting-sync f
 expansion market. Other industries are long-term. Managed services will be offered later.
 
 Under the hood it started as a multi-tenant document manager (folders and tags, metadata, filename, metadata and
-**document-text search** for text-based PDF, DOCX, XLSX, PPTX, CSV and TXT with no OCR, private file storage, versioning,
+**document-text search** for PDF, DOCX, XLSX, PPTX, CSV and TXT (and OCR for photos and scans), private file storage, versioning,
 expiring share links and an audit trail) and is built on Next.js, Supabase (Postgres, Auth, Storage), Tailwind and
 shadcn/ui-style components.
 
@@ -61,7 +61,7 @@ not a CRM: the module is called Contacts (its internal id is still `crm`, kept s
 `NEXT_PUBLIC_LIVE_INDUSTRIES` (`all`, or names separated by `|`) is only the fallback when nothing is saved, and what the tests use.
 
 **Not built yet.** Screens that rename themselves per industry, the staff
-operations portal extras, chasing reminders for forms (licenses, vendors and overdue invoices have them), auto-saved drafts and a one-click audit ZIP.
+operations portal extras, auto-saved drafts and a one-click audit ZIP.
 
 **Where to look.** Screens: `src/components/<module>/`. Business rules: `src/lib/<module>/logic.ts` (each has unit tests
 in `tests/unit/`). Pages: `src/app/app/`. Database: `supabase/migrations/`.
@@ -261,7 +261,7 @@ Requires Node 20.19+ (developed on Node 22). Without Supabase variables the app 
    which joins them only if their address is *confirmed* in Supabase Auth, so keep
    "Confirm email" on (with it off, anyone could claim an invite by typing the address).
    Invites expire after 14 days. A person who already has a workspace keeps it as their
-   primary one; the new membership exists but there is no workspace switcher yet.
+   primary one; the new membership exists, and the account menu lists every workspace the person belongs to so they can switch (the choice is remembered in a cookie).
    **Client owners are invited from the Control center and must confirm first.** Inviting the owner emails them a
    link (`/invite/<secret>`; only its SHA-256 hash is stored, and each new email or copied message replaces the
    earlier link). They open it and press **Confirm invitation**, and only then does the database accept their
@@ -388,8 +388,8 @@ Extracted text is stored per document and searched with PostgreSQL full-text sea
   for it and never fails because of it. The document is searchable by name immediately and by
   content once `content_status` becomes `indexed` (the UI polls briefly and shows the state).
 * **What is read** (`src/lib/dms/extract/`): the **text layer** of PDFs (PDF.js via `unpdf`, scripts,
-  XFA and font loading off), DOCX, XLSX, PPTX, CSV and TXT. There is **no OCR**: scanned PDFs and
-  images have no searchable text and say so. Legacy `.doc`/`.xls` are not accepted by the app.
+  XFA and font loading off), DOCX, XLSX, PPTX, CSV and TXT. **OCR** reads photos (PNG, JPG, WebP, BMP) and scanned PDFs (their first
+  pages, within the time limit). A scan that runs out of time is marked failed and the backfill retries it; a picture that cannot be read is marked unsupported. Legacy `.doc`/`.xls` are not accepted by the app.
 * **Limits** (untrusted input): files over 25 MB are not read; archives are capped at 3,000 entries,
   40 MB per entry, 80 MB in total and a 150× expansion ratio (checked while inflating, so a lying
   header cannot bypass them); XML is parsed with a small non-expanding tokenizer (no DTD/entities);
@@ -499,7 +499,7 @@ abandoned uploads · per-user and per-address rate limiting.
   (they verify what we ask the database/Storage to do, not how Supabase answers). Run the
   two-account smoke test above before trusting a deployment.
 * **Content search covers only what could be extracted.** Scanned/image-only PDFs, images and
-  password-protected files have no searchable text (no OCR). Documents are searchable by name
+  password-protected files have no searchable text (a photo or scan is read with OCR, see above). Documents are searchable by name
   alone until indexed, and the details panel shows each document's state. Extraction runs inside
   the Next.js server process after the upload response; on a serverless host it is bounded by the
   platform's function duration (`maxDuration` is set to 60 s on the routes that index), and a
@@ -516,23 +516,25 @@ abandoned uploads · per-user and per-address rate limiting.
 * The cleanup route and its schedule are not exercised against a real Supabase project, and
   nothing triggers it by itself: you must schedule it.
 * Signed upload URLs are valid for Supabase's fixed 2 hours.
-* **Rate limiting is in memory and per server instance.** On a multi-instance or serverless
-  deployment each instance counts separately (effective limit = limit × instances) and
-  counters reset on restart. It blunts loops and casual abuse; it is not a hard guarantee.
-  Use a CDN/WAF or a shared store (e.g. Redis) for that. `create_workspace`, login and
+* **Rate limiting.** The public routes (share links, demo and partner requests, the launch list, the funnel counter,
+  agreement acceptance and CSP reports) count in the database (`rate_limit_hit`), so every instance shares one count. Signed-in
+  routes (exports, packet emails, the assistant, share emails) still count in memory per instance, so their effective limit is
+  the limit × instances and counters reset on restart. It blunts loops and casual abuse; it is not a hard guarantee. `create_workspace`, login and
   signup are not limited by this app (Supabase Auth applies its own limits).
 * **Team**: invites send no email (the inviter must tell the person); they are matched on a
-  *confirmed* address, so this depends on "Confirm email" being on. There is no workspace
-  switcher: a user who belongs to several workspaces always opens their oldest one. Users
-  cannot leave a workspace, change their own role, or transfer ownership in one step
-  (promote a second owner, then have them demote you). The Team UI is hidden from editors and
+  *confirmed* address, so this depends on "Confirm email" being on. A user who belongs to several workspaces
+  picks one from the account menu; they can leave a workspace there too (the only owner cannot, and share links they
+  created are revoked). They still cannot change their own role or transfer ownership in one step (promote a second owner,
+  then have them demote you). The Team UI is hidden from editors and
   viewers. Removing a member does not delete what they uploaded or revoke share links they
   created (an admin can revoke those).
-* Share links serve the current version, are limited per client address only in memory, and
-  the full URL cannot be shown again after creation. Revocation is by link (no "revoke all
-  for this document" button).
-* Expiration dates are informational (badge on cards); nothing enforces or notifies.
-* Previews: PDF, images, CSV, text only.
+* Share links serve the current version, are limited per client address (one count shared by every instance), and
+  the full URL cannot be shown again after creation. Revoke one link, or every live link for
+  the document, from its Share dialog.
+* Expiration dates are shown as badges, in the "Expiring documents" panel and on the Calendar. The bell lists documents that
+  expire within 60 days or expired within the last year. Nothing is enforced automatically.
+* Previews: PDF, images, CSV and text show in full. Word, Excel and PowerPoint files show the first 3,000 characters of the text
+  read from them, beside the download button.
 * In preview mode, document search covers what you add in your own
   browser session. The Team screen needs a database and is not shown in the preview.
 * Styling follows the supplied reference screenshot (glass frame, centred document cards, floating upload and details panels) but is an interpretation, not a pixel match; fonts are Geist, bundled locally.
@@ -710,7 +712,7 @@ not attempted; React escapes all file-derived text and there is no `dangerouslyS
 
 | # | Sev | Item | Why / mitigation |
 |---|-----|------|------------------|
-| 12 | Low | Rate limiting is in memory per instance and the public-share limiter keys on the first `X-Forwarded-For` entry, which a client can spoof on hosts that append rather than overwrite it. | Tokens are 256-bit so guessing is infeasible; the limiter only blunts noise. Needs a shared limiter (CDN/WAF/Redis) for a hard guarantee. |
+| 12 | Low | The public routes now share one database counter, but signed-in routes still count in memory per instance, and the public-share limiter keys on the first `X-Forwarded-For` entry, which a client can spoof on hosts that append rather than overwrite it. | Tokens are 256-bit so guessing is infeasible; the limiter only blunts noise. A CDN/WAF rule on `X-Forwarded-For` would close the spoofing part. |
 | 13 | Low | Guard bypass relies on a transaction-local GUC (`dms.rpc`). Safe today because PostgREST cannot run `set_config`, but any future SQL-executing RPC would defeat it. | Design hardening; do not add RPCs that execute caller-supplied SQL. |
 | 14 | Low | Editors can still edit `uploaded_by_name`, `category`, `starred` etc. directly, and pass `p_user_name` to `dms_begin_upload`, so the "uploaded by" label is spoofable (the real `uploaded_by` uuid and audit actor are not). | Integrity of a display label; fix by reading the name from `workspace_members` in the RPC. |
 | 15 | Low | An editor can create many pending uploads that reserve quota until the 24 h cleanup (rate-limited at 60/min). | Insider self-DoS of shared quota; lower `DMS_PENDING_UPLOAD_MAX_AGE_HOURS` or add a per-user pending cap. |
@@ -769,7 +771,7 @@ suite, typecheck, lint, unit and e2e tests; reproduced each fixed issue against 
 | 21 | Low–Med | `CONTROL_DEMO=true` left on after Supabase was connected removed the sign-in redirect for `/control` (the proxy returned 200 to anonymous users; sample data only). The proxy clause only ever took effect in that exact combination. | Fixed |
 | 22 | Medium (design) | `/invoice/[token]` carries the whole invoice, unsigned, in the URL and renders it on the app's own origin. XSS is not possible today (every string is escaped, dates pass a strict anchored regex), but anyone can mint an "invoice from AdFlo" with their own payment details on your domain. | **Open: decision needed** |
 | 23 | Medium (defence in depth) | No CSP `script-src` (item 19). More relevant now: `invoice/[token]` uses `dangerouslySetInnerHTML` on a cookie-bearing origin, so a single future escaping mistake there is script execution. | **Open: decision needed** |
-| 24 | Medium (architecture) | Many modules (todos, approvals, signing, audit, reminders, packets, settings, and staff billing in `lib/control/billing-storage.ts`) persisted business data in the browser's `localStorage`: no server auth, no RLS, no audit trail, readable by any script on the origin, and left on shared computers. | **Mostly fixed**: with a database connected every shared service is saved to the workspace under row-level security, and the activity trail is append-only. **Still open**: staff billing in `lib/control/billing-storage.ts` (the Control Center) is still browser-only, and the preview still keeps data in the browser by design. |
+| 24 | Medium (architecture) | Many modules (todos, approvals, signing, audit, reminders, packets, settings, and staff billing in `lib/control/billing-storage.ts`) persisted business data in the browser's `localStorage`: no server auth, no RLS, no audit trail, readable by any script on the origin, and left on shared computers. | **Mostly fixed**: with a database connected every shared service is saved to the workspace under row-level security, and the activity trail is append-only. **Done**: Control Center billing invoices are saved in the database (`control_invoices`) whenever it is connected, and the Billing screen moves any invoices saved in a browser before that. The browser copy is only the preview, by design. |
 | 25 | Low | Agreement acceptance proves possession of the link, not who the signer is. Staff who relay the link (the UI shows it to them) can accept it. | Open: send the link to the client from the server and record IP / user agent. |
 | 26 | Low | Assistant spend is capped only by the per-instance in-memory limiter (20 messages/min/user, up to 6 model calls each). | Open: add a per-user daily cap in the database. |
 | 27 | Low | Password-reset `redirectTo` is built from the request origin. | Open: set `NEXT_PUBLIC_SITE_URL` and rely on Supabase's Redirect URL allow-list. |

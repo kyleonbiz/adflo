@@ -1,4 +1,5 @@
 import "server-only";
+import { cookies } from "next/headers";
 import { isPaused, parseStanding, pausedText, type Standing } from "@/lib/dms/standing";
 import { DocumentService } from "../service";
 import { DmsError } from "../errors";
@@ -10,6 +11,7 @@ import { devModeAllowed, getSupabaseEnv } from "@/lib/supabase/env";
 import { createServerSupabase } from "@/lib/supabase/server";
 import type { Role } from "../types";
 import { getDevKit } from "./dev-store";
+import { WORKSPACE_COOKIE, cleanWorkspaceId, pickMembership } from "@/lib/dms/memberships";
 
 export interface Dms {
   mode: "live" | "dev";
@@ -25,7 +27,19 @@ export interface Membership {
   displayName: string;
 }
 
-/** The signed-in user's first workspace, or null if they have none yet. */
+/** The workspace the person last picked in the switcher, if the request carries that cookie. */
+async function pickedWorkspaceId(): Promise<string | null> {
+  try {
+    return cleanWorkspaceId((await cookies()).get(WORKSPACE_COOKIE)?.value);
+  } catch {
+    return null; // no request scope (tests, background jobs): the oldest workspace applies
+  }
+}
+
+/**
+ * The signed-in user's workspace: the one they picked in the switcher while they still belong to it, otherwise their
+ * oldest. Null if they have none yet.
+ */
 export async function findMembership(
   supabase: Awaited<ReturnType<typeof createServerSupabase>>,
   userId: string,
@@ -34,11 +48,13 @@ export async function findMembership(
     .from("workspace_members")
     .select("workspace_id, role, display_name")
     .eq("user_id", userId)
-    .order("created_at", { ascending: true })
-    .limit(1)
-    .maybeSingle();
+    .order("created_at", { ascending: true });
   if (error) throw new DmsError("internal", "Could not load your workspace.");
-  return data ? { workspaceId: data.workspace_id, role: data.role as Role, displayName: data.display_name } : null;
+  const row = pickMembership(
+    (data ?? []).map((r) => ({ workspaceId: r.workspace_id as string, role: r.role as string, displayName: r.display_name as string })),
+    await pickedWorkspaceId(),
+  );
+  return row ? { workspaceId: row.workspaceId, role: row.role as Role, displayName: row.displayName } : null;
 }
 
 /**

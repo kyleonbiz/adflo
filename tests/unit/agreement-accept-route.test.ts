@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const rpc = vi.fn();
-vi.mock("@/lib/supabase/server", () => ({ createServerSupabase: async () => ({ rpc }) }));
+vi.mock("@/lib/supabase/server", () => ({ createServerSupabase: async () => ({ rpc }), createServiceSupabase: () => null }));
 
 import { POST } from "@/app/api/agreement/accept/route";
 import { resetRateLimits } from "@/lib/dms/server/rate-limit";

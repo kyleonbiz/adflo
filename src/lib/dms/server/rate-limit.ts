@@ -1,3 +1,5 @@
+import { createServiceSupabase } from "@/lib/supabase/server";
+
 export interface RateRule {
   /** Namespace so different limits for one caller do not share a counter. */
   name: string;
@@ -64,3 +66,25 @@ export const SHARE_CREATE_RATE: RateRule = { name: "share-create", max: 20, wind
 export const SHARE_EMAIL_RATE: RateRule = { name: "share-email", max: 20, windowMs: 60 * 60_000 };
 export const INVITE_RATE: RateRule = { name: "invite", max: 20, windowMs: 60 * 60_000 };
 export const PUBLIC_SHARE_RATE: RateRule = { name: "share-public", max: 60, windowMs: 60_000 };
+
+/**
+ * The same limit, counted in the database (`rate_limit_hit`) so every server instance shares one count. Use it on public
+ * routes. Without a database, or if the count fails, it falls back to the in-memory limiter, so a database problem never
+ * blocks people.
+ */
+export async function checkRateShared(key: string, rule: RateRule): Promise<RateResult> {
+  const admin = createServiceSupabase();
+  if (!admin) return checkRate(key, rule);
+  try {
+    const { data, error } = await admin.rpc("rate_limit_hit", {
+      p_key: `${rule.name}:${key}`,
+      p_max: rule.max,
+      p_window_seconds: Math.max(1, Math.ceil(rule.windowMs / 1000)),
+    });
+    const row = Array.isArray(data) ? (data[0] as { allowed?: unknown; retry_after_seconds?: unknown } | undefined) : undefined;
+    if (error || typeof row?.allowed !== "boolean") return checkRate(key, rule);
+    return { ok: row.allowed, retryAfterSec: Number(row.retry_after_seconds ?? 0) };
+  } catch {
+    return checkRate(key, rule);
+  }
+}

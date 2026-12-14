@@ -53,6 +53,7 @@ export function createLocalApi(kit: Pick<ReturnType<typeof createWorkspaceKit>, 
     deleteDocument: (id) => run(() => service.deleteDocument(id)),
     restoreDocument: (id) => run(() => service.restoreDocument(id)),
     purgeDocument: (id) => run(() => service.purgeDocument(id)),
+    getDocumentText: (id) => run(() => service.getDocumentText(id)),
     getFileLink: (id, opts) => run(() => service.getFileLink(id, opts)),
     createShareLink: () =>
       Promise.reject(new DmsError("unavailable", "Share links need a connected workspace.")),

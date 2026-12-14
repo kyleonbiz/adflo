@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Download, FileText, Mail, PenLine, Plus, Printer, Save, ScrollText, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -31,10 +32,13 @@ export function Packets({ today, onFillForm, onSave, onAutoSave }: { today: stri
   const [sending, setSending] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
 
+  const [confirmEmail, setConfirmEmail] = useState<Assignment | null>(null);
+  /** Asks first, in the shared dialog. */
+  function emailPacket(a: Assignment) { setConfirmEmail(a); }
+
   /** Emails the packet (or, once sent, a reminder) to the person from the server, then records on the packet that it went. */
-  async function emailPacket(a: Assignment) {
+  async function sendPacket(a: Assignment) {
     const again = !!a.sentOn;
-    if (!window.confirm(`${again ? "Email a reminder about" : "Email"} the ${a.templateName} packet ${again ? "to" : "to"} ${a.recipient} (${a.email})? It lists what they still need to send or fill out.`)) return;
     setSending(a.id); setNotice(null);
     try {
       const res = await fetch("/api/packets/send", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: a.id }) });
@@ -165,6 +169,17 @@ export function Packets({ today, onFillForm, onSave, onAutoSave }: { today: stri
           </form>
         </DialogContent>
       </Dialog>
+      {confirmEmail && (
+        <ConfirmDialog
+          open
+          title={confirmEmail.sentOn ? "Email a reminder?" : "Email this packet?"}
+          description={<>{confirmEmail.sentOn ? "Email a reminder about" : "Email"} the {confirmEmail.templateName} packet to {confirmEmail.recipient} ({confirmEmail.email})? It lists what they still need to send or fill out.</>}
+          confirmLabel={confirmEmail.sentOn ? "Send reminder" : "Send packet"}
+          destructive={false}
+          onCancel={() => setConfirmEmail(null)}
+          onConfirm={() => { const a = confirmEmail; setConfirmEmail(null); void sendPacket(a); }}
+        />
+      )}
     </section>
   );
 }

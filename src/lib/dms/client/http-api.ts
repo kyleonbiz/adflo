@@ -116,6 +116,7 @@ export function createHttpApi(mode: Exclude<ApiMode, "demo">): DmsApi {
     deleteDocument: (id) => call<void>(`/documents/${id}`, { method: "DELETE" }),
     restoreDocument: (id) => call<DocumentRecord>(`/documents/${id}/restore`, { method: "POST", json: {} }),
     purgeDocument: (id) => call<void>(`/documents/${id}/purge`, { method: "POST", json: {} }),
+    getDocumentText: (id) => call<{ text: string | null }>(`/documents/${id}/text`).then((r) => r.text),
     getFileLink: (id, opts) => {
       const p = new URLSearchParams();
       if (opts?.versionNumber) p.set("version", String(opts.versionNumber));

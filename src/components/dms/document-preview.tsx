@@ -16,6 +16,9 @@ type State =
 
 const MAX_TEXT_BYTES = 200_000;
 
+/** How much of a file's text the preview shows. */
+const EXCERPT_CHARS = 3000;
+
 export function DocumentPreview({
   api,
   doc,
@@ -29,6 +32,17 @@ export function DocumentPreview({
   const previewable = kind.previewable;
   const [state, setState] = useState<State>({ status: "loading" });
   const version = doc.currentVersion;
+  // For a file the browser cannot show (Word, Excel, ...): the text we read from it. Keyed to the document and version so an old excerpt never shows.
+  const [excerpt, setExcerpt] = useState<{ key: string; text: string } | null>(null);
+  const excerptKey = `${doc.id}:${version}`;
+  useEffect(() => {
+    if (previewable || doc.contentStatus !== "indexed") return;
+    let cancelled = false;
+    api.getDocumentText(doc.id)
+      .then((text) => { if (!cancelled && text) setExcerpt({ key: excerptKey, text: text.slice(0, EXCERPT_CHARS) }); })
+      .catch(() => undefined);
+    return () => { cancelled = true; };
+  }, [api, doc.id, doc.contentStatus, excerptKey, previewable]);
 
   useEffect(() => {
     if (!previewable) return;
@@ -67,11 +81,18 @@ export function DocumentPreview({
         </span>
         <div>
           <p className="text-sm font-bold break-words">{doc.displayName}</p>
-          <p className="mt-1 text-xs text-muted-foreground">Preview not available for this file type. PDFs, images, CSV and text files can be previewed; Word and Excel files open after you download them.</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {excerpt?.key === excerptKey
+              ? "The text we read from this file is below. Download it to see its layout."
+              : "Preview not available for this file type. PDFs, images, CSV and text files can be previewed; Word and Excel files open after you download them."}
+          </p>
         </div>
         <Button variant="outline" onClick={onDownload}>
           <Download /> Download to View
         </Button>
+        {excerpt?.key === excerptKey && (
+          <pre data-testid="document-text" className="max-h-48 w-full max-w-xl overflow-auto whitespace-pre-wrap rounded-lg border bg-card p-3 text-left text-xs">{excerpt.text}</pre>
+        )}
       </div>
     );
   }

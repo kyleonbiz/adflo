@@ -218,6 +218,10 @@ export class SupabaseRepository implements DocumentRepository, TeamRepository {
     return { document: documentFromRow(out.document), version };
   }
 
+  async getDocumentText(ws: string, documentId: string): Promise<string | null> {
+    return this.rpc<string | null>("dms_document_text", { p_workspace: ws, p_document: documentId });
+  }
+
   async getVersion(ws: string, documentId: string, versionNumber: number) {
     const { data, error } = await this.db
       .from("document_versions")

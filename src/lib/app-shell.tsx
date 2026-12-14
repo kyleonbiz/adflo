@@ -8,7 +8,9 @@ import { CurrentUserProvider } from "@/components/current-user";
 import { NoWorkspaceNotice } from "@/components/auth/no-workspace-notice";
 import { AppFrame } from "@/components/modules/app-frame";
 import { pathAllowed } from "@/lib/control/gating";
-import { dayInZone } from "@/lib/dashboard/logic";
+import { dayInZone, type AttentionItem } from "@/lib/dashboard/logic";
+import { addDays } from "@/lib/dates";
+import { DOCUMENT_EXPIRY_HORIZON_DAYS, documentExpiryItems } from "@/lib/documents/expiry-bell";
 import { PausedNotice } from "@/components/auth/paused-notice";
 import { acceptPendingInvites, findMembership, getWorkspaceStanding } from "@/lib/dms/server/context";
 import { isPaused } from "@/lib/dms/standing";
@@ -29,9 +31,27 @@ import { createServerSupabase } from "@/lib/supabase/server";
 import { loadMyTickets } from "@/lib/support/data";
 import { supportBellItems } from "@/lib/support/alerts";
 
-/** Support requests AdFlo has replied to, for the bell. A failed read just means no support items, never a broken page. */
+/**
+ * What the bell shows from the database: support replies, and documents whose expiration is near or past.
+ * Documents already expired for over a year stay off the bell (they are still in the Documents screen).
+ */
 async function loadSupportItems(supabase: Awaited<ReturnType<typeof createServerSupabase>>) {
-  try { return supportBellItems(await loadMyTickets(supabase)); } catch { return []; }
+  const today = dayInZone((await headers()).get("x-vercel-ip-timezone"));
+  const [support, expiring] = await Promise.all([
+    loadMyTickets(supabase).then(supportBellItems).catch(() => [] as AttentionItem[]),
+    supabase.from("documents").select("id, display_name, expires_at").eq("status", "ready").is("deleted_at", null).not("expires_at", "is", null)
+      .gte("expires_at", `${addDays(today, -365)}T00:00:00Z`).lte("expires_at", `${addDays(today, DOCUMENT_EXPIRY_HORIZON_DAYS)}T23:59:59Z`)
+      .order("expires_at").limit(100)
+      .then(({ data }) => (data ?? []).map((d) => ({ id: String(d.id), displayName: String(d.display_name), expiresOn: String(d.expires_at).slice(0, 10) })), () => []),
+  ]);
+  return [...documentExpiryItems(expiring, today), ...support];
+}
+
+/** The workspaces the signed-in person belongs to, oldest first. Only needed for the switcher, so a failed read just hides it. */
+async function loadWorkspaceChoices(supabase: Awaited<ReturnType<typeof createServerSupabase>>): Promise<{ id: string; name: string }[]> {
+  const { data, error } = await supabase.rpc("dms_my_workspaces");
+  if (error || !Array.isArray(data)) return [];
+  return (data as { workspace_id: string; name: string }[]).map((w) => ({ id: w.workspace_id, name: w.name }));
 }
 
 /** The visitor's day for the bell in the top bar; the bell works out its own list from the records in the browser. */
@@ -119,7 +139,7 @@ export async function renderAppLayout(children: React.ReactNode): Promise<React.
     return <NoWorkspaceNotice email={email} />;
   }
   // Everything below only needs the workspace id, so it is fetched together instead of one after another.
-  const [standing, { data: ws }, { data: planFeatures }, industries, staff, supportItems, notifications, trial] = await Promise.all([
+  const [standing, { data: ws }, { data: planFeatures }, industries, staff, supportItems, notifications, trial, workspaces] = await Promise.all([
     // A client switched off in the Control Center sees a plain notice instead of the app. Nothing is deleted.
     getWorkspaceStanding(supabase, membership.workspaceId),
     supabase.from("workspaces").select("name, deletion_requested_at").eq("id", membership.workspaceId).maybeSingle(),
@@ -131,15 +151,17 @@ export async function renderAppLayout(children: React.ReactNode): Promise<React.
     loadNotifications(),
     // A self-serve trial that has its own workspace: running, or ended (read-only until it subscribes or closes).
     loadTrial(),
+    // Every workspace this person belongs to, for the switcher in the account menu.
+    loadWorkspaceChoices(supabase),
   ]);
-  if (isPaused(standing)) return <PausedNotice standing={standing} email={email} />;
+  if (isPaused(standing)) return <PausedNotice standing={standing} email={email} others={(workspaces ?? []).filter((w) => w.id !== membership.workspaceId)} />;
   const trialPhaseNow = trial?.hasWorkspace ? workspaceTrialPhase(trial) : null;
   const trialEndsOn = new Date(trial?.endsAt ?? Date.now()).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" });
   const features = Array.isArray(planFeatures) ? (planFeatures as string[]) : null;
   // Loaded only here, so the preview never downloads the database client it does not use.
   const { RecordsProvider } = await import("@/components/records-provider");
   return (
-    <Frame userName={fullName} workspaceName={ws?.name} features={features} industries={industries} wrap={(c) => <RecordsProvider workspaceId={membership.workspaceId}>{c}</RecordsProvider>} topRight={<AppTopBar workspaceName={ws?.name} userLabel={fullName} notifications={notifications} isStaff={!!staff} supportItems={supportItems} />}>
+    <Frame userName={fullName} workspaceName={ws?.name} features={features} industries={industries} wrap={(c) => <RecordsProvider workspaceId={membership.workspaceId}>{c}</RecordsProvider>} topRight={<AppTopBar workspaceName={ws?.name} userLabel={fullName} notifications={notifications} isStaff={!!staff} supportItems={supportItems} workspaces={workspaces} currentWorkspaceId={membership.workspaceId} />}>
       <IdleLogout surface="app" />
       {ws?.deletion_requested_at && <DeletionBanner requestedAt={ws.deletion_requested_at as string} />}
       {trialPhaseNow === "trial" && trial && <WorkspaceTrialBanner daysLeft={trialDaysLeft(trial.endsAt)} endsOn={trialEndsOn} />}
