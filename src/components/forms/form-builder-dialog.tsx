@@ -9,6 +9,8 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { FIELD_TYPES, type FieldType, type FormField, type FormTemplate } from "@/lib/forms/types";
 import { formBuilderSchema, type FormBuilderValues } from "@/lib/forms/validation";
+import type { PaperDraft } from "@/lib/forms/from-paper";
+import { Input as FileInput } from "@/components/ui/input";
 
 const rid = () => `f-${Math.random().toString(36).slice(2, 8)}`;
 
@@ -33,6 +35,30 @@ function toDraft(form?: FormTemplate): Draft {
 function BuilderBody({ form, onClose, onSave }: { form?: FormTemplate; onClose: () => void; onSave: (values: FormBuilderValues) => void }) {
   const [draft, setDraft] = useState<Draft>(() => toDraft(form));
   const [problems, setProblems] = useState<string[]>([]);
+  const [reading, setReading] = useState(false);
+  const [readNote, setReadNote] = useState("");
+
+  /** Reads a photo or PDF of a paper form into the draft. Only for a new form: the fields are replaced, and the person reviews them. */
+  async function readFile(file: File) {
+    setReading(true); setProblems([]); setReadNote("");
+    const body = new FormData();
+    body.append("file", file);
+    try {
+      const res = await fetch("/api/forms/from-paper", { method: "POST", body });
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !json?.ok) { setProblems([json?.error?.message ?? "Could not read that file. Try again."]); return; }
+      const d = json.data as PaperDraft;
+      setDraft({
+        name: d.name, description: d.description, documentTemplate: d.documentTemplate,
+        fields: d.fields.map((f) => ({ id: rid(), label: f.label, type: f.type, required: f.required, optionsText: f.options.join(", ") })),
+      });
+      setReadNote(`Read ${d.fields.length} ${d.fields.length === 1 ? "field" : "fields"}. Check the labels, types and order before you create the form. Nothing is saved yet.`);
+    } catch {
+      setProblems(["Could not reach the server. Try again."]);
+    } finally {
+      setReading(false);
+    }
+  }
 
   const setField = (id: string, change: Partial<Draft["fields"][number]>) =>
     setDraft((d) => ({ ...d, fields: d.fields.map((f) => (f.id === id ? { ...f, ...change } : f)) }));
@@ -78,6 +104,22 @@ function BuilderBody({ form, onClose, onSave }: { form?: FormTemplate; onClose: 
             <Input id="fb-description" autoComplete="off" value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} />
           </div>
         </div>
+
+        {!form && (
+          <div className="space-y-2 rounded-xl border border-dashed p-3">
+            <Label htmlFor="fb-paper">Start from a paper form</Label>
+            <p className="text-xs text-muted-foreground">Take a photo or upload a PDF of the form. AdFlo reads the fields and the wording into a draft you can change.</p>
+            <FileInput
+              id="fb-paper"
+              type="file"
+              accept="image/png,image/jpeg,image/webp,application/pdf"
+              disabled={reading}
+              aria-describedby="fb-paper-note"
+              onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void readFile(f); }}
+            />
+            <p id="fb-paper-note" role="status" className="text-xs text-muted-foreground">{reading ? "Reading the form…" : readNote}</p>
+          </div>
+        )}
 
         <fieldset className="space-y-2">
           <legend className="text-sm font-medium">Fields</legend>
