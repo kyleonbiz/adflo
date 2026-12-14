@@ -92,7 +92,7 @@ select t.ok('usage counts bytes', (public.dms_usage(:'wsa') ->> 'usedBytes')::bi
 
 select t.fails('client cannot insert documents directly',
   format($q$insert into public.documents (workspace_id, original_name, display_name, mime_type, size_bytes) values (%L,'x.pdf','x.pdf','application/pdf',1)$q$, :'wsa'),
-  'row-level security');
+  'permission denied');
 select t.affected('storage delete of ready object affects 0 rows',
   format($q$delete from storage.objects where name = %L$q$, :'key1'), 0);
 

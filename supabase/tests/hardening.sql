@@ -30,9 +30,6 @@ select t.ok('the failed completion left the version pending and usage reserved',
   (select status from public.document_versions where document_id = '20000000-0000-4000-8000-000000000001') = 'pending');
 
 -- ------------------------------------------- share link expiry cap
-select t.as_user(:frank);
-insert into public.documents (id, workspace_id, original_name, display_name, mime_type, size_bytes, status)
-  select '20000000-0000-4000-8000-000000000009', :'wsf', 'x.pdf', 'x.pdf', 'application/pdf', 1, 'ready' where false;
 reset role;
 -- make a ready doc to attach links to (superuser fixture)
 insert into public.documents (id, workspace_id, original_name, display_name, mime_type, size_bytes, status, current_version)
