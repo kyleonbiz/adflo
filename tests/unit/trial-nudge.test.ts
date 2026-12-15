@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { dueNudge, trialNudgeEmail, type TrialClient } from "@/lib/control/trial-nudge";
+import { daysAway, dueNudge, inactiveCandidate, trialNudgeEmail, type TrialClient } from "@/lib/control/trial-nudge";
 
 const NOW = new Date("2026-11-24T15:00:00Z");
 const hours = (h: number) => new Date(NOW.getTime() + h * 3_600_000).toISOString();
-const trial = (o: Partial<TrialClient> = {}): TrialClient => ({ selfServe: true, status: "trial", workspaceId: null, hasSubscription: false, endsAt: hours(20), endingSentAt: null, endedSentAt: null, midwaySentAt: null, ...o });
+const trial = (o: Partial<TrialClient> = {}): TrialClient => ({ selfServe: true, status: "trial", workspaceId: null, hasSubscription: false, endsAt: hours(20), endingSentAt: null, endedSentAt: null, midwaySentAt: null, inactiveSentAt: null, ...o });
 
 describe("dueNudge", () => {
   it("sends the ending email once the trial is within a day and a bit of ending, and not before", () => {
@@ -45,6 +45,33 @@ describe("dueNudge halfway", () => {
   it("is never due once paid, and the ending email still comes later", () => {
     expect(dueNudge(trial({ endsAt: hours(100), hasSubscription: true }), NOW)).toBeNull();
     expect(dueNudge(trial({ endsAt: hours(20), midwaySentAt: hours(-80) }), NOW)).toBe("ending");
+  });
+});
+
+describe("inactiveCandidate", () => {
+  it("applies from day 4 until the last three days, when nothing else is due", () => {
+    expect(inactiveCandidate(trial({ endsAt: hours(200) }), NOW)).toBe(true);
+    expect(inactiveCandidate(trial({ endsAt: hours(100) }), NOW)).toBe(true);
+    expect(inactiveCandidate(trial({ endsAt: hours(300) }), NOW)).toBe(false); // under four days old
+    expect(inactiveCandidate(trial({ endsAt: hours(72) }), NOW)).toBe(false); // the last three days belong to the ending email
+    expect(inactiveCandidate(trial({ endsAt: hours(-5) }), NOW)).toBe(false);
+  });
+
+  it("is once only, never for someone who has paid, and not right after the halfway email", () => {
+    expect(inactiveCandidate(trial({ endsAt: hours(200), inactiveSentAt: hours(-1) }), NOW)).toBe(false);
+    expect(inactiveCandidate(trial({ endsAt: hours(200), hasSubscription: true }), NOW)).toBe(false);
+    expect(inactiveCandidate(trial({ endsAt: hours(100), midwaySentAt: hours(-20) }), NOW)).toBe(false);
+    expect(inactiveCandidate(trial({ endsAt: hours(100), midwaySentAt: hours(-80) }), NOW)).toBe(true);
+    expect(inactiveCandidate(trial({ selfServe: false, endsAt: hours(200) }), NOW)).toBe(false);
+  });
+});
+
+describe("daysAway", () => {
+  it("counts whole days since the owner was last seen, and is null when unknown", () => {
+    expect(daysAway(hours(-24 * 5 - 3), NOW)).toBe(5);
+    expect(daysAway(hours(-10), NOW)).toBe(0);
+    expect(daysAway(null, NOW)).toBeNull();
+    expect(daysAway("nonsense", NOW)).toBeNull();
   });
 });
 

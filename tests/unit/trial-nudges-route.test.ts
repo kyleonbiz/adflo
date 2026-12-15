@@ -1,11 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-interface Row { id: string; name: string; status: string; owner_name: string; owner_email: string; workspace_id: string | null; stripe_subscription_id: string | null; billing_status: string | null; trial_ends_at: string | null; trial_ending_sent_at: string | null; trial_ended_sent_at: string | null; trial_midway_sent_at: string | null; self_serve: boolean }
-const h = vi.hoisted(() => ({ rows: [] as unknown[], sent: [] as Record<string, unknown>[], failSend: false }));
+interface Row { id: string; name: string; status: string; owner_name: string; owner_email: string; workspace_id: string | null; stripe_subscription_id: string | null; billing_status: string | null; trial_ends_at: string | null; trial_ending_sent_at: string | null; trial_ended_sent_at: string | null; trial_midway_sent_at: string | null; trial_inactive_sent_at: string | null; created_by: string | null; self_serve: boolean }
+const h = vi.hoisted(() => ({ rows: [] as unknown[], sent: [] as Record<string, unknown>[], failSend: false, lastSeen: null as string | null }));
 const rows = () => h.rows as Row[];
 
 function fakeAdmin() {
   return {
+    rpc: async (name: string) => (name === "trial_last_seen" ? { data: h.lastSeen, error: null } : { data: null, error: null }),
     from() {
       const q: { op: string; payload?: Record<string, unknown>; f: Record<string, unknown>; nulls: string[] } = { op: "select", f: {}, nulls: [] };
       const exec = () => {
@@ -19,6 +20,8 @@ function fakeAdmin() {
         eq: (k: string, v: unknown) => { q.f[k] = v; return chain; },
         is: (k: string) => { q.nulls.push(k); return chain; },
         not: () => chain,
+        order: () => chain,
+        limit: () => chain,
         then: (resolve: (v: unknown) => unknown) => resolve(exec()),
       };
       return chain;
@@ -38,9 +41,9 @@ const SECRET = "s".repeat(24);
 const hours = (n: number) => new Date(Date.now() + n * 3_600_000).toISOString();
 const call = (q = "", headers: Record<string, string> = { authorization: `Bearer ${SECRET}` }) => GET(new Request(`http://localhost/api/maintenance/trial-nudges${q}`, { headers }));
 const json = async (r: Response) => (await r.json()) as Record<string, unknown>;
-const trial = (o: Partial<Row> = {}): Row => ({ id: "c1", name: "Acme Roofing", status: "trial", owner_name: "Pat Lee", owner_email: "pat@acme.test", workspace_id: null, stripe_subscription_id: null, billing_status: null, trial_ends_at: hours(20), trial_ending_sent_at: null, trial_ended_sent_at: null, trial_midway_sent_at: null, self_serve: true, ...o });
+const trial = (o: Partial<Row> = {}): Row => ({ id: "c1", name: "Acme Roofing", status: "trial", owner_name: "Pat Lee", owner_email: "pat@acme.test", workspace_id: null, stripe_subscription_id: null, billing_status: null, trial_ends_at: hours(20), trial_ending_sent_at: null, trial_ended_sent_at: null, trial_midway_sent_at: null, trial_inactive_sent_at: null, created_by: "u1", self_serve: true, ...o });
 
-beforeEach(() => { vi.stubEnv("CRON_SECRET", SECRET); h.rows = [trial()]; h.sent = []; h.failSend = false; });
+beforeEach(() => { vi.stubEnv("CRON_SECRET", SECRET); h.rows = [trial()]; h.sent = []; h.failSend = false; h.lastSeen = null; });
 
 describe("trial-nudges job", () => {
   it("refuses without the secret", async () => {
@@ -67,6 +70,27 @@ describe("trial-nudges job", () => {
     expect(rows()[0].trial_midway_sent_at).not.toBeNull();
     expect(await json(await call())).toMatchObject({ midway: 0 });
     expect(h.sent).toHaveLength(1);
+  });
+
+  it("emails an owner who has not been back for days, once, and not one who was seen recently", async () => {
+    rows()[0].trial_ends_at = hours(200);
+    h.lastSeen = hours(-24); // seen yesterday
+    expect(await json(await call())).toMatchObject({ ok: true, inactive: 0 });
+    expect(h.sent).toHaveLength(0);
+    h.lastSeen = hours(-24 * 6);
+    expect(await json(await call())).toMatchObject({ inactive: 1, midway: 0, ending: 0 });
+    expect(h.sent).toHaveLength(1);
+    expect(String(h.sent[0].subject)).toMatch(/pick up where you left off/i);
+    expect(rows()[0].trial_inactive_sent_at).not.toBeNull();
+    expect(await json(await call())).toMatchObject({ inactive: 0 });
+    expect(h.sent).toHaveLength(1);
+  });
+
+  it("sends nothing when it cannot tell when the owner was last seen", async () => {
+    rows()[0].trial_ends_at = hours(200);
+    h.lastSeen = null;
+    expect(await json(await call())).toMatchObject({ inactive: 0 });
+    expect(h.sent).toHaveLength(0);
   });
 
   it("emails once after it has ended", async () => {

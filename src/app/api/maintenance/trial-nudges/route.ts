@@ -1,7 +1,7 @@
 import { secretMatches } from "@/app/api/maintenance/cleanup-uploads/route";
 import { recordJobRun } from "@/lib/control/job-runs";
-import { dueNudge, trialNudgeEmail, type TrialNudge } from "@/lib/control/trial-nudge";
-import { summarizeTrial, trialMidwayEmail } from "@/lib/control/trial-midway";
+import { INACTIVE_AFTER_DAYS, daysAway, dueNudge, inactiveCandidate, trialNudgeEmail, type TrialClient, type TrialNudge } from "@/lib/control/trial-nudge";
+import { summarizeTrial, trialInactiveEmail, trialMidwayEmail } from "@/lib/control/trial-midway";
 import { trialDaysLeft } from "@/lib/billing/trial";
 import { onboardingMailReady, sendOnboardingEmail } from "@/lib/mail/onboarding";
 import { siteOrigin } from "@/lib/site-url";
@@ -13,9 +13,34 @@ export const maxDuration = 60;
 const reply = (body: unknown, status: number) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 const MAX_PER_RUN = 200;
 const EMAIL = /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]{2,}$/;
-const COLUMN: Record<TrialNudge, "trial_midway_sent_at" | "trial_ending_sent_at" | "trial_ended_sent_at"> = { midway: "trial_midway_sent_at", ending: "trial_ending_sent_at", ended: "trial_ended_sent_at" };
+const COLUMN: Record<TrialNudge, "trial_inactive_sent_at" | "trial_midway_sent_at" | "trial_ending_sent_at" | "trial_ended_sent_at"> = { inactive: "trial_inactive_sent_at", midway: "trial_midway_sent_at", ending: "trial_ending_sent_at", ended: "trial_ended_sent_at" };
 
-type Row = { id: string; name: string; status: string; owner_name: string | null; owner_email: string | null; workspace_id: string | null; stripe_subscription_id: string | null; billing_status: string | null; trial_ends_at: string | null; trial_ending_sent_at: string | null; trial_ended_sent_at: string | null; trial_midway_sent_at: string | null };
+type Row = { id: string; name: string; status: string; owner_name: string | null; owner_email: string | null; workspace_id: string | null; stripe_subscription_id: string | null; billing_status: string | null; trial_ends_at: string | null; trial_ending_sent_at: string | null; trial_ended_sent_at: string | null; trial_midway_sent_at: string | null; trial_inactive_sent_at: string | null; created_by: string | null };
+
+/**
+ * When the owner was last seen: the newest of their sessions and sign-in (asked of the database) and the newest record or file
+ * they saved. Null if it cannot be worked out, in which case nobody is emailed.
+ */
+async function lastSeen(admin: NonNullable<ReturnType<typeof createServiceSupabase>>, c: Row): Promise<string | null> {
+  try {
+    const times: string[] = [];
+    if (c.created_by) {
+      const { data, error } = await admin.rpc("trial_last_seen", { p_user: c.created_by });
+      if (error) return null;
+      if (typeof data === "string") times.push(data);
+    }
+    if (c.workspace_id) {
+      const [rec, doc] = await Promise.all([
+        admin.from("workspace_records").select("updated_at").eq("workspace_id", c.workspace_id).order("updated_at", { ascending: false }).limit(1),
+        admin.from("documents").select("created_at").eq("workspace_id", c.workspace_id).order("created_at", { ascending: false }).limit(1),
+      ]);
+      const r = (rec.data as { updated_at?: string }[] | null)?.[0]?.updated_at; if (r) times.push(r);
+      const d = (doc.data as { created_at?: string }[] | null)?.[0]?.created_at; if (d) times.push(d);
+    }
+    const ms = times.map((t) => Date.parse(t)).filter((t) => !Number.isNaN(t));
+    return ms.length ? new Date(Math.max(...ms)).toISOString() : null;
+  } catch { return null; }
+}
 
 /** What AdFlo holds for a trial's workspace, read with the service role. A trial with no workspace yet counts as empty. */
 async function summaryFor(admin: NonNullable<ReturnType<typeof createServiceSupabase>>, workspaceId: string | null, now: Date) {
@@ -50,17 +75,25 @@ async function run(req: Request) {
   if (!dry && !onboardingMailReady()) return reply({ ok: false, error: "Email is not set up (SMTP_USER and SMTP_PASSWORD)." }, 503);
 
   const { data, error } = await admin.from("clients")
-    .select("id, name, status, owner_name, owner_email, workspace_id, stripe_subscription_id, billing_status, trial_ends_at, trial_ending_sent_at, trial_ended_sent_at, trial_midway_sent_at")
+    .select("id, name, status, owner_name, owner_email, workspace_id, stripe_subscription_id, billing_status, trial_ends_at, trial_ending_sent_at, trial_ended_sent_at, trial_midway_sent_at, trial_inactive_sent_at, created_by")
     .eq("self_serve", true).eq("status", "trial").not("trial_ends_at", "is", null);
   if (error) { await recordJobRun("trial-nudges", false, "could not load trials"); return reply({ ok: false, error: "Could not load trials." }, 500); }
 
   const now = new Date();
   const continueUrl = `${siteOrigin(req.url)}/trial/continue`;
-  let midway = 0, ending = 0, ended = 0, failed = 0, noEmail = 0;
-  const count = (k: TrialNudge) => { if (k === "midway") midway++; else if (k === "ending") ending++; else ended++; };
+  let inactive = 0, midway = 0, ending = 0, ended = 0, failed = 0, noEmail = 0;
+  const count = (k: TrialNudge) => { if (k === "inactive") inactive++; else if (k === "midway") midway++; else if (k === "ending") ending++; else ended++; };
   for (const c of (data ?? []) as Row[]) {
-    if (midway + ending + ended + failed >= MAX_PER_RUN) break;
-    const kind = dueNudge({ selfServe: true, status: c.status, workspaceId: c.workspace_id, hasSubscription: !!c.stripe_subscription_id && ["active", "trialing", "past_due"].includes(c.billing_status ?? ""), endsAt: c.trial_ends_at, endingSentAt: c.trial_ending_sent_at, endedSentAt: c.trial_ended_sent_at, midwaySentAt: c.trial_midway_sent_at }, now);
+    if (inactive + midway + ending + ended + failed >= MAX_PER_RUN) break;
+    const tc: TrialClient = { selfServe: true, status: c.status, workspaceId: c.workspace_id, hasSubscription: !!c.stripe_subscription_id && ["active", "trialing", "past_due"].includes(c.billing_status ?? ""), endsAt: c.trial_ends_at, endingSentAt: c.trial_ending_sent_at, endedSentAt: c.trial_ended_sent_at, midwaySentAt: c.trial_midway_sent_at, inactiveSentAt: c.trial_inactive_sent_at };
+    let kind: TrialNudge | null = dueNudge(tc, now);
+    let away = 0;
+    // The owner is only looked up when nothing else is due and the dates allow it: "not back in a few days" needs their last visit.
+    if (!kind && inactiveCandidate(tc, now)) {
+      const seen = await lastSeen(admin, c);
+      const days = daysAway(seen, now);
+      if (days !== null && days >= INACTIVE_AFTER_DAYS) { kind = "inactive"; away = days; }
+    }
     if (!kind) continue;
     const to = (c.owner_email ?? "").trim();
     if (!EMAIL.test(to)) { noEmail++; continue; }
@@ -72,7 +105,9 @@ async function run(req: Request) {
       if (e) { failed++; continue; }
       if (!claimed?.length) continue;
       try {
-        const mail = kind === "midway"
+        const mail = kind === "inactive"
+          ? trialInactiveEmail(await summaryFor(admin, c.workspace_id, now), { company: c.name, ownerName: c.owner_name ?? "", daysAway: away, daysLeft: trialDaysLeft(c.trial_ends_at, now), appUrl: `${siteOrigin(req.url)}/app/overview`, continueUrl })
+          : kind === "midway"
           ? trialMidwayEmail(await summaryFor(admin, c.workspace_id, now), { company: c.name, ownerName: c.owner_name ?? "", daysLeft: trialDaysLeft(c.trial_ends_at, now), appUrl: `${siteOrigin(req.url)}/app/overview`, continueUrl })
           : trialNudgeEmail(kind, { company: c.name, ownerName: c.owner_name ?? "", continueUrl });
         await sendOnboardingEmail({ to, ...mail });
@@ -83,9 +118,9 @@ async function run(req: Request) {
       }
     } catch { failed++; }
   }
-  if (!dry) await recordJobRun("trial-nudges", failed === 0, `${midway} halfway, ${ending} ending, ${ended} ended, ${failed} failed${noEmail ? `, ${noEmail} without an email` : ""}`);
+  if (!dry) await recordJobRun("trial-nudges", failed === 0, `${inactive} not back, ${midway} halfway, ${ending} ending, ${ended} ended, ${failed} failed${noEmail ? `, ${noEmail} without an email` : ""}`);
   // Counts only: no names or addresses are returned or logged.
-  return reply({ ok: true, dry, midway, ending, ended, failed, noEmail }, 200);
+  return reply({ ok: true, dry, inactive, midway, ending, ended, failed, noEmail }, 200);
 }
 
 export const GET = run;

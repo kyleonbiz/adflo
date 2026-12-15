@@ -1,6 +1,6 @@
 import { brandedEmail } from "@/lib/mail/layout";
 
-export type TrialNudge = "midway" | "ending" | "ended";
+export type TrialNudge = "inactive" | "midway" | "ending" | "ended";
 
 /** The "trial ends soon" email goes out once the trial has this many hours or fewer left (a daily job always lands in the window once). */
 export const ENDING_WITHIN_HOURS = 30;
@@ -9,6 +9,11 @@ export const ENDED_WITHIN_DAYS = 4;
 /** The halfway email goes out once a trial has this many hours or fewer left (a 14-day trial: day 7), but not within the last two days, where the ending email takes over. */
 export const MIDWAY_WITHIN_HOURS = 7 * 24;
 const MIDWAY_NOT_AFTER_HOURS = 48;
+/** "You haven't been back": an owner not seen for this many days, once, while the trial still has more than the last three days left. */
+export const INACTIVE_AFTER_DAYS = 4;
+const INACTIVE_NOT_AFTER_HOURS = 72;
+/** A trial this old has run at least INACTIVE_AFTER_DAYS (14-day trial). */
+const INACTIVE_MAX_HOURS_LEFT = 14 * 24 - INACTIVE_AFTER_DAYS * 24;
 
 export interface TrialClient {
   selfServe: boolean;
@@ -19,6 +24,7 @@ export interface TrialClient {
   endingSentAt: string | null;
   endedSentAt: string | null;
   midwaySentAt?: string | null;
+  inactiveSentAt?: string | null;
 }
 
 /**
@@ -37,10 +43,30 @@ export function dueNudge(c: TrialClient, now: Date = new Date()): TrialNudge | n
   return -hoursLeft <= ENDED_WITHIN_DAYS * 24 && !c.endedSentAt ? "ended" : null;
 }
 
+/**
+ * Could this trial be due the "you haven't been back" email once we know when its owner was last seen? A cheap check on the
+ * dates alone, so the job only looks anyone up when it has to. Never when another email is due, and not right after the halfway one. Pure.
+ */
+export function inactiveCandidate(c: TrialClient, now: Date = new Date()): boolean {
+  if (!c.selfServe || c.status !== "trial" || c.hasSubscription || !c.endsAt || c.inactiveSentAt) return false;
+  const ends = Date.parse(c.endsAt);
+  if (Number.isNaN(ends)) return false;
+  const hoursLeft = (ends - now.getTime()) / 3_600_000;
+  if (hoursLeft <= INACTIVE_NOT_AFTER_HOURS || hoursLeft > INACTIVE_MAX_HOURS_LEFT) return false;
+  const midway = c.midwaySentAt ? Date.parse(c.midwaySentAt) : NaN;
+  return Number.isNaN(midway) || now.getTime() - midway > 2 * 86_400_000;
+}
+
+/** Whole days since `lastSeen`; null when it is unknown (then nobody is emailed, since we cannot tell they were away). */
+export function daysAway(lastSeen: string | null | undefined, now: Date = new Date()): number | null {
+  const t = lastSeen ? Date.parse(lastSeen) : NaN;
+  return Number.isNaN(t) ? null : Math.max(0, Math.floor((now.getTime() - t) / 86_400_000));
+}
+
 const oneLine = (s: string) => s.replace(/[\r\n\u0000-\u001f<>]+/g, " ").replace(/\s{2,}/g, " ").trim();
 
 /** The email itself. It says plainly what happens to the account and links to the page where they continue. */
-export function trialNudgeEmail(kind: Exclude<TrialNudge, "midway">, d: { company: string; ownerName: string; continueUrl: string }): { subject: string; text: string; html: string } {
+export function trialNudgeEmail(kind: "ending" | "ended", d: { company: string; ownerName: string; continueUrl: string }): { subject: string; text: string; html: string } {
   const who = oneLine(d.ownerName).split(" ")[0] || "there";
   const company = oneLine(d.company) || "your company";
   const ending = kind === "ending";

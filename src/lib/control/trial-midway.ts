@@ -73,3 +73,20 @@ export function trialMidwayEmail(s: TrialSummary, d: { company: string; ownerNam
     html: brandedEmail({ preheader: `${left}. Here is what AdFlo is tracking for you.`, headline: "Here is what AdFlo is tracking", intro, panel, buttons: [{ label: "Open AdFlo", url: d.appUrl }, { label: "Continue with AdFlo", url: d.continueUrl }], fine }),
   };
 }
+
+/** "You haven't been back": a short, warm nudge with one real reason to return, the soonest deadline AdFlo is watching, if there is one. */
+export function trialInactiveEmail(s: TrialSummary, d: { company: string; ownerName: string; daysAway: number; daysLeft: number; appUrl: string; continueUrl: string }): { subject: string; text: string; html: string } {
+  const who = oneLine(d.ownerName).split(" ")[0] || "there";
+  const company = oneLine(d.company) || "your company";
+  const next = s.soon[0];
+  const intro = [`Hi ${who},`, `It has been ${plural(d.daysAway, "day")} since you last opened AdFlo, and your free trial for ${company} has ${plural(d.daysLeft, "day")} left.`];
+  if (next) intro.push(`One thing AdFlo is watching for you: ${oneLine(next.name)} expires ${dateLabel(next.expiresOn)} (${when(next.days)}).`);
+  else intro.push("If you add your licenses, insurance and equipment with their dates, AdFlo will watch them and remind you before anything runs out. It takes about ten minutes.");
+  intro.push("If something got in the way, or you are not sure where to start, just reply to this email.");
+  const fine = ["AdFlo is an Administrative Operations Platform for contractors and property managers: records, paperwork, compliance deadlines and equipment in one place, alongside your accounting and payroll software.", "Your records stay readable when the trial ends, and nothing is deleted."];
+  return {
+    subject: next ? `${oneLine(next.name)} expires ${when(next.days)}: pick up where you left off` : "Pick up where you left off in AdFlo",
+    text: [...intro, "", `Open AdFlo: ${d.appUrl}`, "", ...fine].join("\n"),
+    html: brandedEmail({ preheader: `${plural(d.daysLeft, "day")} left in your free trial.`, headline: "Pick up where you left off", intro, buttons: [{ label: "Open AdFlo", url: d.appUrl }], fine }),
+  };
+}

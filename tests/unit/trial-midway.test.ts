@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { summarizeTrial, trialMidwayEmail } from "@/lib/control/trial-midway";
+import { summarizeTrial, trialInactiveEmail, trialMidwayEmail } from "@/lib/control/trial-midway";
 
 const TODAY = "2026-12-11";
 const d = { company: "Acme Roofing", ownerName: "Pat Lee", daysLeft: 7, appUrl: "https://www.adflo.pro/app/overview", continueUrl: "https://www.adflo.pro/trial/continue" };
@@ -53,5 +53,27 @@ describe("trialMidwayEmail", () => {
     const m = trialMidwayEmail(s, d);
     expect(m.html).not.toContain("<b>");
     expect(m.text).toContain("A b B: December 20");
+  });
+});
+
+describe("trialInactiveEmail", () => {
+  const away = { company: "Acme Roofing", ownerName: "Pat Lee", daysAway: 5, daysLeft: 9, appUrl: "https://www.adflo.pro/app/overview", continueUrl: "https://www.adflo.pro/trial/continue" };
+
+  it("gives one real reason to come back: the soonest deadline being watched", () => {
+    const s = summarizeTrial({ totalRecords: 8, documents: 1, licenses: [{ name: "City license", expiresOn: "2026-12-20" }, { name: "State license", expiresOn: "2027-01-20" }] }, TODAY);
+    const m = trialInactiveEmail(s, away);
+    expect(m.subject).toBe("City license expires in 9 days: pick up where you left off");
+    expect(m.text).toContain("5 days since you last opened AdFlo");
+    expect(m.text).toContain("9 days left");
+    expect(m.text).toContain("City license expires December 20, 2026");
+    expect(m.text).toContain("just reply to this email");
+    expect(m.html).toContain("Pick up where you left off");
+  });
+
+  it("without a deadline, says how to start instead", () => {
+    const m = trialInactiveEmail(summarizeTrial({ totalRecords: 5, documents: 0, licenses: [] }, TODAY), { ...away, daysAway: 1, daysLeft: 1 });
+    expect(m.subject).toBe("Pick up where you left off in AdFlo");
+    expect(m.text).toContain("1 day since");
+    expect(m.text).toContain("about ten minutes");
   });
 });
