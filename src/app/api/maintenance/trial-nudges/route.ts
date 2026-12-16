@@ -1,7 +1,7 @@
 import { secretMatches } from "@/app/api/maintenance/cleanup-uploads/route";
 import { recordJobRun } from "@/lib/control/job-runs";
 import { INACTIVE_AFTER_DAYS, daysAway, dueNudge, inactiveCandidate, trialNudgeEmail, type TrialClient, type TrialNudge } from "@/lib/control/trial-nudge";
-import { summarizeTrial, trialInactiveEmail, trialMidwayEmail } from "@/lib/control/trial-midway";
+import { summarizeTrial, trialCheckinEmail, trialInactiveEmail, trialMidwayEmail } from "@/lib/control/trial-midway";
 import { trialDaysLeft } from "@/lib/billing/trial";
 import { onboardingMailReady, sendOnboardingEmail } from "@/lib/mail/onboarding";
 import { siteOrigin } from "@/lib/site-url";
@@ -13,9 +13,9 @@ export const maxDuration = 60;
 const reply = (body: unknown, status: number) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 const MAX_PER_RUN = 200;
 const EMAIL = /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]{2,}$/;
-const COLUMN: Record<TrialNudge, "trial_inactive_sent_at" | "trial_midway_sent_at" | "trial_ending_sent_at" | "trial_ended_sent_at"> = { inactive: "trial_inactive_sent_at", midway: "trial_midway_sent_at", ending: "trial_ending_sent_at", ended: "trial_ended_sent_at" };
+const COLUMN: Record<TrialNudge, "trial_checkin_sent_at" | "trial_inactive_sent_at" | "trial_midway_sent_at" | "trial_ending_sent_at" | "trial_ended_sent_at"> = { checkin: "trial_checkin_sent_at", inactive: "trial_inactive_sent_at", midway: "trial_midway_sent_at", ending: "trial_ending_sent_at", ended: "trial_ended_sent_at" };
 
-type Row = { id: string; name: string; status: string; owner_name: string | null; owner_email: string | null; workspace_id: string | null; stripe_subscription_id: string | null; billing_status: string | null; trial_ends_at: string | null; trial_ending_sent_at: string | null; trial_ended_sent_at: string | null; trial_midway_sent_at: string | null; trial_inactive_sent_at: string | null; created_by: string | null };
+type Row = { id: string; name: string; status: string; owner_name: string | null; owner_email: string | null; workspace_id: string | null; stripe_subscription_id: string | null; billing_status: string | null; trial_ends_at: string | null; trial_ending_sent_at: string | null; trial_ended_sent_at: string | null; trial_midway_sent_at: string | null; trial_inactive_sent_at: string | null; trial_checkin_sent_at: string | null; created_by: string | null };
 
 /**
  * When the owner was last seen: the newest of their sessions and sign-in (asked of the database) and the newest record or file
@@ -59,7 +59,7 @@ async function summaryFor(admin: NonNullable<ReturnType<typeof createServiceSupa
 }
 
 /**
- * Daily job (Vercel Cron): a free trial's owner is emailed once halfway through (what AdFlo is tracking for them so far), once when the trial is
+ * Daily job (Vercel Cron): a free trial's owner is emailed once a few days in (what AdFlo is tracking for them so far), once at day 7 (a short check-in note asking how it is going), once if they have not been back, once when the trial is
  * about to end, and once after it has ended, with a link to continue. Only self-serve trials that have not subscribed and have no workspace. Each email is claimed in the database
  * first (its time is set where it is still empty), so a rerun never sends it twice, and the claim is released if sending fails.
  * Protected by CRON_SECRET. `?dry=1` counts who is due. Needs SMTP_USER, SMTP_PASSWORD and SUPABASE_SERVICE_ROLE_KEY.
@@ -75,17 +75,17 @@ async function run(req: Request) {
   if (!dry && !onboardingMailReady()) return reply({ ok: false, error: "Email is not set up (SMTP_USER and SMTP_PASSWORD)." }, 503);
 
   const { data, error } = await admin.from("clients")
-    .select("id, name, status, owner_name, owner_email, workspace_id, stripe_subscription_id, billing_status, trial_ends_at, trial_ending_sent_at, trial_ended_sent_at, trial_midway_sent_at, trial_inactive_sent_at, created_by")
+    .select("id, name, status, owner_name, owner_email, workspace_id, stripe_subscription_id, billing_status, trial_ends_at, trial_ending_sent_at, trial_ended_sent_at, trial_midway_sent_at, trial_inactive_sent_at, trial_checkin_sent_at, created_by")
     .eq("self_serve", true).eq("status", "trial").not("trial_ends_at", "is", null);
   if (error) { await recordJobRun("trial-nudges", false, "could not load trials"); return reply({ ok: false, error: "Could not load trials." }, 500); }
 
   const now = new Date();
   const continueUrl = `${siteOrigin(req.url)}/trial/continue`;
-  let inactive = 0, midway = 0, ending = 0, ended = 0, failed = 0, noEmail = 0;
-  const count = (k: TrialNudge) => { if (k === "inactive") inactive++; else if (k === "midway") midway++; else if (k === "ending") ending++; else ended++; };
+  let checkin = 0, inactive = 0, midway = 0, ending = 0, ended = 0, failed = 0, noEmail = 0;
+  const count = (k: TrialNudge) => { if (k === "checkin") checkin++; else if (k === "inactive") inactive++; else if (k === "midway") midway++; else if (k === "ending") ending++; else ended++; };
   for (const c of (data ?? []) as Row[]) {
-    if (inactive + midway + ending + ended + failed >= MAX_PER_RUN) break;
-    const tc: TrialClient = { selfServe: true, status: c.status, workspaceId: c.workspace_id, hasSubscription: !!c.stripe_subscription_id && ["active", "trialing", "past_due"].includes(c.billing_status ?? ""), endsAt: c.trial_ends_at, endingSentAt: c.trial_ending_sent_at, endedSentAt: c.trial_ended_sent_at, midwaySentAt: c.trial_midway_sent_at, inactiveSentAt: c.trial_inactive_sent_at };
+    if (checkin + inactive + midway + ending + ended + failed >= MAX_PER_RUN) break;
+    const tc: TrialClient = { selfServe: true, status: c.status, workspaceId: c.workspace_id, hasSubscription: !!c.stripe_subscription_id && ["active", "trialing", "past_due"].includes(c.billing_status ?? ""), endsAt: c.trial_ends_at, endingSentAt: c.trial_ending_sent_at, endedSentAt: c.trial_ended_sent_at, midwaySentAt: c.trial_midway_sent_at, inactiveSentAt: c.trial_inactive_sent_at, checkinSentAt: c.trial_checkin_sent_at };
     let kind: TrialNudge | null = dueNudge(tc, now);
     let away = 0;
     // The owner is only looked up when nothing else is due and the dates allow it: "not back in a few days" needs their last visit.
@@ -105,7 +105,9 @@ async function run(req: Request) {
       if (e) { failed++; continue; }
       if (!claimed?.length) continue;
       try {
-        const mail = kind === "inactive"
+        const mail = kind === "checkin"
+          ? trialCheckinEmail({ company: c.name, ownerName: c.owner_name ?? "", daysLeft: trialDaysLeft(c.trial_ends_at, now) })
+          : kind === "inactive"
           ? trialInactiveEmail(await summaryFor(admin, c.workspace_id, now), { company: c.name, ownerName: c.owner_name ?? "", daysAway: away, daysLeft: trialDaysLeft(c.trial_ends_at, now), appUrl: `${siteOrigin(req.url)}/app/overview`, continueUrl })
           : kind === "midway"
           ? trialMidwayEmail(await summaryFor(admin, c.workspace_id, now), { company: c.name, ownerName: c.owner_name ?? "", daysLeft: trialDaysLeft(c.trial_ends_at, now), appUrl: `${siteOrigin(req.url)}/app/overview`, continueUrl })
@@ -118,9 +120,9 @@ async function run(req: Request) {
       }
     } catch { failed++; }
   }
-  if (!dry) await recordJobRun("trial-nudges", failed === 0, `${inactive} not back, ${midway} halfway, ${ending} ending, ${ended} ended, ${failed} failed${noEmail ? `, ${noEmail} without an email` : ""}`);
+  if (!dry) await recordJobRun("trial-nudges", failed === 0, `${checkin} check-in, ${inactive} not back, ${midway} summary, ${ending} ending, ${ended} ended, ${failed} failed${noEmail ? `, ${noEmail} without an email` : ""}`);
   // Counts only: no names or addresses are returned or logged.
-  return reply({ ok: true, dry, inactive, midway, ending, ended, failed, noEmail }, 200);
+  return reply({ ok: true, dry, checkin, inactive, midway, ending, ended, failed, noEmail }, 200);
 }
 
 export const GET = run;

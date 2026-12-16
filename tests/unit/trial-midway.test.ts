@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { summarizeTrial, trialInactiveEmail, trialMidwayEmail } from "@/lib/control/trial-midway";
+import { summarizeTrial, trialCheckinEmail, trialInactiveEmail, trialMidwayEmail } from "@/lib/control/trial-midway";
 
 const TODAY = "2026-12-11";
 const d = { company: "Acme Roofing", ownerName: "Pat Lee", daysLeft: 7, appUrl: "https://www.adflo.pro/app/overview", continueUrl: "https://www.adflo.pro/trial/continue" };
@@ -43,7 +43,7 @@ describe("trialMidwayEmail", () => {
 
   it("helps someone who has added nothing yet to start, without a summary", () => {
     const m = trialMidwayEmail(summarizeTrial({ totalRecords: 5, documents: 0, licenses: [] }, TODAY), d);
-    expect(m.subject).toMatch(/add your first records/);
+    expect(m.subject).toMatch(/add your first records/i);
     expect(m.text).toContain("1. Add your licenses");
     expect(m.text).not.toContain("Records tracked");
   });
@@ -75,5 +75,25 @@ describe("trialInactiveEmail", () => {
     expect(m.subject).toBe("Pick up where you left off in AdFlo");
     expect(m.text).toContain("1 day since");
     expect(m.text).toContain("about ten minutes");
+  });
+});
+
+describe("trialCheckinEmail", () => {
+  it("is a short note that asks how it is going and invites a reply, with no summary or button", () => {
+    const m = trialCheckinEmail({ company: "Acme Roofing", ownerName: "Pat Lee", daysLeft: 7 });
+    expect(m.subject).toBe("How is AdFlo going for Acme Roofing?");
+    expect(m.text).toContain("Hi Pat,");
+    expect(m.text).toContain("a week into your free AdFlo trial for Acme Roofing, with 7 days left");
+    expect(m.text).toContain("Reply to this email");
+    expect(m.text).toContain("The AdFlo team");
+    expect(m.text).not.toContain("http");
+    expect(m.html).not.toContain("Or paste this link"); // no button
+  });
+
+  it("keeps names to one line and out of the markup", () => {
+    const m = trialCheckinEmail({ company: "A<b>\r\nB", ownerName: "", daysLeft: 1 });
+    expect(m.text).toContain("Hi there,");
+    expect(m.text).toContain("1 day left");
+    expect(m.html).not.toContain("<b>");
   });
 });

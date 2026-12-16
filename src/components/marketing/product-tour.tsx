@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 
-const STEPS = [
+const CONTRACTOR_STEPS = [
   { file: "licenses", title: "Stay ahead of renewals", text: "Licenses, insurance and certificates are listed with expiry dates. Reminders and renewal tasks are created for you." },
   { file: "search", title: "Find anything in one search", text: "Type “expiring” and see everything ending soon across licenses, vendors and equipment." },
   { file: "equipment", title: "Track tools, vehicles and keys", text: "Each piece of equipment has its own record, with service dates flagged before they are missed. Open one for every service, repair, move and hand-over, and what upkeep has cost." },
@@ -14,17 +14,41 @@ const STEPS = [
   { file: "invoices", title: "Keep invoices in view", text: "See what is open, overdue and paid, with reminders. AdFlo sits alongside your accounting software and does not replace it." },
 ] as const;
 
+const PROPERTY_STEPS = [
+  { file: "pm-licenses", title: "Stay ahead of renewals", text: "Rental registrations, inspections, insurance and licenses are listed with expiry dates. Reminders and renewal tasks are created for you." },
+  { file: "pm-search", title: "Find anything in one search", text: "Type “expiring” and see everything ending soon across licenses, vendors and equipment." },
+  { file: "pm-equipment", title: "Track appliances, HVAC units and keys", text: "Each appliance, HVAC unit, key set and vehicle has its own record, with service, warranty and inspection dates flagged before they are missed. Open one for every service, repair and hand-over." },
+  { file: "pm-routines", title: "Repeat the chores on their own", text: "Annual unit inspections, equipment checks and document reviews, added in one click and repeating on their own, next to each property's turnover tasks." },
+  { file: "pm-dashboard", title: "See what needs attention", text: "The Dashboard shows what AdFlo is holding and what needs attention first, with days left: a lapsed rental registration, a vendor with an expired insurance certificate, a boiler service that is overdue." },
+  { file: "pm-invoices", title: "Keep invoices in view", text: "See management and placement fees that are open, overdue and paid, with reminders. AdFlo sits alongside your accounting and property management software and does not replace them." },
+] as const;
+
+const AUDIENCES = [
+  { id: "contractors", label: "Contractors", steps: CONTRACTOR_STEPS },
+  { id: "property", label: "Property managers", steps: PROPERTY_STEPS },
+] as const;
+
 /** A self-paced tour of key workflows, using the real screens with sample data. No sign-up or meeting needed. */
 export function ProductTour() {
   const [i, setI] = useState(0);
+  const [audience, setAudience] = useState<(typeof AUDIENCES)[number]["id"]>("contractors");
+  const STEPS = AUDIENCES.find((a) => a.id === audience)!.steps;
   const step = STEPS[i];
   const last = i === STEPS.length - 1;
   return (
     <section id="tour" className="mx-auto w-full max-w-6xl scroll-mt-4 px-5 pb-14 sm:px-8 sm:pb-20" aria-labelledby="tour-title">
       <p className="text-sm font-semibold text-primary">Take the tour</p>
       <h2 id="tour-title" className="mt-2 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">Explore AdFlo at your own pace</h2>
-      <p className="mt-2 max-w-2xl text-muted-foreground">Six screens from the app, with sample data. No account needed.</p>
-      <div role="group" aria-label="Product tour" className="mt-8 grid gap-6 lg:grid-cols-[18rem_1fr]">
+      <p className="mt-2 max-w-2xl text-muted-foreground">Six screens from the app, with sample data, for contractors and for property managers. No account needed.</p>
+      <div role="group" aria-label="Show the tour for" className="mt-5 flex flex-wrap gap-2">
+        {AUDIENCES.map((a) => (
+          <button key={a.id} type="button" aria-pressed={a.id === audience} onClick={() => { setAudience(a.id); setI(0); }}
+            className={`rounded-full border px-4 py-1.5 text-sm font-medium transition-colors ${a.id === audience ? "border-primary bg-primary text-white" : "bg-white hover:border-brand-blue/40"}`}>
+            {a.label}
+          </button>
+        ))}
+      </div>
+      <div role="group" aria-label="Product tour" className="mt-6 grid gap-6 lg:grid-cols-[18rem_1fr]">
         <div className="flex flex-col gap-4">
           <ol className="grid gap-2" aria-label="Tour steps">
             {STEPS.map((s, n) => (

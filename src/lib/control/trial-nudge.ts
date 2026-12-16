@@ -1,13 +1,17 @@
 import { brandedEmail } from "@/lib/mail/layout";
 
-export type TrialNudge = "inactive" | "midway" | "ending" | "ended";
+export type TrialNudge = "checkin" | "inactive" | "midway" | "ending" | "ended";
 
 /** The "trial ends soon" email goes out once the trial has this many hours or fewer left (a daily job always lands in the window once). */
 export const ENDING_WITHIN_HOURS = 30;
 /** The "trial ended" email goes out for a trial that ended up to this many days ago, then never. */
 export const ENDED_WITHIN_DAYS = 4;
-/** The halfway email goes out once a trial has this many hours or fewer left (a 14-day trial: day 7), but not within the last two days, where the ending email takes over. */
-export const MIDWAY_WITHIN_HOURS = 7 * 24;
+/** The summary email ("what AdFlo is tracking for you") goes out once a trial has this many hours or fewer left (a 14-day trial: day 5), but not within the last two days, where the ending email takes over. */
+export const MIDWAY_WITHIN_HOURS = 9 * 24;
+/** The check-in note ("how is it going? just reply") goes out at day 7 of a 14-day trial, on the same rule. */
+export const CHECKIN_WITHIN_HOURS = 7 * 24;
+/** Two of the in-trial emails (summary, check-in, "you haven't been back") are never sent closer together than this. A little under two days, so a daily job lands on the second day. */
+const MIN_GAP_MS = 47 * 3_600_000;
 const MIDWAY_NOT_AFTER_HOURS = 48;
 /** "You haven't been back": an owner not seen for this many days, once, while the trial still has more than the last three days left. */
 export const INACTIVE_AFTER_DAYS = 4;
@@ -25,6 +29,12 @@ export interface TrialClient {
   endedSentAt: string | null;
   midwaySentAt?: string | null;
   inactiveSentAt?: string | null;
+  checkinSentAt?: string | null;
+}
+
+/** True when one of the in-trial emails went out too recently for another to follow. */
+function recentlyEmailed(c: TrialClient, now: Date): boolean {
+  return [c.midwaySentAt, c.checkinSentAt, c.inactiveSentAt].some((t) => { const ms = t ? Date.parse(t) : NaN; return !Number.isNaN(ms) && now.getTime() - ms < MIN_GAP_MS; });
 }
 
 /**
@@ -38,14 +48,17 @@ export function dueNudge(c: TrialClient, now: Date = new Date()): TrialNudge | n
   const hoursLeft = (ends - now.getTime()) / 3_600_000;
   if (hoursLeft > 0) {
     if (hoursLeft <= ENDING_WITHIN_HOURS) return !c.endingSentAt ? "ending" : null;
-    return hoursLeft <= MIDWAY_WITHIN_HOURS && hoursLeft > MIDWAY_NOT_AFTER_HOURS && !c.midwaySentAt ? "midway" : null;
+    if (hoursLeft <= MIDWAY_NOT_AFTER_HOURS || recentlyEmailed(c, now)) return null;
+    if (hoursLeft <= MIDWAY_WITHIN_HOURS && !c.midwaySentAt) return "midway";
+    if (hoursLeft <= CHECKIN_WITHIN_HOURS && !c.checkinSentAt) return "checkin";
+    return null;
   }
   return -hoursLeft <= ENDED_WITHIN_DAYS * 24 && !c.endedSentAt ? "ended" : null;
 }
 
 /**
  * Could this trial be due the "you haven't been back" email once we know when its owner was last seen? A cheap check on the
- * dates alone, so the job only looks anyone up when it has to. Never when another email is due, and not right after the halfway one. Pure.
+ * dates alone, so the job only looks anyone up when it has to. Never when another email is due, and not within two days of another in-trial email. Pure.
  */
 export function inactiveCandidate(c: TrialClient, now: Date = new Date()): boolean {
   if (!c.selfServe || c.status !== "trial" || c.hasSubscription || !c.endsAt || c.inactiveSentAt) return false;
@@ -53,8 +66,7 @@ export function inactiveCandidate(c: TrialClient, now: Date = new Date()): boole
   if (Number.isNaN(ends)) return false;
   const hoursLeft = (ends - now.getTime()) / 3_600_000;
   if (hoursLeft <= INACTIVE_NOT_AFTER_HOURS || hoursLeft > INACTIVE_MAX_HOURS_LEFT) return false;
-  const midway = c.midwaySentAt ? Date.parse(c.midwaySentAt) : NaN;
-  return Number.isNaN(midway) || now.getTime() - midway > 2 * 86_400_000;
+  return !recentlyEmailed(c, now);
 }
 
 /** Whole days since `lastSeen`; null when it is unknown (then nobody is emailed, since we cannot tell they were away). */
