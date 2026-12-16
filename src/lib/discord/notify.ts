@@ -20,7 +20,7 @@ export async function notifyStaff(event: DiscordEvent): Promise<void> {
   try {
     const res = await fetch(url, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: { "content-type": "application/json", "user-agent": "AdFlo-notices/1.0" },
       body: JSON.stringify({ username: "AdFlo", embeds: [toEmbed(event)], allowed_mentions: { parse: [] } }),
       signal: AbortSignal.timeout(5_000),
     });
