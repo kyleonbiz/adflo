@@ -2,15 +2,58 @@ import nodemailer from "nodemailer";
 import { NextResponse } from "next/server";
 import { checkRate } from "@/lib/dms/server/rate-limit";
 import { readSmallJson, sameOrigin } from "@/lib/dms/server/respond";
-import { launchListText, parseLaunchList } from "@/lib/marketing/launch-list";
+import { CANONICAL_ORIGIN } from "@/lib/site-url";
+import { createServiceSupabase } from "@/lib/supabase/server";
+import { UNSUBSCRIBE_SECRET_ENV, unsubscribeUrl } from "@/lib/marketing/unsubscribe";
+import { launchListConfirmationText, launchListText, parseLaunchList, type LaunchListSignup } from "@/lib/marketing/launch-list";
 
 export const dynamic = "force-dynamic";
 
 const reply = (status: number, body: Record<string, unknown>) => NextResponse.json(body, { status, headers: { "cache-control": "no-store" } });
 
+function transport() {
+  const user = process.env.SMTP_USER;
+  const pass = process.env.SMTP_PASSWORD;
+  if (!user || !pass) return null;
+  return { user, mail: nodemailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user, pass } }) };
+}
+
+/** Each step after the save is best-effort: a failed email or sheet update must not lose the sign-up. */
+async function afterSave(s: LaunchListSignup) {
+  const smtp = transport();
+  if (smtp) {
+    const from = process.env.DEMO_REQUEST_FROM || `AdFlo <${smtp.user}>`;
+    const unsubscribe = unsubscribeUrl(s.email, process.env[UNSUBSCRIBE_SECRET_ENV], CANONICAL_ORIGIN);
+    await smtp.mail.sendMail({
+      from,
+      to: s.email,
+      subject: "You're on the AdFlo launch list",
+      text: launchListConfirmationText(unsubscribe),
+    }).catch((err) => console.error("launch-list confirmation email failed", err));
+    await smtp.mail.sendMail({
+      from,
+      to: process.env.LAUNCH_LIST_TO || "sales@adflo.pro",
+      replyTo: s.email,
+      subject: `AdFlo launch list: ${s.email}`,
+      text: launchListText(s),
+    }).catch((err) => console.error("launch-list sales notice failed", err));
+  }
+
+  const sheet = process.env.LAUNCH_LIST_SHEET_URL;
+  if (sheet) {
+    await fetch(sheet, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email: s.email, name: s.name, role: s.role, signedUpAt: new Date().toISOString() }),
+      redirect: "follow",
+    }).catch((err) => console.error("launch-list sheet update failed", err));
+  }
+}
+
 /**
- * Public: the /launch page. Each sign-up is emailed to the sales inbox (override with LAUNCH_LIST_TO) through the company's
- * Google Workspace mailbox, the same way demo requests are sent. Needs SMTP_USER and SMTP_PASSWORD.
+ * Public: the /launch page. Each sign-up is saved to the launch_list_signups table (the master list). A new sign-up gets a
+ * confirmation email, the sales inbox is told, and the row is copied to the Google Sheet at LAUNCH_LIST_SHEET_URL if set.
+ * Needs SUPABASE_SERVICE_ROLE_KEY to save.
  */
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return reply(403, { ok: false, error: "Cross-origin request blocked." });
@@ -23,21 +66,17 @@ export async function POST(req: Request) {
   const parsed = parseLaunchList(raw);
   if (!parsed.ok) return reply(400, { ok: false, error: "Check the highlighted fields.", fields: parsed.errors });
 
-  const user = process.env.SMTP_USER;
-  const pass = process.env.SMTP_PASSWORD;
-  if (!user || !pass) return reply(503, { ok: false, error: "The launch list is not switched on yet." });
+  const db = createServiceSupabase();
+  if (!db) return reply(503, { ok: false, error: "The launch list is not switched on yet." });
   const s = parsed.value;
-  try {
-    const mail = nodemailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user, pass } });
-    await mail.sendMail({
-      from: process.env.DEMO_REQUEST_FROM || `AdFlo <${user}>`,
-      to: process.env.LAUNCH_LIST_TO || "sales@adflo.pro",
-      replyTo: s.email,
-      subject: `AdFlo launch list: ${s.email}`,
-      text: launchListText(s),
-    });
-  } catch {
+
+  const { error } = await db.from("launch_list_signups").insert({ email: s.email, name: s.name, role: s.role });
+  if (error?.code === "23505") return reply(200, { ok: true }); // already on the list: say so, and send nothing again
+  if (error) {
+    console.error("launch-list save failed", error.message);
     return reply(502, { ok: false, error: "We could not save your place. Please try again in a moment." });
   }
+
+  await afterSave(s);
   return reply(200, { ok: true });
 }

@@ -25,6 +25,22 @@ export function parseLaunchList(raw: unknown): LaunchListParse {
   return Object.keys(errors).length ? { ok: false, errors } : { ok: true, value };
 }
 
+/** The email a visitor gets straight after signing up. Plain text, no tracking, and it says how to leave the list. */
+export function launchListConfirmationText(unsubscribeLink: string | null): string {
+  return [
+    "Thanks for joining the AdFlo launch list.",
+    "",
+    "AdFlo opens on January 15, 2027. We will send your free trial invitation that day.",
+    "",
+    "AdFlo is the Administrative Operations Platform for contractors and property managers. It keeps the paperwork and",
+    "administration of your business in one place, alongside your accounting, payroll and project software.",
+    "",
+    unsubscribeLink ? `To stop hearing from us, unsubscribe here: ${unsubscribeLink}` : "To stop hearing from us, reply to this email and ask us to remove you.",
+    "",
+    "AdFlo",
+  ].join("\n");
+}
+
 export function launchListText(s: LaunchListSignup): string {
   return [`Email: ${s.email}`, `Name: ${s.name || "(not given)"}`, `Role: ${s.role || "(not given)"}`, "", "Consent: yes, asked to hear when AdFlo opens."].join("\n");
 }
