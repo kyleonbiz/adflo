@@ -31,7 +31,7 @@ export function DemoRequestForm() {
 
   return (
     <form onSubmit={onSubmit} className="rounded-xl border bg-white p-5 shadow-sm sm:p-6" aria-label="Request a demo">
-      <h3 className="text-lg font-semibold text-foreground">Talk to us about a larger team</h3>
+      <h3 className="text-lg font-semibold text-foreground">Ask about a larger team</h3>
       <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <label className="text-sm text-foreground">Full name
@@ -54,7 +54,7 @@ export function DemoRequestForm() {
         </label>
       </div>
       <button type="submit" disabled={status === "sending"} className="mt-5 w-full rounded-lg bg-primary px-5 py-3 font-medium text-white shadow-sm transition-colors hover:bg-[#1757c2] disabled:opacity-60">
-        {status === "sending" ? "Sending…" : "Schedule your AdFlo demo"}
+        {status === "sending" ? "Sending…" : "Send message"}
       </button>
       <p role="status" className={status === "error" ? "mt-3 text-xs text-red-600" : "mt-3 text-xs text-muted-foreground"}>
         {status === "sent" ? "Thank you. We received your request and will email you soon." : status === "error" ? error : "We will reply by email, usually within one business day."}

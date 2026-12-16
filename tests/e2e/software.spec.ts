@@ -88,7 +88,7 @@ test.describe("Landing page and the app", () => {
     await form.getByLabel("Business email").fill("pat@example.com");
     await form.getByLabel("Company name").fill("Lee Co");
     await form.getByLabel("Company size").selectOption("1–10");
-    await form.getByRole("button", { name: "Schedule your AdFlo demo" }).click();
+    await form.getByRole("button", { name: "Send message" }).click();
     await expect(form.getByRole("status")).toContainText("We received your request");
     expect(posted).toMatchObject({ name: "Pat Lee", email: "pat@example.com", company: "Lee Co" });
   });

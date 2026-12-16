@@ -1,7 +1,7 @@
 import Link from "next/link";
 import {
   BadgeCheck, BarChart3, CalendarDays, Check, FileSignature, FolderKanban, Receipt, Sparkles, Store, Users, Layers, Eye,
-  AlertTriangle, Clock,
+  AlertTriangle,
 } from "lucide-react";
 import { AdminFlow } from "@/components/marketing/admin-flow";
 import { LiveDemo } from "@/components/marketing/live-demo";
@@ -34,11 +34,11 @@ const CORE_AREAS = [
 ];
 
 const PROBLEMS = [
-  "Important information scattered across different systems",
-  "Repetitive administrative tasks consuming valuable time",
-  "Hard to track documents, invoices and deadlines",
-  "Manual processes slowing down operations",
-  "Limited visibility into what is happening across the business",
+  "Licenses, insurance certificates and permits kept in separate folders and inboxes",
+  "Renewal dates that live in one person’s head or personal calendar",
+  "Tools, vehicles and keys with no record of who has them",
+  "Employee certifications nobody checks until they expire",
+  "Invoices and documents that take a search through email to find",
 ];
 
 const CAPABILITIES = [
@@ -90,8 +90,7 @@ const HOW = [
 ];
 
 const AUDIENCE = [
-  "Small and medium-sized businesses", "Growing companies", "Administrative departments", "Operations managers",
-  "Business owners", "Professional service organizations", "Multi-department organizations",
+  "Business owners", "Office managers and administrators", "Operations managers", "Small and growing teams",
 ];
 
 const TRUST = [
@@ -182,17 +181,14 @@ export function LandingSections() {
       <section className={`${container} pb-14 sm:pb-20`} aria-labelledby="capabilities-title">
         <p className={eyebrow}>Platform</p>
         <h2 id="capabilities-title" className={h2}>What AdFlo keeps track of for you</h2>
-        <p className="mx-auto mt-2 max-w-2xl text-center text-muted-foreground">Every part of the app works from the same records, so the Dashboard, the bell and Reporting always agree. Here is what each one is best for.</p>
+        <p className="mx-auto mt-2 max-w-2xl text-center text-muted-foreground">Every part of the app works from the same records, so the Dashboard, the bell and Reporting always agree.</p>
         <ul tabIndex={0} aria-label="Platform capabilities, swipe to see more" className={`mt-8 ${swipe} sm:grid-cols-2 lg:grid-cols-3`}>
           {CAPABILITIES.map(({ icon: Icon, name, best, time }) => (
             <li key={name} className={`${card} ${swipeItem}`}>
               <span className="flex size-10 items-center justify-center text-primary"><Icon className="size-5" aria-hidden="true" /></span>
               <h3 className="mt-3 font-semibold">{name}</h3>
-              <p className="mt-1 text-sm text-foreground/85"><span className="font-medium text-primary">Best for:</span> {best}</p>
-              <p className="mt-3 flex gap-2.5 border-t border-brand-blue/10 pt-3 text-sm text-muted-foreground">
-                <Clock className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-                <span><span className="font-medium text-foreground">Saves time:</span> {time}</span>
-              </p>
+              <p className="mt-1 text-sm text-foreground/85">{best}</p>
+              <p className="mt-3 border-t border-brand-blue/10 pt-3 text-sm text-muted-foreground">{time}</p>
             </li>
           ))}
         </ul>
@@ -290,10 +286,9 @@ export function LandingSections() {
           <h2 id="pricing-title" className={h2}>One plan. Everything included.</h2>
           <div className="mt-8 grid gap-6 lg:grid-cols-2">
             <div className={`${card} relative flex flex-col ring-2 ring-primary`}>
-              <span className="absolute right-5 top-5 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-white">Best value</span>
               <p className="text-sm font-medium text-muted-foreground">AdFlo yearly</p>
               <p className="mt-2 text-5xl font-semibold tracking-tight text-foreground">${TIERS[0].limits.annualCents / 100} <span className="text-lg font-normal text-muted-foreground">a year</span></p>
-              <p className="mt-2 text-sm font-medium text-foreground">About ${(TIERS[0].limits.annualCents / 1200).toFixed(2)} a month, and ${(PRICE_CENTS * 12 - TIERS[0].limits.annualCents) / 100} saved against monthly.</p>
+              <p className="mt-2 text-sm font-medium text-foreground">About ${(TIERS[0].limits.annualCents / 1200).toFixed(2)} a month when paid yearly.</p>
               <p className="mt-1 text-sm text-foreground/80">Includes your seat. Extra seats are ${TIERS[0].limits.seatAnnualCents / 100} a year each.</p>
               <Link href="/launch" className={`mt-6 block rounded-full px-6 py-3 text-center ${primaryBtn}`}>Start your free {TRIAL_DAYS}-day trial</Link>
             </div>
@@ -341,7 +336,7 @@ export function LandingSections() {
       <section id="demo" className={`${container} scroll-mt-4 pb-14 sm:pb-20`} aria-labelledby="cta-title">
         <div className="grid gap-10 lg:grid-cols-2 lg:items-start">
           <div>
-            <h2 id="cta-title" className={h2Left}>A centralized place for your business’s administrative records.</h2>
+            <h2 id="cta-title" className={h2Left}>Try it with your own records.</h2>
             <p className="mt-3 text-foreground/80">
               Start a free trial and add your licenses, permits, insurance, workforce credentials and equipment records. AdFlo organizes them, tracks their dates and sends reminders. You can sign up on your own, with no meeting required.
             </p>
