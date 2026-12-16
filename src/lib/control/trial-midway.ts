@@ -43,7 +43,7 @@ const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const dateLabel = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 const when = (days: number) => (days === 0 ? "today" : days === 1 ? "tomorrow" : `in ${days} days`);
 
-/** The halfway email: what AdFlo is tracking for them so far, or, if they have added nothing yet, how to start. Says plainly how many days are left. */
+/** The summary email, a few days in: what AdFlo is tracking for them so far, or, if they have added nothing yet, how to start. Says plainly how many days are left. */
 export function trialMidwayEmail(s: TrialSummary, d: { company: string; ownerName: string; daysLeft: number; appUrl: string; continueUrl: string }): { subject: string; text: string; html: string } {
   const who = oneLine(d.ownerName).split(" ")[0] || "there";
   const company = oneLine(d.company) || "your company";
@@ -51,10 +51,10 @@ export function trialMidwayEmail(s: TrialSummary, d: { company: string; ownerNam
   const fine = ["AdFlo is an Administrative Operations Platform for contractors and property managers: records, paperwork, compliance deadlines and equipment in one place, alongside your accounting and payroll software.", "When the trial ends your records stay readable and nothing is deleted. Subscribe any time to keep working."];
 
   if (!s.ownWork) {
-    const intro = [`Hi ${who},`, `You are about halfway through your free AdFlo trial for ${company}, and your workspace still has only the example records. It takes about ten minutes to make it yours, and then AdFlo can start watching your deadlines.`];
+    const intro = [`Hi ${who},`, `You are a few days into your free AdFlo trial for ${company}, and your workspace still has only the example records. It takes about ten minutes to make it yours, and then AdFlo can start watching your deadlines.`];
     const steps = ["Add your licenses and insurance with their expiry dates. AdFlo sends reminders before each one runs out.", "Upload a few key documents to E-Files, such as your certificate of insurance and your contractor license.", "Add your equipment or your team so their dates are tracked too."];
     return {
-      subject: `Halfway through your AdFlo trial: add your first records`,
+      subject: `Add your first records to your AdFlo trial`,
       text: [...intro, "", ...steps.map((x, i) => `${i + 1}. ${x}`), "", `${left}.`, `Open AdFlo: ${d.appUrl}`, "", ...fine].join("\n"),
       html: brandedEmail({ preheader: `${left}. Add your licenses and insurance so AdFlo can watch the dates.`, headline: "Make your workspace yours", intro, steps, buttons: [{ label: "Add your records", url: d.appUrl }], fine }),
     };
@@ -88,5 +88,24 @@ export function trialInactiveEmail(s: TrialSummary, d: { company: string; ownerN
     subject: next ? `${oneLine(next.name)} expires ${when(next.days)}: pick up where you left off` : "Pick up where you left off in AdFlo",
     text: [...intro, "", `Open AdFlo: ${d.appUrl}`, "", ...fine].join("\n"),
     html: brandedEmail({ preheader: `${plural(d.daysLeft, "day")} left in your free trial.`, headline: "Pick up where you left off", intro, buttons: [{ label: "Open AdFlo", url: d.appUrl }], fine }),
+  };
+}
+
+/** The day-7 check-in: a short, plain note that asks how the trial is going and invites a reply. No summary, no button. */
+export function trialCheckinEmail(d: { company: string; ownerName: string; daysLeft: number }): { subject: string; text: string; html: string } {
+  const who = oneLine(d.ownerName).split(" ")[0] || "there";
+  const company = oneLine(d.company) || "your company";
+  const intro = [
+    `Hi ${who},`,
+    `You are a week into your free AdFlo trial for ${company}, with ${plural(d.daysLeft, "day")} left. How is it going?`,
+    "Is anything confusing, missing, or not working the way you expected? Reply to this email with a sentence or two. It comes straight to our team and we read every one.",
+    "If you tell us which paperwork or deadlines take up the most of your time, we will show you how to set that up in AdFlo.",
+    "The AdFlo team",
+  ];
+  const fine = ["Your records stay readable when the trial ends, and nothing is deleted."];
+  return {
+    subject: `How is AdFlo going for ${company}?`,
+    text: [...intro, "", ...fine].join("\n"),
+    html: brandedEmail({ preheader: "A quick question about your trial. Just reply to this email.", headline: "How is your trial going?", intro, fine }),
   };
 }

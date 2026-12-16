@@ -3,7 +3,7 @@ import { daysAway, dueNudge, inactiveCandidate, trialNudgeEmail, type TrialClien
 
 const NOW = new Date("2026-11-24T15:00:00Z");
 const hours = (h: number) => new Date(NOW.getTime() + h * 3_600_000).toISOString();
-const trial = (o: Partial<TrialClient> = {}): TrialClient => ({ selfServe: true, status: "trial", workspaceId: null, hasSubscription: false, endsAt: hours(20), endingSentAt: null, endedSentAt: null, midwaySentAt: null, inactiveSentAt: null, ...o });
+const trial = (o: Partial<TrialClient> = {}): TrialClient => ({ selfServe: true, status: "trial", workspaceId: null, hasSubscription: false, endsAt: hours(20), endingSentAt: null, endedSentAt: null, midwaySentAt: null, inactiveSentAt: null, checkinSentAt: null, ...o });
 
 describe("dueNudge", () => {
   it("sends the ending email once the trial is within a day and a bit of ending, and not before", () => {
@@ -33,18 +33,26 @@ describe("dueNudge", () => {
   });
 });
 
-describe("dueNudge halfway", () => {
-  it("sends the halfway email from a week out until the last two days, once", () => {
-    expect(dueNudge(trial({ endsAt: hours(7 * 24) }), NOW)).toBe("midway");
+describe("dueNudge summary and check-in", () => {
+  it("sends the summary from day 5 until the last two days, once", () => {
+    expect(dueNudge(trial({ endsAt: hours(9 * 24) }), NOW)).toBe("midway");
     expect(dueNudge(trial({ endsAt: hours(100) }), NOW)).toBe("midway");
-    expect(dueNudge(trial({ endsAt: hours(7 * 24 + 5) }), NOW)).toBeNull();
+    expect(dueNudge(trial({ endsAt: hours(9 * 24 + 5) }), NOW)).toBeNull();
     expect(dueNudge(trial({ endsAt: hours(48) }), NOW)).toBeNull();
-    expect(dueNudge(trial({ endsAt: hours(100), midwaySentAt: hours(-1) }), NOW)).toBeNull();
+    expect(dueNudge(trial({ endsAt: hours(100), midwaySentAt: hours(-80) }), NOW)).toBe("checkin");
   });
 
-  it("is never due once paid, and the ending email still comes later", () => {
+  it("sends the check-in at day 7, after the summary, and never two in-trial emails within two days", () => {
+    expect(dueNudge(trial({ endsAt: hours(7 * 24), midwaySentAt: hours(-48) }), NOW)).toBe("checkin");
+    expect(dueNudge(trial({ endsAt: hours(7 * 24 + 10), midwaySentAt: hours(-48) }), NOW)).toBeNull(); // not yet day 7
+    expect(dueNudge(trial({ endsAt: hours(7 * 24), midwaySentAt: hours(-20) }), NOW)).toBeNull(); // the summary went yesterday
+    expect(dueNudge(trial({ endsAt: hours(7 * 24), midwaySentAt: hours(-80), checkinSentAt: hours(-1) }), NOW)).toBeNull();
+    expect(dueNudge(trial({ endsAt: hours(7 * 24), midwaySentAt: hours(-80), inactiveSentAt: hours(-30) }), NOW)).toBeNull(); // a nudge went yesterday
+  });
+
+  it("is never due once paid, and the ending email always comes, whatever went before", () => {
     expect(dueNudge(trial({ endsAt: hours(100), hasSubscription: true }), NOW)).toBeNull();
-    expect(dueNudge(trial({ endsAt: hours(20), midwaySentAt: hours(-80) }), NOW)).toBe("ending");
+    expect(dueNudge(trial({ endsAt: hours(20), midwaySentAt: hours(-5), checkinSentAt: hours(-5) }), NOW)).toBe("ending");
   });
 });
 
@@ -57,10 +65,11 @@ describe("inactiveCandidate", () => {
     expect(inactiveCandidate(trial({ endsAt: hours(-5) }), NOW)).toBe(false);
   });
 
-  it("is once only, never for someone who has paid, and not right after the halfway email", () => {
+  it("is once only, never for someone who has paid, and not within two days of another in-trial email", () => {
     expect(inactiveCandidate(trial({ endsAt: hours(200), inactiveSentAt: hours(-1) }), NOW)).toBe(false);
     expect(inactiveCandidate(trial({ endsAt: hours(200), hasSubscription: true }), NOW)).toBe(false);
     expect(inactiveCandidate(trial({ endsAt: hours(100), midwaySentAt: hours(-20) }), NOW)).toBe(false);
+    expect(inactiveCandidate(trial({ endsAt: hours(100), checkinSentAt: hours(-20) }), NOW)).toBe(false);
     expect(inactiveCandidate(trial({ endsAt: hours(100), midwaySentAt: hours(-80) }), NOW)).toBe(true);
     expect(inactiveCandidate(trial({ selfServe: false, endsAt: hours(200) }), NOW)).toBe(false);
   });
