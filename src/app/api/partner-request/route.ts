@@ -3,6 +3,8 @@ import { NextResponse } from "next/server";
 import { checkRateShared } from "@/lib/dms/server/rate-limit";
 import { readSmallJson, sameOrigin } from "@/lib/dms/server/respond";
 import { parsePartnerRequest, partnerRequestText } from "@/lib/marketing/partner-request";
+import { partnerRequested } from "@/lib/discord/events";
+import { notifyStaff } from "@/lib/discord/notify";
 
 export const dynamic = "force-dynamic";
 
@@ -35,5 +37,6 @@ export async function POST(req: Request) {
   } catch {
     return reply(502, { ok: false, error: "We could not send your request. Please try again in a moment." });
   }
+  await notifyStaff(partnerRequested(d));
   return reply(200, { ok: true });
 }

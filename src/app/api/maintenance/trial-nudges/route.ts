@@ -1,5 +1,7 @@
 import { secretMatches } from "@/app/api/maintenance/cleanup-uploads/route";
 import { recordJobRun } from "@/lib/control/job-runs";
+import { trialEnded, trialEnding } from "@/lib/discord/events";
+import { notifyStaff } from "@/lib/discord/notify";
 import { INACTIVE_AFTER_DAYS, daysAway, dueNudge, inactiveCandidate, trialNudgeEmail, type TrialClient, type TrialNudge } from "@/lib/control/trial-nudge";
 import { summarizeTrial, trialCheckinEmail, trialInactiveEmail, trialMidwayEmail } from "@/lib/control/trial-midway";
 import { trialDaysLeft } from "@/lib/billing/trial";
@@ -114,6 +116,13 @@ async function run(req: Request) {
           : trialNudgeEmail(kind, { company: c.name, ownerName: c.owner_name ?? "", continueUrl });
         await sendOnboardingEmail({ to, ...mail });
         count(kind);
+        if (kind === "ending" || kind === "ended") {
+          const day = (c.trial_ends_at ?? "").slice(0, 10);
+          const owner = c.owner_name ?? "";
+          await notifyStaff(kind === "ending"
+            ? trialEnding({ company: c.name, owner, endsOn: day, daysLeft: trialDaysLeft(c.trial_ends_at, now) })
+            : trialEnded({ company: c.name, owner, endedOn: day }));
+        }
       } catch {
         failed++;
         await admin.from("clients").update({ [col]: null }).eq("id", c.id);

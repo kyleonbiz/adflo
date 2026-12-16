@@ -6,6 +6,8 @@ import { CANONICAL_ORIGIN } from "@/lib/site-url";
 import { createServiceSupabase } from "@/lib/supabase/server";
 import { UNSUBSCRIBE_SECRET_ENV, unsubscribeUrl } from "@/lib/marketing/unsubscribe";
 import { launchListConfirmationText, launchListText, parseLaunchList, type LaunchListSignup } from "@/lib/marketing/launch-list";
+import { launchListSignup } from "@/lib/discord/events";
+import { notifyStaff } from "@/lib/discord/notify";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +22,7 @@ function transport() {
 
 /** Each step after the save is best-effort: a failed email or sheet update must not lose the sign-up. */
 async function afterSave(s: LaunchListSignup) {
+  await notifyStaff(launchListSignup({ email: s.email, name: s.name, role: s.role }));
   const smtp = transport();
   if (smtp) {
     const from = process.env.DEMO_REQUEST_FROM || `AdFlo <${smtp.user}>`;

@@ -2,11 +2,26 @@ import type Stripe from "stripe";
 import { getStripe } from "@/lib/billing/server";
 import { applyBillingRules, patchFromSubscription, priceConfig, type ClientBilling, type SubLike } from "@/lib/billing/sync";
 import { createServiceSupabase } from "@/lib/supabase/server";
+import { formatMoney, paymentMissed, subscriptionEnded, subscriptionStarted } from "@/lib/discord/events";
+import { notifyStaff } from "@/lib/discord/notify";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
 
 const reply = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+
+/** Tells staff a client's payment did not go through. Names only what staff need to act: the company, the amount and the retry. */
+async function announceMissedPayment(inv: Stripe.Invoice, admin: NonNullable<ReturnType<typeof createServiceSupabase>>) {
+  const customer = typeof inv.customer === "string" ? inv.customer : inv.customer?.id;
+  const found = customer ? await admin.from("clients").select("name").eq("stripe_customer_id", customer).maybeSingle() : { data: null };
+  const nextTry = inv.next_payment_attempt ? new Date(inv.next_payment_attempt * 1000).toISOString().slice(0, 10) : null;
+  await notifyStaff(paymentMissed({
+    company: found.data?.name ?? "A client not matched to a company",
+    amount: formatMoney(inv.amount_due, inv.currency),
+    attempt: inv.attempt_count ?? 1,
+    nextTry,
+  }));
+}
 
 /**
  * Stripe calls this when a subscription starts, changes or ends. The signature is checked against STRIPE_WEBHOOK_SECRET
@@ -39,14 +54,18 @@ export async function POST(req: Request) {
       const s = event.data.object as Stripe.Subscription;
       clientId = s.metadata?.client_id || undefined;
       sub = s as unknown as SubLike;
+    } else if (event.type === "invoice.payment_failed") {
+      // A missed payment is only announced to staff; the cut-off rules are unchanged and run on their own schedule.
+      await announceMissedPayment(event.data.object as Stripe.Invoice, admin);
+      return reply(200, { ok: true, notified: true });
     } else {
       return reply(200, { ok: true, ignored: true });
     }
 
     const customer = typeof sub.customer === "string" ? sub.customer : sub.customer.id;
     const found = clientId
-      ? await admin.from("clients").select("id, status, past_due_since, auto_suspended_at").eq("id", clientId).maybeSingle()
-      : await admin.from("clients").select("id, status, past_due_since, auto_suspended_at").eq("stripe_customer_id", customer).maybeSingle();
+      ? await admin.from("clients").select("id, name, status, past_due_since, auto_suspended_at").eq("id", clientId).maybeSingle()
+      : await admin.from("clients").select("id, name, status, past_due_since, auto_suspended_at").eq("stripe_customer_id", customer).maybeSingle();
     if (!found.data) return reply(200, { ok: true, unmatched: true });
     const patch = applyBillingRules(patchFromSubscription(sub, priceConfig()), found.data as ClientBilling);
     const { error } = await admin.from("clients").update(patch).eq("id", found.data.id);
@@ -54,6 +73,8 @@ export async function POST(req: Request) {
       await admin.from("stripe_events").delete().eq("id", event.id); // let Stripe retry
       return reply(500, { ok: false, error: "Could not update the client." });
     }
+    if (event.type === "checkout.session.completed") await notifyStaff(subscriptionStarted({ company: found.data.name ?? "A client" }));
+    if (event.type === "customer.subscription.deleted") await notifyStaff(subscriptionEnded({ company: found.data.name ?? "A client" }));
     return reply(200, { ok: true });
   } catch {
     await admin.from("stripe_events").delete().eq("id", event.id);

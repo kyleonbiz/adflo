@@ -7,6 +7,8 @@ import { onboardingMailReady, sendMail, sendOnboardingEmail } from "@/lib/mail/o
 import { ONBOARDING_FROM_DEFAULT } from "@/lib/mail/onboarding-email";
 import { CANONICAL_ORIGIN, siteOrigin } from "@/lib/site-url";
 import { parseTrialKind, starterRecords, type TrialKind } from "@/lib/samples/starter";
+import { trialStarted } from "@/lib/discord/events";
+import { notifyStaff } from "@/lib/discord/notify";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 import { createServerSupabase } from "@/lib/supabase/server";
 
@@ -61,6 +63,7 @@ export async function startTrial(_prev: StartState, form: FormData): Promise<Sta
   // Only a brand-new trial sends mail (asking again returns the same trial, ending TRIAL_DAYS days from now).
   const endsAt = row?.trial_ends_at;
   const fresh = !!endsAt && new Date(endsAt).getTime() - Date.now() > (TRIAL_DAYS * 86_400 - 120) * 1000;
+  if (fresh) await notifyStaff(trialStarted({ company, name, email: auth.user.email ?? "", endsOn: dateLabel(endsAt) }));
   if (fresh && onboardingMailReady()) {
     const origin = siteOrigin(CANONICAL_ORIGIN); // links in email point at the real site, never a preview address
     const email = auth.user.email ?? "";
