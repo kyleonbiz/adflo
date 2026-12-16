@@ -18,7 +18,7 @@ test.describe("records carry through the app", () => {
     await dialog.getByLabel("Rate", { exact: true }).fill("1250.50");
     await dialog.getByRole("button", { name: /create invoice/i }).click();
     await page.keyboard.press("Escape");
-    await page.getByRole("button", { name: "Send" }).first().click(); // a draft is not owed until it is sent
+    await page.getByRole("button", { name: "Send", exact: true }).first().click(); // a draft is not owed until it is sent (exact: the page header also has "Send CSV")
     await page.keyboard.press("Escape");
 
     const nav = page.getByRole("navigation", { name: "Services" });
