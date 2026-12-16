@@ -4,8 +4,8 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-/** The app's strongest screens, made from the contractor sample data (scripts/capture-screenshots.js, the "hero" set). The demo film plays behind the hero instead. */
-const SLIDES = [
+/** The app's strongest screens, made from the sample data (scripts/capture-screenshots.js, the "hero" set; SET=property for the property manager one). The demo film plays behind the hero instead. */
+const CONTRACTOR_SLIDES = [
   { file: "dashboard", caption: "See what needs attention first", alt: "The AdFlo Dashboard, with sample data: open items, upcoming renewals and what needs attention first" },
   { file: "addy", caption: "Ask Addy to prepare it. You approve.", alt: "Addy, the AdFlo assistant, preparing a draft invoice from one sentence, with Approve, Reject and Edit buttons" },
   { file: "licenses", caption: "Renewal dates in one place", alt: "Licenses & Renewals in AdFlo, with sample data: follow-ups due today, renewal tasks and upcoming expiry dates" },
@@ -14,11 +14,27 @@ const SLIDES = [
   { file: "invoices", caption: "See what is open and overdue", alt: "Invoices in AdFlo, with sample data: outstanding, overdue and paid amounts with reminders" },
 ] as const;
 
+const PROPERTY_SLIDES = [
+  { file: "pm-dashboard", caption: "See what needs attention first", alt: "The AdFlo Dashboard, with property manager sample data: a lapsed rental registration, an expired vendor certificate and an overdue boiler service" },
+  { file: "pm-addy", caption: "Ask Addy to prepare it. You approve.", alt: "Addy, the AdFlo assistant, preparing a draft invoice for a property owner from one sentence, with Approve, Reject and Edit buttons" },
+  { file: "pm-licenses", caption: "Registrations, inspections and insurance in one place", alt: "Licenses & Renewals in AdFlo, with property manager sample data: a rental registration, an elevator certificate, liability insurance and a fire safety inspection with expiry dates" },
+  { file: "pm-reporting", caption: "Know where to look first", alt: "Reporting in AdFlo, with property manager sample data: records tracked, items needing attention and the most urgent items first" },
+  { file: "pm-equipment", caption: "Track appliances, HVAC units and keys", alt: "Equipment in AdFlo, with property manager sample data: a dishwasher in repair, a maintenance van, a master key set and a rooftop HVAC unit with service dates flagged" },
+  { file: "pm-invoices", caption: "See what is open and overdue", alt: "Invoices in AdFlo, with property manager sample data: management fees outstanding, overdue and paid, with reminders" },
+] as const;
+
+const AUDIENCES = [
+  { id: "contractors", label: "Contractors", slides: CONTRACTOR_SLIDES },
+  { id: "property", label: "Property managers", slides: PROPERTY_SLIDES },
+] as const;
+
 const EVERY_MS = 9000;
 
 /** The front-screen showcase: screenshots that rotate by themselves, with left and right arrows and dots. */
 export function HeroCarousel() {
   const [i, setI] = useState(0);
+  const [audience, setAudience] = useState<(typeof AUDIENCES)[number]["id"]>("contractors");
+  const SLIDES = AUDIENCES.find((a) => a.id === audience)!.slides;
   const [auto, setAuto] = useState(true);
   const [paused, setPaused] = useState(false);
   const touchX = useRef<number | null>(null);
@@ -51,6 +67,14 @@ export function HeroCarousel() {
         choose(i + (end < start ? 1 : -1));
       }}
     >
+      <div role="group" aria-label="Show screens for" className="mb-3 flex justify-center gap-2">
+        {AUDIENCES.map((a) => (
+          <button key={a.id} type="button" aria-pressed={a.id === audience} onClick={() => { setAudience(a.id); setI(0); }}
+            className={`rounded-full border px-3.5 py-1 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-white ${a.id === audience ? "border-white bg-white text-[#0b1530]" : "border-white/40 text-white hover:border-white"}`}>
+            {a.label}
+          </button>
+        ))}
+      </div>
       <div className="relative">
         <button type="button" onClick={() => choose(i - 1)} aria-label="Previous slide" className={`${arrow} left-1 sm:-left-3`}><ChevronLeft className="size-6" aria-hidden="true" /></button>
         <button type="button" onClick={() => choose(i + 1)} aria-label="Next slide" className={`${arrow} right-1 sm:-right-3`}><ChevronRight className="size-6" aria-hidden="true" /></button>

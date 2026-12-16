@@ -6,7 +6,7 @@
  *   node scripts/capture-screenshots.js http://localhost:3113 [dashboard|licenses|search|equipment|routines|invoices ...]
  *   PHONE=1 node scripts/capture-screenshots.js http://localhost:3113 [...]   # phone-sized versions, saved as <name>-phone.png
  *   CHROMIUM_PATH=/path/to/chrome  # when Playwright's own browser is not installed
- *   SET=property node scripts/capture-screenshots.js http://localhost:3113 [...]   # the property manager sample set, saved as pm-<name>.png (the tour's Property managers tab)
+ *   SET=property node scripts/capture-screenshots.js http://localhost:3113 [...]   # the property manager sample set, saved as pm-<name>.png (the tour's Property managers tab; with the name "hero", hero-pm-<name>.png for the landing carousel's Property managers tab)
  *
  * The app is the real one, in its browser-only preview, filled with the contractor (or, with SET=property, the property manager) sample set and a few equipment records written the
  * way the app writes them. Nothing here is a mock-up: every screen is the product itself.
@@ -20,7 +20,7 @@ const only = new Set(process.argv.slice(3));
 const phone = Boolean(process.env.PHONE);
 const property = process.env.SET === "property";
 const prefix = property ? "pm-" : "";
-const heroOut = (name) => path.join(__dirname, "..", "public", "screenshots", `hero-${name}${phone ? "-phone" : ""}.png`);
+const heroOut = (name) => path.join(__dirname, "..", "public", "screenshots", `hero-${prefix}${name}${phone ? "-phone" : ""}.png`);
 const out = (name) => path.join(__dirname, "..", "public", "screenshots", `${prefix}${name}${phone ? "-phone" : ""}.png`);
 const day = (n) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
 
@@ -117,7 +117,7 @@ const equipment = [
 
     await page.goto(`${base}/app/assistant`, { waitUntil: "networkidle" });
     const box = page.getByPlaceholder("Type a message");
-    await box.fill("Invoice Acme $1,200 due Friday"); // rules-based Addy turns this into a draft invoice to approve
+    await box.fill(property ? "Invoice Maple Court Owners $1,200 due Friday" : "Invoice Acme $1,200 due Friday"); // rules-based Addy turns this into a draft invoice to approve
     await page.getByRole("button", { name: "Send" }).click();
     await page.waitForTimeout(1500);
     await page.screenshot({ path: heroOut("addy") });
