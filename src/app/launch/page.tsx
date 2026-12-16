@@ -7,7 +7,7 @@ import { LaunchListForm } from "@/components/marketing/launch-list-form";
 
 export const metadata: Metadata = {
   title: "Join the launch list",
-  description: "AdFlo is the Administrative Operations Platform for contractors and property managers. Join the launch list for your free trial.",
+  description: "AdFlo is the Administrative Operations Platform for contractors and property managers. It opens January 15, 2027. Join the launch list for your free trial.",
   alternates: { canonical: "/launch" },
 };
 
@@ -29,11 +29,14 @@ export default function LaunchPage() {
       <main className="mx-auto grid max-w-5xl gap-8 px-4 pb-20 pt-6 sm:px-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-x-12">
         {/* The form follows the headline on a phone, so the button is in view without scrolling past the list. */}
         <div className="lg:col-start-1 lg:row-start-1">
-          <p className="text-sm font-semibold text-primary">Launching soon</p>
+          <p className="text-sm font-semibold text-primary">Opens January 15, 2027</p>
           <h1 className="mt-2 max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">Get your free trial the day AdFlo opens.</h1>
           <p className="mt-4 max-w-xl leading-relaxed text-muted-foreground">
             AdFlo is the Administrative Operations Platform for contractors and property managers. It organizes the paperwork and
             administration that keeps a business running, so the owner spends less time on it.
+          </p>
+          <p className="mt-4 max-w-xl leading-relaxed text-muted-foreground">
+            Join the list now and we will send your free trial invitation on January 15, 2027, the day AdFlo opens.
           </p>
         </div>
         <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
