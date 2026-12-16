@@ -5,8 +5,10 @@
  *   npm run build && npx next start -p 3113
  *   node scripts/capture-screenshots.js http://localhost:3113 [dashboard|licenses|search|equipment|routines|invoices ...]
  *   PHONE=1 node scripts/capture-screenshots.js http://localhost:3113 [...]   # phone-sized versions, saved as <name>-phone.png
+ *   CHROMIUM_PATH=/path/to/chrome  # when Playwright's own browser is not installed
+ *   SET=property node scripts/capture-screenshots.js http://localhost:3113 [...]   # the property manager sample set, saved as pm-<name>.png (the tour's Property managers tab)
  *
- * The app is the real one, in its browser-only preview, filled with the contractor sample set and a few equipment records written the
+ * The app is the real one, in its browser-only preview, filled with the contractor (or, with SET=property, the property manager) sample set and a few equipment records written the
  * way the app writes them. Nothing here is a mock-up: every screen is the product itself.
  */
 // Uses whichever Playwright has its browsers installed (set PLAYWRIGHT_MODULE to point at one).
@@ -16,8 +18,10 @@ const path = require("node:path");
 const base = process.argv[2] || "http://localhost:3113";
 const only = new Set(process.argv.slice(3));
 const phone = Boolean(process.env.PHONE);
+const property = process.env.SET === "property";
+const prefix = property ? "pm-" : "";
 const heroOut = (name) => path.join(__dirname, "..", "public", "screenshots", `hero-${name}${phone ? "-phone" : ""}.png`);
-const out = (name) => path.join(__dirname, "..", "public", "screenshots", `${name}${phone ? "-phone" : ""}.png`);
+const out = (name) => path.join(__dirname, "..", "public", "screenshots", `${prefix}${name}${phone ? "-phone" : ""}.png`);
 const day = (n) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
 
 const equipment = [
@@ -35,16 +39,20 @@ const equipment = [
 ];
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
   const page = await browser.newPage(phone ? { viewport: { width: 390, height: 760 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true } : { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
   await page.addInitScript(() => { const hide = () => { const st = document.createElement("style"); st.textContent = "nextjs-portal{display:none!important}"; document.documentElement.appendChild(st); }; document.addEventListener("DOMContentLoaded", hide); });
   const want = (n) => only.size === 0 ? n !== "hero" : only.has(n);
   const settle = () => page.waitForTimeout(700);
 
   await page.goto(`${base}/app/setup?tab=demo`, { waitUntil: "networkidle" });
-  await page.getByRole("button", { name: /Load contractor sample/i }).first().click();
+  await page.getByRole("button", { name: property ? /Load property manager sample/i : /Load contractor sample/i }).first().click();
+  // The preview opens with the contractor sample already loaded, so choosing a set asks before replacing it.
+  const replace = page.getByRole("button", { name: "Replace my records" });
+  if (await replace.isVisible().catch(() => false)) await replace.click();
   await settle();
-  await page.evaluate((eq) => localStorage.setItem("adflo.records.equipment.v1", JSON.stringify(eq)), equipment);
+  // The contractor shots use hand-written equipment with a full history; the property set uses the sample's own building equipment.
+  if (!property) await page.evaluate((eq) => localStorage.setItem("adflo.records.equipment.v1", JSON.stringify(eq)), equipment);
   await page.goto(`${base}/app/overview`, { waitUntil: "networkidle" });
   await settle();
 
@@ -89,10 +97,10 @@ const equipment = [
     await page.screenshot({ path: out("equipment") });
   }
   if (want("routines")) {
-    await page.goto(`${base}/app/projects`, { waitUntil: "networkidle" });
+    await page.goto(`${base}/app/projects?view=tasks`, { waitUntil: "networkidle" }); // the Recurring Routines button lives on the tasks view
     // Add the routines (the dialog closes each time), then show the repeating tasks they put on the list.
     for (const n of ["Monthly document review", "Annual license check", "Quarterly equipment check"]) {
-      await page.getByRole("button", { name: /Recurring routines/ }).click();
+      await page.getByRole("button", { name: /Recurring routines/i }).click();
       await page.getByRole("button", { name: `Add ${n}` }).click();
       await page.waitForTimeout(500);
     }
