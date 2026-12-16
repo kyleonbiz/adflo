@@ -1,6 +1,6 @@
 "use client";
 
-import { Ban, BellRing, CheckCircle2, Copy, Download, Eye, Link2, Mail, MoreHorizontal, Pencil, Repeat, Save, Send, Trash2, Undo2 } from "lucide-react";
+import { Ban, BellRing, CheckCircle2, Copy, Download, Eye, Link2, Mail, MoreHorizontal, Pencil, Receipt, Repeat, Save, Send, Trash2, Undo2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SelectBox } from "@/components/ui/bulk-bar";
@@ -29,6 +29,9 @@ export interface InvoiceActions {
   onSaveToDocuments?: (invoice: Invoice) => void;
   /** Emails the invoice PDF to the customer from AdFlo (the dialog asks who to). */
   onSendFile?: (invoice: Invoice) => void;
+  /** Paid invoices only: emails the receipt PDF, or downloads it. */
+  onSendReceipt?: (invoice: Invoice) => void;
+  onDownloadReceipt?: (invoice: Invoice) => void;
 }
 
 /** One compact row. Clicking the left side opens the invoice; the right side holds the actions. */
@@ -98,6 +101,8 @@ export function InvoiceCard({ invoice, today, actions, selected, onSelect }: { i
             <DropdownMenuItem onSelect={() => actions.onView(invoice)}><Eye /> View</DropdownMenuItem>
             <DropdownMenuItem onSelect={() => actions.onEdit(invoice)}><Pencil /> Edit</DropdownMenuItem>
             <DropdownMenuItem onSelect={() => actions.onCopyLink(invoice)}><Link2 /> Copy link</DropdownMenuItem>
+            {invoice.status === "paid" && actions.onSendReceipt && <DropdownMenuItem onSelect={() => actions.onSendReceipt?.(invoice)}><Receipt /> Send receipt</DropdownMenuItem>}
+            {invoice.status === "paid" && actions.onDownloadReceipt && <DropdownMenuItem onSelect={() => actions.onDownloadReceipt?.(invoice)}><Download /> Download receipt</DropdownMenuItem>}
             {actions.onSendFile && invoice.status !== "void" && <DropdownMenuItem onSelect={() => actions.onSendFile?.(invoice)}><Send /> Email PDF</DropdownMenuItem>}
             {invoice.status === "draft" && (
               <DropdownMenuItem onSelect={() => actions.onSend(invoice)}><Send /> Mark sent</DropdownMenuItem>

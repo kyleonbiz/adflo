@@ -6,6 +6,9 @@ import { createHttpApi } from "@/lib/dms/client/http-api";
 import type { DmsApi } from "@/lib/dms/client/api";
 import { useSendDocument } from "@/components/send-document";
 import { invoiceToPdf } from "@/lib/invoices/pdf";
+import { hasReceipt, receiptFileName, receiptNote, receiptText } from "@/lib/invoices/receipt";
+import { textToPdf } from "@/lib/forms/pdf";
+import { downloadFile } from "@/lib/download";
 import { saveInvoiceToDocuments } from "@/lib/invoices/save-to-documents";
 import { PreviewNote } from "@/components/ui/preview-note";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -150,6 +153,17 @@ export function InvoicesView({
     onSent: () => { if (i.status === "draft") patch(i.id, markSent); setNotice(`Invoice ${i.number} emailed${i.status === "draft" ? " and marked as sent" : ""}.`); },
   });
 
+  /** Opens the Send dialog with the receipt PDF for a paid invoice, to the customer's email. */
+  const sendReceipt = (i: Invoice) => {
+    if (!hasReceipt(i)) return;
+    sendFile({ title: `Receipt for invoice ${i.number}`, fileName: receiptFileName(i), data: textToPdf(receiptText(i)), to: i.clientEmail, note: receiptNote(i), onSent: () => setNotice(`Receipt for ${i.number} emailed.`) });
+  };
+  const downloadReceipt = (i: Invoice) => {
+    if (!hasReceipt(i)) return;
+    downloadFile(receiptFileName(i), textToPdf(receiptText(i)) as BlobPart, "application/pdf");
+    audit("downloaded the receipt for", `invoice ${i.number}`);
+  };
+
   /** Saves a PDF copy of the invoice to E-Files and remembers the day on the invoice. */
   const saveCopy = async (i: Invoice): Promise<string> => {
     // The browser-only preview has no shared E-Files, so there it says where the invoice stays.
@@ -203,6 +217,8 @@ export function InvoicesView({
     // Offered wherever invoices are the workspace's own: signed in (files a PDF) or the preview (says it is kept in this browser).
     ...(documentsApi || preview ? { onSaveToDocuments: (i: Invoice) => void saveCopy(i) } : {}),
     onSendFile: sendInvoice,
+    onSendReceipt: sendReceipt,
+    onDownloadReceipt: downloadReceipt,
     onNext: (i) => {
       if (hasNextInvoice(i, invoices)) { setNotice(`The next invoice after ${i.number} already exists.`); return; }
       const next = nextRecurringInvoice(i, invoices, newId());
@@ -410,7 +426,7 @@ export function InvoicesView({
         senderDefaults={senderDefaults}
       />
 
-      <InvoicePreview invoice={viewing} today={today} onOpenChange={(o) => !o && setViewing(null)} onEdit={(i) => setFormFor(i)} onSave={documentsApi || preview ? saveCopy : undefined} onSendFile={sendInvoice} />{sendDialog}
+      <InvoicePreview invoice={viewing} today={today} onOpenChange={(o) => !o && setViewing(null)} onEdit={(i) => setFormFor(i)} onSave={documentsApi || preview ? saveCopy : undefined} onSendFile={sendInvoice} onSendReceipt={sendReceipt} onDownloadReceipt={downloadReceipt} />{sendDialog}
 
       <ConfirmDialog open={!!voiding} title="Void invoice?" description={<>
             {voiding?.number} for {voiding?.client} will stop counting as owed. You can reopen it later.
@@ -447,7 +463,7 @@ export function InvoicesView({
                 if (paying && !payError) {
                   patch(paying.id, (x) => markPaid(x, payDate));
                   audit("marked as paid", `invoice ${paying.number}`);
-                  setNotice(`${paying.number} marked as paid.`);
+                  setNotice(`${paying.number} marked as paid. Send the customer a receipt from the ⋯ menu.`);
                   setPaying(null);
                 }
               }}

@@ -74,6 +74,16 @@ test.describe("invoices module", () => {
     await expect(overdue.getByText("Paid", { exact: true })).toBeVisible();
     await expect(page.getByRole("group", { name: /^Overdue/ })).not.toContainText("INV-0041");
 
+    // A paid invoice offers a receipt: emailed (the dialog is pre-filled) or downloaded as a PDF.
+    await menu(page, overdue, "INV-0041", "Send receipt");
+    const send = page.getByTestId("send-dialog");
+    await expect(send).toContainText("Receipt for invoice INV-0041");
+    await expect(send).toContainText("receipt-INV-0041.pdf");
+    await send.getByRole("button", { name: "Close" }).first().click();
+    const receipt = page.waitForEvent("download");
+    await menu(page, overdue, "INV-0041", "Download receipt");
+    expect((await receipt).suggestedFilename()).toBe("receipt-INV-0041.pdf");
+
     await menu(page, overdue, "INV-0041", "Create next");
     await expect(page.getByRole("status")).toContainText("Draft INV-0046");
     await expect(page.getByTestId("invoice-card")).toHaveCount(8);
