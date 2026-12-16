@@ -284,6 +284,7 @@ export function LandingSections() {
         <div className={`${container} py-14 sm:py-20`}>
           <p className={eyebrow}>Pricing</p>
           <h2 id="pricing-title" className={h2}>One plan. Everything included.</h2>
+          <p className="mt-3 max-w-3xl text-foreground/80">The same plan for contractors and property managers. You pay for seats, not for jobs, properties or units, so adding a building or a client does not change the price.</p>
           <div className="mt-8 grid gap-6 lg:grid-cols-2">
             <div className={`${card} relative flex flex-col ring-2 ring-primary`}>
               <p className="text-sm font-medium text-muted-foreground">AdFlo yearly</p>
@@ -310,7 +311,7 @@ export function LandingSections() {
           <div id="custom-package" className={`${card} mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between`}>
             <div>
               <h3 className="text-lg font-semibold">Custom package</h3>
-              <p className="mt-1 max-w-2xl text-sm text-foreground/80">Larger teams, several locations, property portfolios or special requirements. Tell us what you need and we will quote a package for your business.</p>
+              <p className="mt-1 max-w-2xl text-sm text-foreground/80">Larger teams, several locations, large property portfolios or special requirements. Tell us what you need and we will quote a package for your business.</p>
             </div>
             <a href="#demo-form" className="shrink-0 rounded-lg border border-brand-blue/30 bg-white/80 px-5 py-3 text-center font-medium text-foreground transition hover:bg-white">Request a custom quote</a>
           </div>

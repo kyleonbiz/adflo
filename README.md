@@ -895,6 +895,7 @@ Databases go last. Update this section in the same commit as the work.
 - [x] Trial starter records follow the business kind (December 2026): the trial start form asks Contractor or Property manager (`kind`, default contractor), and `starterRecords` (`src/lib/samples/starter.ts`) adds three licenses and two vendors from the matching sample set (always five records: the mid-trial email counts five as "nothing of your own yet"). It only picks example records; the business's industry is still chosen in Settings
 - [x] Landing product tour has a Property managers tab (December 2026): six screens captured from the property manager sample set (`public/screenshots/pm-*.png`, desktop and phone), made with `SET=property node scripts/capture-screenshots.js` (see the header of that script; the routines step was also fixed to open the tasks view). Contractors stay the default tab (the hero carousel got its own toggle afterwards)
 - [x] Landing hero carousel has a Contractors / Property managers toggle with its own screens (`hero-pm-*`)
+- [x] Pricing section says the one plan is the same for contractors and property managers, priced by seat and not by property or unit (December 2026). The prices themselves did not change
 - [ ] Addy's live Claude mode untested
 - [ ] Firefox, WebKit and mobile Safari now run in the nightly browser tests; fix whatever the first runs turn up
 - [x] Landing page at / is the original hero with the demo workspace (my longer marketing page is in git history, commit 534795a)
