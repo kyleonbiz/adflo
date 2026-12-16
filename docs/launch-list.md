@@ -38,7 +38,7 @@ function doPost(e) {
   }
   const d = JSON.parse(e.postData.contents);
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const sheet = ss.getSheetByName("Launch list") || ss.insertSheet("Launch list");
+  const sheet = ss.getSheetByName("Launch List") || ss.insertSheet("Launch List");
   if (sheet.getLastRow() === 0) sheet.appendRow(["Signed up", "Email", "Name", "Role"]);
   sheet.appendRow([d.signedUpAt, d.email, d.name, d.role]);
   return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
