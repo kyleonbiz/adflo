@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { sha256Hex } from "@/lib/dms/service";
 import { sanitizeFilename } from "@/lib/dms/validation";
-import { PUBLIC_SHARE_RATE, checkRate, clientKey } from "@/lib/dms/server/rate-limit";
+import { PUBLIC_SHARE_RATE, checkRateShared, clientKey } from "@/lib/dms/server/rate-limit";
 import { DOCUMENTS_BUCKET } from "@/lib/dms/supabase/storage";
 import { createServiceSupabase } from "@/lib/supabase/server";
 
@@ -18,7 +18,7 @@ const text = (body: string, status: number) =>
  * address (in memory, per instance).
  */
 export async function GET(req: Request, ctx: RouteContext<"/share/[token]">) {
-  const limited = checkRate(clientKey(req), PUBLIC_SHARE_RATE);
+  const limited = await checkRateShared(clientKey(req), PUBLIC_SHARE_RATE);
   if (!limited.ok) {
     const res = text("Too many requests. Try again shortly.", 429);
     res.headers.set("retry-after", String(limited.retryAfterSec));

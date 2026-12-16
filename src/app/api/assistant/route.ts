@@ -4,7 +4,7 @@ import { allowUsage, recordUsage } from "@/lib/control/usage-server";
 import { can } from "@/lib/dms/service";
 import { docsPort } from "@/lib/assistant/documents";
 import { getDms } from "@/lib/dms/server/context";
-import { checkRate } from "@/lib/dms/server/rate-limit";
+import { checkRateShared } from "@/lib/dms/server/rate-limit";
 import { json, readJson, sameOrigin } from "@/lib/dms/server/respond";
 import { toDmsError } from "@/lib/dms/errors";
 import { sanitizeSnapshot } from "@/lib/assistant/snapshot";
@@ -38,7 +38,7 @@ export async function POST(req: Request) {
   if (!(await planIncludes("assistant_ai"))) return json({ ok: false, error: { code: "not_in_plan", message: "The Claude assistant is not included in this plan." } }, 501);
   try {
     const dms = await getDms();
-    const rate = checkRate(dms.userId, { name: "assistant", max: 20, windowMs: 60_000 });
+    const rate = await checkRateShared(dms.userId, { name: "assistant", max: 20, windowMs: 60_000 });
     if (!rate.ok) return json({ ok: false, error: { code: "rate_limited", message: "Too many messages. Please wait a moment." } }, 429, { "retry-after": String(rate.retryAfterSec) });
 
     const body = (await readJson(req)) as Record<string, unknown>;

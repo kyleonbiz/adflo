@@ -64,3 +64,40 @@ export const SHARE_CREATE_RATE: RateRule = { name: "share-create", max: 20, wind
 export const SHARE_EMAIL_RATE: RateRule = { name: "share-email", max: 20, windowMs: 60 * 60_000 };
 export const INVITE_RATE: RateRule = { name: "invite", max: 20, windowMs: 60 * 60_000 };
 export const PUBLIC_SHARE_RATE: RateRule = { name: "share-public", max: 60, windowMs: 60_000 };
+
+/**
+ * Shared limiter for the public routes (security finding 12). When Upstash Redis is configured
+ * (`UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`), the count is kept there, so every
+ * serverless instance shares one budget. Fixed one-minute-style windows: INCR, and the expiry is set
+ * only when the key is new. If Redis is unreachable or not configured, this falls back to the
+ * per-instance limiter above, so a Redis outage never turns the routes off.
+ */
+export async function checkRateShared(key: string, rule: RateRule, now = Date.now()): Promise<RateResult> {
+  const url = process.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  if (!url || !token) return checkRate(key, rule, now);
+  const id = `rl:${rule.name}:${key}`;
+  try {
+    const res = await fetch(`${url.replace(/\/+$/, "")}/pipeline`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      body: JSON.stringify([
+        ["INCR", id],
+        ["PEXPIRE", id, rule.windowMs, "NX"],
+        ["PTTL", id],
+      ]),
+      signal: AbortSignal.timeout(1500),
+    });
+    if (!res.ok) throw new Error(`upstash ${res.status}`);
+    const out = (await res.json()) as Array<{ result?: unknown; error?: string }>;
+    const count = Number(out[0]?.result);
+    const ttl = Number(out[2]?.result);
+    if (!Number.isFinite(count) || !Number.isFinite(ttl)) throw new Error("upstash reply");
+    if (count > rule.max) {
+      return { ok: false, retryAfterSec: Math.max(1, Math.ceil((ttl > 0 ? ttl : rule.windowMs) / 1000)) };
+    }
+    return { ok: true, retryAfterSec: 0 };
+  } catch {
+    return checkRate(key, rule, now);
+  }
+}

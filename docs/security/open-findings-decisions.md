@@ -20,6 +20,7 @@ A finding is closed when it is accepted or fixed.
 - The spoofing risk is on hosts that append to `X-Forwarded-For`. Vercel sets the header itself from the real client address, so verify on production that a request with a forged header does not change the key `clientKey()` sees.
 - The in-memory limiter is per serverless instance, so the real ceiling is `max` times the number of instances.
 - **Fix when:** before sign-ups open to the public. Add a Vercel WAF rate-limit rule (or Upstash Redis) on `/share/*`, `/api/demo-request`, `/api/partner-request` and `/api/assistant`.
+- **Status:** code done. `checkRateShared` (`src/lib/dms/server/rate-limit.ts`) keeps the count in Upstash Redis when `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` are set, and falls back to the per-instance limiter otherwise or if Redis fails. It is used by `/share/*`, `/api/demo-request`, `/api/partner-request` and `/api/assistant`. **Still to do:** add the two variables in Vercel (Production), then check that a request with a forged `X-Forwarded-For` is counted under the real address.
 - Sign-in, sign-up and password reset call Supabase Auth directly, so they depend on Supabase's own limits and CAPTCHA, not on this limiter.
 
 ## 13. Guard bypass through the transaction-local setting `dms.rpc`

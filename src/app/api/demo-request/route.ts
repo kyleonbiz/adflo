@@ -1,6 +1,6 @@
 import nodemailer from "nodemailer";
 import { NextResponse } from "next/server";
-import { checkRate } from "@/lib/dms/server/rate-limit";
+import { checkRateShared } from "@/lib/dms/server/rate-limit";
 import { readSmallJson, sameOrigin } from "@/lib/dms/server/respond";
 import { demoRequestText, parseDemoRequest } from "@/lib/marketing/demo-request";
 
@@ -16,7 +16,7 @@ const reply = (status: number, body: Record<string, unknown>) => NextResponse.js
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return reply(403, { ok: false, error: "Cross-origin request blocked." });
   const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
-  if (!checkRate(ip, { name: "demo-request", max: 5, windowMs: 10 * 60_000 }).ok) return reply(429, { ok: false, error: "Too many requests. Please wait a few minutes and try again." });
+  if (!(await checkRateShared(ip, { name: "demo-request", max: 5, windowMs: 10 * 60_000 })).ok) return reply(429, { ok: false, error: "Too many requests. Please wait a few minutes and try again." });
 
   const raw = await readSmallJson(req);
   // Hidden field a person never fills in; bots do. Pretend it worked.
