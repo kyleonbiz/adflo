@@ -67,6 +67,17 @@ describe("notifyStaff", () => {
     expect(body.allowed_mentions).toEqual({ parse: [] });
   });
 
+  it("sends each notice to its channel's webhook, else to the default", async () => {
+    process.env.DISCORD_WEBHOOK_URL = "https://discord.com/api/webhooks/1/default";
+    process.env.DISCORD_WEBHOOK_PAYMENTS = "https://discord.com/api/webhooks/2/payments";
+    const { notifyStaff } = await import("@/lib/discord/notify");
+    await notifyStaff(event); // trials: no channel webhook, so the default
+    await notifyStaff(paymentReceived({ company: "Acme", amount: "$49.00" }));
+    expect((fetchMock.mock.calls[0] as unknown as [string])[0]).toBe("https://discord.com/api/webhooks/1/default");
+    expect((fetchMock.mock.calls[1] as unknown as [string])[0]).toBe("https://discord.com/api/webhooks/2/payments");
+    delete process.env.DISCORD_WEBHOOK_PAYMENTS;
+  });
+
   it("refuses an address that is not a Discord webhook", async () => {
     process.env.DISCORD_WEBHOOK_URL = "https://example.com/hook";
     const { notifyStaff } = await import("@/lib/discord/notify");
