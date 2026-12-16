@@ -1,0 +1,13 @@
+import type { Metadata } from "next";
+import { ExpensesPage } from "@/components/expenses/expenses-page";
+import { renderAppShell } from "@/lib/app-shell";
+
+export const metadata: Metadata = { title: "Expenses" };
+export const dynamic = "force-dynamic";
+
+export default async function ExpensesRoute({ searchParams }: PageProps<"/app/expenses">) {
+  const params = await searchParams;
+  return renderAppShell("/app/expenses", (mode) => (
+    <ExpensesPage startNew={params.new === "1"} preview={mode === "preview" ? "Records are saved in this browser only, not shared with other people or devices. Attaching receipt files needs a connected workspace." : undefined} />
+  ));
+}

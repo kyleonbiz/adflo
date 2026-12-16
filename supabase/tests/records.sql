@@ -35,6 +35,9 @@ insert into public.workspace_records (workspace_id, kind, id, data) values (:'ws
 select t.ok('an editor saves a person to the team roster', t.count($$select 1 from public.workspace_records where kind = 'people'$$) = 1);
 select t.fails('an unknown kind is still refused', format($$insert into public.workspace_records (workspace_id, kind, id, data) values (%L, 'bogus', 'x', '{}')$$, :'wsa'));
 delete from public.workspace_records where kind = 'people';
+insert into public.workspace_records (workspace_id, kind, id, data) values (:'wsa', 'expenses', 'ex-1', '{"vendor":"Home Depot","amountCents":4250}');
+select t.ok('an editor saves an expense', t.count($$select 1 from public.workspace_records where kind = 'expenses'$$) = 1);
+delete from public.workspace_records where kind = 'expenses';
 
 -- The app saves with upsert; another editor (here the owner) must be able to update a record someone else created.
 select t.as_user(:ra);

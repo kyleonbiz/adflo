@@ -104,7 +104,7 @@ function NavGroup({ item, base, active, onNavigate, collapsed }: { item: Item; b
  */
 const GROUPS: { label: string | null; ids: string[] }[] = [
   { label: null, ids: ["overview", "assistant"] },
-  { label: "Records", ids: ["documents", "inbox", "invoices", "licenses", "equipment", "people", "crm"] },
+  { label: "Records", ids: ["documents", "inbox", "invoices", "licenses", "equipment", "people", "expenses", "crm"] },
   { label: "Work", ids: ["projects", "forms", "calendar"] },
   { label: "Insights", ids: ["reporting", "activity"] },
 ];
@@ -121,9 +121,10 @@ export function SidebarNav({ base, onNavigate, collapsed = false }: { base: "/ap
   const assistant: Item = { id: "assistant", label: "Addy", href: `${base}/assistant` };
   const calendar: Item = { id: "calendar", label: "Calendar", href: `${base}/calendar` };
   const inbox: Item = { id: "inbox", label: "Inbox", href: `${base}/inbox` };
+  const expenses: Item = { id: "expenses", label: "Expenses", href: `${base}/expenses` };
   const activity: Item = { id: "activity", label: "Activity", href: `${base}/activity` };
 
-  const byId = new Map<string, Item>([overview, assistant, calendar, inbox, activity, ...modules].map((m) => [m.id, m]));
+  const byId = new Map<string, Item>([overview, assistant, calendar, inbox, expenses, activity, ...modules].map((m) => [m.id, m]));
   const grouped = new Set(GROUPS.flatMap((g) => g.ids));
   const sections = [...GROUPS, { label: null, ids: [...byId.keys()].filter((id) => !grouped.has(id)) }]
     .map((g) => ({ label: g.label, items: g.ids.map((id) => byId.get(id)).filter((m): m is Item => !!m && itemAllowed(features, m.id)) }))
