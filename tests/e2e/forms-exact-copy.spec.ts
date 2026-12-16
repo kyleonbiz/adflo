@@ -53,4 +53,24 @@ test.describe("forms: exact copy from a photo", () => {
     expect(bytes).toContain("/DCTDecode");
     expect(bytes).toContain("Acme Roofing");
   });
+
+  test("a PDF of a paper form also keeps its first page as the copy", async ({ page }) => {
+    await page.route("**/api/forms/from-paper", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          ok: true,
+          data: { name: "PDF intake", description: "", documentTemplate: "", fields: [{ label: "Company", type: "text", required: false, options: [], box: { x: 0.1, y: 0.3, w: 0.5, h: 0.04 } }] },
+        }),
+      }),
+    );
+    await page.goto("/app/forms");
+    await page.getByRole("button", { name: "New form" }).click();
+    await page.getByRole("button", { name: "Start a blank form" }).click();
+    const builder = page.getByRole("dialog");
+    await builder.getByLabel("Start from a paper form").setInputFiles(path.join(__dirname, "../support/license-scan.pdf"));
+    await expect(builder.getByTestId("builder-page")).toBeVisible();
+    await expect(builder.getByTestId("builder-box")).toHaveCount(1);
+  });
 });

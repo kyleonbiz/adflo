@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { FIELD_TYPES, type FieldBox, type FieldType, type FormField, type FormPage, type FormTemplate } from "@/lib/forms/types";
 import { boxStyle } from "@/lib/forms/page";
-import { pageFromImage } from "@/lib/forms/page-image";
+import { pageFromImage, pageFromPdf } from "@/lib/forms/page-image";
 import { formBuilderSchema, type FormBuilderValues } from "@/lib/forms/validation";
 import type { PaperDraft } from "@/lib/forms/from-paper";
 import { Input as FileInput } from "@/components/ui/input";
@@ -50,8 +50,9 @@ function BuilderBody({ form, onClose, onSave }: { form?: FormTemplate; onClose: 
   async function readFile(file: File) {
     setReading(true); setProblems([]); setReadNote("");
     try {
-      // A photo keeps its page: it is scaled down, stored with the form, and sent to the reader so the boxes line up with it.
-      const image = await pageFromImage(file).catch(() => null);
+      // A photo or the first page of a PDF keeps its page: it is scaled down, stored with the form, and sent to the reader
+      // so the boxes line up with it.
+      const image = await (file.type === "application/pdf" ? pageFromPdf(file) : pageFromImage(file)).catch(() => null);
       const body = new FormData();
       body.append("file", image ? new File([image.blob], "page.jpg", { type: "image/jpeg" }) : file);
       const res = await fetch("/api/forms/from-paper", { method: "POST", body });
@@ -65,7 +66,7 @@ function BuilderBody({ form, onClose, onSave }: { form?: FormTemplate; onClose: 
       });
       const placed = page ? d.fields.filter((f) => f.box).length : 0;
       const count = `Read ${d.fields.length} ${d.fields.length === 1 ? "field" : "fields"}.`;
-      setReadNote(`${count}${page ? ` ${placed} of them placed on the page${placed < d.fields.length ? "; place the rest with Place on page" : ""}.` : " This file cannot be copied exactly, so the layout is rebuilt from the text. Use a photo of the page for an exact copy."} Check the labels, types and places before you create the form. Nothing is saved yet.`);
+      setReadNote(`${count}${page ? ` ${placed} of them placed on the page${placed < d.fields.length ? "; place the rest with Place on page" : ""}.` : " This file could not be drawn as a page, so the layout is rebuilt from the text. Try a photo or a PDF of the page for an exact copy."} Check the labels, types and places before you create the form. Nothing is saved yet.`);
     } catch {
       setProblems(["Could not reach the server. Try again."]);
     } finally {

@@ -46,3 +46,17 @@ async function loadBitmap(file: File): Promise<{ source: CanvasImageSource; widt
     return null;
   }
 }
+
+/**
+ * The first page of a PDF, drawn as an image and then treated exactly like a photo. Only page 1 is used: a form that runs
+ * over several pages keeps its first page as the copy. Returns null when the PDF cannot be drawn.
+ */
+export async function pageFromPdf(file: File): Promise<{ page: FormPage; blob: Blob } | null> {
+  try {
+    const { renderPageAsImage } = await import("unpdf");
+    const png = await renderPageAsImage(new Uint8Array(await file.arrayBuffer()), 1, { scale: 2 });
+    return await pageFromImage(new File([png], "page-1.png", { type: "image/png" }));
+  } catch {
+    return null;
+  }
+}
