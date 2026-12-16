@@ -98,11 +98,23 @@ export const trialEnded = (d: { company: string; owner: string; endedOn: string 
   fields: fields(field("Owner", d.owner, true)),
 });
 
-export const paymentMissed = (d: { company: string; amount: string; attempt: number; nextTry?: string | null }): DiscordEvent => ({
-  title: "Payment missed",
-  description: `${d.company}: a payment of ${d.amount} did not go through (attempt ${d.attempt}).`,
+export const paymentDeclined = (d: { company: string; amount: string; attempt: number; nextTry?: string | null }): DiscordEvent => ({
+  title: "Payment declined",
+  description: `${d.company}: a payment of ${d.amount} was declined (attempt ${d.attempt}).`,
   color: COLORS.money,
   fields: fields(field("Next try", d.nextTry, true)),
+});
+
+export const paymentReceived = (d: { company: string; amount: string; plan?: string }): DiscordEvent => ({
+  title: "Payment received",
+  description: `${d.company} paid ${d.amount}${d.plan ? ` (${d.plan})` : ""}.`,
+  color: COLORS.signup,
+});
+
+export const cancellationRequested = (d: { company: string; endsOn: string | null }): DiscordEvent => ({
+  title: "Cancellation requested",
+  description: `${d.company} has cancelled. Access continues${d.endsOn ? ` until ${d.endsOn}` : " to the end of the paid period"}.`,
+  color: COLORS.money,
 });
 
 export const subscriptionStarted = (d: { company: string; plan?: string }): DiscordEvent => ({
@@ -112,8 +124,8 @@ export const subscriptionStarted = (d: { company: string; plan?: string }): Disc
 });
 
 export const subscriptionEnded = (d: { company: string }): DiscordEvent => ({
-  title: "Subscription ended",
-  description: `${d.company}'s subscription has ended in Stripe.`,
+  title: "Subscription cancelled",
+  description: `${d.company}'s subscription has ended.`,
   color: COLORS.money,
 });
 

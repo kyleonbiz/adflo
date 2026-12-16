@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { COLORS, formatMoney, paymentMissed, toEmbed, trialEnding, trialStarted } from "@/lib/discord/events";
+import { cancellationRequested, COLORS, formatMoney, paymentDeclined, paymentReceived, toEmbed, trialEnding, trialStarted } from "@/lib/discord/events";
 
 vi.mock("server-only", () => ({}));
 
@@ -22,9 +22,18 @@ describe("Discord staff notices: wording and limits", () => {
 
   it("says what is owed for a missed payment, in dollars", () => {
     expect(formatMoney(4900, "usd")).toBe("$49.00");
-    const e = paymentMissed({ company: "Acme", amount: "$49.00", attempt: 2, nextTry: "2027-01-05" });
-    expect(e.description).toBe("Acme: a payment of $49.00 did not go through (attempt 2).");
+    const e = paymentDeclined({ company: "Acme", amount: "$49.00", attempt: 2, nextTry: "2027-01-05" });
+    expect(e.title).toBe("Payment declined");
+    expect(e.description).toBe("Acme: a payment of $49.00 was declined (attempt 2).");
     expect(e.color).toBe(COLORS.money);
+  });
+
+  it("says when a payment was received and what the cancellation ends", () => {
+    expect(paymentReceived({ company: "Acme", amount: "$49.00" }).description).toBe("Acme paid $49.00.");
+    const c = cancellationRequested({ company: "Acme", endsOn: "2027-02-01" });
+    expect(c.title).toBe("Cancellation requested");
+    expect(c.description).toContain("until 2027-02-01");
+    expect(cancellationRequested({ company: "Acme", endsOn: null }).description).toContain("end of the paid period");
   });
 });
 
