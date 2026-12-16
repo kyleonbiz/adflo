@@ -34,6 +34,21 @@ export async function purgeWorkspace(admin: SupabaseClient, workspaceId: string)
       const res = await admin.storage.from(DOCUMENTS_BUCKET).remove(batch);
       if (res.error) storageFailed = true; else objectsRemoved += batch.length;
     }
+    // Mail still waiting in the document inbox is stored in its own bucket, under the workspace's folder.
+    const inbox = admin.storage.from("inbox");
+    for (;;) {
+      const listed = await inbox.list(workspaceId, { limit: 100 });
+      if (listed.error) { storageFailed = true; break; }
+      const folders = (listed.data ?? []).map((f) => f.name);
+      if (folders.length === 0) break;
+      for (const folder of folders) {
+        const files = await inbox.list(`${workspaceId}/${folder}`, { limit: 100 });
+        const paths = (files.data ?? []).map((f) => `${workspaceId}/${folder}/${f.name}`);
+        if (files.error || (paths.length && (await inbox.remove(paths)).error)) storageFailed = true;
+        else objectsRemoved += paths.length;
+      }
+      if (storageFailed || folders.length < 100) break;
+    }
     if (storageFailed) return { ok: false, objectsRemoved };
     const del = await admin.from("workspaces").delete().eq("id", workspaceId);
     return { ok: !del.error, objectsRemoved };

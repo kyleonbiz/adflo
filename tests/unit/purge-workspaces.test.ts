@@ -7,6 +7,8 @@ interface Opts {
   removeFails?: boolean;
   deleteFails?: boolean;
   memberships?: number;
+  /** Mail waiting in the document inbox: storage path (workspace, or workspace/folder) to the names inside it. */
+  inbox?: Record<string, string[]>;
   staff?: number;
 }
 
@@ -28,7 +30,10 @@ function fakeAdmin(o: Opts) {
       };
       return b;
     },
-    storage: { from: () => ({ remove: async (batch: string[]) => { calls.order.push("files"); calls.removed.push(batch); return { error: o.removeFails ? { message: "x" } : null }; } }) },
+    storage: { from: () => ({
+      remove: async (batch: string[]) => { calls.order.push("files"); calls.removed.push(batch); return { error: o.removeFails ? { message: "x" } : null }; },
+      list: async (path: string) => ({ data: (o.inbox?.[path] ?? []).map((name) => ({ name })), error: null }),
+    }) },
     auth: { admin: { deleteUser: async (id: string) => { calls.deletedUsers.push(id); return { error: null }; } } },
   };
   return { admin: admin as never, calls };
@@ -45,6 +50,14 @@ describe("purgeDueWorkspaces", () => {
     expect(calls.order.indexOf("row")).toBeGreaterThan(calls.order.lastIndexOf("files"));
     expect(calls.deletedWorkspaces).toEqual(["w1"]);
     expect(calls.deletedUsers).toEqual(["u1"]);
+  });
+
+  it("also clears mail waiting in the document inbox before the workspace goes", async () => {
+    const { admin, calls } = fakeAdmin({ due: [{ id: "w1", requested_by: null }], inbox: { w1: ["i1", "i2"], "w1/i1": ["0-a.pdf", "1-b.pdf"], "w1/i2": ["0-c.pdf"] } });
+    const r = await purgeDueWorkspaces(admin);
+    expect(r).toMatchObject({ deleted: 1, objectsRemoved: 3 });
+    expect(calls.removed.flat()).toEqual(["w1/i1/0-a.pdf", "w1/i1/1-b.pdf", "w1/i2/0-c.pdf"]);
+    expect(calls.order.at(-1)).toBe("row");
   });
 
   it("keeps the person's sign-in when they belong to another workspace or are staff", async () => {
