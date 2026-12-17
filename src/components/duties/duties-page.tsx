@@ -61,9 +61,9 @@ export function DutiesPage({ preview }: { preview?: string }) {
   const view = useMemo(() => today ? buildDuties(sources, { people: people ?? [], expenses: expenses ?? [], supplies: supplies ?? [], submissions: submissions ?? [], inboxWaiting }, today) : null, [sources, people, expenses, supplies, submissions, inboxWaiting, today]);
   return (
     <div className="space-y-5">
-      <RecordBreadcrumb items={[{ label: "Dashboard", href: "/app/overview" }, { label: "Administrative duties" }]} />
+      <RecordBreadcrumb items={[{ label: "Dashboard", href: "/app/overview" }, { label: "Administrative Duties" }]} />
       <div className="border-b pb-5">
-        <h1 className="text-2xl font-semibold tracking-tight">Administrative duties</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Administrative Duties</h1>
         <p className="text-sm text-muted-foreground">The everyday administrative work of running a business, and where AdFlo helps with each part. AdFlo is the administrative layer alongside your accounting, payroll and construction software, not a replacement for them.</p>
         {view && <p data-testid="duties-summary" className="mt-2 text-sm font-medium">{view.counts.covered} in AdFlo, {view.counts.partial} partly, {view.counts.outside} outside AdFlo</p>}
       </div>

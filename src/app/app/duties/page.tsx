@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { DutiesPage } from "@/components/duties/duties-page";
 import { renderAppShell } from "@/lib/app-shell";
 
-export const metadata: Metadata = { title: "Administrative duties" };
+export const metadata: Metadata = { title: "Administrative Duties" };
 export const dynamic = "force-dynamic";
 
 export default async function DutiesRoute() {
