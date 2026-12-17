@@ -71,6 +71,6 @@ describe("filtering and the reorder list", () => {
     for (const part of ["SUPPLIES TO REORDER", "2 items running low", "GRAINGER", "Gloves: buy 7 box (1 on hand, reorder at 4), kept at Shop", "NO SUPPLIER SET"]) expect(t).toContain(part);
     expect(reorderText([sup()], TODAY)).toContain("Nothing is running low.");
     expect(reorderCsv(list).split("\r\n")[1]).toBe("Grainger,Gloves,Safety gear,7,box,1,4,Shop");
-    expect(suppliesToCsv(list).split("\r\n")[0]).toBe("Item,Category,On hand,Unit,Reorder at,Buy up to,Location,Supplier,Last counted,Note");
+    expect(suppliesToCsv(list).split("\r\n")[0]).toBe("Item,Category,On hand,Unit,Reorder at,Restock to,Location,Supplier,Last counted,Note");
   });
 });

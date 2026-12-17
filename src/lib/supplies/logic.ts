@@ -84,5 +84,5 @@ export function reorderCsv(list: Supply[]): string {
 
 export function suppliesToCsv(list: Supply[]): string {
   const rows = [...list].sort((a, b) => a.name.localeCompare(b.name)).map((s) => [s.name, s.category, s.onHand, s.unit, s.reorderAt, s.restockTo ?? "", s.location, s.supplier, s.countedOn, s.note]);
-  return [["Item", "Category", "On hand", "Unit", "Reorder at", "Buy up to", "Location", "Supplier", "Last counted", "Note"], ...rows].map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
+  return [["Item", "Category", "On hand", "Unit", "Reorder at", "Restock to", "Location", "Supplier", "Last counted", "Note"], ...rows].map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
 }
