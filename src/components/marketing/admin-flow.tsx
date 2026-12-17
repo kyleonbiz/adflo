@@ -25,21 +25,21 @@ interface Step {
   summary: string;
 }
 
-const BRANCHES = ["Licenses", "Insurance", "Vendors", "Invoices", "Equipment", "Forms"];
+const BRANCHES = ["Licenses", "Insurance", "Vendors", "Invoices", "Equipment", "Expenses", "Supplies", "Forms"];
 const SYSTEMS = ["Accounting", "Payroll", "Construction"];
 
 const STEPS: Step[] = [
   {
     id: "tree", tab: "The Work Tree",
     lead: "Admin grows like a tree.",
-    rest: "Every part of the business, from licenses and insurance to vendors, invoices, equipment and forms, sends out its own branch of paperwork, deadlines and people to chase.",
+    rest: "Every part of the business, from licenses and insurance to vendors, invoices, equipment, expenses, supplies and forms, sends out its own branch of paperwork, deadlines and people to chase.",
     hub: { label: "Your Business", sub: "All Branches", tone: "blue" },
     line: "#5d70c7",
     leftLabel: "Separate", leftTone: "muted",
     connectors: ["Deadlines", "Documents"],
     bottomTitle: "Daily Routine", bottom: ["Remember", "Chase", "Find Files", "Retype", "Hope"], bottomTone: "muted",
     outTitle: "Needs", out: ["On Time", "Organized", "Moving"], outTone: "muted",
-    summary: "Admin branches from licenses, insurance, vendors, invoices, equipment and forms into your business, each with its own deadlines and documents.",
+    summary: "Admin branches from licenses, insurance, vendors, invoices, equipment, expenses, supplies and forms into your business, each with its own deadlines and documents.",
   },
   {
     id: "bottleneck", tab: "The Bottleneck",
@@ -120,8 +120,8 @@ function Diagram({ step }: { step: Step }) {
       <Line d="M580 264 H800" color={step.line} moving={moving} />
       <Line d="M500 312 V396" color={step.line} moving={moving} />
 
-      <Group x={150} y={28} w={700} h={64} caption="Where It Comes From" />
-      {BRANCHES.map((b, i) => <Chip key={b} x={168 + i * 112} y={42} w={100} h={36} label={b} tone="blue" />)}
+      <Group x={60} y={28} w={880} h={64} caption="Where It Comes From" />
+      {BRANCHES.map((b, i) => <Chip key={b} x={76 + i * 108} y={42} w={100} h={36} label={b} tone="blue" />)}
       <Chip x={272} y={123} w={116} h={30} label={step.connectors[0]} tone="brand" size={11.5} />
       <Chip x={612} y={123} w={116} h={30} label={step.connectors[1]} tone="brand" size={11.5} />
 
@@ -152,7 +152,7 @@ function Phone({ step }: { step: Step }) {
   const moving = step.id === "flow";
   const hub = step.hub;
   return (
-    <svg viewBox="0 0 360 672" role="img" aria-label={step.summary} className="mx-auto h-auto w-full max-w-md xl:hidden" data-testid="admin-flow-stacked">
+    <svg viewBox="0 0 360 712" role="img" aria-label={step.summary} className="mx-auto h-auto w-full max-w-md xl:hidden" data-testid="admin-flow-stacked">
       <defs>
         <linearGradient id="adflo-hub-m" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#31a8ff" /><stop offset="0.55" stopColor="#4f3df5" /><stop offset="1" stopColor="#9654f4" />
@@ -160,14 +160,16 @@ function Phone({ step }: { step: Step }) {
         <filter id="hub-glow-m" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="12" /></filter>
       </defs>
 
+      <Group x={12} y={28} w={336} h={128} caption="Where It Comes From" />
+      {BRANCHES.map((b, i) => <Chip key={b} x={24 + (i % 3) * 108} y={40 + Math.floor(i / 3) * 40} w={100} h={32} label={b} tone="blue" size={13} />)}
+      {/* everything under the top group moves down together, to make room for its third row of chips */}
+      <g transform="translate(0 40)">
       <Line d="M110 116 V180 H160 V198" color={step.line} moving={moving} />
       <Line d="M250 116 V180 H200 V198" color={step.line} moving={moving} />
       <Line d="M120 282 V310 H87 V372" color={step.line} moving={moving} />
       <Line d="M240 282 V310 H273 V372" color={step.line} moving={moving} />
       <Line d="M180 282 V566" color={step.line} moving={moving} />
 
-      <Group x={12} y={28} w={336} h={88} caption="Where It Comes From" />
-      {BRANCHES.map((b, i) => <Chip key={b} x={24 + (i % 3) * 108} y={40 + Math.floor(i / 3) * 40} w={100} h={32} label={b} tone="blue" size={13} />)}
       <Chip x={60} y={134} w={100} h={30} label={step.connectors[0]} tone="brand" size={12.5} />
       <Chip x={200} y={134} w={100} h={30} label={step.connectors[1]} tone="brand" size={12.5} />
 
@@ -188,6 +190,8 @@ function Phone({ step }: { step: Step }) {
       <Chip x={120} y={502} w={120} h={30} label="Workflow" tone="brand" size={12.5} />
       <Group x={12} y={566} w={336} h={88} caption={step.bottomTitle} />
       {step.bottom.map((b, i) => <Chip key={`${step.id}-${b}`} x={24 + (i % 3) * 108} y={578 + Math.floor(i / 3) * 40} w={100} h={32} label={b} tone={step.bottomTone} size={13} />)}
+    
+      </g>
     </svg>
   );
 }

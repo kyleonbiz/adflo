@@ -11,7 +11,7 @@ describe("the admin diagram on the landing page", () => {
     expect(tabs.map((t) => t.textContent?.replace(/^\d/, ""))).toEqual(["The Work Tree", "The Bottleneck", "With AdFlo"]);
     expect(tabs[0]).toHaveAttribute("aria-selected", "true");
     expect(screen.getByRole("tabpanel")).toHaveTextContent("Admin grows like a tree.");
-    expect(screen.getByRole("tabpanel")).toHaveTextContent("licenses and insurance to vendors, invoices, equipment and forms");
+    expect(screen.getByRole("tabpanel")).toHaveTextContent("licenses and insurance to vendors, invoices, equipment, expenses, supplies and forms");
   });
 
   it("shows the bottleneck: everything lands on you, and the other systems are not built for paperwork", async () => {
