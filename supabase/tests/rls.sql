@@ -112,9 +112,17 @@ select t.ok('upload becomes visible after completion',
   (select count(*) from public.dms_query_documents(:'wsa','all',null,'',null,null,null,'newest',1,10)) = 1);
 select t.ok('usage counts bytes', (public.dms_usage(:'wsa') ->> 'usedBytes')::bigint = 1000);
 
--- The API role has no insert privilege on documents any more, so the privilege check refuses first; row security would refuse too.
--- Both raise SQLSTATE 42501, so the test matches on that code.
-select t.fails('client cannot insert documents directly',
+-- The API role has no insert privilege on documents, so the privilege check refuses a direct insert first. To test the row
+-- security rule itself, grant the privilege for this one check inside a transaction and roll it back straight after.
+begin;
+reset role;
+grant insert on public.documents to authenticated;
+select t.as_user(:alice);
+select t.fails('client cannot insert documents directly (row security)',
+  format($q$insert into public.documents (workspace_id, original_name, display_name, mime_type, size_bytes) values (%L,'x.pdf','x.pdf','application/pdf',1)$q$, :'wsa'),
+  'row-level security');
+rollback;
+select t.fails('client cannot insert documents directly (privilege)',
   format($q$insert into public.documents (workspace_id, original_name, display_name, mime_type, size_bytes) values (%L,'x.pdf','x.pdf','application/pdf',1)$q$, :'wsa'),
   '42501');
 select t.affected('storage delete of ready object affects 0 rows',
