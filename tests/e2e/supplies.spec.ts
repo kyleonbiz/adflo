@@ -11,7 +11,7 @@ test.describe("supplies", () => {
     await expect(dialog.getByRole("alert").first()).toBeVisible();
 
     await dialog.getByLabel("Item").fill("Wire nuts");
-    await dialog.getByLabel("Counted in").fill("box");
+    await dialog.getByLabel("Unit").fill("box");
     await dialog.getByLabel("On hand").fill("3");
     await dialog.getByLabel("Reorder when it gets to").fill("2");
     await dialog.getByLabel("Usually bought from").fill("Grainger");
