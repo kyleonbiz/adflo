@@ -62,6 +62,7 @@ Every automation is off until a workspace switches it on (Settings > Automations
 - [ ] Add the "Send mail as" aliases in Workspace: onboarding@, reminders@, documents@ and billing@ (and sales@ and support@ if they are not real mailboxes).
 - [x] Set SPF, DKIM and DMARC for adflo.pro. (Done 2026-12-03 in GoDaddy DNS and Google Workspace; a test email showed SPF, DKIM and DMARC all passing, with DMARC at `p=quarantine`. See `docs/email-authentication.md`.)
 - [ ] Optional: `RESEND_API_KEY` for better deliverability of renewal reminders.
+- [ ] Optional: the document inbox (customers email documents to the workspace's own address). Follow `docs/inbox-setup.md`: the `inbox.adflo.pro` MX record, an inbound mail provider, `INBOUND_MAIL_SECRET` in Vercel, and migration `20261217100000_document_inbox.sql`.
 - [ ] Send yourself each kind: sign-up confirmation, password reset, renewal reminder, share link, onboarding invite. Check they land in the inbox, not spam.
 - [ ] Paste the templates in `docs/email-templates/` into Supabase Auth email settings.
 

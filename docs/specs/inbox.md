@@ -38,6 +38,8 @@ files it in E-Files or dismisses it. Nothing goes into E-Files on its own, so sp
 
 ## Provider setup (not done in code)
 
+The step-by-step guide is `docs/inbox-setup.md`. In short:
+
 Any inbound-email service that can POST JSON works. The route reads Postmark's inbound format (`From`, `ToFull`, `Subject`, `TextBody`,
 `MessageID`, `Attachments[{Name, Content, ContentType}]`) and a simple generic form (`from`, `to`, `subject`, `text`, `messageId`,
 `attachments[{name, content, type}]`, content in base64). Steps: pick the inbound domain, point its MX record at the provider, add the
