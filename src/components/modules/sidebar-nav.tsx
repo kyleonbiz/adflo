@@ -106,7 +106,7 @@ const GROUPS: { label: string | null; ids: string[] }[] = [
   { label: null, ids: ["overview", "assistant"] },
   { label: "Records", ids: ["documents", "inbox", "invoices", "licenses", "equipment", "people", "expenses", "supplies", "crm"] },
   { label: "Work", ids: ["projects", "forms", "calendar"] },
-  { label: "Insights", ids: ["reporting", "activity"] },
+  { label: "Insights", ids: ["reporting", "duties", "activity"] },
 ];
 
 /** The vertical module menu: Dashboard, Addy and the working modules in labelled groups. Settings lives under the user menu. */
@@ -123,9 +123,10 @@ export function SidebarNav({ base, onNavigate, collapsed = false }: { base: "/ap
   const inbox: Item = { id: "inbox", label: "Inbox", href: `${base}/inbox` };
   const expenses: Item = { id: "expenses", label: "Expenses", href: `${base}/expenses` };
   const supplies: Item = { id: "supplies", label: "Supplies", href: `${base}/supplies` };
+  const duties: Item = { id: "duties", label: "Admin duties", href: `${base}/duties` };
   const activity: Item = { id: "activity", label: "Activity", href: `${base}/activity` };
 
-  const byId = new Map<string, Item>([overview, assistant, calendar, inbox, expenses, supplies, activity, ...modules].map((m) => [m.id, m]));
+  const byId = new Map<string, Item>([overview, assistant, calendar, inbox, expenses, supplies, duties, activity, ...modules].map((m) => [m.id, m]));
   const grouped = new Set(GROUPS.flatMap((g) => g.ids));
   const sections = [...GROUPS, { label: null, ids: [...byId.keys()].filter((id) => !grouped.has(id)) }]
     .map((g) => ({ label: g.label, items: g.ids.map((id) => byId.get(id)).filter((m): m is Item => !!m && itemAllowed(features, m.id)) }))
