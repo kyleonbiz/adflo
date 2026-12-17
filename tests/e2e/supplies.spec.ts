@@ -62,4 +62,13 @@ test.describe("supplies", () => {
     await page.getByRole("navigation", { name: "Services" }).getByRole("link", { name: "Supplies" }).click();
     await expect(page).toHaveURL(/\/app\/supplies$/);
   });
+
+  test("opens a new supply with the details from a link filled in", async ({ page }) => {
+    await page.goto("/app/supplies?new=1&name=Wire%20nuts&onHand=40&reorderAt=10&location=Truck%202");
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.getByLabel("Item")).toHaveValue("Wire nuts");
+    await expect(dialog.getByLabel("Quantity")).toHaveValue("40");
+    await expect(dialog.getByLabel("Reorder at")).toHaveValue("10");
+    await expect(dialog.getByLabel("Location")).toHaveValue("Truck 2");
+  });
 });

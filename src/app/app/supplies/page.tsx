@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SuppliesPage } from "@/components/supplies/supplies-page";
+import { draftFromParams } from "@/lib/assistant/guardrails";
 import { renderAppShell } from "@/lib/app-shell";
 
 export const metadata: Metadata = { title: "Supplies" };
@@ -7,7 +8,8 @@ export const dynamic = "force-dynamic";
 
 export default async function SuppliesRoute({ searchParams }: PageProps<"/app/supplies">) {
   const params = await searchParams;
+  const draft = params.new === "1" ? draftFromParams("supplies", (k) => (typeof params[k] === "string" ? (params[k] as string) : undefined)) : undefined;
   return renderAppShell("/app/supplies", (mode) => (
-    <SuppliesPage startNew={params.new === "1"} preview={mode === "preview" ? "Records are saved in this browser only, not shared with other people or devices." : undefined} />
+    <SuppliesPage draft={draft} startNew={params.new === "1"} preview={mode === "preview" ? "Records are saved in this browser only, not shared with other people or devices." : undefined} />
   ));
 }

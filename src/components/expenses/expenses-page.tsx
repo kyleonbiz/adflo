@@ -35,14 +35,14 @@ const monthLabel = (m: string) => new Date(`${m}-01T12:00:00`).toLocaleString("e
 const blank = (today: string): ExpenseForm => ({ on: today, vendor: "", amount: "", category: "Materials", paidWith: "card", job: "", note: "" });
 const toForm = (x: Expense): ExpenseForm => ({ on: x.on, vendor: x.vendor, amount: (x.amountCents / 100).toFixed(2), category: x.category, paidWith: x.paidWith, job: x.job, note: x.note });
 
-function ExpenseDialog({ open, item, today, onClose, onSave }: { open: boolean; item: Expense | null; today: string; onClose: () => void; onSave: (v: ExpenseForm, receipt: File | null) => void }) {
+function ExpenseDialog({ open, item, today, draft, onClose, onSave }: { open: boolean; item: Expense | null; today: string; draft?: Record<string, string>; onClose: () => void; onSave: (v: ExpenseForm, receipt: File | null) => void }) {
   const preview = useIsPreview();
   const [form, setForm] = useState<ExpenseForm>(blank(today));
   const [file, setFile] = useState<File | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [seen, setSeen] = useState<string | null>(null);
   const key = open ? (item?.id ?? "new") : null;
-  if (key !== seen) { setSeen(key); if (key) { setForm(item ? toForm(item) : blank(today)); setFile(null); setErrors({}); } }
+  if (key !== seen) { setSeen(key); if (key) { setForm(item ? toForm(item) : { ...blank(today), ...(draft ?? {}) }); setFile(null); setErrors({}); } }
   const set = <K extends keyof ExpenseForm>(k: K, v: ExpenseForm[K]) => setForm((f) => ({ ...f, [k]: v }));
   const field = (id: keyof ExpenseForm, label: string, props: React.ComponentProps<typeof Input> = {}) => (
     <div className="space-y-1.5">
@@ -97,7 +97,7 @@ function ExpenseDialog({ open, item, today, onClose, onSave }: { open: boolean; 
 }
 
 /** A log of what the business spent and the receipt for each, ready to hand to the accountant. It keeps no books: accounting stays in the accounting software. */
-export function ExpensesPage({ preview, startNew }: { preview?: string; startNew?: boolean }) {
+export function ExpensesPage({ preview, startNew, draft: draftFields }: { preview?: string; startNew?: boolean; draft?: Record<string, string> }) {
   const today = useToday();
   const loading = useRecordsLoading();
   const audit = useAudit();
@@ -234,7 +234,7 @@ export function ExpensesPage({ preview, startNew }: { preview?: string; startNew
         </>
       )}
 
-      <ExpenseDialog open={editing !== null} item={editing && editing !== "new" ? editing : null} today={today} onClose={() => setEditing(null)} onSave={(v, f) => void save(v, f)} />
+      <ExpenseDialog open={editing !== null} item={editing && editing !== "new" ? editing : null} today={today} draft={editing === "new" ? draftFields : undefined} onClose={() => setEditing(null)} onSave={(v, f) => void save(v, f)} />
       <ConfirmDialog
         open={!!deleting} title="Delete this expense?" description={<>{deleting?.vendor}, {deleting ? formatMoney(deleting.amountCents) : ""} will be removed from the log. A receipt filed in E-Files stays there.</>}
         onCancel={() => setDeleting(null)}

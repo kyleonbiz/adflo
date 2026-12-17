@@ -80,3 +80,29 @@ describe("assistant drafts", () => {
     expect(respond(emptyConfig(), "delete all invoices").turns.at(-1)?.links).toBeUndefined();
   });
 });
+
+describe("assistant drafts for expenses and supplies", () => {
+  it("opens a new expense with the details in, and nothing about the receipt", () => {
+    const r = buildDraft("expenses", { vendor: "Shell", amount: "62.40", on: "2026-10-20", category: "Fuel", paidWith: "personal", job: "Elm St", receipt: "r.pdf", repaidOn: "2026-10-25" });
+    if (!r.ok) throw new Error(r.error);
+    expect(r.href.startsWith("/app/expenses?new=1&")).toBe(true);
+    expect(r.dropped.sort()).toEqual(["receipt", "repaidOn"]);
+    expect(draftFromParams("expenses", params(r.href))).toEqual({ vendor: "Shell", amount: "62.40", on: "2026-10-20", category: "Fuel", paidWith: "personal", job: "Elm St" });
+  });
+  it("refuses an expense category or way of paying that does not exist, and a bad date", () => {
+    expect(buildDraft("expenses", { category: "Yachts" }).ok).toBe(false);
+    expect(buildDraft("expenses", { paidWith: "bitcoin" }).ok).toBe(false);
+    expect(buildDraft("expenses", { on: "last Tuesday" }).ok).toBe(false);
+  });
+  it("opens a new supply with its counts and where it is kept", () => {
+    const r = buildDraft("supplies", { name: "Wire nuts", category: "Electrical", onHand: "40", reorderAt: "10", location: "Truck 2", supplier: "Grainger" });
+    if (!r.ok) throw new Error(r.error);
+    expect(r.href.startsWith("/app/supplies?new=1&")).toBe(true);
+    expect(draftFromParams("supplies", params(r.href))).toMatchObject({ name: "Wire nuts", onHand: "40", reorderAt: "10", location: "Truck 2" });
+    expect(buildDraft("supplies", { category: "Yachts" }).ok).toBe(false);
+  });
+  it("opens the blank form when someone asks for a new expense or supply", () => {
+    expect(respond(emptyConfig(), "add a new expense").turns.at(-1)?.links?.[0].href).toBe("/app/expenses?new=1");
+    expect(respond(emptyConfig(), "create a supply").turns.at(-1)?.links?.[0].href).toBe("/app/supplies?new=1");
+  });
+});

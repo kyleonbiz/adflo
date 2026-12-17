@@ -59,4 +59,12 @@ test.describe("expenses", () => {
     await page.getByRole("navigation", { name: "Services" }).getByRole("link", { name: "Expenses" }).click();
     await expect(page).toHaveURL(/\/app\/expenses$/);
   });
+
+  test("opens a new expense with the details from a link filled in, saving nothing until you do", async ({ page }) => {
+    await page.goto("/app/expenses?new=1&vendor=Shell&amount=62.40&job=Elm%20St");
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.getByLabel("Paid to")).toHaveValue("Shell");
+    await expect(dialog.getByLabel("Amount")).toHaveValue("62.40");
+    await expect(dialog.getByLabel("Job or project")).toHaveValue("Elm St");
+  });
 });

@@ -2,6 +2,8 @@ import { isDay } from "@/lib/dates";
 import { CONTACT_CATEGORIES } from "@/lib/contacts/types";
 import { RECURRENCES } from "@/lib/invoices/types";
 import { EQUIPMENT_TYPES } from "@/lib/equipment/types";
+import { EXPENSE_CATEGORIES, PAID_WITH } from "@/lib/expenses/types";
+import { SUPPLY_CATEGORIES } from "@/lib/supplies/types";
 import { LICENSE_CATEGORIES } from "@/lib/licenses/types";
 import { VENDOR_CATEGORIES } from "@/lib/vendors/types";
 
@@ -15,7 +17,7 @@ import { VENDOR_CATEGORIES } from "@/lib/vendors/types";
 type FieldKind = "text" | "email" | "date" | "amount" | "choice";
 interface FieldRule { kind: FieldKind; max: number; options?: readonly string[] }
 interface DraftService {
-  id: "invoices" | "contacts" | "vendors" | "projects" | "licenses" | "equipment";
+  id: "invoices" | "contacts" | "vendors" | "projects" | "licenses" | "equipment" | "expenses" | "supplies";
   /** What it is called in a sentence: "a draft invoice". */
   noun: string;
   /** The page that opens the draft. */
@@ -66,6 +68,22 @@ export const DRAFT_SERVICES: readonly DraftService[] = [
       nextServiceOn: { kind: "date", max: 10 }, warrantyEndsOn: { kind: "date", max: 10 },
     },
     refuses: ["editing a record's service history"],
+  },
+  {
+    id: "expenses", noun: "a new expense", path: "/app/expenses", open: "new=1",
+    fields: {
+      vendor: text(120), amount: { kind: "amount", max: 12 }, on: { kind: "date", max: 10 }, category: choice(EXPENSE_CATEGORIES),
+      paidWith: choice(PAID_WITH.map((p) => p.value)), job: text(120), note: text(500),
+    },
+    refuses: ["attaching or reading a receipt file (the owner adds the receipt in the form)", "marking an expense repaid or deleting one", "tax, deduction or bookkeeping advice"],
+  },
+  {
+    id: "supplies", noun: "a new supply", path: "/app/supplies", open: "new=1",
+    fields: {
+      name: text(120), category: choice(SUPPLY_CATEGORIES), onHand: { kind: "amount", max: 9 }, reorderAt: { kind: "amount", max: 9 }, restockTo: { kind: "amount", max: 9 },
+      location: text(120), supplier: text(120),
+    },
+    refuses: ["changing the count of a supply that exists (the owner uses the minus and plus buttons)", "placing an order or contacting a supplier", "individual tools and vehicles, which belong in Equipment"],
   },
 ];
 

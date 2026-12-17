@@ -28,12 +28,12 @@ const rid = () => `su-${Math.random().toString(36).slice(2, 10)}`;
 const BLANK: SupplyForm = { name: "", category: "Consumables", onHand: "0", reorderAt: "0", restockTo: "", location: "", supplier: "", note: "" };
 const toForm = (s: Supply): SupplyForm => ({ name: s.name, category: s.category, onHand: String(s.onHand), reorderAt: String(s.reorderAt), restockTo: s.restockTo ? String(s.restockTo) : "", location: s.location, supplier: s.supplier, note: s.note });
 
-function SupplyDialog({ open, item, onClose, onSave }: { open: boolean; item: Supply | null; onClose: () => void; onSave: (v: SupplyForm) => void }) {
+function SupplyDialog({ open, item, draft, onClose, onSave }: { open: boolean; item: Supply | null; draft?: Record<string, string>; onClose: () => void; onSave: (v: SupplyForm) => void }) {
   const [form, setForm] = useState<SupplyForm>(BLANK);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [seen, setSeen] = useState<string | null>(null);
   const key = open ? (item?.id ?? "new") : null;
-  if (key !== seen) { setSeen(key); if (key) { setForm(item ? toForm(item) : BLANK); setErrors({}); } }
+  if (key !== seen) { setSeen(key); if (key) { setForm(item ? toForm(item) : { ...BLANK, ...(draft ?? {}) }); setErrors({}); } }
   const set = <K extends keyof SupplyForm>(k: K, v: SupplyForm[K]) => setForm((f) => ({ ...f, [k]: v }));
   const field = (id: keyof SupplyForm, label: string, props: React.ComponentProps<typeof Input> = {}) => (
     <div className="space-y-1.5">
@@ -97,7 +97,7 @@ function QuantityInput({ name, value, onCommit }: { name: string; value: number;
 }
 
 /** What the business keeps on hand and runs out of, with a reorder level for each and a ready-made reorder list. It tracks no costs or stock value. */
-export function SuppliesPage({ preview, startNew }: { preview?: string; startNew?: boolean }) {
+export function SuppliesPage({ preview, startNew, draft: draftFields }: { preview?: string; startNew?: boolean; draft?: Record<string, string> }) {
   const today = useToday();
   const loading = useRecordsLoading();
   const audit = useAudit();
@@ -222,7 +222,7 @@ export function SuppliesPage({ preview, startNew }: { preview?: string; startNew
         </>
       )}
 
-      <SupplyDialog open={editing !== null} item={editing && editing !== "new" ? editing : null} onClose={() => setEditing(null)} onSave={save} />
+      <SupplyDialog open={editing !== null} item={editing && editing !== "new" ? editing : null} draft={editing === "new" ? draftFields : undefined} onClose={() => setEditing(null)} onSave={save} />
       <ConfirmDialog
         open={!!deleting} title="Delete this supply?" description={<>{deleting?.name} will be removed from the list.</>}
         onCancel={() => setDeleting(null)}
