@@ -2,11 +2,15 @@ import { addDays, daysBetween, formatDayLong, isDay } from "@/lib/dates";
 import { formatMoney, invoiceState, summarize as invoiceSummary } from "@/lib/invoices/logic";
 import { equipmentAlerts, WARRANTY_SOON_DAYS } from "@/lib/equipment/logic";
 import type { Equipment } from "@/lib/equipment/types";
+import { summarize as expenseSummary } from "@/lib/expenses/logic";
+import type { Expense } from "@/lib/expenses/types";
 import type { Invoice } from "@/lib/invoices/types";
 import { compliance, daysLeft, licenseStatus, needsReview, summarize as licenseSummary } from "@/lib/licenses/logic";
 import type { License, LicenseStatus } from "@/lib/licenses/types";
 import { summarize as projectSummary, taskAlerts } from "@/lib/projects/logic";
 import type { Project } from "@/lib/projects/types";
+import { isLow, isOut, summarize as supplySummary } from "@/lib/supplies/logic";
+import type { Supply } from "@/lib/supplies/types";
 import { needsAttention as vendorsNeedingAttention } from "@/lib/vendors/logic";
 import type { Vendor } from "@/lib/vendors/types";
 
@@ -18,10 +22,14 @@ export interface DashboardSources {
   vendors: Vendor[];
   /** Equipment and assets (optional: older callers pass none). */
   equipment?: Equipment[];
+  /** Expenses and receipts (optional: older callers pass none). */
+  expenses?: Expense[];
+  /** Supplies kept on hand (optional: older callers pass none). */
+  supplies?: Supply[];
 }
 
 export type Severity = "critical" | "warning" | "info";
-export type Area = "Invoices" | "Licenses" | "Vendors" | "Tasks" | "Documents" | "Equipment" | "Warranties" | "Support";
+export type Area = "Invoices" | "Licenses" | "Vendors" | "Tasks" | "Documents" | "Equipment" | "Expenses" | "Supplies" | "Warranties" | "Support";
 
 /** One headline card: a number, where it links, and a one-line status under it. */
 export interface Kpi {
@@ -144,6 +152,33 @@ function equipmentItems(list: Equipment[], today: string, base: string): Attenti
   return out;
 }
 
+/**
+ * Expenses that need a person: personal money still to repay, and expenses with no receipt on file. One line for each (not one per
+ * expense), so a busy month does not bury the rest of the list.
+ */
+function expenseItems(list: Expense[], today: string, base: string): AttentionItem[] {
+  const s = expenseSummary(list, today);
+  const out: AttentionItem[] = [];
+  if (s.toRepayCount > 0) {
+    out.push({ id: "exp-repay", area: "Expenses", href: `${base}/expenses`, severity: "warning", label: "To repay",
+      text: `${s.toRepayCount} expense${s.toRepayCount === 1 ? "" : "s"} paid with personal money, ${formatMoney(s.toRepayCents)} to pay back` });
+  }
+  if (s.missingReceipts > 0) {
+    out.push({ id: "exp-receipts", area: "Expenses", href: `${base}/expenses`, severity: "info", label: "No receipt",
+      text: `${s.missingReceipts} expense${s.missingReceipts === 1 ? " has" : "s have"} no receipt on file` });
+  }
+  return out;
+}
+
+/** Supplies that are out (a warning) or running low (worth a look): one line per item, out of stock first. */
+function supplyItems(list: Supply[], base: string): AttentionItem[] {
+  return list.filter(isLow).sort((a, b) => Number(isOut(b)) - Number(isOut(a)) || a.name.localeCompare(b.name)).map((x): AttentionItem => ({
+    id: `sup-${x.id}`, area: "Supplies", href: `${base}/supplies`, severity: isOut(x) ? "warning" : "info",
+    label: isOut(x) ? "Out of stock" : "Running low",
+    text: `${x.name} · ${x.onHand} left${x.location ? `, kept at ${x.location}` : ""}`,
+  }));
+}
+
 /** Every warranty with an end date: those on equipment (not retired) and on licenses. Sorted by end date. */
 function warrantyList(src: DashboardSources, base: string): WarrantiesPanel["next"] {
   const out: WarrantiesPanel["next"] = [];
@@ -177,6 +212,8 @@ export function buildDashboard(src: DashboardSources, today: string, base = "/ap
     ...licenseItems(src.licenses, today, base),
     ...vendorItems(src.vendors, today, base),
     ...equipmentItems(src.equipment ?? [], today, base),
+    ...expenseItems(src.expenses ?? [], today, base),
+    ...supplyItems(src.supplies ?? [], base),
     ...warrantyItems(warrantyAll, today),
     ...taskAlerts(src.projects, today).map((a): AttentionItem => ({
       id: `task-${a.task.id}`, area: "Tasks", href: `${base}/projects`,
@@ -193,6 +230,8 @@ export function buildDashboard(src: DashboardSources, today: string, base = "/ap
     { label: "Vendors", open: src.vendors.filter((v) => v.status !== "inactive").length, attention: count("Vendors") },
     { label: "Tasks", open: proj.openTasks, attention: count("Tasks") },
     ...((src.equipment ?? []).length > 0 ? [{ label: "Equipment", open: (src.equipment ?? []).filter((e) => e.status === "in_service" || e.status === "in_repair").length, attention: count("Equipment") }] : []),
+    ...((src.expenses ?? []).length > 0 ? [{ label: "Expenses", open: expenseSummary(src.expenses ?? [], today).count, attention: count("Expenses") }] : []),
+    ...((src.supplies ?? []).length > 0 ? [{ label: "Supplies", open: supplySummary(src.supplies ?? []).count, attention: count("Supplies") }] : []),
   ];
 
   const plural = (n: number, w: string) => `${n} ${w}`;

@@ -143,3 +143,28 @@ describe("warranties on the dashboard", () => {
     expect(d.warranties.next.every((w) => w.source === "License")).toBe(true);
   });
 });
+
+describe("expenses and supplies on the dashboard", () => {
+  const exp = (id: string, o: Record<string, unknown> = {}) => ({ id, on: "2026-10-20", vendor: "Shell", amountCents: 5_000, category: "Fuel", paidWith: "card", job: "", note: "", receipt: { docId: "d", name: "r.pdf" }, repaidOn: null, createdOn: "2026-10-20", ...o }) as unknown as NonNullable<DashboardSources["expenses"]>[number];
+  const sup = (id: string, name: string, onHand: number, reorderAt: number) => ({ id, name, category: "Electrical", onHand, reorderAt, location: "Truck 2", supplier: "", note: "", countedOn: T, createdOn: T }) as unknown as NonNullable<DashboardSources["supplies"]>[number];
+  const base = (o: Partial<DashboardSources>): DashboardSources => ({ invoices: [], licenses: [], projects: [], vendors: [], ...o });
+
+  it("adds one line for money to repay and one for missing receipts, not one per expense", () => {
+    const d = buildDashboard(base({ expenses: [exp("a", { paidWith: "personal" }), exp("b", { paidWith: "personal", amountCents: 2_500 }), exp("c", { receipt: null }), exp("d")] }), T);
+    const lines = d.items.filter((i) => i.area === "Expenses");
+    expect(lines.map((i) => [i.label, i.severity])).toEqual([["To repay", "warning"], ["No receipt", "info"]]);
+    expect(lines[0].text).toContain("2 expenses");
+    expect(lines[0].text).toContain("$75.00");
+    expect(lines[1].text).toContain("1 expense has no receipt");
+  });
+  it("lists supplies that are out (warning) before those running low (info), and ignores stocked ones", () => {
+    const d = buildDashboard(base({ supplies: [sup("a", "Gloves", 4, 5), sup("b", "Wire nuts", 0, 10), sup("c", "Tape", 30, 5), sup("d", "No alert", 0, 0)] }), T);
+    expect(d.items.filter((i) => i.area === "Supplies").map((i) => [i.text.split(" · ")[0], i.severity, i.label])).toEqual([["Wire nuts", "warning", "Out of stock"], ["Gloves", "info", "Running low"]]);
+  });
+  it("shows Expenses and Supplies in the open-work chart only once there are records", () => {
+    expect(buildDashboard(base({}), T).workload.map((w) => w.label)).not.toContain("Expenses");
+    const w = buildDashboard(base({ expenses: [exp("a", { receipt: null })], supplies: [sup("a", "Gloves", 4, 5), sup("b", "Tape", 30, 5)] }), T).workload;
+    expect(w.find((x) => x.label === "Expenses")).toEqual({ label: "Expenses", open: 1, attention: 1 });
+    expect(w.find((x) => x.label === "Supplies")).toEqual({ label: "Supplies", open: 2, attention: 1 });
+  });
+});

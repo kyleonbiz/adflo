@@ -14,6 +14,9 @@ import { isGeneral, progress, projectHealth, summarize as projectSummary } from 
 import { PROJECT_STATUSES } from "@/lib/projects/types";
 import { statusLabel, summarize as equipmentSummary, typeLabel } from "@/lib/equipment/logic";
 import { EQUIPMENT_STATUSES, EQUIPMENT_TYPES } from "@/lib/equipment/types";
+import { isToRepay, paidWithLabel, summarize as expenseSummary } from "@/lib/expenses/logic";
+import { isLow, isOut, summarize as supplySummary, toBuy } from "@/lib/supplies/logic";
+import type { Supply } from "@/lib/supplies/types";
 import { STATUS_LABEL as VENDOR_STATUS, onboardingProgress, summarize as vendorSummary } from "@/lib/vendors/logic";
 
 /** Everything the reports read: the dashboard's records plus the contacts, forms and documents. */
@@ -25,7 +28,7 @@ export interface ReportSources extends DashboardSources {
 }
 
 export const emptySources = (): ReportSources => ({
-  invoices: [], licenses: [], projects: [], vendors: [], contacts: [], forms: [], submissions: [], documents: [],
+  invoices: [], licenses: [], projects: [], vendors: [], contacts: [], forms: [], submissions: [], documents: [], expenses: [], supplies: [],
 });
 
 export type ReportTone = "neutral" | "warning" | "danger";
@@ -237,6 +240,57 @@ function forms(src: ReportSources): Omit<ModuleReport, "id" | "name" | "href"> {
   };
 }
 
+function expenses(src: ReportSources, today: string): Omit<ModuleReport, "id" | "name" | "href"> {
+  const list = src.expenses ?? [];
+  const s = expenseSummary(list, today);
+  const month = (e: { on: string }) => e.on.slice(0, 7);
+  return {
+    count: list.length, noun: "expenses",
+    metrics: [
+      { label: "Spent this month", value: formatMoney(s.monthCents), tone: "neutral" },
+      { label: "Expenses recorded", value: String(s.count), tone: "neutral" },
+      { label: "Missing receipts", value: String(s.missingReceipts), tone: tone(s.missingReceipts, "warning") },
+      { label: "To repay", value: formatMoney(s.toRepayCents), tone: tone(s.toRepayCount, "warning"), note: s.toRepayCount ? `${s.toRepayCount} paid with personal money` : undefined },
+    ],
+    breakdowns: [
+      { title: "Spending by category", rows: sumBy(list, (e) => e.category, (e) => e.amountCents, formatMoney) },
+      { title: "Spending by vendor", rows: sumBy(list, (e) => e.vendor || "No vendor", (e) => e.amountCents, formatMoney) },
+      { title: "Spending by month", rows: sumBy(list, month, (e) => e.amountCents, formatMoney).sort((a, b) => b.label.localeCompare(a.label)) },
+    ],
+    table: {
+      headers: ["Date", "Vendor", "Category", "Amount", "Paid with", "Job or project", "Receipt on file", "Repaid on", "To repay"],
+      rows: [...list].sort((a, b) => b.on.localeCompare(a.on)).map((e) => [e.on, e.vendor, e.category, (e.amountCents / 100).toFixed(2), paidWithLabel(e.paidWith), e.job, e.receipt ? "Yes" : "No", e.repaidOn ?? "", isToRepay(e) ? "Yes" : "No"]),
+    },
+  };
+}
+
+const SUPPLY_STATE = (x: Supply) => (isOut(x) ? "Out of stock" : isLow(x) ? "Running low" : "Stocked");
+const SUPPLY_ORDER = ["Out of stock", "Running low", "Stocked"];
+
+function supplies(src: ReportSources): Omit<ModuleReport, "id" | "name" | "href"> {
+  const list = src.supplies ?? [];
+  const s = supplySummary(list);
+  return {
+    count: list.length, noun: "supplies",
+    metrics: [
+      { label: "Supplies tracked", value: String(s.count), tone: "neutral" },
+      { label: "Running low", value: String(s.low - s.out), tone: tone(s.low - s.out, "warning") },
+      { label: "Out of stock", value: String(s.out), tone: tone(s.out, "danger") },
+      { label: "To reorder", value: String(list.filter(isLow).length), tone: tone(list.filter(isLow).length, "warning") },
+    ],
+    breakdowns: [
+      { title: "Supplies by status", rows: tally(list, SUPPLY_STATE, SUPPLY_ORDER) },
+      { title: "Supplies by category", rows: tally(list, (x) => x.category) },
+      { title: "Supplies by location", rows: tally(list.filter((x) => x.location), (x) => x.location) },
+    ],
+    table: {
+      headers: ["Name", "Category", "On hand", "Reorder at", "Buy up to", "Status", "Location", "Supplier", "Last counted"],
+      rows: [...list].sort((a, b) => SUPPLY_ORDER.indexOf(SUPPLY_STATE(a)) - SUPPLY_ORDER.indexOf(SUPPLY_STATE(b)) || a.name.localeCompare(b.name))
+        .map((x) => [x.name, x.category, x.onHand, x.reorderAt, isLow(x) ? x.onHand + toBuy(x) : "", SUPPLY_STATE(x), x.location, x.supplier, x.countedOn]),
+    },
+  };
+}
+
 const EXPIRING_DOC_DAYS = 30;
 
 function documents(src: ReportSources, today: string): Omit<ModuleReport, "id" | "name" | "href"> {
@@ -263,12 +317,17 @@ function documents(src: ReportSources, today: string): Omit<ModuleReport, "id" |
 }
 
 const BUILDERS: Partial<Record<string, (src: ReportSources, today: string) => Omit<ModuleReport, "id" | "name" | "href">>> = {
-  documents, invoices, licenses, vendors, equipment, crm: contacts, projects, forms,
+  documents, invoices, licenses, vendors, equipment, expenses, supplies, crm: contacts, projects, forms,
 };
+
+/** Expenses and Supplies are menu items beside the modules, not catalogue modules, but each has its own report, placed after Equipment. */
+type CatalogueEntry = (typeof MODULES)[number];
+const entry = (id: string, name: string, slug: string): CatalogueEntry => ({ id, number: "", name, slug, status: "available", summary: "" });
+const CATALOGUE: readonly CatalogueEntry[] = MODULES.flatMap((m) => (m.id === "equipment" ? [m, entry("expenses", "Expenses", "expenses"), entry("supplies", "Supplies", "supplies")] : [m]));
 
 /** One report per module that holds records, in catalogue order. */
 export function buildReports(src: ReportSources, today: string, base: "/app" = "/app"): ModuleReport[] {
-  return MODULES.flatMap((m) => {
+  return CATALOGUE.flatMap((m) => {
     const build = BUILDERS[m.id];
     const href = moduleHref(m, base);
     return build && href ? [{ id: m.id, name: m.name, href, ...build(src, today) }] : [];

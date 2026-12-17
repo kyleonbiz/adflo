@@ -3,6 +3,8 @@ import type { DashboardSources } from "@/lib/dashboard/logic";
 import { e2eSeed } from "@/lib/e2e-seed";
 import type { Contact } from "@/lib/contacts/types";
 import type { Equipment } from "@/lib/equipment/types";
+import type { Expense } from "@/lib/expenses/types";
+import type { Supply } from "@/lib/supplies/types";
 import type { Invoice } from "@/lib/invoices/types";
 import type { License } from "@/lib/licenses/types";
 import type { Project } from "@/lib/projects/types";
@@ -39,14 +41,18 @@ export function useDashboardSources(today: string | null): DashboardSources & { 
   const vendors = useStoredRecords<Vendor>("vendors");
   const contacts = useStoredRecords<Contact>("contacts");
   const equipment = useStoredRecords<Equipment>("equipment");
+  const expenses = useStoredRecords<Expense>("expenses");
+  const supplies = useStoredRecords<Supply>("supplies");
   const setup = useSetupConfig();
   const loading = useRecordsLoading();
-  return useMemo(() => !today || loading ? { invoices: [], licenses: [], projects: [], vendors: [], contacts: [], equipment: [] } : ({
+  return useMemo(() => !today || loading ? { invoices: [], licenses: [], projects: [], vendors: [], contacts: [], equipment: [], expenses: [], supplies: [] } : ({
     invoices: invoices ?? e2eSeed<Invoice>("invoices") ?? [],
     licenses: licenseRecords(licenses, today, setup),
     projects: projects ?? e2eSeed<Project>("projects") ?? [],
     vendors: vendors ?? e2eSeed<Vendor>("vendors") ?? [],
     contacts: contacts ?? e2eSeed<Contact>("contacts") ?? [],
     equipment: equipment ?? e2eSeed<Equipment>("equipment") ?? [],
-  }), [invoices, licenses, projects, vendors, contacts, equipment, setup, today, loading]);
+    expenses: expenses ?? e2eSeed<Expense>("expenses") ?? [],
+    supplies: supplies ?? e2eSeed<Supply>("supplies") ?? [],
+  }), [invoices, licenses, projects, vendors, contacts, equipment, expenses, supplies, setup, today, loading]);
 }

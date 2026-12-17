@@ -1,7 +1,7 @@
 import Link from "next/link";
 import {
   BadgeCheck, BarChart3, CalendarDays, Check, FileSignature, FolderKanban, Receipt, Sparkles, Store, Users, Layers, Eye,
-  AlertTriangle,
+  AlertTriangle, Package, ReceiptText, Wrench,
 } from "lucide-react";
 import { AdminFlow } from "@/components/marketing/admin-flow";
 import { LiveDemo } from "@/components/marketing/live-demo";
@@ -22,8 +22,8 @@ const h2 = "mt-3 text-center text-3xl font-semibold leading-tight tracking-norma
 const h2Left = h2.replace("text-center", "text-left");
 
 const USE_CASES = [
-  { title: "Contractors", tag: "Our focus", items: ["Contractor license and renewal tracking", "Insurance certificates and expiry alerts", "Subcontractor and vendor files", "Tools, vehicles and equipment records", "Forms and signed agreements", "Invoices and project tasks"] },
-  { title: "Property managers", tag: "Now open", items: ["Vendor contracts and renewals", "Appliance, HVAC and key tracking", "Move-in inspections, notices and forms", "Inspection and maintenance reminders", "Invoices and due dates", "Team tasks and reporting"] },
+  { title: "Contractors", tag: "Our focus", items: ["Contractor license and renewal tracking", "Insurance certificates and expiry alerts", "Subcontractor and vendor files", "Tools, vehicles and equipment records", "Receipts, expenses and supplies on hand", "Invoices and project tasks"] },
+  { title: "Property managers", tag: "Now open", items: ["Vendor contracts and renewals", "Appliance, HVAC and key tracking", "Move-in inspections, notices and forms", "Inspection and maintenance reminders", "Expenses, receipts and supplies", "Invoices, tasks and reporting"] },
 ];
 
 const CORE_AREAS = [
@@ -50,6 +50,12 @@ const CAPABILITIES = [
     time: "Payment terms and tax-form checks in one profile." },
   { icon: BadgeCheck, name: "Licenses & Renewals", best: "Keeping licenses, permits and insurance records with their renewal dates.",
     time: "Expiry dates kept in one place, with reminders. You remain responsible for completing renewals." },
+  { icon: Wrench, name: "Equipment & assets", best: "Knowing who has which tool, truck or key, and when each is due for service.",
+    time: "Service, inspection and warranty dates with reminders, and a history for every item." },
+  { icon: ReceiptText, name: "Expenses", best: "Keeping every receipt with the expense it belongs to.",
+    time: "See missing receipts and money still owed to staff. Administrative tracking only, not bookkeeping or accounting software." },
+  { icon: Package, name: "Supplies", best: "Knowing what is running low before a job stops.",
+    time: "A reorder list grouped by supplier, kept apart from the individual tools and vehicles in Equipment." },
   { icon: FolderKanban, name: "Projects & tasks", best: "Keeping administrative to-dos with clear owners and deadlines.",
     time: "Recurring tasks and Remind me on every task." },
   { icon: FileSignature, name: "Forms & signing", best: "Collecting paperwork and signatures without the back-and-forth.",
@@ -59,7 +65,7 @@ const CAPABILITIES = [
   { icon: CalendarDays, name: "Calendar", best: "Seeing what is coming up before it is urgent.",
     time: "Due dates, expiries and reminders on one month grid." },
   { icon: BarChart3, name: "Reporting", best: "Answering “how are we doing?” without building a report.",
-    time: "Headline numbers ready, plus scheduled reports." },
+    time: "A report for every service, including equipment, expenses and supplies, plus scheduled reports." },
 ];
 
 const ADDY_DOES = [
@@ -72,7 +78,7 @@ const ADDY_DOES = [
 ];
 
 const PLAN_INCLUDES = [
-  "Every module: documents, licenses and insurance, vendors, forms and signing, invoices, projects, equipment, calendar and reporting",
+  "Every module: documents, licenses and insurance, vendors, forms and signing, invoices, expenses, supplies, equipment, projects, calendar and reporting",
   "Addy, the built-in assistant, and OCR for photos and scans of licenses and certificates",
   "Renewal and deadline emails, so an expiring license reaches your inbox instead of waiting in the app",
   "Your whole team: every extra seat is the same $10 a month, with no tiers to climb",
@@ -105,17 +111,17 @@ const WALKTHROUGH_VIDEO_URL = process.env.NEXT_PUBLIC_WALKTHROUGH_VIDEO_URL;
 
 const DIFFERENT = [
   { title: "Works alongside your software", text: "AdFlo sits next to your accounting, payroll and construction or property management software. It does not replace them." },
-  { title: "Handles the paperwork they do not", text: "Documents, licenses and renewals, vendors, forms and signing, invoices and equipment records, kept in one place." },
+  { title: "Handles the paperwork they do not", text: "Documents, licenses and renewals, vendors, forms and signing, invoices, receipts and expenses, supplies and equipment records, kept in one place." },
   { title: "Not a CRM, ERP or accounting tool", text: "It does not run job scheduling, bookkeeping or accounting. AdFlo helps you stay organized and aware of important dates. You remain responsible for verifying requirements and completing renewals." },
 ];
 
 const FAQS = [
   { q: "Who is AdFlo for?", a: "Contractors and skilled trades are our main focus, and property managers can sign up too. AdFlo also suits other businesses that carry a lot of paperwork." },
-  { q: "What does it help me organize?", a: "Licenses, permits and insurance with their renewal dates; equipment and assets such as tools, vehicles and keys; employee records and credentials; and business documents and records. It also covers vendors, forms and signing, and invoices." },
-  { q: "Does it replace my accounting or project software?", a: "No. AdFlo is the administrative layer alongside your accounting, payroll and construction or property management software. Invoices are organized for administration, not bookkeeping." },
+  { q: "What does it help me organize?", a: "Licenses, permits and insurance with their renewal dates; equipment and assets such as tools, vehicles and keys; employee records and credentials; and business documents and records. It also covers vendors, forms and signing, invoices, expenses and receipts, and the supplies you keep on hand." },
+  { q: "Does it replace my accounting or project software?", a: "No. AdFlo is the administrative layer alongside your accounting, payroll and construction or property management software. Invoices and expenses are organized for administration, not bookkeeping." },
   { q: "How does the trial lead to a subscription?", a: `Sign up and add your records to your own workspace for ${TRIAL_DAYS} days, with no credit card. When the trial ends the records are read-only until you subscribe, and subscribing keeps them. You can also close the account.` },
   { q: "What does it cost?", a: `One plan at $${PRICE_CENTS / 100} a month, or $${TIERS[0].limits.annualCents / 100} a year, with everything included. Your seat is included; each additional teammate is $${SEAT_CENTS / 100} a month.` },
-  { q: "How do I bring in my existing records?", a: "Upload documents and photos of licenses and certificates, or add vendors, invoices and equipment directly. Guided setup picks templates and reminders for your industry." },
+  { q: "How do I bring in my existing records?", a: "Upload documents and photos of licenses and certificates, or add vendors, invoices, expenses, supplies and equipment directly. Guided setup picks templates and reminders for your industry." },
   { q: "Can my team use it?", a: "Yes. Invite teammates by email and give each a role: Read-only, Employee, Administrator or Owner." },
   { q: "Do you guarantee compliance?", a: "No. AdFlo helps you organize records and renewal dates. You remain responsible for verifying requirements and completing renewals." },
   { q: "Can I talk to someone first?", a: "Yes, if you run several locations or a larger team. Use the contact form below. For everyone else, the trial and walkthrough are self-serve." },

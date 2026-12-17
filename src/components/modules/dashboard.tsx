@@ -33,7 +33,7 @@ const SEVERITY_ICON: Record<Severity, { Icon: LucideIcon; tone: string }> = {
   warning: { Icon: Clock, tone: "text-amber-600" },
   info: { Icon: Info, tone: "text-brand-blue" },
 };
-const AREAS: Area[] = ["Invoices", "Licenses", "Vendors", "Equipment", "Warranties", "Tasks"];
+const AREAS: Area[] = ["Invoices", "Licenses", "Vendors", "Equipment", "Expenses", "Supplies", "Warranties", "Tasks"];
 const SHOWN = 5;
 
 function Attention({ items, today }: { items: AttentionItem[]; today: string }) {

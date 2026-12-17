@@ -24,6 +24,7 @@ const HELPS = [
   "Business documents, vendor and subcontractor records",
   "Forms, signed agreements and invoices",
   "Tools, vehicles and equipment records",
+  "Expenses with their receipts, and supplies on hand",
   "Recurring administrative tasks and reminders",
 ];
 

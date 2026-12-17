@@ -14,6 +14,7 @@ export const metadata: Metadata = {
 const POINTS = [
   "Licenses, insurance certificates and their renewal dates, with reminders before anything expires",
   "Equipment, vehicles and tools, with warranty and service dates",
+  "Expenses with their receipts, and the supplies you keep on hand",
   "Documents, forms and signed agreements in one place",
   "Works alongside your accounting, payroll and project software. It does not replace them.",
 ];

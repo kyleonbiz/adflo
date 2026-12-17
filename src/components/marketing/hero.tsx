@@ -16,7 +16,7 @@ export function Hero({ children }: { children?: React.ReactNode }) {
         </h1>
         <p className="mt-3 text-lg font-medium text-white/90 sm:text-xl">A centralized environment for managing the records, responsibilities and administrative processes behind your business.</p>
         <p className="mx-auto mt-4 hidden max-w-2xl text-lg text-white/90 lg:mx-0 lg:block">
-          AdFlo brings together business documents, licenses, permits, equipment records, workforce credentials and administrative information. It works alongside your accounting and payroll software; it does not replace them.
+          AdFlo brings together business documents, licenses, permits, equipment records, expenses and supplies, workforce credentials and administrative information. It works alongside your accounting and payroll software; it does not replace them.
         </p>
         <div className="mt-5 flex items-center justify-center gap-2.5 sm:mt-7 sm:gap-3 lg:justify-start">
           <Link
@@ -38,7 +38,7 @@ export function Hero({ children }: { children?: React.ReactNode }) {
       {/* Below large screens the explanation sits under the screenshots, so the screenshots start higher on a phone. */}
       <div className="mx-auto max-w-3xl text-center lg:hidden">
         <p className="text-base text-white/90 sm:text-lg">
-          AdFlo brings together business documents, licenses, permits, equipment records, workforce credentials and administrative information. It works alongside your accounting and payroll software; it does not replace them.
+          AdFlo brings together business documents, licenses, permits, equipment records, expenses and supplies, workforce credentials and administrative information. It works alongside your accounting and payroll software; it does not replace them.
         </p>
         <p className="mt-3 text-sm text-white/80">Try AdFlo free for {TRIAL_DAYS} days. No credit card needed.</p>
       </div>
