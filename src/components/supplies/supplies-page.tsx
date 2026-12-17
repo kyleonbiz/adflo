@@ -58,7 +58,7 @@ function SupplyDialog({ open, item, onClose, onSave }: { open: boolean; item: Su
               </Select>
             </div>
             {field("onHand", "On hand", { inputMode: "numeric" })}
-            {field("unit", "Unit", { maxLength: 30, placeholder: "box, roll, pair" })}
+            {field("unit", "Unit", { maxLength: 30, placeholder: "e.g. box, roll, pair" })}
             {field("reorderAt", "Reorder when it gets to", { inputMode: "numeric" })}
             {field("restockTo", "Restock to (optional)", { inputMode: "numeric", placeholder: "How many to have after buying" })}
             {field("location", "Kept at", { maxLength: 120, placeholder: "Truck 2, shop shelf B" })}
