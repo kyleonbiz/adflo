@@ -106,7 +106,7 @@ Replaces the earlier invite-only pilot. Sign-up is open to the public, so the se
 - [x] Finding 14: "Uploaded by" label read from `workspace_members`, and the documents guard refuses edits to it (`20261214130000_uploaded_by_name_guard.sql`). Tests in `supabase/tests/open_items.sql`. Apply the migrations to production first.
 - [x] Finding 16: a removed member's share links are revoked (`dms_remove_member` in `20261112201947_security_open_items.sql`; in-memory store matches). Apply that migration to production first.
 - [ ] Finding 19 (with finding 23): enforce the CSP `script-src` policy after reviewing `[csp-report]` logs.
-- [ ] Confirm the trial, plan and seat limits for a stranger's first sign-up match section B.
+- [x] Confirm the trial, plan and seat limits for a stranger's first sign-up match section B. Checked 2026-12-17: `TRIAL_DAYS` is 14 and `start_trial` on production creates a 14-day trial (`20261204100000_trial_14_days`); the plan is $99 with 1 seat included and $10 per extra seat (`src/lib/control/tiers.ts`).
 
 **Soft launch**
 - [ ] Open sign-up at adflo.pro with the 14-day trial and the standard $99/month plus $10/seat price. Pilot terms in `docs/pilot-terms.md` are not needed for this; the standard terms at `/terms` apply, once counsel has reviewed them (section D).
