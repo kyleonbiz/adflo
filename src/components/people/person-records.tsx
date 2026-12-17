@@ -78,7 +78,7 @@ export function PersonRecords({ person, today, onAdd, onSave }: {
             <SelectContent>{RECORD_KINDS.map((k) => <SelectItem key={k.value} value={k.value}>{k.label}</SelectItem>)}</SelectContent>
           </Select>
         </div>
-        <div className="space-y-1"><Label htmlFor="rec-text">Details</Label><Input id="rec-text" value={text} maxLength={500} placeholder="Annual review, ladder safety talk, first aid refresher" onChange={(e) => setText(e.target.value)} /></div>
+        <div className="space-y-1"><Label htmlFor="rec-text">Details</Label><Input id="rec-text" value={text} maxLength={500} placeholder="e.g. Annual review, ladder safety talk, first aid refresher" onChange={(e) => setText(e.target.value)} /></div>
         {kind === "review" && (
           <div className="space-y-1 sm:col-span-2"><Label htmlFor="rec-next">Next review due (optional)</Label><Input id="rec-next" type="date" value={nextReviewOn} onChange={(e) => setNextReviewOn(e.target.value)} /></div>
         )}

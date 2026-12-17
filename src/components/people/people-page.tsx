@@ -54,8 +54,8 @@ function PersonDialog({ open, item, onClose, onSave }: { open: boolean; item: Pe
         <DialogDescription className="mt-1">Names and basic details only. Pay, tax and HR records stay in your payroll system.</DialogDescription>
         <form noValidate className="mt-4 space-y-4" onSubmit={(e) => { e.preventDefault(); const errs = validatePerson(form); setErrors(errs); if (Object.keys(errs).length === 0) onSave(form); }}>
           <div className="grid gap-3 sm:grid-cols-2">
-            {field("name", "Name", { maxLength: 120, autoComplete: "off" })}
-            {field("role", "Role or trade", { maxLength: 80, placeholder: "Lead electrician, office manager" })}
+            {field("name", "Name", { maxLength: 120, autoComplete: "off", placeholder: "e.g. Jane Smith" })}
+            {field("role", "Role or trade", { maxLength: 80, placeholder: "e.g. Lead electrician, office manager" })}
             <div className="space-y-1.5">
               <Label htmlFor="pe-kind">Type</Label>
               <Select value={form.kind} onValueChange={(v) => set("kind", v)}>
@@ -70,15 +70,15 @@ function PersonDialog({ open, item, onClose, onSave }: { open: boolean; item: Pe
                 <SelectContent>{PERSON_STATUSES.map((k) => <SelectItem key={k.value} value={k.value}>{k.label}</SelectItem>)}</SelectContent>
               </Select>
             </div>
-            {field("email", "Email", { type: "email", maxLength: 160 })}
-            {field("phone", "Phone", { maxLength: 40, inputMode: "tel" })}
+            {field("email", "Email", { type: "email", maxLength: 160, placeholder: "e.g. jane@company.com" })}
+            {field("phone", "Phone", { maxLength: 40, inputMode: "tel", placeholder: "e.g. 555-123-4567" })}
             {field("startedOn", "Started", { type: "date" })}
             {form.status === "former" && field("endedOn", "Left", { type: "date" })}
             {field("nextReviewOn", "Next review due", { type: "date" })}
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="pe-notes">Notes</Label>
-            <textarea id="pe-notes" value={form.notes} maxLength={1000} onChange={(e) => set("notes", e.target.value)} rows={3} className="w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+            <textarea id="pe-notes" placeholder="Anything worth remembering" value={form.notes} maxLength={1000} onChange={(e) => set("notes", e.target.value)} rows={3} className="w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring" />
           </div>
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>

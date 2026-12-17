@@ -58,8 +58,8 @@ function ExpenseDialog({ open, item, today, onClose, onSave }: { open: boolean; 
         <DialogDescription className="mt-1">What was spent, who it was paid to, and the receipt. Your accountant or accounting software does the books.</DialogDescription>
         <form noValidate className="mt-4 space-y-4" onSubmit={(e) => { e.preventDefault(); const errs = validateExpense(form, today); setErrors(errs); if (Object.keys(errs).length === 0) onSave(form, file); }}>
           <div className="grid gap-3 sm:grid-cols-2">
-            {field("vendor", "Paid to", { maxLength: 120, autoComplete: "off", placeholder: "Home Depot, Shell, county permit office" })}
-            {field("amount", "Amount", { inputMode: "decimal", placeholder: "42.50" })}
+            {field("vendor", "Paid to", { maxLength: 120, autoComplete: "off", placeholder: "e.g. Home Depot, Shell, permit office" })}
+            {field("amount", "Amount", { inputMode: "decimal", placeholder: "e.g. 42.50" })}
             {field("on", "Date", { type: "date", max: today })}
             <div className="space-y-1.5">
               <Label htmlFor="ex-category">Category</Label>
@@ -75,11 +75,11 @@ function ExpenseDialog({ open, item, today, onClose, onSave }: { open: boolean; 
                 <SelectContent>{PAID_WITH.map((p) => <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>)}</SelectContent>
               </Select>
             </div>
-            {field("job", "Job or project", { maxLength: 120, placeholder: "Optional" })}
+            {field("job", "Job or project", { maxLength: 120, placeholder: "e.g. Smith kitchen remodel (optional)" })}
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="ex-note">Note</Label>
-            <textarea id="ex-note" value={form.note} maxLength={1000} onChange={(e) => set("note", e.target.value)} rows={2} className="w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+            <textarea id="ex-note" placeholder="Anything worth remembering" value={form.note} maxLength={1000} onChange={(e) => set("note", e.target.value)} rows={2} className="w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring" />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="ex-receipt">Receipt {item?.receipt ? <span className="font-normal text-muted-foreground">(attached: {item.receipt.name}. Choose a file to replace it.)</span> : <span className="font-normal text-muted-foreground">(optional: PDF, JPG or PNG)</span>}</Label>
