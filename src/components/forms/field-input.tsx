@@ -1,5 +1,6 @@
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { exampleFor } from "@/lib/forms/examples";
 import type { FormField } from "@/lib/forms/types";
 
 const textareaClass =
@@ -8,10 +9,11 @@ const textareaClass =
 /** One input for a form field, by its type. Used when filling a form in the app and on the public page. */
 export function FieldInput({ field, value, error, onChange }: { field: FormField; value: string; error?: string; onChange: (v: string) => void }) {
   const id = `fill-${field.id}`;
+  const hint = exampleFor(field) || undefined;
   const a11y = { "aria-invalid": !!error, "aria-describedby": error ? `${id}-error` : undefined };
   switch (field.type) {
     case "longtext":
-      return <textarea id={id} rows={3} value={value} onChange={(e) => onChange(e.target.value)} className={textareaClass} {...a11y} />;
+      return <textarea id={id} rows={3} placeholder={hint} value={value} onChange={(e) => onChange(e.target.value)} className={textareaClass} {...a11y} />;
     case "select":
       return (
         <Select value={value} onValueChange={onChange}>
@@ -33,6 +35,7 @@ export function FieldInput({ field, value, error, onChange }: { field: FormField
           type={field.type === "date" ? "date" : field.type === "email" ? "email" : "text"}
           inputMode={field.type === "number" ? "decimal" : undefined}
           autoComplete="off"
+          placeholder={hint}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           {...a11y}
