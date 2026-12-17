@@ -101,7 +101,7 @@ const BY_INDUSTRY: Record<Industry, Recommendation[]> = {
   Manufacturing: [
     { id: "licenses", reason: "Environmental, fire and safety permits renew." },
     { id: "vendors", reason: "Suppliers need quality and insurance documents." },
-    { id: "forms", reason: "Nonconformance and maintenance logs." },
+    { id: "forms", reason: "Defect and maintenance logs." },
     { id: "projects", reason: "Audits and line changes." },
   ],
   "Tech & agency": [

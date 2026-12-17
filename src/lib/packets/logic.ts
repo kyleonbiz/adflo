@@ -64,7 +64,7 @@ export const PACKETS: readonly PacketTemplate[] = [
     id: "pk-hire", name: "New hire", audience: "Employee", blurb: "Safety, equipment and emergency details for a new team member. Payroll and tax forms stay in your payroll system.",
     items: [
       form("h1", "Safety orientation acknowledgment", "pw-safety-orientation"),
-      form("h2", "Equipment and key issue acknowledgment", "pw-equipment-issue"),
+      form("h2", "Tools and keys handed out", "pw-equipment-issue"),
       form("h3", "Emergency contact", "pw-emergency-contact"),
       form("h4", "Confidentiality acknowledgment", "pw-nda"),
       doc("h5", "Copy of any license or certification the job needs"),

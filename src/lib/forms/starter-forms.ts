@@ -9,7 +9,7 @@ const f = (id: string, label: string, type: FormField["type"], required = true, 
 export function starterForms(): FormTemplate[] {
   const forms: FormTemplate[] = [
     {
-      id: "form-visitor", name: "Visitor sign-in", description: "Record who visited, who they saw and why.",
+      id: "form-visitor", name: "Visitor sign-in", description: "Record who visited, who they came to see and why.",
       sentCount: 0,
       fields: [
         f("vs-name", "Visitor name", "text"), f("vs-date", "Visit date", "date"), f("vs-host", "Visiting", "text"),
@@ -18,7 +18,7 @@ export function starterForms(): FormTemplate[] {
       documentTemplate: "",
     },
     {
-      id: "form-feedback", name: "Client feedback", description: "Short survey sent after a project closes.",
+      id: "form-feedback", name: "Client feedback", description: "A short survey to send when a project is finished.",
       sentCount: 0,
       fields: [f("c-name", "Your name", "text", false), f("c-score", "Score (1-10)", "number"), f("c-comments", "Comments", "longtext", false)],
       documentTemplate: "",
