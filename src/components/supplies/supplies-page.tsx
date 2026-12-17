@@ -49,7 +49,7 @@ function SupplyDialog({ open, item, onClose, onSave }: { open: boolean; item: Su
         <DialogDescription className="mt-1">How much you have and when to reorder. Individual tools and vehicles belong in Equipment.</DialogDescription>
         <form noValidate className="mt-4 space-y-4" onSubmit={(e) => { e.preventDefault(); const errs = validateSupply(form); setErrors(errs); if (Object.keys(errs).length === 0) onSave(form); }}>
           <div className="grid gap-3 sm:grid-cols-2">
-            {field("name", "Item", { maxLength: 120, autoComplete: "off", placeholder: "Wire nuts, nitrile gloves, paper towels" })}
+            {field("name", "Item", { maxLength: 120, autoComplete: "off", placeholder: "e.g. Wire nuts, nitrile gloves" })}
             <div className="space-y-1.5">
               <Label htmlFor="su-category">Category</Label>
               <Select value={form.category} onValueChange={(v) => set("category", v)}>
@@ -57,16 +57,16 @@ function SupplyDialog({ open, item, onClose, onSave }: { open: boolean; item: Su
                 <SelectContent>{SUPPLY_CATEGORIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
               </Select>
             </div>
-            {field("onHand", "On hand", { inputMode: "numeric" })}
+            {field("onHand", "On hand", { inputMode: "numeric", placeholder: "e.g. 12" })}
             {field("unit", "Unit", { maxLength: 30, placeholder: "e.g. box, roll, pair" })}
-            {field("reorderAt", "Reorder when it gets to", { inputMode: "numeric" })}
+            {field("reorderAt", "Reorder at", { inputMode: "numeric", placeholder: "e.g. 5" })}
             {field("restockTo", "Restock to (optional)", { inputMode: "numeric", placeholder: "How many to have after buying" })}
-            {field("location", "Kept at", { maxLength: 120, placeholder: "Truck 2, shop shelf B" })}
-            {field("supplier", "Usually bought from", { maxLength: 120 })}
+            {field("location", "Location", { maxLength: 120, placeholder: "e.g. Truck 2, shop shelf B" })}
+            {field("supplier", "Supplier", { maxLength: 120, placeholder: "e.g. Home Depot" })}
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="su-note">Note</Label>
-            <textarea id="su-note" value={form.note} maxLength={1000} onChange={(e) => set("note", e.target.value)} rows={2} className="w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+            <textarea id="su-note" placeholder="Anything worth remembering" value={form.note} maxLength={1000} onChange={(e) => set("note", e.target.value)} rows={2} className="w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring" />
           </div>
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
