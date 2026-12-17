@@ -21,7 +21,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { textToPdf } from "@/lib/forms/pdf";
 import { useRecordsLoading, useRecordsState } from "@/lib/records/storage";
-import { adjust, filterSupplies, isLow, isOut, reorderCsv, reorderText, suppliesToCsv, summarize, supplyFromForm, toBuy, validateSupply, type SupplyForm } from "@/lib/supplies/logic";
+import { MAX_COUNT, adjust, filterSupplies, isLow, isOut, reorderCsv, reorderText, suppliesToCsv, summarize, supplyFromForm, toBuy, validateSupply, type SupplyForm } from "@/lib/supplies/logic";
 import { SUPPLY_CATEGORIES, type Supply } from "@/lib/supplies/types";
 
 const rid = () => `su-${Math.random().toString(36).slice(2, 10)}`;
@@ -74,6 +74,25 @@ function SupplyDialog({ open, item, onClose, onSave }: { open: boolean; item: Su
         </form>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** The count for one supply: type a number (saved on Enter or when you click away), or use minus and plus around it. */
+function QuantityInput({ name, value, onCommit }: { name: string; value: number; onCommit: (n: number) => void }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const done = () => {
+    const text = (draft ?? "").trim();
+    setDraft(null);
+    if (/^\d{1,7}$/.test(text)) onCommit(Math.min(MAX_COUNT, Number(text)));
+  };
+  return (
+    <label className="block min-w-16 text-center leading-tight">
+      <span className="block text-[11px] text-muted-foreground">Quantity</span>
+      <input data-testid="supply-count" aria-label={`Quantity of ${name}`} inputMode="numeric" maxLength={7}
+        value={draft ?? String(value)} onFocus={(e) => e.currentTarget.select()} onChange={(e) => setDraft(e.target.value.replace(/\D/g, ""))}
+        onBlur={done} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); else if (e.key === "Escape") { setDraft(null); e.currentTarget.blur(); } }}
+        className="w-16 rounded-md border bg-background px-1 py-0.5 text-center text-sm font-semibold tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+    </label>
   );
 }
 
@@ -187,7 +206,7 @@ export function SuppliesPage({ preview, startNew }: { preview?: string; startNew
                     </div>
                     <div className="flex items-center gap-1">
                       <Button size="icon-sm" variant="outline" aria-label={`Use one ${s.name}`} disabled={s.onHand === 0} onClick={() => bump(s, -1)}><Minus /></Button>
-                      <div className="min-w-16 text-center leading-tight"><div className="text-[11px] text-muted-foreground">Quantity</div><div className="text-sm font-semibold tabular-nums" data-testid="supply-count">{s.onHand}</div></div>
+                      <QuantityInput name={s.name} value={s.onHand} onCommit={(n) => bump(s, n - s.onHand)} />
                       <Button size="icon-sm" variant="outline" aria-label={`Add one ${s.name}`} onClick={() => bump(s, 1)}><Plus /></Button>
                     </div>
                     <div className="flex items-center gap-1">

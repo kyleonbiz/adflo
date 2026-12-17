@@ -17,18 +17,18 @@ test.describe("supplies", () => {
     await dialog.getByRole("button", { name: "Add supply" }).click();
 
     const row = page.getByTestId("supply-row").filter({ hasText: "Wire nuts" });
-    await expect(row.getByTestId("supply-count")).toHaveText("3");
+    await expect(row.getByTestId("supply-count")).toHaveValue("3");
     await expect(row.getByText("Running low")).toHaveCount(0);
 
     await row.getByRole("button", { name: "Use one Wire nuts" }).click();
-    await expect(row.getByTestId("supply-count")).toHaveText("2");
+    await expect(row.getByTestId("supply-count")).toHaveValue("2");
     await expect(row).toContainText("Running low");
     await expect(row).toContainText("buy 2");
     await expect(page.getByRole("status")).toContainText("running low");
 
     await row.getByRole("button", { name: "Use one Wire nuts" }).click();
     await row.getByRole("button", { name: "Use one Wire nuts" }).click();
-    await expect(row.getByTestId("supply-count")).toHaveText("0");
+    await expect(row.getByTestId("supply-count")).toHaveValue("0");
     await expect(row).toContainText("Out");
     await expect(row.getByRole("button", { name: "Use one Wire nuts" })).toBeDisabled();
 
@@ -40,6 +40,12 @@ test.describe("supplies", () => {
     await page.getByTestId("send-dialog").getByRole("button", { name: "Close" }).first().click();
 
     await row.getByRole("button", { name: "Add one Wire nuts" }).click();
+    await row.getByTestId("supply-count").fill("12");
+    await row.getByTestId("supply-count").press("Enter");
+    await expect(row.getByTestId("supply-count")).toHaveValue("12");
+    await row.getByTestId("supply-count").fill("1");
+    await row.getByTestId("supply-count").press("Enter");
+    await expect(row.getByText("Running low")).toBeVisible();
     await page.getByRole("combobox", { name: "Filter by stock" }).click();
     await page.getByRole("option", { name: "Running low" }).click();
     await expect(page.getByTestId("supply-row")).toHaveCount(1);
