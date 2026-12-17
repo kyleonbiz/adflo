@@ -175,7 +175,7 @@ export function InvoiceFormDialog({
                 <Input id="inv-fromName" autoComplete="organization" {...invalid("inv-fromName", errors.fromName?.message)} {...register("fromName")} />
               </Field>
               <Field id="inv-fromAddress" label="Address" error={errors.fromAddress?.message}>
-                <Input id="inv-fromAddress" autoComplete="off" placeholder="City, ST 00000" {...invalid("inv-fromAddress", errors.fromAddress?.message)} {...register("fromAddress")} />
+                <Input id="inv-fromAddress" autoComplete="off" placeholder="e.g. Austin, TX 78701" {...invalid("inv-fromAddress", errors.fromAddress?.message)} {...register("fromAddress")} />
               </Field>
               <Field id="inv-fromPhone" label="Phone" error={errors.fromPhone?.message}>
                 <Input id="inv-fromPhone" type="tel" autoComplete="off" {...invalid("inv-fromPhone", errors.fromPhone?.message)} {...register("fromPhone")} />
@@ -207,7 +207,7 @@ export function InvoiceFormDialog({
                 <Input id="inv-client" autoComplete="off" {...invalid("inv-client", errors.client?.message)} {...register("client")} />
               </Field>
               <Field id="inv-clientEmail" label="Client email (used when sending)" error={errors.clientEmail?.message}>
-                <Input id="inv-clientEmail" type="email" autoComplete="off" placeholder="billing@client.com" {...invalid("inv-clientEmail", errors.clientEmail?.message)} {...register("clientEmail")} />
+                <Input id="inv-clientEmail" type="email" autoComplete="off" placeholder="e.g. billing@client.com" {...invalid("inv-clientEmail", errors.clientEmail?.message)} {...register("clientEmail")} />
               </Field>
             </Section>
 
@@ -222,7 +222,7 @@ export function InvoiceFormDialog({
                     <Input id={`inv-item-${n}-qty`} inputMode="decimal" {...invalid(`inv-item-${n}-qty`, errors.items?.[n]?.qty?.message)} {...register(`items.${n}.qty`)} />
                   </Field>
                   <Field id={`inv-item-${n}-rate`} label="Rate" error={errors.items?.[n]?.rate?.message}>
-                    <Input id={`inv-item-${n}-rate`} inputMode="decimal" placeholder="45.00" {...invalid(`inv-item-${n}-rate`, errors.items?.[n]?.rate?.message)} {...register(`items.${n}.rate`)} />
+                    <Input id={`inv-item-${n}-rate`} inputMode="decimal" placeholder="e.g. 45.00" {...invalid(`inv-item-${n}-rate`, errors.items?.[n]?.rate?.message)} {...register(`items.${n}.rate`)} />
                   </Field>
                   <Button type="button" size="icon-sm" variant="ghost" className="mt-6" aria-label={`Remove line ${n + 1}`} disabled={fields.length === 1} onClick={() => remove(n)}>
                     <Trash2 />
@@ -233,7 +233,7 @@ export function InvoiceFormDialog({
               <Button type="button" size="sm" variant="outline" onClick={() => append({ ...emptyItem })}><Plus /> Add line</Button>
               <div className="grid gap-4 sm:grid-cols-[1fr_16rem] sm:items-start">
                 <Field id="inv-taxRate" label="Tax rate (%)" error={errors.taxRate?.message}>
-                  <Input id="inv-taxRate" inputMode="decimal" placeholder="0.925" className="sm:max-w-40" {...invalid("inv-taxRate", errors.taxRate?.message)} {...register("taxRate")} />
+                  <Input id="inv-taxRate" inputMode="decimal" placeholder="e.g. 8.25" className="sm:max-w-40" {...invalid("inv-taxRate", errors.taxRate?.message)} {...register("taxRate")} />
                 </Field>
                 <dl className="space-y-1 text-sm tabular-nums" aria-label="Totals">
                   <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatMoney(totals.subtotalCents)}</dd></div>
@@ -264,7 +264,7 @@ export function InvoiceFormDialog({
                 />
               </Field>
               <Field id="inv-reminderDays" label="Remind client (days before due, optional)" error={errors.reminderDays?.message}>
-                <Input id="inv-reminderDays" placeholder="7, 1" {...invalid("inv-reminderDays", errors.reminderDays?.message)} {...register("reminderDays")} />
+                <Input id="inv-reminderDays" placeholder="e.g. 7, 1" {...invalid("inv-reminderDays", errors.reminderDays?.message)} {...register("reminderDays")} />
               </Field>
               <div className="sm:col-span-2">
                 <Field id="inv-notes" label="Notes" error={errors.notes?.message}>

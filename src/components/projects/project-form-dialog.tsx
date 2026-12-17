@@ -208,7 +208,7 @@ export function ProjectFormDialog({
               />
             </Field>
             <Field id="proj-owner" label="Owner (optional)" error={errors.owner?.message}>
-              <Input id="proj-owner" autoComplete="off" placeholder="Who is accountable" {...invalid("owner")} {...register("owner")} />
+              <Input id="proj-owner" autoComplete="off" placeholder="e.g. Jane Smith" {...invalid("owner")} {...register("owner")} />
             </Field>
             <Field id="proj-linkKind" label="For a contact or vendor?" error={errors.linkKind?.message}>
               <Controller control={control} name="linkKind" render={({ field }) => (

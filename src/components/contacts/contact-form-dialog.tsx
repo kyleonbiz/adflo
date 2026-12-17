@@ -65,10 +65,10 @@ function Body({
         }}
       >
         <div className="grid flex-1 gap-4 overflow-y-auto px-5 py-4 sm:grid-cols-2">
-          <Field id="contact-name" label="Name" required error={errors.name}><Input autoComplete="off" {...bind("name")} /></Field>
-          <Field id="contact-company" label="Company" error={errors.company}><Input autoComplete="off" {...bind("company")} /></Field>
-          <Field id="contact-email" label="Email" error={errors.email}><Input type="email" autoComplete="off" {...bind("email")} /></Field>
-          <Field id="contact-phone" label="Phone" error={errors.phone}><Input autoComplete="off" {...bind("phone")} /></Field>
+          <Field id="contact-name" label="Name" required error={errors.name}><Input autoComplete="off" placeholder="e.g. Jane Smith" {...bind("name")} /></Field>
+          <Field id="contact-company" label="Company" error={errors.company}><Input autoComplete="off" placeholder="e.g. Smith Plumbing" {...bind("company")} /></Field>
+          <Field id="contact-email" label="Email" error={errors.email}><Input type="email" autoComplete="off" placeholder="e.g. jane@company.com" {...bind("email")} /></Field>
+          <Field id="contact-phone" label="Phone" error={errors.phone}><Input autoComplete="off" placeholder="e.g. 555-123-4567" {...bind("phone")} /></Field>
           <Field id="contact-category" label="Category" error={errors.category}>
             <Select value={v.category} onValueChange={(c) => setV((s) => ({ ...s, category: c }))}>
               <SelectTrigger id="contact-category"><SelectValue /></SelectTrigger>

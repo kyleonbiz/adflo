@@ -184,7 +184,7 @@ export function LicenseFormDialog({
             )}
             <div className="sm:col-span-2">
               <Field id="lic-name" label="License name" error={errors.name?.message}>
-                <Input id="lic-name" autoComplete="off" placeholder="State business license" {...invalid("name")} {...register("name")} />
+                <Input id="lic-name" autoComplete="off" placeholder="e.g. State business license" {...invalid("name")} {...register("name")} />
               </Field>
             </div>
             <Field id="lic-category" label="Category" error={errors.category?.message}>
@@ -245,13 +245,13 @@ export function LicenseFormDialog({
               <Input id="lic-warrantyEndsOn" type="date" {...invalid("warrantyEndsOn")} {...register("warrantyEndsOn")} />
             </Field>
             <Field id="lic-renewalCost" label="Renewal fee in dollars (optional)" error={errors.renewalCost?.message}>
-              <Input id="lic-renewalCost" inputMode="numeric" placeholder="250" {...invalid("renewalCost")} {...register("renewalCost")} />
+              <Input id="lic-renewalCost" inputMode="numeric" placeholder="e.g. 250" {...invalid("renewalCost")} {...register("renewalCost")} />
             </Field>
             <Field id="lic-renewalTermMonths" label="Renewal term (months)" error={errors.renewalTermMonths?.message}>
               <Input id="lic-renewalTermMonths" inputMode="numeric" {...invalid("renewalTermMonths")} {...register("renewalTermMonths")} />
             </Field>
             <Field id="lic-reminderDays" label="Remind me (days before expiry)" error={errors.reminderDays?.message}>
-              <Input id="lic-reminderDays" placeholder="60, 30, 7" {...invalid("reminderDays")} {...register("reminderDays")} />
+              <Input id="lic-reminderDays" placeholder="e.g. 60, 30, 7" {...invalid("reminderDays")} {...register("reminderDays")} />
               <div className="flex flex-wrap gap-1.5 pt-1" role="group" aria-label="Common reminder times">
                 {REMINDER_PRESETS.map((d) => (
                   <button
@@ -272,7 +272,7 @@ export function LicenseFormDialog({
                   <textarea
                     id="lic-documents"
                     rows={3}
-                    placeholder="Annual report"
+                    placeholder="e.g. Annual report"
                     className="flex w-full rounded-lg border border-input bg-card px-3 py-2 text-sm shadow-xs placeholder:text-muted-foreground aria-invalid:border-destructive focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
                     {...invalid("documents")}
                     {...register("documents")}

@@ -107,7 +107,7 @@ function VendorFormBody({
               <Input id="vendor-phone" autoComplete="off" {...invalid("phone")} {...register("phone")} />
             </Field>
             <Field id="vendor-taxId" label="Tax ID (EIN, Optional)" error={errors.taxId?.message}>
-              <Input id="vendor-taxId" autoComplete="off" placeholder="12-3456789" {...invalid("taxId")} {...register("taxId", { onChange: () => setMatches([]) })} />
+              <Input id="vendor-taxId" autoComplete="off" placeholder="e.g. 12-3456789" {...invalid("taxId")} {...register("taxId", { onChange: () => setMatches([]) })} />
             </Field>
             <Field id="vendor-riskTier" label="How much you rely on them" error={errors.riskTier?.message}>
               <Controller control={control} name="riskTier" render={({ field }) => (
@@ -129,7 +129,7 @@ function VendorFormBody({
               <Input id="vendor-contractEndsOn" type="date" {...invalid("contractEndsOn")} {...register("contractEndsOn")} />
             </Field>
             <Field id="vendor-annualSpend" label="Spend per year in dollars (optional)" error={errors.annualSpend?.message}>
-              <Input id="vendor-annualSpend" inputMode="numeric" autoComplete="off" placeholder="24000" {...invalid("annualSpend")} {...register("annualSpend")} />
+              <Input id="vendor-annualSpend" inputMode="numeric" autoComplete="off" placeholder="e.g. 24000" {...invalid("annualSpend")} {...register("annualSpend")} />
             </Field>
             <Field id="vendor-rating" label="Your rating (optional)" error={errors.rating?.message}>
               <Controller control={control} name="rating" render={({ field }) => (
