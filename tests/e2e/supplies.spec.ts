@@ -11,25 +11,24 @@ test.describe("supplies", () => {
     await expect(dialog.getByRole("alert").first()).toBeVisible();
 
     await dialog.getByLabel("Item").fill("Wire nuts");
-    await dialog.getByLabel("Unit").fill("box");
-    await dialog.getByLabel("On hand").fill("3");
+    await dialog.getByLabel("Quantity").fill("3");
     await dialog.getByLabel("Reorder at").fill("2");
     await dialog.getByLabel("Supplier").fill("Grainger");
     await dialog.getByRole("button", { name: "Add supply" }).click();
 
     const row = page.getByTestId("supply-row").filter({ hasText: "Wire nuts" });
-    await expect(row.getByTestId("supply-count")).toHaveText("3 box");
+    await expect(row.getByTestId("supply-count")).toHaveText("3");
     await expect(row.getByText("Running low")).toHaveCount(0);
 
     await row.getByRole("button", { name: "Use one Wire nuts" }).click();
-    await expect(row.getByTestId("supply-count")).toHaveText("2 box");
+    await expect(row.getByTestId("supply-count")).toHaveText("2");
     await expect(row).toContainText("Running low");
     await expect(row).toContainText("buy 2");
     await expect(page.getByRole("status")).toContainText("running low");
 
     await row.getByRole("button", { name: "Use one Wire nuts" }).click();
     await row.getByRole("button", { name: "Use one Wire nuts" }).click();
-    await expect(row.getByTestId("supply-count")).toHaveText("0 box");
+    await expect(row.getByTestId("supply-count")).toHaveText("0");
     await expect(row).toContainText("Out");
     await expect(row.getByRole("button", { name: "Use one Wire nuts" })).toBeDisabled();
 

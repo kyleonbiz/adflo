@@ -11,8 +11,8 @@ export interface Supply {
   id: string;
   name: string;
   category: SupplyCategory;
-  /** What it is counted in: "box", "roll", "pair", "each". */
-  unit: string;
+  /** Older records may carry a unit such as "box"; it is no longer asked for or shown. */
+  unit?: string;
   onHand: number;
   /** At or below this many, it is running low. 0 means no alert. */
   reorderAt: number;

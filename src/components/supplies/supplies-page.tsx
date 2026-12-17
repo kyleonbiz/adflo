@@ -25,8 +25,8 @@ import { adjust, filterSupplies, isLow, isOut, reorderCsv, reorderText, supplies
 import { SUPPLY_CATEGORIES, type Supply } from "@/lib/supplies/types";
 
 const rid = () => `su-${Math.random().toString(36).slice(2, 10)}`;
-const BLANK: SupplyForm = { name: "", category: "Consumables", unit: "each", onHand: "0", reorderAt: "0", restockTo: "", location: "", supplier: "", note: "" };
-const toForm = (s: Supply): SupplyForm => ({ name: s.name, category: s.category, unit: s.unit, onHand: String(s.onHand), reorderAt: String(s.reorderAt), restockTo: s.restockTo ? String(s.restockTo) : "", location: s.location, supplier: s.supplier, note: s.note });
+const BLANK: SupplyForm = { name: "", category: "Consumables", onHand: "0", reorderAt: "0", restockTo: "", location: "", supplier: "", note: "" };
+const toForm = (s: Supply): SupplyForm => ({ name: s.name, category: s.category, onHand: String(s.onHand), reorderAt: String(s.reorderAt), restockTo: s.restockTo ? String(s.restockTo) : "", location: s.location, supplier: s.supplier, note: s.note });
 
 function SupplyDialog({ open, item, onClose, onSave }: { open: boolean; item: Supply | null; onClose: () => void; onSave: (v: SupplyForm) => void }) {
   const [form, setForm] = useState<SupplyForm>(BLANK);
@@ -57,8 +57,7 @@ function SupplyDialog({ open, item, onClose, onSave }: { open: boolean; item: Su
                 <SelectContent>{SUPPLY_CATEGORIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
               </Select>
             </div>
-            {field("onHand", "On hand", { inputMode: "numeric", placeholder: "e.g. 12" })}
-            {field("unit", "Unit", { maxLength: 30, placeholder: "e.g. box, roll, pair" })}
+            {field("onHand", "Quantity", { inputMode: "numeric", placeholder: "e.g. 12" })}
             {field("reorderAt", "Reorder at", { inputMode: "numeric", placeholder: "e.g. 5" })}
             {field("restockTo", "Restock to (optional)", { inputMode: "numeric", placeholder: "How many to have after buying" })}
             {field("location", "Location", { maxLength: 120, placeholder: "e.g. Truck 2, shop shelf B" })}
@@ -106,7 +105,7 @@ export function SuppliesPage({ preview, startNew }: { preview?: string; startNew
     const next = adjust(s, delta, today);
     if (next.onHand === s.onHand) return;
     setSaved(latest.current.map((x) => (x.id === s.id ? next : x)));
-    if (isLow(next) && !isLow(s)) say(`${s.name} is running low: ${next.onHand} ${s.unit} left.`);
+    if (isLow(next) && !isLow(s)) say(`${s.name} is running low: ${next.onHand} left.`);
   };
   const save = (v: SupplyForm) => {
     const item = editing && editing !== "new" ? editing : null;
@@ -188,7 +187,7 @@ export function SuppliesPage({ preview, startNew }: { preview?: string; startNew
                     </div>
                     <div className="flex items-center gap-1">
                       <Button size="icon-sm" variant="outline" aria-label={`Use one ${s.name}`} disabled={s.onHand === 0} onClick={() => bump(s, -1)}><Minus /></Button>
-                      <span className="min-w-20 text-center text-sm font-semibold tabular-nums" data-testid="supply-count">{s.onHand} {s.unit}</span>
+                      <div className="min-w-16 text-center leading-tight"><div className="text-[11px] text-muted-foreground">Quantity</div><div className="text-sm font-semibold tabular-nums" data-testid="supply-count">{s.onHand}</div></div>
                       <Button size="icon-sm" variant="outline" aria-label={`Add one ${s.name}`} onClick={() => bump(s, 1)}><Plus /></Button>
                     </div>
                     <div className="flex items-center gap-1">

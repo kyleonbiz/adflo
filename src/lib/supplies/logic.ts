@@ -3,7 +3,7 @@ import { SUPPLY_CATEGORIES, type Supply, type SupplyCategory } from "./types";
 
 export const MAX_COUNT = 1_000_000;
 
-export interface SupplyForm { name: string; category: string; unit: string; onHand: string; reorderAt: string; restockTo: string; location: string; supplier: string; note: string }
+export interface SupplyForm { name: string; category: string; onHand: string; reorderAt: string; restockTo: string; location: string; supplier: string; note: string }
 
 const whole = (v: string) => (/^\d{1,7}$/.test(v.trim()) ? Number(v.trim()) : null);
 
@@ -11,7 +11,6 @@ export function validateSupply(f: SupplyForm): Record<string, string> {
   const e: Record<string, string> = {};
   if (!f.name.trim()) e.name = "Give it a name.";
   if (!(SUPPLY_CATEGORIES as readonly string[]).includes(f.category)) e.category = "Pick a category.";
-  if (!f.unit.trim()) e.unit = "Say what it is counted in, such as box or roll.";
   const on = whole(f.onHand);
   if (on === null || on > MAX_COUNT) e.onHand = "Enter a whole number, 0 or more.";
   const re = whole(f.reorderAt);
@@ -27,7 +26,7 @@ export function validateSupply(f: SupplyForm): Record<string, string> {
 export function supplyFromForm(f: SupplyForm, id: string, today: string, existing?: Supply): Supply {
   const onHand = whole(f.onHand) ?? 0;
   return {
-    id, name: f.name.trim().slice(0, 120), category: f.category as SupplyCategory, unit: f.unit.trim().slice(0, 30), onHand,
+    id, name: f.name.trim().slice(0, 120), category: f.category as SupplyCategory, ...(existing?.unit ? { unit: existing.unit } : {}), onHand,
     reorderAt: whole(f.reorderAt) ?? 0, restockTo: f.restockTo.trim() ? whole(f.restockTo) : null,
     location: f.location.trim().slice(0, 120), supplier: f.supplier.trim().slice(0, 120), note: f.note.trim().slice(0, 1000),
     countedOn: existing && existing.onHand === onHand ? existing.countedOn : today, createdOn: existing?.createdOn ?? today,
@@ -73,16 +72,16 @@ export function reorderText(list: Supply[], today: string): string {
   return [
     "SUPPLIES TO REORDER", `Prepared ${today}`, "",
     n === 0 ? "Nothing is running low." : `${n} item${n === 1 ? "" : "s"} running low.`,
-    ...groups.flatMap((g) => ["", (g.supplier || "No supplier set").toUpperCase(), ...g.items.map((s) => `${s.name}: buy ${s.buy} ${s.unit} (${s.onHand} on hand, reorder at ${s.reorderAt})${s.location ? `, kept at ${s.location}` : ""}`)]),
+    ...groups.flatMap((g) => ["", (g.supplier || "No supplier set").toUpperCase(), ...g.items.map((s) => `${s.name}: buy ${s.buy} (${s.onHand} on hand, reorder at ${s.reorderAt})${s.location ? `, kept at ${s.location}` : ""}`)]),
   ].join("\n");
 }
 
 export function reorderCsv(list: Supply[]): string {
-  const rows = reorderGroups(list).flatMap((g) => g.items.map((s) => [g.supplier, s.name, s.category, s.buy, s.unit, s.onHand, s.reorderAt, s.location]));
-  return [["Supplier", "Item", "Category", "Buy", "Unit", "On hand", "Reorder at", "Location"], ...rows].map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
+  const rows = reorderGroups(list).flatMap((g) => g.items.map((s) => [g.supplier, s.name, s.category, s.buy, s.onHand, s.reorderAt, s.location]));
+  return [["Supplier", "Item", "Category", "Buy", "Quantity", "Reorder at", "Location"], ...rows].map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
 }
 
 export function suppliesToCsv(list: Supply[]): string {
-  const rows = [...list].sort((a, b) => a.name.localeCompare(b.name)).map((s) => [s.name, s.category, s.onHand, s.unit, s.reorderAt, s.restockTo ?? "", s.location, s.supplier, s.countedOn, s.note]);
-  return [["Item", "Category", "On hand", "Unit", "Reorder at", "Restock to", "Location", "Supplier", "Last counted", "Note"], ...rows].map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
+  const rows = [...list].sort((a, b) => a.name.localeCompare(b.name)).map((s) => [s.name, s.category, s.onHand, s.reorderAt, s.restockTo ?? "", s.location, s.supplier, s.countedOn, s.note]);
+  return [["Item", "Category", "Quantity", "Reorder at", "Restock to", "Location", "Supplier", "Last counted", "Note"], ...rows].map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
 }

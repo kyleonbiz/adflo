@@ -3,15 +3,15 @@ import { MAX_COUNT, adjust, filterSupplies, isLow, isOut, reorderCsv, reorderGro
 import type { Supply } from "@/lib/supplies/types";
 
 const TODAY = "2026-12-19";
-const form = (o: Partial<SupplyForm> = {}): SupplyForm => ({ name: "Wire nuts", category: "Electrical", unit: "box", onHand: "10", reorderAt: "3", restockTo: "", location: "Truck 2", supplier: "Grainger", note: "", ...o });
-const sup = (o: Partial<Supply> = {}): Supply => ({ id: "s1", name: "Wire nuts", category: "Electrical", unit: "box", onHand: 10, reorderAt: 3, restockTo: null, location: "", supplier: "", note: "", countedOn: "2026-12-01", createdOn: "2026-12-01", ...o });
+const form = (o: Partial<SupplyForm> = {}): SupplyForm => ({ name: "Wire nuts", category: "Electrical", onHand: "10", reorderAt: "3", restockTo: "", location: "Truck 2", supplier: "Grainger", note: "", ...o });
+const sup = (o: Partial<Supply> = {}): Supply => ({ id: "s1", name: "Wire nuts", category: "Electrical", onHand: 10, reorderAt: 3, restockTo: null, location: "", supplier: "", note: "", countedOn: "2026-12-01", createdOn: "2026-12-01", ...o });
 
 describe("validateSupply", () => {
   it("accepts a good form", () => expect(validateSupply(form())).toEqual({}));
   it("catches each problem", () => {
     expect(validateSupply(form({ name: " " })).name).toBeTruthy();
     expect(validateSupply(form({ category: "Boats" })).category).toBeTruthy();
-    expect(validateSupply(form({ unit: "" })).unit).toBeTruthy();
+    expect(validateSupply(form({ name: "" })).name).toBeTruthy();
     expect(validateSupply(form({ onHand: "-1" })).onHand).toBeTruthy();
     expect(validateSupply(form({ onHand: "2.5" })).onHand).toBeTruthy();
     expect(validateSupply(form({ reorderAt: "x" })).reorderAt).toBeTruthy();
@@ -68,9 +68,9 @@ describe("filtering and the reorder list", () => {
   });
   it("writes the list as text and CSV", () => {
     const t = reorderText(list, TODAY);
-    for (const part of ["SUPPLIES TO REORDER", "2 items running low", "GRAINGER", "Gloves: buy 7 box (1 on hand, reorder at 4), kept at Shop", "NO SUPPLIER SET"]) expect(t).toContain(part);
+    for (const part of ["SUPPLIES TO REORDER", "2 items running low", "GRAINGER", "Gloves: buy 7 (1 on hand, reorder at 4), kept at Shop", "NO SUPPLIER SET"]) expect(t).toContain(part);
     expect(reorderText([sup()], TODAY)).toContain("Nothing is running low.");
-    expect(reorderCsv(list).split("\r\n")[1]).toBe("Grainger,Gloves,Safety gear,7,box,1,4,Shop");
-    expect(suppliesToCsv(list).split("\r\n")[0]).toBe("Item,Category,On hand,Unit,Reorder at,Restock to,Location,Supplier,Last counted,Note");
+    expect(reorderCsv(list).split("\r\n")[1]).toBe("Grainger,Gloves,Safety gear,7,1,4,Shop");
+    expect(suppliesToCsv(list).split("\r\n")[0]).toBe("Item,Category,Quantity,Reorder at,Restock to,Location,Supplier,Last counted,Note");
   });
 });
