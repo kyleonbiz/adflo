@@ -13,7 +13,7 @@ export const CHANNEL_WEBHOOK_ENV: Record<DiscordChannel, string> = {
   payments: "DISCORD_WEBHOOK_PAYMENTS",
 };
 
-const WEBHOOK = /^https:\/\/(?:discord\.com|discordapp\.com)\/api\/webhooks\/\d+\/[\w-]+/;
+export const WEBHOOK = /^https:\/\/(?:discord\.com|discordapp\.com)\/api\/webhooks\/\d+\/[\w-]+/;
 
 /**
  * Posts one event to the staff Discord channel. Never throws and never delays the caller for long (5 seconds at most):

@@ -26,6 +26,7 @@ export const AUTOMATION_JOBS: JobSpec[] = [
   { job: "auto-tasks", name: "Automatic follow-up tasks", when: "daily at 12:37 UTC", staleHours: DAY },
   { job: "scheduled-reports", name: "Scheduled reports", when: "daily at 11:47 UTC", staleHours: DAY },
   { job: "trial-nudges", name: "Trial-ending emails", when: "daily at 15:27 UTC", staleHours: DAY },
+  { job: "discord-dashboard", name: "Discord dashboard card", when: "daily at 14:23 UTC", staleHours: DAY },
   { job: "payment-cutoff", name: "Payment cut-off", when: "daily at 11:37 UTC", staleHours: DAY },
   { job: "vendor-chase", name: "Vendor document chase", when: "weekdays at 14:37 UTC", staleHours: WEEKDAYS },
   { job: "packet-reminders", name: "Packet reminders", when: "weekdays at 14:07 UTC", staleHours: WEEKDAYS },
