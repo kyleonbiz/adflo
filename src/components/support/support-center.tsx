@@ -57,8 +57,8 @@ function NewRequestDialog({ onClose }: { onClose: () => void }) {
               ))}
             </div>
           </fieldset>
-          <div className="space-y-1.5"><Label htmlFor="r-subject">Subject</Label><Input id="r-subject" value={f.subject} maxLength={200} onChange={(e) => setF({ ...f, subject: e.target.value })} aria-invalid={!!errors.subject} autoFocus />{errors.subject && <p role="alert" className="text-xs text-destructive">{errors.subject}</p>}</div>
-          <div className="space-y-1.5"><Label htmlFor="r-body">What is going on?</Label><textarea id="r-body" rows={5} value={f.body} maxLength={5000} onChange={(e) => setF({ ...f, body: e.target.value })} aria-invalid={!!errors.body} className={TEXTAREA} />{errors.body && <p role="alert" className="text-xs text-destructive">{errors.body}</p>}</div>
+          <div className="space-y-1.5"><Label htmlFor="r-subject">Subject</Label><Input id="r-subject" placeholder="e.g. Cannot upload a document" value={f.subject} maxLength={200} onChange={(e) => setF({ ...f, subject: e.target.value })} aria-invalid={!!errors.subject} autoFocus />{errors.subject && <p role="alert" className="text-xs text-destructive">{errors.subject}</p>}</div>
+          <div className="space-y-1.5"><Label htmlFor="r-body">What is going on?</Label><textarea id="r-body" placeholder="Tell us what you tried and what happened" rows={5} value={f.body} maxLength={5000} onChange={(e) => setF({ ...f, body: e.target.value })} aria-invalid={!!errors.body} className={TEXTAREA} />{errors.body && <p role="alert" className="text-xs text-destructive">{errors.body}</p>}</div>
           {message && <p role="alert" className="text-sm text-destructive">{message}</p>}
           <div className="flex justify-end gap-2"><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button type="submit" disabled={busy}>{busy ? "Sending…" : "Send request"}</Button></div>
         </form>

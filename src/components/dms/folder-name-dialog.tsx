@@ -55,6 +55,7 @@ export function FolderNameDialog({
             <Input
               id="folder-name"
               autoFocus
+              placeholder="e.g. Insurance, Contracts"
               autoComplete="off"
               aria-invalid={!!formState.errors.name}
               aria-describedby={formState.errors.name ? "folder-name-error" : undefined}

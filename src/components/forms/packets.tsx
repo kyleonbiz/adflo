@@ -151,11 +151,11 @@ export function Packets({ today, onFillForm, onSave, onAutoSave }: { today: stri
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="packet-name">Who is it for</Label>
-              <Input id="packet-name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" maxLength={80} />
+              <Input id="packet-name" placeholder="e.g. Jane Smith" value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" maxLength={80} />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="packet-email">Email (optional)</Label>
-              <Input id="packet-email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="off" maxLength={120} />
+              <Input id="packet-email" placeholder="e.g. jane@email.com" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="off" maxLength={120} />
             </div>
             {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
             <div className="flex justify-end gap-2">

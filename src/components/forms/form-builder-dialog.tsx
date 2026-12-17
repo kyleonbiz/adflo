@@ -71,11 +71,11 @@ function BuilderBody({ form, onClose, onSave }: { form?: FormTemplate; onClose: 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="fb-name">Form name</Label>
-            <Input id="fb-name" autoComplete="off" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
+            <Input id="fb-name" placeholder="e.g. Job site safety check" autoComplete="off" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="fb-description">Description</Label>
-            <Input id="fb-description" autoComplete="off" value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} />
+            <Input id="fb-description" placeholder="e.g. Filled in before each job starts" autoComplete="off" value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} />
           </div>
         </div>
 

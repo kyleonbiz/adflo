@@ -43,12 +43,12 @@ export function SeatRequest({ seatsUsed, seatsLimit }: { seatsUsed?: number; sea
     <form onSubmit={submit} className="mt-3 space-y-3 rounded-xl border bg-muted/30 p-4" noValidate>
       <div className="space-y-1.5">
         <Label htmlFor="seat-count">How many more seats?</Label>
-        <Input id="seat-count" inputMode="numeric" value={count} onChange={(e) => setCount(e.target.value)} className="w-24" aria-invalid={!!error} />
+        <Input id="seat-count" placeholder="e.g. 2" inputMode="numeric" value={count} onChange={(e) => setCount(e.target.value)} className="w-24" aria-invalid={!!error} />
         <p className="text-xs text-muted-foreground">Each extra seat is $10 a month, added to your next invoice.</p>
       </div>
       <div className="space-y-1.5">
         <Label htmlFor="seat-note">Anything we should know? (optional)</Label>
-        <Input id="seat-note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} />
+        <Input id="seat-note" placeholder="e.g. Hiring two new crew members" value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} />
       </div>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       <div className="flex gap-2">

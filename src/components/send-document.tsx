@@ -96,7 +96,7 @@ export function useSendDocument(area: AuditArea, href: string) {
             </div>
             <div className="space-y-1.5">
               <label htmlFor="send-note" className="text-sm font-medium">Add a note <span className="font-normal text-muted-foreground">(optional)</span></label>
-              <textarea id="send-note" rows={3} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} className="w-full rounded-lg border border-input field-glass px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30" />
+              <textarea id="send-note" placeholder="Optional message" rows={3} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} className="w-full rounded-lg border border-input field-glass px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30" />
             </div>
             {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
             <div className="flex justify-end gap-2">

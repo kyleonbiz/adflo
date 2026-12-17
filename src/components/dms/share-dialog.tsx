@@ -111,7 +111,7 @@ export function ShareDialog({
                 <label htmlFor="share-note" className="text-sm font-medium">
                   Add a note <span className="font-normal text-muted-foreground">(optional)</span>
                 </label>
-                <textarea id="share-note" rows={3} maxLength={1000} value={message} onChange={(e) => setMessage(e.target.value)} className="w-full rounded-lg border border-input field-glass px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30" />
+                <textarea id="share-note" placeholder="Optional message" rows={3} maxLength={1000} value={message} onChange={(e) => setMessage(e.target.value)} className="w-full rounded-lg border border-input field-glass px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30" />
               </div>
             )}
             <p className="text-xs text-muted-foreground">

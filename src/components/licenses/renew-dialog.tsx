@@ -63,7 +63,7 @@ function RenewForm({ license, today, onCancel, onConfirm }: Props & { license: L
       </div>
       <div className="space-y-1.5">
         <Label htmlFor="renew-number">License number (change it if the issuer gave a new one)</Label>
-        <Input id="renew-number" autoComplete="off" maxLength={60} value={number} onChange={(e) => setNumber(e.target.value)} />
+        <Input id="renew-number" placeholder="e.g. LIC-12345" autoComplete="off" maxLength={60} value={number} onChange={(e) => setNumber(e.target.value)} />
       </div>
       <div className="flex justify-end gap-2">
         <Button type="button" variant="outline" onClick={onCancel}>Cancel</Button>

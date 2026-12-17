@@ -60,7 +60,7 @@ export function buildDuties(src: DashboardSources, extras: DutiesExtras, today: 
       { id: "travel", name: "Arrange travel and events", coverage: "outside", summary: "AdFlo does not book travel or run events.", where: [], live: none },
     ] },
     { id: "records", name: "Records, documents and technology", duties: [
-      { id: "files", name: "Maintain files and databases", coverage: "covered", summary: "Documents, contacts and personnel files are kept in one place, with their dates tracked.", where: [L("Documents", "documents"), L("Contacts", "crm"), L("People", "people")], live: none },
+      { id: "files", name: "Maintain files and databases", coverage: "covered", summary: "Documents, contacts and personnel files are kept in one place, with their dates tracked.", where: [{ label: "E-Files", href: base }, L("Contacts", "contacts"), L("People", "people")], live: none },
       { id: "drafting", name: "Draft and format documents", coverage: "covered", summary: "Ready-made paperwork and forms turn into PDFs, and Addy helps with the wording.", where: [L("Forms and paperwork", "forms"), L("Addy", "assistant")], live: none },
       { id: "tech", name: "Support office technology", coverage: "outside", summary: "IT help and device support are not part of AdFlo.", where: [], live: none },
     ] },

@@ -83,7 +83,7 @@ function RequestDialog({ open, onOpenChange, submissions, today, by }: { open: b
         <form onSubmit={create} noValidate className="mt-4 space-y-3">
           <div className="space-y-1.5">
             <Label htmlFor="sign-title">Title</Label>
-            <Input id="sign-title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} autoComplete="off" />
+            <Input id="sign-title" placeholder="e.g. Service agreement" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} autoComplete="off" />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="sign-source">What is being signed</Label>
@@ -99,7 +99,7 @@ function RequestDialog({ open, onOpenChange, submissions, today, by }: { open: b
           {source === "text" && (
             <div className="space-y-1.5">
               <Label htmlFor="sign-text">Text</Label>
-              <textarea id="sign-text" rows={5} value={text} onChange={(e) => setText(e.target.value)} className={textarea} />
+              <textarea id="sign-text" placeholder="Paste or type what needs to be signed" rows={5} value={text} onChange={(e) => setText(e.target.value)} className={textarea} />
             </div>
           )}
           {source === "submission" && (

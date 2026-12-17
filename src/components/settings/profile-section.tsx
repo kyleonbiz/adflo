@@ -47,7 +47,7 @@ function Form({ initial }: { initial: Draft }) {
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5 sm:col-span-2">
           <Label htmlFor="biz-name">Business name</Label>
-          <Input id="biz-name" value={draft.name} maxLength={80} onChange={(e) => set("name", e.target.value)} />
+          <Input id="biz-name" placeholder="e.g. Smith Electric LLC" value={draft.name} maxLength={80} onChange={(e) => set("name", e.target.value)} />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="biz-industry">Industry</Label>
@@ -65,16 +65,16 @@ function Form({ initial }: { initial: Draft }) {
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="biz-email">Contact email</Label>
-          <Input id="biz-email" type="email" value={draft.email} maxLength={120} aria-invalid={emailBad} onChange={(e) => set("email", e.target.value)} />
+          <Input id="biz-email" type="email" placeholder="e.g. office@smithelectric.com" value={draft.email} maxLength={120} aria-invalid={emailBad} onChange={(e) => set("email", e.target.value)} />
           {emailBad && <p role="alert" className="text-xs text-destructive">Enter a valid email address.</p>}
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="biz-phone">Phone</Label>
-          <Input id="biz-phone" type="tel" value={draft.phone} maxLength={40} onChange={(e) => set("phone", e.target.value)} />
+          <Input id="biz-phone" type="tel" placeholder="e.g. 555-123-4567" value={draft.phone} maxLength={40} onChange={(e) => set("phone", e.target.value)} />
         </div>
         <div className="space-y-1.5 sm:col-span-2">
           <Label htmlFor="biz-address">Address</Label>
-          <Input id="biz-address" value={draft.address} maxLength={200} onChange={(e) => set("address", e.target.value)} />
+          <Input id="biz-address" placeholder="e.g. 123 Main St, Austin, TX 78701" value={draft.address} maxLength={200} onChange={(e) => set("address", e.target.value)} />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="biz-tz">Time zone</Label>

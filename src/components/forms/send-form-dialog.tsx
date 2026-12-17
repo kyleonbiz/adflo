@@ -29,12 +29,12 @@ function SendBody({ form, onSent }: { form: FormTemplate; onSent: (count: number
     <div className="space-y-4 px-5 py-4">
       <div className="space-y-1.5">
         <Label htmlFor="send-reply">Send the answers to</Label>
-        <Input id="send-reply" type="email" autoComplete="email" value={replyTo} onChange={(e) => setReplyTo(e.target.value)} placeholder="you@yourbusiness.com" aria-invalid={replyTo.trim() !== "" && !replyOk} />
+        <Input id="send-reply" type="email" autoComplete="email" value={replyTo} onChange={(e) => setReplyTo(e.target.value)} placeholder="e.g. you@yourbusiness.com" aria-invalid={replyTo.trim() !== "" && !replyOk} />
         <p className="text-xs text-muted-foreground">People who fill the form in will email their answers here.</p>
       </div>
       <div className="space-y-1.5">
         <Label htmlFor="send-to">Who is it for? (optional)</Label>
-        <Input id="send-to" autoComplete="off" value={to} onChange={(e) => setTo(e.target.value)} placeholder="name@example.com, other@example.com" />
+        <Input id="send-to" autoComplete="off" value={to} onChange={(e) => setTo(e.target.value)} placeholder="e.g. name@example.com, other@example.com" />
         {invalid.length > 0 && <p role="alert" className="text-xs text-destructive">Not an email address: {invalid.join(", ")}</p>}
       </div>
 

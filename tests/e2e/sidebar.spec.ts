@@ -2,8 +2,8 @@ import { expect, test } from "./fixtures";
 import type { Page } from "@playwright/test";
 
 const NAMES = [
-  "Dashboard", "Addy", "E-Files", "Invoices", "Licenses & Renewals", "Equipment", "People", "Contacts", "Tasks", "Forms & Paperwork",
-  "Calendar", "Reporting", "Activity",
+  "Dashboard", "Addy", "E-Files", "Inbox", "Invoices", "Licenses & Renewals", "Equipment", "People", "Expenses", "Supplies", "Contacts", "Tasks",
+  "Forms & Paperwork", "Calendar", "Reporting", "Admin Duties", "Activity",
 ];
 const nav = (page: Page) => page.getByRole("navigation", { name: "Services" });
 

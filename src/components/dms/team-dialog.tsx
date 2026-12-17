@@ -116,7 +116,7 @@ export function TeamDialog({
                   id="invite-email"
                   type="email"
                   autoComplete="off"
-                  placeholder="name@company.com"
+                  placeholder="e.g. name@company.com"
                   aria-invalid={!!formState.errors.email}
                   aria-describedby={formState.errors.email ? "invite-email-error" : undefined}
                   {...register("email")}
