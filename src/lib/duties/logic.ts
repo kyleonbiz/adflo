@@ -21,7 +21,9 @@ export interface Duty {
   live: DutyLive;
 }
 export interface DutyGroup { id: string; name: string; duties: Duty[] }
-export interface DutiesExtras { people: Person[]; expenses: Expense[]; supplies: Supply[]; submissions: Submission[] }
+export interface DutiesExtras { people: Person[]; expenses: Expense[]; supplies: Supply[]; submissions: Submission[];
+  /** Messages waiting in the Inbox, or null when not known (preview, or not set up). */
+  inboxWaiting?: number | null }
 export interface DutiesView { groups: DutyGroup[]; counts: Record<Coverage, number> }
 
 const n = (c: number, w: string) => `${c} ${w}${c === 1 ? "" : "s"}`;
@@ -52,7 +54,7 @@ export function buildDuties(src: DashboardSources, extras: DutiesExtras, today: 
   const L = (label: string, path: string) => ({ label, href: `${base}/${path}` });
   const groups: DutyGroup[] = [
     { id: "communication", name: "Communication and scheduling", duties: [
-      { id: "mail", name: "Manage calls, mail and messages", coverage: "partial", summary: "Documents sent to your AdFlo address are filed in the Inbox. Phone calls and chat stay in the tools you already use.", where: [L("Inbox", "inbox")], live: none },
+      { id: "mail", name: "Manage calls, mail and messages", coverage: "partial", summary: "Documents sent to your AdFlo address are filed in the Inbox. Phone calls and chat stay in the tools you already use.", where: [L("Inbox", "inbox")], live: extras.inboxWaiting == null ? none : extras.inboxWaiting > 0 ? warn(`${n(extras.inboxWaiting, "message")} waiting in the Inbox`) : ok("Inbox is empty") },
       { id: "visitors", name: "Greet visitors and keep a sign-in log", coverage: "covered", summary: "A visitor sign-in form is ready to use, and every response is kept.", where: [L("Forms", "forms")], live: newResponses > 0 ? warn(`${n(newResponses, "new response")}`) : ok("No new responses") },
       { id: "calendar", name: "Keep calendars and schedule meetings", coverage: "covered", summary: "Deadlines, renewals and service dates sit on one calendar, and the meeting minutes template records what was decided.", where: [L("Calendar", "calendar"), L("Forms", "forms")], live: soon7 > 0 ? warn(`${n(soon7, "item")} due in 7 days`) : ok("Nothing due this week") },
       { id: "travel", name: "Arrange travel and events", coverage: "outside", summary: "AdFlo does not book travel or run events.", where: [], live: none },

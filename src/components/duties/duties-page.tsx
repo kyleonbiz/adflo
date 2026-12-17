@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { CheckCircle2, CircleDashed, MinusCircle } from "lucide-react";
 import { useToday } from "@/components/modules/use-today";
 import { RecordBreadcrumb } from "@/components/records/record-layout";
@@ -49,7 +49,16 @@ export function DutiesPage({ preview }: { preview?: string }) {
   const expenses = useStoredRecords<Expense>("expenses");
   const supplies = useStoredRecords<Supply>("supplies");
   const submissions = useStoredRecords<Submission>("submissions");
-  const view = useMemo(() => today ? buildDuties(sources, { people: people ?? [], expenses: expenses ?? [], supplies: supplies ?? [], submissions: submissions ?? [] }, today) : null, [sources, people, expenses, supplies, submissions, today]);
+  const [inboxWaiting, setInboxWaiting] = useState<number | null>(null);
+  useEffect(() => {
+    if (preview) return;
+    let off = false;
+    fetch("/api/inbox", { cache: "no-store" }).then((r) => r.json()).then((b: { ok?: boolean; ready?: boolean; items?: { status: string }[] }) => {
+      if (!off && b.ok && b.ready && b.items) setInboxWaiting(b.items.filter((i) => i.status === "new").length);
+    }).catch(() => undefined);
+    return () => { off = true; };
+  }, [preview]);
+  const view = useMemo(() => today ? buildDuties(sources, { people: people ?? [], expenses: expenses ?? [], supplies: supplies ?? [], submissions: submissions ?? [], inboxWaiting }, today) : null, [sources, people, expenses, supplies, submissions, inboxWaiting, today]);
   return (
     <div className="space-y-5">
       <RecordBreadcrumb items={[{ label: "Dashboard", href: "/app/overview" }, { label: "Administrative duties" }]} />

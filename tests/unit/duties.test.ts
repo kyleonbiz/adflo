@@ -17,4 +17,10 @@ describe("buildDuties", () => {
     expect(s.live.tone).toBe("danger");
     expect(s.live.text).toContain("1 out");
   });
+  it("counts messages waiting in the Inbox, and says nothing when not known", () => {
+    const mail = (c: number | null) => buildDuties(src, { ...extras, inboxWaiting: c }, "2026-12-17").groups[0].duties[0].live;
+    expect(mail(3)).toEqual({ text: "3 messages waiting in the Inbox", tone: "warn" });
+    expect(mail(0).tone).toBe("ok");
+    expect(mail(null).text).toBe("");
+  });
 });
