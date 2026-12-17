@@ -7,6 +7,48 @@ one-time setup that makes mail actually arrive. The code is already built; nothi
 **About 30 minutes, plus DNS wait time.** You need access to the DNS for `adflo.pro` (GoDaddy), the Vercel project, and a mail provider
 account. Do the steps in order.
 
+## Connect the customer's own email (Gmail and Outlook)
+
+The Inbox's main way in is the customer's **real email address**. An owner or admin clicks **Connect Gmail** or **Connect Outlook**
+on `/app/inbox`, signs in once, and from then on:
+
+- emails with documents attached that arrive at that address show up in the Inbox (checked about once a minute while the page is open,
+  and once a day in the background);
+- **Reply** answers from the same address, in the same conversation, so replies land in the sender's normal email;
+- only mail received **after** connecting is brought in (nothing old is copied), and AdFlo never changes, moves or deletes anything in
+  the mailbox. It asks only for permission to read mail and to send.
+
+The private forwarding address described below stays available as a second way in (for example, for a shared address).
+
+**One-time setup for AdFlo (about 45 minutes; Google's review is the slow part).** The buttons stay hidden until both parts of a
+provider are set.
+
+1. **A key for saved sign-ins.** Run `openssl rand -base64 32` and save the result in Vercel as `MAILBOX_TOKEN_KEY`. It encrypts each
+   customer's saved sign-in and signs the connect step. Keep a copy in a password manager: if it is lost, customers must reconnect.
+2. **Google (Gmail).** In Google Cloud Console, create a project, open **APIs & Services**, enable the **Gmail API**, set up the
+   **OAuth consent screen** (External, app name AdFlo, support email, privacy policy `https://www.adflo.pro/privacy`), and add the scopes
+   `gmail.readonly` and `gmail.send`. Create an **OAuth client ID** of type *Web application* with the redirect URI
+   `https://www.adflo.pro/api/inbox/mailbox/callback`. Save the ID and secret in Vercel as `GOOGLE_MAIL_CLIENT_ID` and
+   `GOOGLE_MAIL_CLIENT_SECRET`. While the app is in "Testing", only people you add as test users can connect. To open it to every
+   customer, submit it for Google's verification: `gmail.readonly` is a *restricted* scope, which also needs an annual security
+   assessment. Start this early; it takes weeks.
+3. **Microsoft (Outlook).** In the Microsoft Entra admin center, **App registrations, New registration**: name AdFlo, account type
+   *Accounts in any organizational directory and personal Microsoft accounts*, redirect URI (Web)
+   `https://www.adflo.pro/api/inbox/mailbox/callback`. Under **API permissions** add the delegated permissions `Mail.Read`, `Mail.Send`,
+   `User.Read` and `offline_access`. Under **Certificates & secrets** make a client secret. Save the Application (client) ID and the
+   secret value in Vercel as `MICROSOFT_MAIL_CLIENT_ID` and `MICROSOFT_MAIL_CLIENT_SECRET`. (Work accounts whose administrator blocks
+   user consent need that administrator to approve the app once.)
+4. **Apply the migration** `supabase/migrations/20261217110000_inbox_mailbox.sql`, then redeploy.
+5. **Test.** Open `/app/inbox`, connect your own mailbox, email yourself a PDF from another address, and within a minute it should appear.
+   Click **Reply** and check the answer arrives in the other mailbox.
+
+Disconnecting (owners and admins) deletes the saved sign-in and, for Gmail, withdraws the permission at Google. Messages already in the
+Inbox stay.
+
+---
+
+## The private forwarding address
+
 ## How mail gets there
 
 ```

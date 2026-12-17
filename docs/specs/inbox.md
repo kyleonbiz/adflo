@@ -10,6 +10,12 @@ files it in E-Files or dismisses it. Nothing goes into E-Files on its own, so sp
 
 ## How it works
 
+0. **The customer's own email (preferred).** An owner or admin connects Gmail or Outlook (OAuth; read and send only). Mail with kept kinds
+   of attachments that arrives after connecting is pulled into the Inbox: when the page is open (at most once a minute) and by a daily
+   job. Nothing in the mailbox is changed. **Reply** sends from that same address in the same conversation. One mailbox per workspace;
+   the refresh token is stored encrypted (AES-256-GCM, `MAILBOX_TOKEN_KEY`) in a table only the server can read. The private forwarding
+   address below remains as a second way in. Setup: `docs/inbox-setup.md`.
+
 1. **The address.** Each workspace has `<token>@<INBOUND_MAIL_DOMAIN>` (default `inbox.adflo.pro`). The token is random and secret. Owners and
    admins can replace it (the old address stops working at once). Members with edit access can see it.
 2. **Receiving.** The mail provider forwards each message to `POST /api/inbound-mail` (secret in the URL or a header). The route finds the
@@ -48,4 +54,4 @@ and apply migration `20261217100000_document_inbox.sql`.
 
 ## Not in the first version
 
-Replying from the Inbox, forwarding rules, automatic filing by sender, reading attachments' text, a count badge in the menu.
+Replying to messages that came by forwarding, composing new mail, several mailboxes per workspace, live push instead of checking, forwarding rules, automatic filing by sender, reading attachments' text, a count badge in the menu.

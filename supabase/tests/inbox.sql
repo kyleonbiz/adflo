@@ -51,7 +51,21 @@ select t.as_anon();
 select t.fails('signed-out visitors read nothing', $$select 1 from public.inbox_items$$);
 reset role;
 
+-- connected mailboxes: only the server reads or writes them (they hold an encrypted sign-in)
+insert into public.workspace_mailboxes (workspace_id, provider, email, refresh_token_enc, synced_until_ms) values (:ws, 'google', 'boss@x.test', 'v1.a.b.c', 1);
+select t.fails('a mailbox provider must be google or microsoft', $$insert into public.workspace_mailboxes (workspace_id, provider, email, refresh_token_enc, synced_until_ms) values ('ac000000-0000-4000-8000-0000000000d2', 'yahoo', 'a@x.test', 'v1.a.b.c', 1)$$);
+select t.fails('a workspace has one mailbox', $$insert into public.workspace_mailboxes (workspace_id, provider, email, refresh_token_enc, synced_until_ms) values ('ac000000-0000-4000-8000-0000000000d1', 'microsoft', 'a@x.test', 'v1.a.b.c', 1)$$, '23505');
+select t.fails('a message source must be known', $$update public.inbox_items set source = 'carrier-pigeon'$$);
+select t.as_user(:own::uuid);
+select t.fails('even an owner cannot read the mailbox row through the API', $$select 1 from public.workspace_mailboxes$$);
+select t.fails('...or write one', $$insert into public.workspace_mailboxes (workspace_id, provider, email, refresh_token_enc, synced_until_ms) values ('ac000000-0000-4000-8000-0000000000d1', 'google', 'a@x.test', 'x', 1)$$);
+select t.as_anon();
+select t.fails('signed-out visitors read no mailbox', $$select 1 from public.workspace_mailboxes$$);
+reset role;
+
 -- deleting the workspace removes its inbox rows
 delete from public.workspaces where id = :ws2;
 select t.ok('a deleted workspace takes its inbox with it', (select count(*) from public.workspace_inbox where workspace_id = :ws2) = 0);
+delete from public.workspaces where id = :ws;
+select t.ok('...and its connected mailbox', (select count(*) from public.workspace_mailboxes where workspace_id = :ws) = 0);
 \echo ALL INBOX TESTS PASSED

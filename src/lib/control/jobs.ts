@@ -32,6 +32,7 @@ export const AUTOMATION_JOBS: JobSpec[] = [
   { job: "packet-reminders", name: "Packet reminders", when: "weekdays at 14:07 UTC", staleHours: WEEKDAYS },
   { job: "vendor-packets", name: "New vendor packets", when: "weekdays at 13:47 UTC", staleHours: WEEKDAYS },
   { job: "week-ahead", name: "Monday week-ahead email", when: "Mondays at 12:23 UTC", staleHours: WEEKLY },
+  { job: "inbox-sync", name: "Inbox mailbox check", when: "daily at 05:43 UTC", staleHours: DAY },
   { job: "license-chase", name: "License renewal reminders to owners", when: "weekdays at 14:27 UTC", staleHours: WEEKDAYS },
   { job: "monthly-billing", name: "Monthly billing drafts", when: "the 1st to 3rd of each month at 10:17 UTC", staleHours: MONTHLY },
 ];

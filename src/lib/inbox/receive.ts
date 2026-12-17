@@ -17,7 +17,18 @@ export async function receiveInbound(admin: SupabaseClient, msg: InboundMessage,
   const { data: box } = await admin.from("workspace_inbox").select("workspace_id, enabled").eq("token", token).maybeSingle();
   const ws = (box as { workspace_id?: string; enabled?: boolean } | null);
   if (!ws?.workspace_id || ws.enabled === false) return "ignored";
+  return storeInbound(admin, ws.workspace_id, msg);
+}
 
+/** Where a stored message came from, and the provider thread a reply goes into. */
+export interface InboundOrigin { source: "forward" | "google" | "microsoft"; threadRef: string; receivedAt?: string }
+
+/**
+ * Stores one message for a workspace that is already known (by its secret address, or because its own mailbox was read):
+ * repeats are ignored, the daily and open-message limits apply, and attachments go to the private bucket.
+ */
+export async function storeInbound(admin: SupabaseClient, workspaceId: string, msg: InboundMessage, origin: InboundOrigin = { source: "forward", threadRef: "" }): Promise<ReceiveResult> {
+  const ws = { workspace_id: workspaceId };
   if (msg.messageId) {
     const { data: dup } = await admin.from("inbox_items").select("id").eq("workspace_id", ws.workspace_id).eq("message_id", msg.messageId).maybeSingle();
     if (dup) return "ignored";
@@ -47,6 +58,7 @@ export async function receiveInbound(admin: SupabaseClient, msg: InboundMessage,
     const { error } = await admin.from("inbox_items").insert({
       id, workspace_id: ws.workspace_id, message_id: msg.messageId, from_email: msg.fromEmail, from_name: msg.fromName,
       subject: msg.subject, body: msg.body, attachments: kept, skipped: skipped.slice(0, 20),
+      source: origin.source, thread_ref: origin.threadRef.slice(0, 300), ...(origin.receivedAt ? { received_at: origin.receivedAt } : {}),
     });
     if (error) {
       if (error.code === "23505") { await undo(); return "ignored"; } // the same message arrived twice at once

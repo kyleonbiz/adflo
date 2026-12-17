@@ -2,10 +2,13 @@ import { z } from "zod";
 import { DEFAULT_INBOX_DOMAIN, inboxAddress, newToken } from "@/lib/inbox/logic";
 import { INBOX_BUCKET } from "@/lib/inbox/receive";
 import { inboxCaller, json } from "@/lib/inbox/server";
+import { mailboxKey } from "@/lib/inbox/mailbox/crypto";
+import { PROVIDERS, availableProviders } from "@/lib/inbox/mailbox/oauth";
+import { loadMailbox, syncMailbox } from "@/lib/inbox/mailbox/sync";
 
 export const dynamic = "force-dynamic";
 
-interface Row { id: string; received_at: string; from_email: string; from_name: string; subject: string; body: string; attachments: { name: string; size: number; type: string; key?: string }[]; skipped: string[]; status: string }
+interface Row { id: string; received_at: string; from_email: string; from_name: string; subject: string; body: string; attachments: { name: string; size: number; type: string; key?: string }[]; skipped: string[]; status: string; source: string; replied_at: string | null }
 
 /** The workspace's inbox: its address (made on first use) and its latest messages. Attachment keys never leave the server. */
 export async function GET(req: Request) {
@@ -20,14 +23,22 @@ export async function GET(req: Request) {
     ({ data: box, error } = await admin.from("workspace_inbox").select("token").eq("workspace_id", workspaceId).maybeSingle());
     if (error || !box) return json({ ok: false, error: "Could not load the inbox." }, 500);
   }
-  const { data: rows, error: listError } = await admin.from("inbox_items").select("id, received_at, from_email, from_name, subject, body, attachments, skipped, status")
+  // A connected mailbox is checked whenever the Inbox is opened (at most once a minute), so new documents are here when the person is.
+  if (mailboxKey()) await syncMailbox(admin, workspaceId).catch(() => undefined);
+  const mailbox = await loadMailbox(admin, workspaceId).catch(() => null);
+  const keyReady = !!mailboxKey();
+  const avail = availableProviders();
+  const { data: rows, error: listError } = await admin.from("inbox_items").select("id, received_at, from_email, from_name, subject, body, attachments, skipped, status, source, replied_at")
     .eq("workspace_id", workspaceId).order("received_at", { ascending: false }).limit(100);
   if (listError) return json({ ok: false, error: "Could not load the inbox." }, 500);
   const domain = process.env.INBOUND_MAIL_DOMAIN || DEFAULT_INBOX_DOMAIN;
   return json({
     ok: true, ready: true, address: inboxAddress((box as { token: string }).token, domain), canReplace: role === "owner" || role === "admin",
+    mailbox: mailbox ? { provider: mailbox.provider, label: PROVIDERS[mailbox.provider].label, email: mailbox.email, needsReconnect: mailbox.status !== "connected" } : null,
+    connectable: keyReady ? (Object.keys(PROVIDERS) as (keyof typeof PROVIDERS)[]).filter((p) => avail[p]).map((p) => ({ provider: p, label: PROVIDERS[p].label })) : [],
     items: ((rows ?? []) as Row[]).map((r) => ({
       id: r.id, receivedAt: r.received_at, fromEmail: r.from_email, fromName: r.from_name, subject: r.subject, body: r.body, status: r.status,
+      canReply: !!mailbox && mailbox.provider === r.source, repliedAt: r.replied_at,
       attachments: r.attachments.map((a) => ({ name: a.name, size: a.size, type: a.type, available: !!a.key })), skipped: r.skipped,
     })),
   }, 200);
