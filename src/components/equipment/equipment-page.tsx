@@ -72,7 +72,7 @@ function EquipmentDialog({ open, item, draft, people = [], onClose, onSave }: { 
           onSubmit={(e) => { e.preventDefault(); const errs = validateEquipment(form); setErrors(errs); if (Object.keys(errs).length === 0) onSave(form); }}
         >
           <div className="grid gap-3 sm:grid-cols-2">
-            {field("name", "Name", { maxLength: 120, placeholder: "Ford F-150, rooftop unit 2, shop keys" })}
+            {field("name", "Name", { maxLength: 120, placeholder: "e.g. Ford F-150, rooftop unit 2" })}
             <div className="space-y-1.5">
               <Label htmlFor="eq-type">Type</Label>
               <Select value={form.type} onValueChange={(v) => set("type", v as EquipmentType)}>
@@ -80,7 +80,7 @@ function EquipmentDialog({ open, item, draft, people = [], onClose, onSave }: { 
                 <SelectContent>{EQUIPMENT_TYPES.map((t) => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}</SelectContent>
               </Select>
             </div>
-            {field("identifier", "Serial, VIN, plate or key tag", { maxLength: 80 })}
+            {field("identifier", "Serial, VIN, plate or key tag", { maxLength: 80, placeholder: "e.g. 1FTFW1E50NFA12345" })}
             <div className="space-y-1.5">
               <Label htmlFor="eq-status">Status</Label>
               <Select value={form.status} onValueChange={(v) => set("status", v as EquipmentStatus)}>
@@ -88,18 +88,18 @@ function EquipmentDialog({ open, item, draft, people = [], onClose, onSave }: { 
                 <SelectContent>{EQUIPMENT_STATUSES.map((t) => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}</SelectContent>
               </Select>
             </div>
-            {field("location", "Where it is kept", { maxLength: 80 })}
-            {field("assignedTo", "Assigned to", { maxLength: 80, list: "eq-people" })}
+            {field("location", "Where it is kept", { maxLength: 80, placeholder: "e.g. Shop shelf B, Truck 2" })}
+            {field("assignedTo", "Assigned to", { maxLength: 80, list: "eq-people", placeholder: "e.g. Jane Smith" })}
             <datalist id="eq-people">{people.filter((p) => p.status === "active").map((p) => <option key={p.id} value={p.name} />)}</datalist>
             {field("purchasedOn", "Purchased", { type: "date" })}
             {field("warrantyEndsOn", "Warranty ends", { type: "date" })}
             {field("nextServiceOn", "Next service", { type: "date" })}
-            {field("serviceEveryDays", "Repeat service every (days)", { inputMode: "numeric", placeholder: "Optional, like 90" })}
+            {field("serviceEveryDays", "Repeat service every (days)", { inputMode: "numeric", placeholder: "e.g. 90 (optional)" })}
             {field("nextInspectionOn", "Next inspection", { type: "date" })}
-            {field("serviceVendor", "Serviced by", { maxLength: 80, placeholder: "Shop or vendor" })}
+            {field("serviceVendor", "Serviced by", { maxLength: 80, placeholder: "e.g. Joe's Auto Repair" })}
             <div className="space-y-1.5 sm:col-span-2">
               <Label htmlFor="eq-reminderDays">Remind me (days before a service, inspection or warranty end)</Label>
-              <Input id="eq-reminderDays" value={form.reminderDays} onChange={(e) => set("reminderDays", e.target.value)} placeholder="30, 7" aria-invalid={!!errors.reminderDays} />
+              <Input id="eq-reminderDays" value={form.reminderDays} onChange={(e) => set("reminderDays", e.target.value)} placeholder="e.g. 30, 7" aria-invalid={!!errors.reminderDays} />
               <div className="flex flex-wrap gap-1.5 pt-1" role="group" aria-label="Common reminder times">
                 {REMINDER_PRESETS.map((d) => {
                   const chosen = new Set(parseReminderDays(form.reminderDays).days);
@@ -117,7 +117,7 @@ function EquipmentDialog({ open, item, draft, people = [], onClose, onSave }: { 
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="eq-notes">Notes</Label>
-            <textarea id="eq-notes" value={form.notes} maxLength={1000} onChange={(e) => set("notes", e.target.value)} rows={3} className="w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+            <textarea id="eq-notes" placeholder="Anything worth remembering" value={form.notes} maxLength={1000} onChange={(e) => set("notes", e.target.value)} rows={3} className="w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring" />
           </div>
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
