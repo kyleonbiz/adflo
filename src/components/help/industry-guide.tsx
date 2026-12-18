@@ -35,7 +35,7 @@ export function IndustryGuide() {
       {!isKnown ? (
         <p className="mt-1 text-sm text-muted-foreground">
           Choose your industry in{" "}
-          <Link href="/app/setup?tab=profile" className="font-medium text-brand-blue hover:underline">Business profile</Link>{" "}
+          <Link href="/app/setup?tab=profile" className="font-medium text-primary hover:underline">Business profile</Link>{" "}
           to see which licenses, forms, documents and reminders AdFlo sets up for you.
         </p>
       ) : (
@@ -74,7 +74,7 @@ function Guide({ industry }: { industry: Industry }) {
       </dl>
       <p className="mt-2 text-xs text-muted-foreground">
         Not your industry?{" "}
-        <Link href="/app/setup?tab=profile" className="font-medium text-brand-blue hover:underline">Change it in Business profile</Link>.
+        <Link href="/app/setup?tab=profile" className="font-medium text-primary hover:underline">Change it in Business profile</Link>.
       </p>
     </>
   );

@@ -17,3 +17,13 @@ Open Addy and describe what you need, for example "set up my business". Addy pre
 
 ## Contacting support
 Email support@adflo.pro. Support hours are weekdays, 9am to 5pm Eastern, excluding US holidays. We aim to reply to every request within one business day.
+
+## Setup guide (Help & Training)
+
+The setup guide on the Help & Training page has a captioned video and a numbered list of steps for each part of AdFlo, from creating an account to every module. It supersedes the short articles above for how to use each module.
+
+- Content (steps and the words of each video): `src/lib/help/guide.json`.
+- Videos, caption files (`.vtt`) and poster images: `public/guide/`, written by `scripts/record-guide-videos.mjs`.
+- To change a guide, edit `guide.json`, start the app in preview mode (the command is at the top of the script), and run `node scripts/record-guide-videos.mjs <guide id>`. Record only the guides you changed. Commit the new files in `public/guide/` with the change.
+- The videos are silent. The caption is burned into the picture and also provided as a caption track, so it can be turned off.
+- A unit test fails if a guide has no video, poster or caption file, or if its captions differ from the content file.

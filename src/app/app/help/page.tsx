@@ -7,6 +7,7 @@ import { PlanLimitsTable } from "@/components/plan-limits";
 import { MODULES, moduleHref } from "@/lib/modules/registry";
 import { RecordBreadcrumb } from "@/components/records/record-layout";
 import { IndustryGuide } from "@/components/help/industry-guide";
+import { SetupGuide } from "@/components/help/setup-guide";
 
 export const metadata: Metadata = { title: "Help & Training" };
 export const dynamic = "force-dynamic";
@@ -24,8 +25,9 @@ export default function HelpRoute() {
 <RecordBreadcrumb items={[{ label: "Dashboard", href: "/app/overview" }, { label: "Help & Training" }]} />
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Help &amp; Training</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Quick guides for each part of AdFlo. Need a hand? Send us a request below.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Set up your account, then learn each part of AdFlo with a captioned video and steps. Need a hand? Send us a request below.</p>
       </div>
+      <SetupGuide />
       <IndustryGuide />
       <section aria-label="Contact support" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-6 shadow-panel">
         <div>
@@ -52,7 +54,7 @@ export default function HelpRoute() {
             const href = moduleHref(m, "/app");
             return (
               <li key={m.id}>
-                {href ? <Link href={href} className="font-medium text-brand-blue hover:underline">{m.name}</Link> : <span className="font-medium">{m.name}</span>}
+                {href ? <Link href={href} className="font-medium text-primary hover:underline">{m.name}</Link> : <span className="font-medium">{m.name}</span>}
                 <p className="text-muted-foreground">{m.summary}</p>
               </li>
             );
