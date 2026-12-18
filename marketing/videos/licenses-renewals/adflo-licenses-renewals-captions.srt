@@ -1,0 +1,23 @@
+1
+00:00:00,400 --> 00:00:03,000
+AdFlo Licenses & Renewals: Never let a renewal catch you out.
+
+2
+00:00:03,300 --> 00:00:09,000
+Every license and policy, with its expiry date.
+
+3
+00:00:09,800 --> 00:00:15,500
+See which renewals need chasing today.
+
+4
+00:00:16,300 --> 00:00:22,000
+Each renewal comes with a task.
+
+5
+00:00:22,800 --> 00:00:28,500
+Spot missing documents at a glance.
+
+6
+00:00:29,100 --> 00:00:31,900
+AdFlo, the Administrative Operations Platform. adflo.pro

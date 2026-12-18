@@ -1,0 +1,23 @@
+1
+00:00:00,400 --> 00:00:03,000
+AdFlo Tasks: Everything on your plate, including the chores that repeat.
+
+2
+00:00:03,300 --> 00:00:09,000
+Everything on your plate, in one list.
+
+3
+00:00:09,800 --> 00:00:15,500
+Overdue tasks, flagged.
+
+4
+00:00:16,300 --> 00:00:22,000
+Group work into projects.
+
+5
+00:00:22,800 --> 00:00:28,500
+Routines repeat the everyday chores.
+
+6
+00:00:29,100 --> 00:00:31,900
+AdFlo, the Administrative Operations Platform. adflo.pro
