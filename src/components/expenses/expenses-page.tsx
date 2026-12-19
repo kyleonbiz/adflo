@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, CircleDollarSign, Download, FileCheck2, HandCoins, Paperclip, Pencil, Plus, ReceiptText, Save, Search, Send, Trash2 } from "lucide-react";
+import { Download, Paperclip, Pencil, Plus, ReceiptText, Save, Search, Send, Trash2 } from "lucide-react";
 import { useAudit } from "@/components/audit/use-audit";
 import { downloadText } from "@/components/import/csv-source";
 import { EmptyState } from "@/components/modules/empty-state";
-import { SummaryTile } from "@/components/modules/summary-tile";
+import { ListShell, ListToolbar, RailGroup, RailItem } from "@/components/modules/list-shell";
 import { useToday } from "@/components/modules/use-today";
 import { RecordBreadcrumb } from "@/components/records/record-layout";
 import { useIsPreview, useSaveToDocuments } from "@/components/save-to-documents";
@@ -176,39 +176,42 @@ export function ExpensesPage({ preview, startNew, draft: draftFields }: { previe
         </EmptyState>
       ) : (
         <>
-          <section aria-label="Summary" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <SummaryTile icon={CircleDollarSign} label="This month" value={formatMoney(summary.monthCents)} tone="text-primary" onClick={() => { setMonth(today.slice(0, 7)); setShow("all"); }} pressed={month === today.slice(0, 7) && show === "all"} />
-            <SummaryTile icon={AlertTriangle} label="Missing a receipt" value={summary.missingReceipts} tone="text-amber-600" onClick={() => setShow("missing")} pressed={show === "missing"} />
-            <SummaryTile icon={HandCoins} label="To repay" value={formatMoney(summary.toRepayCents)} tone="text-sky-600" onClick={() => setShow("repay")} pressed={show === "repay"} />
-            <SummaryTile icon={FileCheck2} label="Logged" value={summary.count} tone="text-emerald-600" onClick={() => { setShow("all"); setMonth("all"); setCategory("all"); setQuery(""); }} />
-          </section>
-
-          <section aria-label="Expense list" className="space-y-3">
-            <div className="flex flex-col gap-2 sm:flex-row">
-              <div className="relative flex-1">
-                <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-                <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search who, job or note" aria-label="Search expenses" className="pl-9" />
+          <ListShell label="Expense list" rail={
+            <>
+              <div role="region" aria-label="Summary">
+                <RailGroup first>
+                  <RailItem label="All expenses" count={summary.count} icon={ReceiptText} active={show === "all" && month === "all" && category === "all"} onClick={() => { setShow("all"); setMonth("all"); setCategory("all"); setQuery(""); }} />
+                  <RailItem label="This month" count={formatMoney(summary.monthCents)} active={month === today.slice(0, 7) && show === "all"} onClick={() => { setMonth(today.slice(0, 7)); setShow("all"); }} />
+                  <RailItem label="Missing a receipt" count={summary.missingReceipts} strong active={show === "missing"} onClick={() => setShow(show === "missing" ? "all" : "missing")} />
+                  <RailItem label="To repay" count={summary.toRepayCents > 0 ? formatMoney(summary.toRepayCents) : 0} strong={summary.toRepayCents > 0} active={show === "repay"} onClick={() => setShow(show === "repay" ? "all" : "repay")} />
+                </RailGroup>
               </div>
-              <Select value={month} onValueChange={setMonth}>
-                <SelectTrigger aria-label="Filter by month" className="sm:w-44"><SelectValue /></SelectTrigger>
-                <SelectContent><SelectItem value="all">Every month</SelectItem>{monthsOf(list).map((m) => <SelectItem key={m} value={m}>{monthLabel(m)}</SelectItem>)}</SelectContent>
-              </Select>
-              <Select value={category} onValueChange={setCategory}>
-                <SelectTrigger aria-label="Filter by category" className="sm:w-48"><SelectValue /></SelectTrigger>
-                <SelectContent><SelectItem value="all">Every category</SelectItem>{EXPENSE_CATEGORIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
-              </Select>
-              <Select value={show} onValueChange={(v) => setShow(v as typeof show)}>
-                <SelectTrigger aria-label="Filter by receipt or repayment" className="sm:w-44"><SelectValue /></SelectTrigger>
-                <SelectContent><SelectItem value="all">All</SelectItem><SelectItem value="missing">Missing a receipt</SelectItem><SelectItem value="repay">To repay</SelectItem></SelectContent>
-              </Select>
-            </div>
+              <RailGroup title="Months">
+                {monthsOf(list).slice(0, 6).map((m) => (
+                  <RailItem key={m} label={monthLabel(m)} count={list.filter((x) => x.on.startsWith(m)).length} active={month === m} onClick={() => setMonth(month === m ? "all" : m)} />
+                ))}
+              </RailGroup>
+              <RailGroup title="Categories">
+                {EXPENSE_CATEGORIES.filter((c) => list.some((x) => x.category === c)).map((c) => (
+                  <RailItem key={c} label={c} count={list.filter((x) => x.category === c).length} active={category === c} onClick={() => setCategory(category === c ? "all" : c)} />
+                ))}
+              </RailGroup>
+            </>
+          }>
+            <ListToolbar>
+              <div className="relative min-w-48 flex-1">
+                <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+                <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search expenses" aria-label="Search expenses"
+                  className="h-8 w-full rounded-md bg-muted pl-8 pr-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring" />
+              </div>
+              <span className="text-xs tabular-nums text-muted-foreground" data-testid="expense-total">{visible.length} expense{visible.length === 1 ? "" : "s"}, {formatMoney(totalCents(visible))} in total{filtered ? " (filtered)" : ""}.</span>
+            </ListToolbar>
 
             {visible.length === 0 ? (
-              <div className="rounded-2xl border border-dashed bg-card/60 p-10 text-center text-sm text-muted-foreground">No expenses match these filters.</div>
+              <div className="px-4 py-16 text-center text-sm text-muted-foreground">No expenses match these filters.</div>
             ) : (
               <>
-                <p className="text-sm text-muted-foreground" data-testid="expense-total">{visible.length} expense{visible.length === 1 ? "" : "s"}, {formatMoney(totalCents(visible))} in total{filtered ? " (filtered)" : ""}.</p>
-                <ul className="divide-y overflow-hidden rounded-2xl border bg-card shadow-panel">
+                <ul className="divide-y">
                   {visible.map((x) => (
                     <li key={x.id} data-testid="expense-row" className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:gap-4">
                       <div className="min-w-0 flex-1">
@@ -233,7 +236,7 @@ export function ExpensesPage({ preview, startNew, draft: draftFields }: { previe
                 </ul>
               </>
             )}
-          </section>
+          </ListShell>
         </>
       )}
 

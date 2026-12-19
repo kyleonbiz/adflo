@@ -34,8 +34,7 @@ test.describe("expenses", () => {
     await expect(shell.getByRole("button", { name: "Mark Shell repaid" })).toHaveCount(0);
 
     // Missing-receipt filter, then a CSV for the accountant, then the Send dialog (the preview cannot send).
-    await page.getByRole("combobox", { name: "Filter by receipt or repayment" }).click();
-    await page.getByRole("option", { name: "Missing a receipt" }).click();
+    await page.getByRole("button", { name: /^Missing a receipt/ }).click();
     await expect(page.getByTestId("expense-row")).toHaveCount(2);
     const download = page.waitForEvent("download");
     await page.getByRole("button", { name: "Share and export" }).click();

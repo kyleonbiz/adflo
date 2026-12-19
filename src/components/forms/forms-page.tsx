@@ -7,12 +7,11 @@ import { readParam, useUrlFilters } from "@/lib/url-filters";
 import { useRecordsLoading, useRecordsState } from "@/lib/records/storage";
 import { PreviewNote } from "@/components/ui/preview-note";
 import { useMemo, useState } from "react";
-import { CheckCircle2, FileInput, Inbox, Plus, Search, Send } from "lucide-react";
+import { FileInput, Plus, Search } from "lucide-react";
 import { useAudit } from "@/components/audit/use-audit";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { SummaryTile } from "@/components/modules/summary-tile";
+import { ListShell, ListToolbar, RailGroup, RailItem } from "@/components/modules/list-shell";
 import { useToday } from "@/components/modules/use-today";
 import { formatDayLong } from "@/lib/dates";
 import { createSubmission, generateDocument, markDone, submissionsToCsv, summarize } from "@/lib/forms/logic";
@@ -70,6 +69,7 @@ export function FormsPage({ preview, initialQuery = "", initialFill }: { preview
   const loading = useRecordsLoading();
   const [editedForms, setEditedForms] = useRecordsState<FormTemplate>("forms");
   const [editedSubs, setEditedSubs] = useRecordsState<Submission>("submissions");
+  const [onlyNew, setOnlyNew] = useState(false);
   const [sort, setSort] = useState<"name" | "responses" | "new">(() => readParam<"name" | "responses" | "new">("sort", "name", ["name", "responses", "new"]));
   const [query, setQuery] = useState(() => initialQuery || readParam("q", ""));
   useUrlFilters({ q: query, sort }, { sort: "name" });
@@ -158,6 +158,7 @@ export function FormsPage({ preview, initialQuery = "", initialFill }: { preview
   const responseText = (id: string) => subs.filter((x) => x.formId === id).map((x) => `${x.submittedBy} ${Object.values(x.values).join(" ")}`).join(" ").toLowerCase();
   const countFor = (id: string, status?: string) => subs.filter((x) => x.formId === id && (!status || x.status === status)).length;
   const visible = forms
+    .filter((f) => !onlyNew || countFor(f.id, "new") > 0)
     .filter((f) => !q || [f.name, f.description].some((x) => x.toLowerCase().includes(q)) || responseText(f.id).includes(q))
     .sort((a, b) => sort === "responses" ? countFor(b.id) - countFor(a.id) || a.name.localeCompare(b.name)
       : sort === "new" ? countFor(b.id, "new") - countFor(a.id, "new") || a.name.localeCompare(b.name)
@@ -181,18 +182,23 @@ export function FormsPage({ preview, initialQuery = "", initialFill }: { preview
       )}
       <p role="status" aria-live="polite" className={notice ? "text-sm text-muted-foreground" : "sr-only"}>{notice}</p>
 
-      <section aria-label="Summary" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <SummaryTile icon={FileInput} label="Forms" value={summary.forms} tone="text-primary" />
-        <SummaryTile icon={Send} label="Times sent" value={summary.sent} tone="text-sky-600" />
-        <SummaryTile icon={Inbox} label="Responses" value={summary.responses} tone="text-emerald-600" />
-        <SummaryTile icon={CheckCircle2} label="New responses" value={summary.unread} tone="text-amber-600" />
-      </section>
-
-      <section aria-label="Forms" className="space-y-3">
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-            <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search forms and the responses people sent" aria-label="Search forms" className="pl-9" />
+      <ListShell label="Forms" rail={
+        <div role="region" aria-label="Summary" className="space-y-4">
+          <RailGroup first>
+            <RailItem label="Forms" count={summary.forms} icon={FileInput} showZero active={!onlyNew} onClick={() => setOnlyNew(false)} />
+            <RailItem label="New responses" count={summary.unread} showZero strong active={onlyNew} onClick={() => setOnlyNew(!onlyNew)} />
+          </RailGroup>
+          <RailGroup title="Totals">
+            <RailItem label="Times sent" count={summary.sent} showZero />
+            <RailItem label="Responses" count={summary.responses} showZero />
+          </RailGroup>
+        </div>
+      }>
+        <ListToolbar>
+          <div className="relative min-w-48 flex-1">
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search forms" aria-label="Search forms"
+              className="h-8 w-full rounded-md bg-muted pl-8 pr-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring" />
           </div>
           <div className="sm:w-48">
             <Select value={sort} onValueChange={(v) => setSort(v as "name" | "responses" | "new")}>
@@ -204,24 +210,25 @@ export function FormsPage({ preview, initialQuery = "", initialFill }: { preview
               </SelectContent>
             </Select>
           </div>
-        </div>
+          <span className="text-xs tabular-nums text-muted-foreground">{visible.length} of {forms.length}</span>
+        </ListToolbar>
         {visible.length === 0 ? (
-          <div className="rounded-2xl border border-dashed bg-card/60 p-10 text-center text-sm text-muted-foreground">
+          <div className="px-4 py-16 text-center text-sm text-muted-foreground">
             {forms.length === 0 ? "No forms yet. Create your first one." : "No forms match your search."}
           </div>
         ) : (
           <>
-          <BulkBar count={sel.size} total={visible.length} onSelectAll={() => sel.set(visible.map((f) => f.id))} onClear={sel.clear}>
+          <BulkBar flush count={sel.size} total={visible.length} onSelectAll={() => sel.set(visible.map((f) => f.id))} onClear={sel.clear}>
             <Button size="sm" variant="outline" onClick={() => { setEditedSubs(subs.map((x) => (sel.has(x.formId) && x.status === "new" ? markDone(x, true) : x))); audit("marked done the responses to", `${sel.size} forms`, "Forms", "/app/forms"); setNotice("Responses on the selected forms marked done."); sel.clear(); }}>Mark responses done</Button>
             <Button size="sm" variant="destructive" onClick={() => setBulkDelete(true)}>Delete</Button>
           </BulkBar>
           <h2 className="sr-only">Your forms</h2>
-          <ul className="space-y-3">
+          <ul>
             {visible.map((f) => <FormCard key={f.id} form={f} submissions={subs.filter((s) => s.formId === f.id)} actions={actions} selected={sel.has(f.id)} onSelect={() => sel.toggle(f.id)} />)}
           </ul>
           </>
         )}
-      </section>
+      </ListShell>
 
       <Packets
         today={today}

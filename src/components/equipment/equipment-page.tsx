@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { AlertTriangle, CalendarClock, Download, History, Pencil, Plus, Save, Search, Send, Trash2, Wrench } from "lucide-react";
+import { Download, History, Pencil, Plus, Save, Search, Send, Trash2, Wrench } from "lucide-react";
 import { useAudit } from "@/components/audit/use-audit";
 import { useSendDocument } from "@/components/send-document";
 import { useIsPreview, useSaveToDocuments } from "@/components/save-to-documents";
 import { textToPdf } from "@/lib/forms/pdf";
 import { EmptyState } from "@/components/modules/empty-state";
-import { SummaryTile } from "@/components/modules/summary-tile";
+import { ListShell, ListToolbar, RailGroup, RailItem } from "@/components/modules/list-shell";
 import { useToday } from "@/components/modules/use-today";
 import { Badge } from "@/components/ui/badge";
 import { BulkBar, SelectBox, useSelection } from "@/components/ui/bulk-bar";
@@ -244,37 +244,30 @@ export function EquipmentPage({ preview, draft, startNew, initialQuery = "" }: {
         </EmptyState>
       ) : (
         <>
-          <section aria-label="Summary" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <SummaryTile icon={Wrench} label="Items tracked" value={summary.total} tone="text-primary" onClick={() => setStatus("all")} pressed={status === "all"} />
-            <SummaryTile icon={AlertTriangle} label="Needs attention" value={summary.attention} tone="text-red-600" onClick={() => setStatus("attention")} pressed={status === "attention"} />
-            <SummaryTile icon={CalendarClock} label="Due in 30 days" value={summary.dueSoon} tone="text-amber-600" onClick={() => setStatus("attention")} />
-            <SummaryTile icon={Wrench} label="In repair" value={summary.inRepair} tone="text-sky-600" onClick={() => setStatus("in_repair")} pressed={status === "in_repair"} />
-          </section>
-
-          <section aria-label="Equipment list" className="space-y-3">
-            <div className="flex flex-col gap-2 sm:flex-row">
-              <div className="relative flex-1">
-                <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-                <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search name, serial, location or person" aria-label="Search equipment" className="pl-9" />
+          <ListShell label="Equipment list" rail={
+            <>
+              <div role="region" aria-label="Summary">
+                <RailGroup first>
+                  <RailItem label="All equipment" count={summary.total} icon={Wrench} active={status === "all" && type === "all"} onClick={() => { setStatus("all"); setType("all"); }} />
+                  <RailItem label="Needs attention" count={summary.attention} strong active={status === "attention"} onClick={() => setStatus(status === "attention" ? "all" : "attention")} />
+                  <RailItem label="Due in 30 days" count={summary.dueSoon} onClick={() => setStatus("attention")} />
+                  {EQUIPMENT_STATUSES.map((t) => (
+                    <RailItem key={t.value} label={t.label} count={list.filter((e) => e.status === t.value).length} active={status === t.value} onClick={() => setStatus(status === t.value ? "all" : t.value)} />
+                  ))}
+                </RailGroup>
               </div>
-              <div className="sm:w-40">
-                <Select value={type} onValueChange={(v) => setType(v as "all" | EquipmentType)}>
-                  <SelectTrigger aria-label="Filter by type"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All types</SelectItem>
-                    {EQUIPMENT_TYPES.map((t) => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="sm:w-44">
-                <Select value={status} onValueChange={(v) => setStatus(v as typeof status)}>
-                  <SelectTrigger aria-label="Filter by status"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All statuses</SelectItem>
-                    <SelectItem value="attention">Needs attention</SelectItem>
-                    {EQUIPMENT_STATUSES.map((t) => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}
-                  </SelectContent>
-                </Select>
+              <RailGroup title="Types">
+                {EQUIPMENT_TYPES.filter((t) => list.some((e) => e.type === t.value)).map((t) => (
+                  <RailItem key={t.value} label={t.label} count={list.filter((e) => e.type === t.value).length} active={type === t.value} onClick={() => setType(type === t.value ? "all" : t.value)} />
+                ))}
+              </RailGroup>
+            </>
+          }>
+            <ListToolbar>
+              <div className="relative min-w-48 flex-1">
+                <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+                <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search equipment" aria-label="Search equipment"
+                  className="h-8 w-full rounded-md bg-muted pl-8 pr-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring" />
               </div>
               <div className="sm:w-44">
                 <Select value={sort} onValueChange={(v) => setSort(v as EquipmentSort)}>
@@ -285,17 +278,18 @@ export function EquipmentPage({ preview, draft, startNew, initialQuery = "" }: {
                   </SelectContent>
                 </Select>
               </div>
-            </div>
+              <span className="text-xs tabular-nums text-muted-foreground">{visible.length} of {list.length}</span>
+            </ListToolbar>
 
-            <BulkBar count={sel.size} total={visible.length} onSelectAll={() => sel.set(visible.map((e) => e.id))} onClear={sel.clear}>
+            <BulkBar flush count={sel.size} total={visible.length} onSelectAll={() => sel.set(visible.map((e) => e.id))} onClear={sel.clear}>
               <Button size="sm" variant="outline" onClick={() => downloadText(equipmentToCsv(list.filter((e) => sel.has(e.id)), today), `equipment-selected-${today}.csv`, "text/csv")}><Download /> Export</Button>
               <Button size="sm" variant="destructive" onClick={() => setBulkDelete(true)}>Delete</Button>
             </BulkBar>
 
             {visible.length === 0 ? (
-              <div className="rounded-2xl border border-dashed bg-card/60 p-10 text-center text-sm text-muted-foreground">No equipment matches these filters.</div>
+              <div className="px-4 py-16 text-center text-sm text-muted-foreground">No equipment matches these filters.</div>
             ) : (
-              <ul className="divide-y overflow-hidden rounded-2xl border bg-card shadow-panel">
+              <ul className="divide-y">
                 {visible.map((e) => {
                   const alerts = equipmentAlerts(e, today);
                   return (
@@ -344,7 +338,7 @@ export function EquipmentPage({ preview, draft, startNew, initialQuery = "" }: {
                 })}
               </ul>
             )}
-          </section>
+          </ListShell>
         </>
       )}
 

@@ -3,7 +3,7 @@
 import { PreviewNote } from "@/components/ui/preview-note";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { ChevronDown, Clock, Download, FileText, GitMerge, Mail, Pencil, Phone, Plus, Save, Search, Send, Trash2, Upload, Users, X } from "lucide-react";
+import { ChevronDown, Download, FileText, GitMerge, Pencil, Plus, Save, Search, Send, Trash2, Upload, Users, X } from "lucide-react";
 import { useAudit } from "@/components/audit/use-audit";
 import { useSendDocument } from "@/components/send-document";
 import { useSaveToDocuments } from "@/components/save-to-documents";
@@ -11,11 +11,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SplitButton, ActionsMenu } from "@/components/ui/split-button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/modules/empty-state";
-import { SummaryTile } from "@/components/modules/summary-tile";
+import { ListShell, ListToolbar, RailGroup, RailItem } from "@/components/modules/list-shell";
 import { useToday } from "@/components/modules/use-today";
 import { downloadText } from "@/components/import/csv-source";
 import { daysBetween, formatDayShort } from "@/lib/dates";
@@ -49,7 +48,6 @@ const PAGE = 50;
 const PAIRS_SHOWN = 3;
 const NOTICE_MS = 12_000;
 
-const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("");
 const linkClass = "inline-block py-2 -my-2 rounded underline-offset-2 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 /**
@@ -219,14 +217,6 @@ export function ContactsPage({ preview, initialQuery = "", initialAdd }: { previ
         )}
       </div>
 
-      <section aria-label="Summary" className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-        <SummaryTile icon={Users} label="Contacts" value={summary.total} tone="text-primary" onClick={clearFilters} />
-        <SummaryTile icon={GitMerge} label="Possible duplicates" value={summary.duplicatePairs} tone="text-sky-600" href={summary.duplicatePairs > 0 ? "#contact-duplicates" : undefined} />
-        <SummaryTile icon={Mail} label="Missing email" value={summary.missingEmail} tone="text-amber-600" pressed={quick === "missingEmail"} onClick={() => toggleQuick("missingEmail")} />
-        <SummaryTile icon={Phone} label="Missing phone" value={summary.missingPhone} tone="text-amber-600" pressed={quick === "missingPhone"} onClick={() => toggleQuick("missingPhone")} />
-        <SummaryTile icon={Clock} label={`No contact in ${STALE_DAYS}+ days`} value={summary.stale} tone="text-amber-600" pressed={quick === "stale"} onClick={() => toggleQuick("stale")} />
-      </section>
-
       {pairs.length > 0 && (
         <section id="contact-duplicates" aria-labelledby="contact-duplicates-title" className="scroll-mt-4 rounded-2xl border bg-card p-4 shadow-panel">
           <h2 id="contact-duplicates-title" className="flex items-center gap-2 text-base font-semibold"><GitMerge className="size-4 text-sky-600" aria-hidden /> Possible duplicates</h2>
@@ -251,49 +241,48 @@ export function ContactsPage({ preview, initialQuery = "", initialAdd }: { previ
         </section>
       )}
 
-      <section aria-labelledby="contact-list-title" className="space-y-3">
+      <ListShell label="Contact list" rail={
+        <>
+          <div role="region" aria-label="Summary">
+            <RailGroup first>
+              <RailItem label="All contacts" count={summary.total} icon={Users} active={category === "all" && quick === "all"} onClick={clearFilters} />
+              <RailItem label="Possible duplicates" count={summary.duplicatePairs} showZero href={summary.duplicatePairs > 0 ? "#contact-duplicates" : undefined} />
+              <RailItem label="Missing email" count={summary.missingEmail} active={quick === "missingEmail"} onClick={() => toggleQuick("missingEmail")} />
+              <RailItem label="Missing phone" count={summary.missingPhone} active={quick === "missingPhone"} onClick={() => toggleQuick("missingPhone")} />
+              <RailItem label={`No contact in ${STALE_DAYS}+ days`} count={summary.stale} active={quick === "stale"} onClick={() => toggleQuick("stale")} />
+            </RailGroup>
+          </div>
+          <RailGroup title="Categories">
+            {CONTACT_CATEGORIES.map((c) => (
+              <RailItem key={c} label={c} count={contacts.filter((x) => x.category === c).length} active={category === c} onClick={() => { setCategory(category === c ? "all" : c); setShown(PAGE); }} />
+            ))}
+          </RailGroup>
+        </>
+      }>
         <h2 id="contact-list-title" className="sr-only">Contact list</h2>
-        <div className="flex flex-col gap-2 lg:flex-row">
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-            <Input value={query} onChange={(e) => { setQuery(e.target.value); setShown(PAGE); }} placeholder="Search name, email, phone, company or notes" aria-label="Search contacts" className="px-9" />
+        <ListToolbar>
+          <div className="relative min-w-48 flex-1">
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+            <input value={query} onChange={(e) => { setQuery(e.target.value); setShown(PAGE); }} placeholder="Search contacts" aria-label="Search contacts"
+              className="h-8 w-full rounded-md bg-muted pl-8 pr-8 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring" />
             {query && (
-              <button type="button" aria-label="Clear search" onClick={() => setQuery("")} className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <button type="button" aria-label="Clear search" onClick={() => setQuery("")} className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 <X className="size-4" aria-hidden />
               </button>
             )}
           </div>
-          <div className="grid gap-2 sm:grid-cols-3 lg:flex">
-            <div className="lg:w-40">
-              <Select value={category} onValueChange={(v) => { setCategory(v as typeof category); setShown(PAGE); }}>
-                <SelectTrigger aria-label="Filter by category"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All categories</SelectItem>
-                  {CONTACT_CATEGORIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="lg:w-52">
-              <Select value={quick} onValueChange={(v) => { setQuick(v as Quick); setShown(PAGE); }}>
-                <SelectTrigger aria-label="Filter by data quality"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {(Object.keys(QUICK_LABEL) as Quick[]).map((k) => <SelectItem key={k} value={k}>{QUICK_LABEL[k]}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="lg:w-56">
-              <Select value={sort} onValueChange={(v) => setSort(v as SortKey)}>
-                <SelectTrigger aria-label="Sort contacts"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {(Object.keys(SORT_LABEL) as SortKey[]).map((k) => <SelectItem key={k} value={k}>Sort: {SORT_LABEL[k]}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            </div>
+          <div className="sm:w-56">
+            <Select value={sort} onValueChange={(v) => setSort(v as SortKey)}>
+              <SelectTrigger aria-label="Sort contacts"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {(Object.keys(SORT_LABEL) as SortKey[]).map((k) => <SelectItem key={k} value={k}>Sort: {SORT_LABEL[k]}</SelectItem>)}
+              </SelectContent>
+            </Select>
           </div>
-        </div>
+        </ListToolbar>
 
         {selected.size > 0 ? (
-          <div role="toolbar" aria-label="Actions for selected contacts" className="flex flex-wrap items-center gap-2 rounded-xl border bg-accent/40 px-3 py-2 text-sm">
+          <div role="toolbar" aria-label="Actions for selected contacts" className="flex flex-wrap items-center gap-2 border-b bg-accent/40 px-4 py-2 text-sm">
             <span className="font-medium">{selected.size} selected</span>
             <div className="w-40">
               <Select value="" onValueChange={(v) => {
@@ -311,7 +300,7 @@ export function ContactsPage({ preview, initialQuery = "", initialAdd }: { previ
             <Button size="sm" variant="ghost" onClick={() => setSelected(new Set())}>Clear selection</Button>
           </div>
         ) : (
-          <p className="text-sm text-muted-foreground" data-testid="result-count">
+          <p className="border-b px-4 py-2 text-xs text-muted-foreground" data-testid="result-count">
             {filtered ? `Showing ${visible.length} of ${contacts.length} contacts.` : `${contacts.length} contact${contacts.length === 1 ? "" : "s"}.`}
             {filtered && <> <button type="button" onClick={clearFilters} className="font-medium text-primary underline-offset-2 hover:underline">Clear filters</button></>}
           </p>
@@ -324,13 +313,13 @@ export function ContactsPage({ preview, initialQuery = "", initialAdd }: { previ
               <Button variant="outline" onClick={() => setImporting(true)}><Upload /> Import CSV</Button>
             </EmptyState>
           ) : (
-            <div className="space-y-3 rounded-2xl border border-dashed bg-card/60 p-10 text-center text-sm text-muted-foreground">
+            <div className="space-y-3 px-4 py-16 text-center text-sm text-muted-foreground">
               <p>No contacts match these filters.</p>
               <Button variant="outline" onClick={clearFilters}>Clear filters</Button>
             </div>
           )
         ) : (
-          <div className="overflow-hidden rounded-2xl border bg-card shadow-panel">
+          <div>
             <div aria-hidden className="hidden grid-cols-[1.5rem_minmax(0,2fr)_minmax(0,1.3fr)_minmax(0,1.6fr)_7rem_7.5rem_5.5rem] items-center gap-3 border-b bg-muted/40 px-4 py-2 text-xs font-medium text-muted-foreground md:grid">
               <span /><span>Name</span><span>Company</span><span>Email</span><span>Phone</span><span>Last contact</span><span />
             </div>
@@ -359,8 +348,6 @@ export function ContactsPage({ preview, initialQuery = "", initialAdd }: { previ
                       >
                         <ChevronDown className={`size-4 transition-transform ${isOpen ? "rotate-180" : ""}`} aria-hidden />
                       </button>
-                      {/* Decorative, and on a phone it pushes the name over the action buttons, so it only shows from sm up. */}
-                      <span aria-hidden className="hidden size-9 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-semibold text-accent-foreground sm:flex">{initials(c.name)}</span>
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                           <p className="truncate font-medium"><Link href={`/app/contacts/${c.id}`} className={linkClass}>{c.name}</Link></p>
@@ -420,7 +407,7 @@ export function ContactsPage({ preview, initialQuery = "", initialAdd }: { previ
             )}
           </div>
         )}
-      </section>
+      </ListShell>
 
       <SendFormDialog person={sendingTo} onOpenChange={(o) => !o && setSendingTo(null)} />
       <ContactFormDialog open={formFor !== null} contact={formFor && formFor !== "new" ? formFor : undefined} prefill={initialAdd} existing={contacts} today={today} onOpenChange={(o) => !o && setFormFor(null)} onSave={saveContact} />
