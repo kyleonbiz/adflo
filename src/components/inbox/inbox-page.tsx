@@ -146,7 +146,7 @@ export function InboxPage({ preview }: { preview?: string }) {
 
   const q = query.trim().toLowerCase();
   const base = inFolder(tab).filter((i) => !sender || i.fromEmail === sender);
-  const shown = base.filter((i) => !q || [i.fromName, i.fromEmail, i.subject, i.body, ...i.attachments.map((a) => a.name)].some((x) => x.toLowerCase().includes(q)));
+  const shown = [...base].sort((x, y) => y.receivedAt.localeCompare(x.receivedAt)).filter((i) => !q || [i.fromName, i.fromEmail, i.subject, i.body, ...i.attachments.map((a) => a.name)].some((x) => x.toLowerCase().includes(q)));
   const connected = !!(data?.ready && data.mailbox && !data.mailbox.needsReconnect);
   const who = (i: Item) => i.fromName || i.fromEmail || "Unknown sender";
   const shortDate = (iso: string) => { const d = new Date(iso); return d.toDateString() === new Date().toDateString() ? d.toLocaleTimeString([], { timeStyle: "short" }) : d.toLocaleDateString([], { month: "short", day: "numeric" }); };
@@ -164,6 +164,7 @@ export function InboxPage({ preview }: { preview?: string }) {
       <span className={cn("text-xs tabular-nums", id === "waiting" && n > 0 && "font-semibold text-foreground")}>{n > 0 ? n : ""}</span>
     </button>
   );
+  const dayGroup = (iso: string) => { const d = new Date(iso); const t = new Date(); const day = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(); const diff = Math.round((day(t) - day(d)) / 86_400_000); return diff <= 0 ? "Today" : diff === 1 ? "Yesterday" : "Earlier"; };
   const box = "size-4 shrink-0 rounded-[3px] border-border accent-[var(--primary)]";
 
   return (
@@ -180,7 +181,7 @@ export function InboxPage({ preview }: { preview?: string }) {
       {!preview && data === null && <div aria-busy="true" className="space-y-3"><Skeleton className="h-24" /><Skeleton className="h-24" /></div>}
       {!preview && data && !data.ready && !error && <p className="text-sm text-muted-foreground">The inbox is not switched on for this workspace yet.</p>}
 
-      <section aria-label="Your email" className="flex flex-col overflow-hidden rounded-xl border bg-card md:flex-row">
+      <section aria-label="Your email" className="flex min-h-[34rem] flex-col overflow-hidden rounded-xl border bg-card md:flex-row">
         {/* Folder rail */}
         <aside className="shrink-0 space-y-4 border-b p-3 md:w-60 md:border-b-0 md:border-r">
           {connected && <Button variant="outline" className="w-full justify-start" disabled={busy === "sync"} onClick={() => void checkNow()}><RefreshCw className={cn(busy === "sync" && "animate-spin")} /> {busy === "sync" ? "Checking…" : "Check now"}</Button>}
@@ -237,110 +238,133 @@ export function InboxPage({ preview }: { preview?: string }) {
           </details>
         </aside>
 
-        {/* Message list or reading pane */}
-        <div className="min-w-0 flex-1">
-          {data?.ready ? (current ? (
-            <div>
-              <div className="flex items-center gap-1 border-b px-3 py-2">
-                <Button size="icon-sm" variant="ghost" aria-label="Back to the list" onClick={() => setOpen(null)}><ArrowLeft /></Button>
-                {current.status === "new" ? (
-                  <>
-                    <Button size="sm" disabled={busy === current.id || !current.attachments.some((a) => a.available)} onClick={() => void file(current).then(() => setOpen(null))}><FolderInput /> {busy === current.id ? "Filing…" : "File in E-Files"}</Button>
-                    <Button size="sm" variant="ghost" disabled={busy === current.id} onClick={() => void dismiss(current).then(() => setOpen(null))}><X /> Dismiss</Button>
-                  </>
-                ) : <span className="px-2 text-sm text-muted-foreground">{current.status === "filed" ? "Filed in E-Files" : "Dismissed"}</span>}
-              </div>
-              <div data-testid="inbox-item" className="space-y-4 px-6 py-5">
-                <div>
-                  <h2 className="break-words text-xl">{current.subject || "(no subject)"}</h2>
-                  <p className="mt-1 break-words text-sm"><span className="font-medium">{who(current)}</span> <span className="text-muted-foreground">{current.fromName && current.fromEmail ? `<${current.fromEmail}>` : ""} · {when(current.receivedAt)}</span></p>
-                </div>
-                {current.body && <p className="max-h-80 overflow-auto whitespace-pre-wrap break-words text-sm">{current.body}</p>}
-                {current.attachments.length > 0 && (
-                  <ul className="flex flex-wrap gap-2">
-                    {current.attachments.map((a, n) => (
-                      <li key={`${a.name}-${n}`}>
-                        <a className="inline-flex items-center gap-1.5 rounded-md border bg-card px-2.5 py-1.5 text-sm hover:bg-muted" href={`/api/inbox/${current.id}/file?n=${n}`} download={a.name}><FileDown className="size-4" aria-hidden /> {a.name} <span className="text-xs text-muted-foreground">{size(a.size)}</span></a>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                {current.skipped.length > 0 && <p className="text-xs text-muted-foreground">Not kept: {current.skipped.join(", ")}</p>}
-                {current.canReply && (
-                  replyTo === current.id ? (
-                    <div className="space-y-2 rounded-lg border p-3">
-                      <label className="text-xs text-muted-foreground" htmlFor={`reply-${current.id}`}>Reply to {current.fromEmail}, from {data.mailbox?.email}</label>
-                      <textarea id={`reply-${current.id}`} value={replyText} onChange={(e) => setReplyText(e.target.value)} maxLength={5000} rows={4} className="w-full resize-y bg-transparent text-sm outline-none" />
-                      <div className="flex gap-2">
-                        <Button size="sm" disabled={busy === current.id || !replyText.trim()} onClick={() => void sendReply(current)}><Send /> {busy === current.id ? "Sending…" : "Send reply"}</Button>
-                        <Button size="sm" variant="ghost" onClick={() => { setReplyTo(null); setReplyText(""); }}>Cancel</Button>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="flex items-center gap-3">
-                      <Button size="sm" variant="outline" onClick={() => { setReplyTo(current.id); setReplyText(""); }}><Reply /> Reply</Button>
-                      {current.repliedAt && <span className="text-xs text-muted-foreground">Replied {when(current.repliedAt)}</span>}
-                    </div>
-                  )
-                )}
-              </div>
-            </div>
-          ) : (
-            <div>
-              {/* Toolbar */}
+        {/* List and reading pane, side by side on a wide screen like a mail app */}
+        {data?.ready ? (
+          <div className="flex min-w-0 flex-1 flex-col 2xl:flex-row">
+            <div className={cn("min-w-0 2xl:w-[26rem] 2xl:shrink-0 2xl:border-r", current && "hidden 2xl:block")}>
               <div className="flex min-h-12 flex-wrap items-center gap-2 border-b px-4 py-2">
                 {selectable.length > 0 && <input type="checkbox" className={box} aria-label="Select all" checked={allChosen} onChange={() => setPicked(allChosen ? new Set() : new Set(selectable.map((i) => i.id)))} />}
                 {chosen.length > 0 ? (
                   <>
                     <span className="text-xs tabular-nums text-muted-foreground">{chosen.length} selected</span>
-                    <Button size="sm" disabled={!!busy} onClick={() => void fileMany(chosen)}><FolderInput /> File in E-Files</Button>
+                    <Button size="sm" disabled={!!busy} onClick={() => void fileMany(chosen)}><FolderInput /> File</Button>
                     <Button size="sm" variant="ghost" disabled={!!busy} onClick={() => void dismissMany(chosen)}><X /> Dismiss</Button>
                   </>
                 ) : (
-                  null
+                  <div className="relative min-w-0 flex-1">
+                    <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+                    <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search mail" aria-label="Search mail" className="h-8 w-full rounded-md bg-muted pl-8 pr-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring" />
+                  </div>
                 )}
-                <div className="relative ml-auto w-full sm:w-64">
-                  <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-                  <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search mail" aria-label="Search mail" className="h-8 w-full rounded-md bg-muted pl-8 pr-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring" />
-                </div>
-                <span className="text-xs tabular-nums text-muted-foreground">{shown.length === 0 ? "0" : `1–${shown.length}`} of {base.length}</span>
+                <span className="ml-auto text-xs tabular-nums text-muted-foreground">{shown.length === 0 ? "0" : `1–${shown.length}`} of {base.length}</span>
               </div>
               {shown.length === 0 && (
-                <p className="px-4 py-16 text-center text-sm text-muted-foreground" data-testid={tab === "waiting" && !q && !sender ? "inbox-empty" : undefined}>
-                  {q || sender ? "No messages match." : { waiting: "Nothing is waiting. Documents emailed to your address appear here.", replied: "You have not replied to anything yet.", filed: "Nothing has been filed from here yet.", dismissed: "Nothing dismissed.", all: "No mail yet." }[tab]}
-                </p>
+                <div className="px-6 py-16 text-center" data-testid={tab === "waiting" && !q && !sender ? "inbox-empty" : undefined}>
+                  <p className="text-sm font-medium">{q || sender ? "No messages match" : tab === "waiting" ? "You are all caught up" : "Nothing here yet"}</p>
+                  <p className="mt-1 text-sm text-muted-foreground">{q || sender ? "Try a different search or sender." : { waiting: "Nothing is waiting. Documents emailed to your address appear here.", replied: "Messages you reply to show up here.", filed: "Documents you file from the inbox show up here.", dismissed: "Messages you dismiss show up here.", all: "No mail yet." }[tab]}</p>
+                </div>
               )}
               <ul>
-                {shown.map((i) => {
+                {shown.map((i, idx) => {
                   const snippet = i.body.replace(/\s+/g, " ").trim().slice(0, 140);
                   const unread = i.status === "new";
+                  const group = dayGroup(i.receivedAt);
+                  const newGroup = idx === 0 || dayGroup(shown[idx - 1].receivedAt) !== group;
+                  const active = open === i.id;
                   return (
-                    <li key={i.id} data-testid="inbox-item" className={cn("group relative flex items-center gap-3 border-b px-4 transition-colors last:border-b-0", unread ? "bg-card hover:bg-muted/60" : "bg-muted/40 text-muted-foreground", picked.has(i.id) && "bg-accent hover:bg-accent")}>
-                      {unread ? <input type="checkbox" className={box} aria-label={`Select ${i.subject || "message"}`} checked={picked.has(i.id)} onChange={() => toggle(i.id)} /> : <span className="size-4 shrink-0" aria-hidden />}
-                      <button type="button" onClick={() => setOpen(i.id)} className="flex min-h-11 min-w-0 flex-1 items-center gap-4 text-left text-sm outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
-                        <span className={cn("w-36 shrink-0 truncate sm:w-48", unread && "font-semibold")}>{who(i)}</span>
-                        <span className="min-w-0 flex-1 truncate">
-                          <span className={cn(unread && "font-medium")}>{i.subject || "(no subject)"}</span>
-                          {snippet && <span className="text-muted-foreground"> – {snippet}</span>}
-                        </span>
-                        {i.attachments.length > 0 && <span className="hidden items-center gap-1 text-xs text-muted-foreground sm:flex" title={i.attachments.map((a) => a.name).join(", ")}><Paperclip className="size-3.5" aria-hidden />{i.attachments.length}<span className="sr-only"> attachment{i.attachments.length === 1 ? "" : "s"}</span></span>}
-                        <span className={cn("w-20 shrink-0 text-right text-xs tabular-nums", unread ? "text-foreground" : "")}>{unread ? shortDate(i.receivedAt) : `${i.status === "filed" ? "Filed" : "Dismissed"}`}</span>
-                      </button>
-                      {unread && (
-                        <span className="absolute inset-y-0 right-3 hidden items-center gap-1 bg-inherit pl-4 group-focus-within:flex group-hover:flex">
-                          <Button size="icon-sm" variant="ghost" aria-label={`File ${i.subject || "message"} in E-Files`} title="File in E-Files" disabled={busy === i.id || !i.attachments.some((a) => a.available)} onClick={() => void file(i)}><FolderInput /></Button>
-                          <Button size="icon-sm" variant="ghost" aria-label={`Dismiss ${i.subject || "message"}`} title="Dismiss" disabled={busy === i.id} onClick={() => void dismiss(i)}><X /></Button>
-                        </span>
-                      )}
+                    <li key={i.id} data-testid="inbox-item">
+                      {newGroup && <p className="border-b bg-muted/40 px-4 py-1.5 text-xs text-muted-foreground">{group}</p>}
+                      <div className={cn("group relative flex items-start gap-3 border-b px-4 transition-colors", active ? "bg-accent shadow-[inset_2px_0_0_var(--primary)]" : picked.has(i.id) ? "bg-accent/60" : unread ? "bg-card hover:bg-muted/60" : "bg-muted/30 text-muted-foreground hover:bg-muted/60")}>
+                        <input type="checkbox" className={cn(box, "mt-3", !unread && "invisible")} aria-label={`Select ${i.subject || "message"}`} checked={picked.has(i.id)} onChange={() => toggle(i.id)} disabled={!unread} />
+                        <button type="button" onClick={() => setOpen(i.id)} className="grid min-w-0 flex-1 grid-cols-[10rem_minmax(0,1fr)_auto] items-baseline gap-x-4 py-2.5 text-left text-sm outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring 2xl:grid-cols-[minmax(0,1fr)_auto] 2xl:gap-x-2 2xl:gap-y-0.5">
+                          <span className={cn("truncate", unread && "font-semibold")}>{who(i)}</span>
+                          <span className="min-w-0 truncate 2xl:col-span-2 2xl:row-start-2 2xl:block">
+                            <span className={cn("2xl:block 2xl:truncate", unread && "font-medium")}>{i.subject || "(no subject)"}</span>
+                            <span className="text-muted-foreground 2xl:block 2xl:truncate 2xl:text-xs"><span className="2xl:hidden"> – </span>{snippet || "No message text"}</span>
+                          </span>
+                          <span className="flex items-center gap-2 2xl:col-start-2 2xl:row-start-1">
+                            {i.attachments.length > 0 && <Paperclip className="size-3.5 shrink-0 text-muted-foreground" aria-label={`${i.attachments.length} attachment${i.attachments.length === 1 ? "" : "s"}`} />}
+                            <span className={cn("w-16 text-right text-xs tabular-nums 2xl:w-auto", unread ? "text-foreground" : "text-muted-foreground")}>{unread ? shortDate(i.receivedAt) : i.status === "filed" ? "Filed" : "Dismissed"}</span>
+                          </span>
+                        </button>
+                        {unread && (
+                          <span className="absolute bottom-1.5 right-3 hidden items-center gap-1 rounded-md bg-card shadow-sm group-focus-within:flex group-hover:flex">
+                            <Button size="icon-sm" variant="ghost" aria-label={`File ${i.subject || "message"} in E-Files`} title="File in E-Files" disabled={busy === i.id || !i.attachments.some((a) => a.available)} onClick={() => void file(i)}><FolderInput /></Button>
+                            <Button size="icon-sm" variant="ghost" aria-label={`Dismiss ${i.subject || "message"}`} title="Dismiss" disabled={busy === i.id} onClick={() => void dismiss(i)}><X /></Button>
+                          </span>
+                        )}
+                      </div>
                     </li>
                   );
                 })}
               </ul>
             </div>
-          )) : (
-            <p className="px-4 py-16 text-center text-sm text-muted-foreground">{preview ? "Documents sent to your business will show up here once an email is connected." : ""}</p>
-          )}
-        </div>
+
+            {/* Reading pane */}
+            <div className={cn("min-w-0 flex-1", !current && "hidden 2xl:block")}>
+              {current ? (
+                <article aria-label={current.subject || "Message"}>
+                  <div className="flex flex-wrap items-center gap-1 border-b px-4 py-2">
+                    <Button size="icon-sm" variant="ghost" className="2xl:hidden" aria-label="Back to the list" onClick={() => setOpen(null)}><ArrowLeft /></Button>
+                    {current.status === "new" ? (
+                      <>
+                        <Button size="sm" disabled={busy === current.id || !current.attachments.some((a) => a.available)} onClick={() => void file(current).then(() => setOpen(null))}><FolderInput /> {busy === current.id ? "Filing…" : "File in E-Files"}</Button>
+                        <Button size="sm" variant="ghost" disabled={busy === current.id} onClick={() => void dismiss(current).then(() => setOpen(null))}><X /> Dismiss</Button>
+                      </>
+                    ) : <span className="px-2 text-sm text-muted-foreground">{current.status === "filed" ? "Filed in E-Files" : "Dismissed"}</span>}
+                    {current.canReply && replyTo !== current.id && <Button size="sm" variant="ghost" className="ml-auto" onClick={() => { setReplyTo(current.id); setReplyText(""); }}><Reply /> Reply</Button>}
+                  </div>
+                  <div className="space-y-5 px-6 py-5">
+                    <h2 className="break-words text-xl">{current.subject || "(no subject)"}</h2>
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b pb-4 text-sm">
+                      <div className="min-w-0">
+                        <p className="break-words"><span className="font-medium">{who(current)}</span> {current.fromName && current.fromEmail && <span className="text-muted-foreground">&lt;{current.fromEmail}&gt;</span>}</p>
+                        <p className="text-xs text-muted-foreground">to {data.mailbox?.email ?? address}</p>
+                      </div>
+                      <p className="text-xs tabular-nums text-muted-foreground">{when(current.receivedAt)}</p>
+                    </div>
+                    {current.body ? <p className="whitespace-pre-wrap break-words text-sm leading-6">{current.body}</p> : <p className="text-sm text-muted-foreground">No message text</p>}
+                    {current.attachments.length > 0 && (
+                      <div className="space-y-2">
+                        <p className="text-xs text-muted-foreground">{current.attachments.length} attachment{current.attachments.length === 1 ? "" : "s"}</p>
+                        <ul className="grid gap-2 sm:grid-cols-2">
+                          {current.attachments.map((a, n) => (
+                            <li key={`${a.name}-${n}`}>
+                              <a className="flex items-center gap-3 rounded-lg border bg-card px-3 py-2 text-sm transition-colors hover:bg-muted" href={`/api/inbox/${current.id}/file?n=${n}`} download={a.name}>
+                                <FileDown className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                                <span className="min-w-0 flex-1 truncate">{a.name}</span>
+                                <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{size(a.size)}</span>
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    {current.skipped.length > 0 && <p className="text-xs text-muted-foreground">Not kept: {current.skipped.join(", ")}</p>}
+                    {current.repliedAt && <p className="text-xs text-muted-foreground">You replied {when(current.repliedAt)}</p>}
+                    {current.canReply && replyTo === current.id && (
+                      <div className="space-y-2 rounded-lg border p-3 focus-within:ring-2 focus-within:ring-ring">
+                        <label className="text-xs text-muted-foreground" htmlFor={`reply-${current.id}`}>Reply to {current.fromEmail}, from {data.mailbox?.email}</label>
+                        <textarea id={`reply-${current.id}`} value={replyText} onChange={(e) => setReplyText(e.target.value)} maxLength={5000} rows={5} autoFocus className="w-full resize-y bg-transparent text-sm outline-none" />
+                        <div className="flex gap-2">
+                          <Button size="sm" disabled={busy === current.id || !replyText.trim()} onClick={() => void sendReply(current)}><Send /> {busy === current.id ? "Sending…" : "Send"}</Button>
+                          <Button size="sm" variant="ghost" onClick={() => { setReplyTo(null); setReplyText(""); }}>Discard</Button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </article>
+              ) : (
+                <div className="flex h-full min-h-72 flex-col items-center justify-center gap-2 px-6 text-center text-muted-foreground">
+                  <Mail className="size-8" aria-hidden />
+                  <p className="text-sm">{waiting.length > 0 ? `Select a message to read. ${waiting.length} waiting.` : "Select a message to read"}</p>
+                </div>
+              )}
+            </div>
+          </div>
+        ) : (
+          <p className="flex-1 px-4 py-16 text-center text-sm text-muted-foreground">{preview ? "Documents sent to your business will show up here once an email is connected." : ""}</p>
+        )}
       </section>
 
       <ConfirmDialog open={disconnecting} title="Disconnect your email?" destructive confirmLabel="Disconnect" description="AdFlo stops checking this mailbox and forgets its saved access. Messages already in the Inbox stay, and nothing in your mailbox is touched." onConfirm={() => void disconnect()} onCancel={() => setDisconnecting(false)} />
