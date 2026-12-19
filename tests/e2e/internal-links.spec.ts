@@ -9,7 +9,7 @@ const seeds = [
   "/forgot-password", "/reset-password", "/two-factor", "/unsubscribe", "/terms/subscription-billing",
   "/terms/acceptable-use", "/terms/ai-disclosure", "/terms/data-processing", "/terms/email-consent",
   "/app", "/app/overview", "/app/calendar", "/app/vendors", "/app/invoices", "/app/licenses", "/app/forms",
-  "/app/contacts", "/app/projects", "/app/people", "/app/equipment", "/app/reporting", "/app/setup", "/app/help",
+  "/app/contacts", "/app/projects", "/app/people", "/app/equipment", "/app/reporting", "/app/setup", "/app/help", "/app/billing",
   "/app/support", "/app/activity", "/app/assistant", "/app/file-reset",
   "/control", "/control/clients", "/control/billing", "/control/support", "/control/plans", "/control/team",
   "/control/sales", "/control/industries", "/control/audit", "/control/monitoring", "/control/security",

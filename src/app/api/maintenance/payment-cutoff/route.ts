@@ -39,7 +39,7 @@ async function run(req: Request) {
   if (error) { await recordJobRun("payment-cutoff", false, "could not load clients"); return reply({ ok: false, error: "Could not load clients." }, 500); }
 
   const now = new Date();
-  const billingUrl = `${siteOrigin(req.url)}/app/help`;
+  const billingUrl = `${siteOrigin(req.url)}/app/billing`;
   let warned = 0, due = 0, suspended = 0, failed = 0, noEmail = 0;
   const send = async (c: Row, kind: CutoffEmailKind) => {
     const to = (c.owner_email ?? "").trim();

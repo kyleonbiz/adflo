@@ -14,7 +14,7 @@ export function POST(req: Request) {
   return staffRoute(req, async ({ staff }) => {
     if (!onboardingMailReady()) return fail(503, "mail_not_configured", "Email is not set up (SMTP_USER and SMTP_PASSWORD).");
     if (!staff.email) return fail(400, "no_email", "Your staff record has no email address.");
-    const sample = { company: "Sample Roofing Co.", ownerName: "Sam Sample", billingUrl: `${siteOrigin(req.url)}/app/help` };
+    const sample = { company: "Sample Roofing Co.", ownerName: "Sam Sample", billingUrl: `${siteOrigin(req.url)}/app/billing` };
     try {
       for (const kind of ["warning", "paused"] as const) {
         const m = cutoffEmail(kind, sample);

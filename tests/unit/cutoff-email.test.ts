@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { cutoffEmail } from "@/lib/billing/cutoff-email";
 import { warningDue } from "@/lib/billing/sync";
 
-const d = { company: "Acme Roofing", ownerName: "Pat Lee", billingUrl: "https://www.adflo.pro/app/help" };
+const d = { company: "Acme Roofing", ownerName: "Pat Lee", billingUrl: "https://www.adflo.pro/app/billing" };
 
 describe("payment emails", () => {
   it("warns that service switches off after 72 hours, in the branded layout with a Manage billing button", () => {
@@ -11,7 +11,7 @@ describe("payment emails", () => {
     expect(m.text).toContain("Hi Pat,");
     expect(m.text).toContain("72 hours");
     expect(m.html).toContain("Manage billing");
-    expect(m.html).toContain("https://www.adflo.pro/app/help");
+    expect(m.html).toContain("https://www.adflo.pro/app/billing");
     expect(m.html).toContain("Administrative Operations Platform");
   });
   it("tells a paused client that nothing was deleted and how to come back", () => {

@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { renderAppShell } from "@/lib/app-shell";
-import { UsagePanel } from "@/components/usage-panel";
-import { BillingPanel } from "@/components/billing-panel";
-import { PlanLimitsTable } from "@/components/plan-limits";
 import { MODULES, moduleHref } from "@/lib/modules/registry";
 import { RecordBreadcrumb } from "@/components/records/record-layout";
 import { IndustryGuide } from "@/components/help/industry-guide";
@@ -39,13 +36,6 @@ export default function HelpRoute() {
       <section aria-label="Tips" className="rounded-2xl border bg-card p-6 shadow-panel">
         <h2 className="text-base font-semibold">Good to know</h2>
         <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-muted-foreground">{TIPS.map((t) => <li key={t}>{t}</li>)}</ul>
-      </section>
-      <BillingPanel />
-      <UsagePanel />
-      <section aria-label="Plans and limits" className="rounded-2xl border bg-card p-6 shadow-panel">
-        <h2 className="text-base font-semibold">Plans &amp; limits</h2>
-        <p className="mb-3 mt-1 text-sm text-muted-foreground">What each AdFlo plan includes. To add seats, use Request more seats under Your usage. For storage or Claude actions, email support@adflo.pro.</p>
-        <PlanLimitsTable />
       </section>
       <section aria-label="Modules" className="rounded-2xl border bg-card p-6 shadow-panel">
         <h2 className="text-base font-semibold">What each service does</h2>

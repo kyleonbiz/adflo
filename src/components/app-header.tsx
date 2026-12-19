@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronDown, CircleHelp, LogOut, Settings, ShieldCheck } from "lucide-react";
+import { ChevronDown, CircleHelp, CreditCard, LogOut, Settings, ShieldCheck } from "lucide-react";
 import { ControlBell } from "@/components/control/control-bell";
 import { NotificationBell } from "@/components/notification-bell";
 import type { ControlAlert } from "@/lib/control/alerts";
@@ -35,6 +35,7 @@ export function AppTopBar({ workspaceName, userLabel, badge, notifications, cont
         <DropdownMenuContent align="end" className="w-56">
           {workspaceName && <p className="truncate px-2 py-1.5 text-xs text-muted-foreground">{workspaceName}</p>}
           <DropdownMenuItem asChild><Link href="/app/setup"><Settings /> My Settings</Link></DropdownMenuItem>
+          <DropdownMenuItem asChild><Link href="/app/billing"><CreditCard /> Billing</Link></DropdownMenuItem>
           {userLabel && (
             <>
               <DropdownMenuSeparator />
