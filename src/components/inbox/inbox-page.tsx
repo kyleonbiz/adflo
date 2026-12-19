@@ -2,7 +2,7 @@
 
 import { cn } from "@/lib/utils";
 import { useCallback, useEffect, useState } from "react";
-import { ArrowLeft, Check, CheckCheck, Copy, FileDown, FolderInput, Inbox, Mail, Paperclip, RefreshCw, Reply, Search, Send, Unplug, X } from "lucide-react";
+import { Archive, ArrowLeft, Check, Copy, FileDown, FolderInput, Inbox, Mail, Mails, Paperclip, RefreshCw, Reply, Search, Send, Unplug, X } from "lucide-react";
 import { useAudit } from "@/components/audit/use-audit";
 import { RecordBreadcrumb } from "@/components/records/record-layout";
 import { Button } from "@/components/ui/button";
@@ -28,6 +28,7 @@ const FLAGS: Record<string, string> = {
   failed: "The connection did not finish. Try again.",
 };
 
+type Folder = "waiting" | "replied" | "filed" | "dismissed" | "all";
 const size = (b: number) => (b >= 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
 const when = (iso: string) => new Date(iso).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
 
@@ -41,7 +42,8 @@ export function InboxPage({ preview }: { preview?: string }) {
   const [copied, setCopied] = useState(false);
   const [replacing, setReplacing] = useState(false);
   const [disconnecting, setDisconnecting] = useState(false);
-  const [tab, setTab] = useState<"waiting" | "handled">("waiting");
+  const [tab, setTab] = useState<Folder>("waiting");
+  const [sender, setSender] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [query, setQuery] = useState("");
@@ -139,24 +141,27 @@ export function InboxPage({ preview }: { preview?: string }) {
   const address = data?.ready ? data.address : `your-address@${DEFAULT_INBOX_DOMAIN}`;
   const items = data?.ready ? data.items : [];
   const waiting = items.filter((i) => i.status === "new");
-  const handled = items.filter((i) => i.status !== "new");
+  const inFolder = (f: Folder) => items.filter((i) => (f === "waiting" ? i.status === "new" : f === "filed" ? i.status === "filed" : f === "dismissed" ? i.status === "dismissed" : f === "replied" ? !!i.repliedAt : true));
+  const senders = [...items.reduce((m, i) => { const k = i.fromEmail; if (k) m.set(k, { name: i.fromName || i.fromEmail, n: (m.get(k)?.n ?? 0) + 1 }); return m; }, new Map<string, { name: string; n: number }>())].sort((a, b) => b[1].n - a[1].n || a[1].name.localeCompare(b[1].name)).slice(0, 6);
 
   const q = query.trim().toLowerCase();
-  const shown = (tab === "waiting" ? waiting : handled).filter((i) => !q || [i.fromName, i.fromEmail, i.subject, i.body, ...i.attachments.map((a) => a.name)].some((x) => x.toLowerCase().includes(q)));
+  const base = inFolder(tab).filter((i) => !sender || i.fromEmail === sender);
+  const shown = base.filter((i) => !q || [i.fromName, i.fromEmail, i.subject, i.body, ...i.attachments.map((a) => a.name)].some((x) => x.toLowerCase().includes(q)));
   const connected = !!(data?.ready && data.mailbox && !data.mailbox.needsReconnect);
-  const sender = (i: Item) => i.fromName || i.fromEmail || "Unknown sender";
+  const who = (i: Item) => i.fromName || i.fromEmail || "Unknown sender";
   const shortDate = (iso: string) => { const d = new Date(iso); return d.toDateString() === new Date().toDateString() ? d.toLocaleTimeString([], { timeStyle: "short" }) : d.toLocaleDateString([], { month: "short", day: "numeric" }); };
-  const chosen = shown.filter((i) => picked.has(i.id));
-  const allChosen = tab === "waiting" && shown.length > 0 && chosen.length === shown.length;
+  const chosen = shown.filter((i) => picked.has(i.id) && i.status === "new");
+  const selectable = shown.filter((i) => i.status === "new");
+  const allChosen = selectable.length > 0 && chosen.length === selectable.length;
   const toggle = (id: string) => setPicked((p) => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const current = open ? items.find((i) => i.id === open) ?? null : null;
   async function fileMany(list: Item[]) { for (const i of list) { if (i.attachments.some((a) => a.available)) await file(i); } setPicked(new Set()); }
   async function dismissMany(list: Item[]) { for (const i of list) await dismiss(i); setPicked(new Set()); }
-  const rail = (id: "waiting" | "handled", label: string, n: number, Icon: typeof Inbox) => (
+  const rail = (id: Folder, label: string, n: number, Icon: typeof Inbox) => (
     <button type="button" role="tab" aria-selected={tab === id} onClick={() => { setTab(id); setOpen(null); setPicked(new Set()); }}
       className={cn("flex h-9 w-full items-center gap-3 rounded-md px-3 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring", tab === id ? "bg-accent font-medium text-foreground" : "text-muted-foreground hover:bg-muted")}>
       <Icon className="size-4" aria-hidden /> <span className="flex-1 text-left">{label}</span>
-      <span className="text-xs tabular-nums">{n > 0 ? n : ""}</span>
+      <span className={cn("text-xs tabular-nums", id === "waiting" && n > 0 && "font-semibold text-foreground")}>{n > 0 ? n : ""}</span>
     </button>
   );
   const box = "size-4 shrink-0 rounded-[3px] border-border accent-[var(--primary)]";
@@ -178,10 +183,26 @@ export function InboxPage({ preview }: { preview?: string }) {
       <section aria-label="Your email" className="flex flex-col overflow-hidden rounded-xl border bg-card md:flex-row">
         {/* Folder rail */}
         <aside className="shrink-0 space-y-4 border-b p-3 md:w-60 md:border-b-0 md:border-r">
+          {connected && <Button variant="outline" className="w-full justify-start" disabled={busy === "sync"} onClick={() => void checkNow()}><RefreshCw className={cn(busy === "sync" && "animate-spin")} /> {busy === "sync" ? "Checking…" : "Check now"}</Button>}
           <div role="tablist" aria-label="Inbox folders" className="space-y-0.5">
             {rail("waiting", "Waiting", waiting.length, Inbox)}
-            {rail("handled", "Handled", 0, CheckCheck)}
+            {rail("replied", "Replied", inFolder("replied").length, Reply)}
+            {rail("filed", "Filed in E-Files", inFolder("filed").length, FolderInput)}
+            {rail("dismissed", "Dismissed", inFolder("dismissed").length, Archive)}
+            {rail("all", "All mail", items.length, Mails)}
           </div>
+          {data?.ready && senders.length > 0 && (
+            <div className="space-y-1 border-t pt-3">
+              <p className="px-3 text-xs text-muted-foreground">Senders</p>
+              {senders.map(([email, v]) => (
+                <button key={email} type="button" aria-pressed={sender === email} onClick={() => { setSender(sender === email ? null : email); setOpen(null); setPicked(new Set()); }}
+                  className={cn("flex h-8 w-full items-center gap-3 rounded-md px-3 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring", sender === email ? "bg-accent font-medium text-foreground" : "text-muted-foreground hover:bg-muted")}>
+                  <span className="min-w-0 flex-1 truncate text-left" title={email}>{v.name}</span>
+                  <span className="text-xs tabular-nums">{v.n}</span>
+                </button>
+              ))}
+            </div>
+          )}
           <div className="space-y-2 border-t px-3 pt-3">
             {connected && data?.ready && data.mailbox ? (
               <>
@@ -218,17 +239,21 @@ export function InboxPage({ preview }: { preview?: string }) {
 
         {/* Message list or reading pane */}
         <div className="min-w-0 flex-1">
-          {data?.ready ? (current && tab === "waiting" ? (
+          {data?.ready ? (current ? (
             <div>
               <div className="flex items-center gap-1 border-b px-3 py-2">
                 <Button size="icon-sm" variant="ghost" aria-label="Back to the list" onClick={() => setOpen(null)}><ArrowLeft /></Button>
-                <Button size="sm" disabled={busy === current.id || !current.attachments.some((a) => a.available)} onClick={() => void file(current).then(() => setOpen(null))}><FolderInput /> {busy === current.id ? "Filing…" : "File in E-Files"}</Button>
-                <Button size="sm" variant="ghost" disabled={busy === current.id} onClick={() => void dismiss(current).then(() => setOpen(null))}><X /> Dismiss</Button>
+                {current.status === "new" ? (
+                  <>
+                    <Button size="sm" disabled={busy === current.id || !current.attachments.some((a) => a.available)} onClick={() => void file(current).then(() => setOpen(null))}><FolderInput /> {busy === current.id ? "Filing…" : "File in E-Files"}</Button>
+                    <Button size="sm" variant="ghost" disabled={busy === current.id} onClick={() => void dismiss(current).then(() => setOpen(null))}><X /> Dismiss</Button>
+                  </>
+                ) : <span className="px-2 text-sm text-muted-foreground">{current.status === "filed" ? "Filed in E-Files" : "Dismissed"}</span>}
               </div>
               <div data-testid="inbox-item" className="space-y-4 px-6 py-5">
                 <div>
                   <h2 className="break-words text-xl">{current.subject || "(no subject)"}</h2>
-                  <p className="mt-1 break-words text-sm"><span className="font-medium">{sender(current)}</span> <span className="text-muted-foreground">{current.fromName && current.fromEmail ? `<${current.fromEmail}>` : ""} · {when(current.receivedAt)}</span></p>
+                  <p className="mt-1 break-words text-sm"><span className="font-medium">{who(current)}</span> <span className="text-muted-foreground">{current.fromName && current.fromEmail ? `<${current.fromEmail}>` : ""} · {when(current.receivedAt)}</span></p>
                 </div>
                 {current.body && <p className="max-h-80 overflow-auto whitespace-pre-wrap break-words text-sm">{current.body}</p>}
                 {current.attachments.length > 0 && (
@@ -264,7 +289,7 @@ export function InboxPage({ preview }: { preview?: string }) {
             <div>
               {/* Toolbar */}
               <div className="flex min-h-12 flex-wrap items-center gap-2 border-b px-4 py-2">
-                {tab === "waiting" && <input type="checkbox" className={box} aria-label="Select all" checked={allChosen} onChange={() => setPicked(allChosen ? new Set() : new Set(shown.map((i) => i.id)))} />}
+                {selectable.length > 0 && <input type="checkbox" className={box} aria-label="Select all" checked={allChosen} onChange={() => setPicked(allChosen ? new Set() : new Set(selectable.map((i) => i.id)))} />}
                 {chosen.length > 0 ? (
                   <>
                     <span className="text-xs tabular-nums text-muted-foreground">{chosen.length} selected</span>
@@ -272,34 +297,34 @@ export function InboxPage({ preview }: { preview?: string }) {
                     <Button size="sm" variant="ghost" disabled={!!busy} onClick={() => void dismissMany(chosen)}><X /> Dismiss</Button>
                   </>
                 ) : (
-                  connected && <Button size="icon-sm" variant="ghost" aria-label="Check now" title="Check now" disabled={busy === "sync"} onClick={() => void checkNow()}><RefreshCw className={cn(busy === "sync" && "animate-spin")} /></Button>
+                  null
                 )}
                 <div className="relative ml-auto w-full sm:w-64">
                   <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
                   <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search mail" aria-label="Search mail" className="h-8 w-full rounded-md bg-muted pl-8 pr-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring" />
                 </div>
-                <span className="text-xs tabular-nums text-muted-foreground">{shown.length === 0 ? "0" : `1–${shown.length}`} of {(tab === "waiting" ? waiting : handled).length}</span>
+                <span className="text-xs tabular-nums text-muted-foreground">{shown.length === 0 ? "0" : `1–${shown.length}`} of {base.length}</span>
               </div>
               {shown.length === 0 && (
-                <p className="px-4 py-16 text-center text-sm text-muted-foreground" data-testid={tab === "waiting" ? "inbox-empty" : undefined}>
-                  {q ? "No messages match your search." : tab === "waiting" ? "Nothing is waiting. Documents emailed to your address appear here." : "Nothing handled yet."}
+                <p className="px-4 py-16 text-center text-sm text-muted-foreground" data-testid={tab === "waiting" && !q && !sender ? "inbox-empty" : undefined}>
+                  {q || sender ? "No messages match." : { waiting: "Nothing is waiting. Documents emailed to your address appear here.", replied: "You have not replied to anything yet.", filed: "Nothing has been filed from here yet.", dismissed: "Nothing dismissed.", all: "No mail yet." }[tab]}
                 </p>
               )}
               <ul>
                 {shown.map((i) => {
                   const snippet = i.body.replace(/\s+/g, " ").trim().slice(0, 140);
-                  const unread = tab === "waiting";
+                  const unread = i.status === "new";
                   return (
                     <li key={i.id} data-testid="inbox-item" className={cn("group relative flex items-center gap-3 border-b px-4 transition-colors last:border-b-0", unread ? "bg-card hover:bg-muted/60" : "bg-muted/40 text-muted-foreground", picked.has(i.id) && "bg-accent hover:bg-accent")}>
                       {unread ? <input type="checkbox" className={box} aria-label={`Select ${i.subject || "message"}`} checked={picked.has(i.id)} onChange={() => toggle(i.id)} /> : <span className="size-4 shrink-0" aria-hidden />}
-                      <button type="button" disabled={!unread} onClick={() => setOpen(i.id)} className="flex min-h-11 min-w-0 flex-1 items-center gap-4 text-left text-sm outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
-                        <span className={cn("w-36 shrink-0 truncate sm:w-48", unread && "font-semibold")}>{sender(i)}</span>
+                      <button type="button" onClick={() => setOpen(i.id)} className="flex min-h-11 min-w-0 flex-1 items-center gap-4 text-left text-sm outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
+                        <span className={cn("w-36 shrink-0 truncate sm:w-48", unread && "font-semibold")}>{who(i)}</span>
                         <span className="min-w-0 flex-1 truncate">
                           <span className={cn(unread && "font-semibold")}>{i.subject || "(no subject)"}</span>
                           {snippet && <span className="text-muted-foreground"> – {snippet}</span>}
                         </span>
                         {i.attachments.length > 0 && <span className="hidden items-center gap-1 text-xs text-muted-foreground sm:flex" title={i.attachments.map((a) => a.name).join(", ")}><Paperclip className="size-3.5" aria-hidden />{i.attachments.length}<span className="sr-only"> attachment{i.attachments.length === 1 ? "" : "s"}</span></span>}
-                        <span className={cn("w-16 shrink-0 text-right text-xs tabular-nums", unread ? "font-semibold text-foreground" : "")}>{unread ? shortDate(i.receivedAt) : i.status === "filed" ? "Filed" : "Dismissed"}</span>
+                        <span className={cn("w-20 shrink-0 text-right text-xs tabular-nums", unread ? "font-semibold text-foreground" : "")}>{unread ? shortDate(i.receivedAt) : `${i.status === "filed" ? "Filed" : "Dismissed"}`}</span>
                       </button>
                       {unread && (
                         <span className="absolute inset-y-0 right-3 hidden items-center gap-1 bg-inherit pl-4 group-focus-within:flex group-hover:flex">
