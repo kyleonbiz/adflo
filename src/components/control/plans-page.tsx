@@ -9,6 +9,9 @@ import { FEATURES, TIERS } from "@/lib/control/tiers";
 import { PlanLimitsTable } from "@/components/plan-limits";
 
 /** Plans and what they cost. Only the Owner can change them; everyone else sees the list. */
+/** Plan names are stored as lowercase keys; show the product name properly. */
+const planLabel = (name: string) => (name.toLowerCase() === "adflo" ? "AdFlo" : name.charAt(0).toUpperCase() + name.slice(1));
+
 export function PlansPage({ plans, canEdit, sample }: { plans: Plan[]; canEdit: boolean; sample?: boolean }) {
   const router = useRouter();
   const current = plans.filter((p) => p.name.toLowerCase() === "adflo");
@@ -64,7 +67,7 @@ export function PlansPage({ plans, canEdit, sample }: { plans: Plan[]; canEdit: 
       </div>
       {older.length > 0 && (
         <p className="text-sm text-muted-foreground">
-          Older plans still on some clients (not offered to anyone new): {older.map((p) => `${p.name} (${formatMoney(p.priceCents)})`).join(", ")}.
+          Older plans still on some clients (not offered to anyone new): {older.map((p) => `${planLabel(p.name)} (${formatMoney(p.priceCents)})`).join(", ")}.
         </p>
       )}
     </div>
@@ -77,9 +80,9 @@ function PlanRow({ plan, canEdit, busy, onSave }: { plan: Plan; canEdit: boolean
   const dirty = price !== String(plan.priceCents / 100) || seats !== String(plan.seatsIncluded);
   return (
     <tr>
-      <td className="px-4 py-3 font-medium capitalize">{plan.name}</td>
-      <td className="px-4 py-3 text-right tabular-nums">{canEdit ? <Input aria-label={`${plan.name} price per month`} inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} className="ml-auto h-9 w-28 text-right" /> : formatMoney(plan.priceCents)}</td>
-      <td className="px-4 py-3 text-right tabular-nums">{canEdit ? <Input aria-label={`${plan.name} seats included`} inputMode="numeric" value={seats} onChange={(e) => setSeats(e.target.value)} className="ml-auto h-9 w-20 text-right" /> : plan.seatsIncluded}</td>
+      <td className="px-4 py-3 font-medium">{planLabel(plan.name)}</td>
+      <td className="px-4 py-3 text-right tabular-nums">{canEdit ? <Input aria-label={`${planLabel(plan.name)} price per month`} inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} className="ml-auto h-9 w-28 text-right" /> : formatMoney(plan.priceCents)}</td>
+      <td className="px-4 py-3 text-right tabular-nums">{canEdit ? <Input aria-label={`${planLabel(plan.name)} seats included`} inputMode="numeric" value={seats} onChange={(e) => setSeats(e.target.value)} className="ml-auto h-9 w-20 text-right" /> : plan.seatsIncluded}</td>
       <td className="px-4 py-3">
         <div className="flex items-center gap-2">
           <span className="text-xs text-muted-foreground">{plan.active ? "Offered" : "Retired"}</span>
@@ -100,9 +103,9 @@ function FeaturePicker({ plan, blurb, canEdit, busy, onSave }: { plan: Plan; blu
   const dirty = picked.length !== saved.length || picked.some((k) => !saved.includes(k));
   const toggle = (k: string) => setPicked((cur) => (cur.includes(k) ? cur.filter((x) => x !== k) : [...cur, k]));
   return (
-    <section className="space-y-3 rounded-2xl border bg-card p-5 shadow-panel" aria-label={`${plan.name} features`}>
+    <section className="space-y-3 rounded-2xl border bg-card p-5 shadow-panel" aria-label={`${planLabel(plan.name)} features`}>
       <div>
-        <h3 className="font-medium capitalize">{plan.name} <span className="text-xs font-normal text-muted-foreground">{everything ? "· everything (no list set)" : `· ${saved.length} of ${FEATURES.length}`}</span></h3>
+        <h3 className="font-medium">{planLabel(plan.name)} <span className="text-xs font-normal text-muted-foreground">{everything ? "· everything (no list set)" : `· ${saved.length} of ${FEATURES.length}`}</span></h3>
         {blurb && <p className="text-xs text-muted-foreground">{blurb}</p>}
       </div>
       {(["Modules", "Extras"] as const).map((group) => (
@@ -116,7 +119,7 @@ function FeaturePicker({ plan, blurb, canEdit, busy, onSave }: { plan: Plan; blu
           ))}
         </fieldset>
       ))}
-      {canEdit && dirty && <Button size="sm" disabled={busy} onClick={() => onSave(picked)}>Save {plan.name}</Button>}
+      {canEdit && dirty && <Button size="sm" disabled={busy} onClick={() => onSave(picked)}>Save {planLabel(plan.name)}</Button>}
     </section>
   );
 }
