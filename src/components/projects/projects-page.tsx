@@ -292,7 +292,7 @@ function ProjectsView({ today, preview, initialQuery, initialView, startNew, dra
     <div className="space-y-5">
       <RecordBreadcrumb items={[{ label: "Dashboard", href: "/app/overview" }, { label: "Tasks" }]} />
       <div className="flex flex-wrap items-end justify-between gap-3 border-b pb-5">
-        <div>
+        <div className="min-w-0 flex-1 basis-80">
           <h1 className="text-2xl font-semibold tracking-tight">Tasks</h1>
           <p className="text-sm text-muted-foreground">Everything on your plate, including repeating chores. Group work into projects when it needs steps and a deadline.</p>
         </div>

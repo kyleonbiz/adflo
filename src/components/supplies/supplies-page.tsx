@@ -118,8 +118,8 @@ export function SuppliesPage({ preview, startNew, draft: draftFields }: { previe
     const a = x[sort.key]; const b = y[sort.key];
     return (typeof a === "number" && typeof b === "number" ? a - b : String(a).localeCompare(String(b))) * dir;
   });
-  const head = (key: SortKey, label: string) => (
-    <th scope="col" aria-sort={sort.key === key ? (sort.dir === "asc" ? "ascending" : "descending") : "none"} className="px-3 py-2 text-left font-medium">
+  const head = (key: SortKey, label: string, extra?: string) => (
+    <th scope="col" aria-sort={sort.key === key ? (sort.dir === "asc" ? "ascending" : "descending") : "none"} className={cn("px-3 py-2 text-left font-medium", extra)}>
       <button type="button" onClick={() => setSort((c) => ({ key, dir: c.key === key && c.dir === "asc" ? "desc" : "asc" }))} className="inline-flex items-center gap-1 rounded outline-none focus-visible:ring-2 focus-visible:ring-ring">
         {label}
         {sort.key === key ? (sort.dir === "asc" ? <ArrowUp className="size-3.5" aria-hidden /> : <ArrowDown className="size-3.5" aria-hidden />) : <ArrowUpDown className="size-3.5 text-muted-foreground" aria-hidden />}
@@ -163,7 +163,7 @@ export function SuppliesPage({ preview, startNew, draft: draftFields }: { previe
   return (
     <div className="space-y-5">
       <RecordBreadcrumb items={[{ label: "Dashboard", href: "/app/overview" }, { label: "Inventory" }]} />
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b pb-5">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Inventory</h1>
           <p className="text-sm text-muted-foreground">What you keep on hand and run out of, with a reorder level for each, so a reorder list is always ready.</p>
@@ -252,12 +252,12 @@ export function SuppliesPage({ preview, startNew, draft: draftFields }: { previe
             <p className="rounded-md border bg-card px-4 py-16 text-center text-sm text-muted-foreground">No inventory matches.</p>
           ) : (
             <div className="overflow-x-auto rounded-md border bg-card">
-              <table className="w-full min-w-[40rem] text-sm">
+              <table className="w-full text-sm">
                 <thead className="border-b bg-muted/60">
                   <tr>
                     <th scope="col" className="w-10 px-3 py-2"><input type="checkbox" className={box} aria-label="Select all" checked={allSelected} onChange={() => setPicked(allSelected ? new Set() : new Set(sorted.map((x) => x.id)))} /></th>
-                    {head("name", "Name")}{head("onHand", "Quantity")}{head("reorderAt", "Reorder")}{head("category", "Category")}{head("location", "Location")}
-                    <th scope="col" className="w-32 px-3 py-2"><span className="sr-only">Quick actions</span></th>
+                    {head("name", "Name")}{head("onHand", "Quantity")}{head("reorderAt", "Reorder", "hidden md:table-cell")}{head("category", "Category", "hidden md:table-cell")}{head("location", "Location", "hidden md:table-cell")}
+                    <th scope="col" className="px-1 py-2 md:w-32 md:px-3"><span className="sr-only">Quick actions</span></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -269,15 +269,16 @@ export function SuppliesPage({ preview, startNew, draft: draftFields }: { previe
                         <td className="px-3 py-3">
                           <button type="button" onClick={() => setEditing(s)} aria-label={`Edit ${s.name}`} className="rounded text-left text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring">{s.name}</button>
                           {flag && <p className={cn("text-xs", isOut(s) ? "text-red-700" : "text-amber-800")}>{flag}{isLow(s) && ` · buy ${toBuy(s)}`}</p>}
+                          <p className="text-xs text-muted-foreground md:hidden">{[s.category, s.location, s.reorderAt > 0 && `reorder at ${s.reorderAt}`].filter(Boolean).join(" · ")}</p>
                         </td>
                         <td className={cn("px-3 py-3 tabular-nums", isLow(s) && "font-medium text-red-600")} data-testid="supply-count">{s.onHand}</td>
-                        <td className="px-3 py-3 tabular-nums">{s.reorderAt}</td>
-                        <td className="px-3 py-3">{s.category}</td>
-                        <td className="px-3 py-3">{s.location}</td>
-                        <td className="px-3 py-3 text-right">
+                        <td className="hidden px-3 py-3 tabular-nums md:table-cell">{s.reorderAt}</td>
+                        <td className="hidden px-3 py-3 md:table-cell">{s.category}</td>
+                        <td className="hidden px-3 py-3 md:table-cell">{s.location}</td>
+                        <td className="px-1 py-3 text-right md:px-3">
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                              <Button variant="link" size="sm" aria-label={`Quick actions for ${s.name}`}>Quick actions <ChevronDown className="size-3.5" aria-hidden /></Button>
+                              <Button variant="link" size="sm" aria-label={`Quick actions for ${s.name}`}><span className="hidden md:inline">Quick actions</span><span className="md:hidden">Actions</span> <ChevronDown className="size-3.5" aria-hidden /></Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
                               <DropdownMenuItem onSelect={() => setEditing(s)}>Edit</DropdownMenuItem>

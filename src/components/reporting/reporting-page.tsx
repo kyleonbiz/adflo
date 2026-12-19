@@ -106,7 +106,7 @@ export function ReportingPage({ sources, initialView, initialSection, preview }:
   return (
     <div className="space-y-5">
 <RecordBreadcrumb items={[{ label: "Dashboard", href: "/app/overview" }, { label: "Reporting" }]} />
-      <div>
+      <div className="border-b pb-5">
         <h1 className="text-2xl font-semibold tracking-tight">Reporting</h1>
         <p className="text-sm text-muted-foreground">See every service at a glance, open a report for any of them, or report on a spreadsheet of your own.</p>
       </div>

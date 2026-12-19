@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Send, Sparkles } from "lucide-react";
+import { Send } from "lucide-react";
+import { RecordBreadcrumb } from "@/components/records/record-layout";
 import { useToday } from "@/components/modules/use-today";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -357,8 +358,9 @@ export function AssistantPage({ prefill }: { prefill?: string }) {
   const today = useToday();
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight"><Sparkles className="size-6 text-primary" aria-hidden /> Addy</h1>
+      <RecordBreadcrumb items={[{ label: "Dashboard", href: "/app/overview" }, { label: "Addy" }]} />
+      <div className="border-b pb-5">
+        <h1 className="text-2xl font-semibold tracking-tight">Addy</h1>
         <p className="text-sm text-muted-foreground">Talk to Addy like a colleague who knows AdFlo. Ask how anything works, what is coming up, or tell her what you need done. Anything that changes your records waits for your Approve. You set up your account yourself in Settings.</p>
       </div>
       {today ? <Chat today={today} prefill={prefill} /> : <Skeleton className="h-96 rounded-2xl" aria-busy="true" />}
