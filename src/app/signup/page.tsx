@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 import { createServerSupabase } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Create account" };
+export const metadata: Metadata = { title: "Create account", robots: { index: false, follow: false } };
 
 export default async function SignupPage({ searchParams }: PageProps<"/signup">) {
   const { email } = await searchParams;

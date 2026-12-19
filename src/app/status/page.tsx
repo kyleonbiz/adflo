@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { getStatusReport, type ServiceLevel } from "@/lib/status";
 
-export const metadata: Metadata = { title: "Status · AdFlo" };
+// The root layout adds "· AdFlo" to the title. The status page is for people already using AdFlo, so it is kept out of search.
+export const metadata: Metadata = { title: "Status", description: "Current status of AdFlo services.", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 const HEADLINE: Record<ServiceLevel, string> = {
