@@ -48,8 +48,8 @@ test.describe("supplies", () => {
     await row.getByTestId("supply-count").fill("1");
     await row.getByTestId("supply-count").press("Enter");
     await expect(row.getByText("Running low")).toBeVisible();
-    await page.getByRole("combobox", { name: "Filter by stock" }).click();
-    await page.getByRole("option", { name: "Running low" }).click();
+    await page.getByRole("button", { name: "Running low", exact: false }).first().click(); // the Running low folder
+    await expect(page.getByTestId("to-buy")).toContainText("Wire nuts");
     await expect(page.getByTestId("supply-row")).toHaveCount(1);
 
     await row.getByRole("button", { name: "Delete Wire nuts" }).click();
