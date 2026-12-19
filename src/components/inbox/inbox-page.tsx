@@ -98,7 +98,7 @@ export function InboxPage({ preview }: { preview?: string }) {
       }
       if (!(await post({ action: "handle", id: item.id, status: "filed" }))) return;
       audit("filed in E-Files", `${n} file${n === 1 ? "" : "s"} emailed by ${item.fromName || item.fromEmail}`, "Documents", "/app");
-      setNotice(`${n} file${n === 1 ? "" : "s"} filed in E-Files.`);
+      setNotice(`${n} file${n === 1 ? "" : "s"} filed in E-Files`);
       await load();
     } catch (e) {
       setError(e instanceof Error && !("code" in e) ? e.message : toDmsError(e).message);
@@ -107,7 +107,7 @@ export function InboxPage({ preview }: { preview?: string }) {
 
   async function dismiss(item: Item) {
     setBusy(item.id); setError(""); setNotice("");
-    if (await post({ action: "handle", id: item.id, status: "dismissed" })) { setNotice("Dismissed."); await load(); }
+    if (await post({ action: "handle", id: item.id, status: "dismissed" })) { setNotice("Dismissed"); await load(); }
     setBusy(null);
   }
 
@@ -118,7 +118,7 @@ export function InboxPage({ preview }: { preview?: string }) {
 
   async function checkNow() {
     setBusy("sync"); setError(""); setNotice("");
-    if (await post2("/api/inbox/mailbox", { action: "sync" }, (n) => setNotice(n === 0 ? "Nothing new." : `${n} new message${n === 1 ? "" : "s"}.`))) await load();
+    if (await post2("/api/inbox/mailbox", { action: "sync" }, (n) => setNotice(n === 0 ? "Nothing new" : `${n} new message${n === 1 ? "" : "s"}`))) await load();
     setBusy(null);
   }
   async function disconnect() {
@@ -127,7 +127,7 @@ export function InboxPage({ preview }: { preview?: string }) {
   }
   async function sendReply(item: Item) {
     setBusy(item.id); setError(""); setNotice("");
-    if (await post2("/api/inbox/reply", { id: item.id, text: replyText })) { setNotice(`Reply sent to ${item.fromEmail}.`); setReplyTo(null); setReplyText(""); await load(); }
+    if (await post2("/api/inbox/reply", { id: item.id, text: replyText })) { setNotice(`Reply sent to ${item.fromEmail}`); setReplyTo(null); setReplyText(""); await load(); }
     setBusy(null);
   }
   async function post2(url: string, payload: unknown, onAdded?: (n: number) => void): Promise<boolean> {
@@ -265,7 +265,7 @@ export function InboxPage({ preview }: { preview?: string }) {
                     ))}
                   </ul>
                 )}
-                {current.skipped.length > 0 && <p className="text-xs text-muted-foreground">Not kept: {current.skipped.join(", ")}.</p>}
+                {current.skipped.length > 0 && <p className="text-xs text-muted-foreground">Not kept: {current.skipped.join(", ")}</p>}
                 {current.canReply && (
                   replyTo === current.id ? (
                     <div className="space-y-2 rounded-lg border p-3">
@@ -320,11 +320,11 @@ export function InboxPage({ preview }: { preview?: string }) {
                       <button type="button" onClick={() => setOpen(i.id)} className="flex min-h-11 min-w-0 flex-1 items-center gap-4 text-left text-sm outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
                         <span className={cn("w-36 shrink-0 truncate sm:w-48", unread && "font-semibold")}>{who(i)}</span>
                         <span className="min-w-0 flex-1 truncate">
-                          <span className={cn(unread && "font-semibold")}>{i.subject || "(no subject)"}</span>
+                          <span className={cn(unread && "font-medium")}>{i.subject || "(no subject)"}</span>
                           {snippet && <span className="text-muted-foreground"> – {snippet}</span>}
                         </span>
                         {i.attachments.length > 0 && <span className="hidden items-center gap-1 text-xs text-muted-foreground sm:flex" title={i.attachments.map((a) => a.name).join(", ")}><Paperclip className="size-3.5" aria-hidden />{i.attachments.length}<span className="sr-only"> attachment{i.attachments.length === 1 ? "" : "s"}</span></span>}
-                        <span className={cn("w-20 shrink-0 text-right text-xs tabular-nums", unread ? "font-semibold text-foreground" : "")}>{unread ? shortDate(i.receivedAt) : `${i.status === "filed" ? "Filed" : "Dismissed"}`}</span>
+                        <span className={cn("w-20 shrink-0 text-right text-xs tabular-nums", unread ? "text-foreground" : "")}>{unread ? shortDate(i.receivedAt) : `${i.status === "filed" ? "Filed" : "Dismissed"}`}</span>
                       </button>
                       {unread && (
                         <span className="absolute inset-y-0 right-3 hidden items-center gap-1 bg-inherit pl-4 group-focus-within:flex group-hover:flex">
