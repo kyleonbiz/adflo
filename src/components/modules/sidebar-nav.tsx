@@ -133,7 +133,7 @@ export function SidebarNav({ base, onNavigate, collapsed = false }: { base: "/ap
     .filter((g) => g.items.length > 0);
 
   return (
-    <div className={cn("flex h-full flex-col gap-5 p-4", collapsed && "items-center px-2")}>
+    <div className={cn("flex h-full flex-col gap-3 p-4", collapsed && "items-center px-2")}>
       {collapsed ? (
         <Link href={`${base}/overview`} aria-label="AdFlo home" className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white outline-none focus-visible:ring-2 focus-visible:ring-brand-sky">
           <AdFloMark className="size-6" />
@@ -144,7 +144,7 @@ export function SidebarNav({ base, onNavigate, collapsed = false }: { base: "/ap
       <nav aria-label="Services" className="flex min-h-0 w-full flex-1 flex-col">
         <ul className="-mx-1 min-h-0 overflow-y-auto overflow-x-hidden px-1">
           {sections.map((g, i) => (
-            <li key={g.label ?? `group-${i}`} className={cn(i > 0 && (collapsed ? "mt-2 border-t border-white/10 pt-2" : "mt-6"))}>
+            <li key={g.label ?? `group-${i}`} className={cn(i > 0 && (collapsed ? "mt-2 border-t border-white/10 pt-2" : "mt-5"))}>
               {g.label && !collapsed && <p id={`nav-group-${g.label}`} className="px-3 pb-2 pt-1 text-[13px] font-semibold tracking-wide text-slate-400">{g.label}</p>}
               <ul aria-labelledby={g.label && !collapsed ? `nav-group-${g.label}` : undefined} className="space-y-1">
                 {g.items.map((item) => (
