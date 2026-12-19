@@ -29,12 +29,12 @@ export function NavLink({ item, active, onNavigate, collapsed, badge }: { item: 
       title={collapsed ? item.label : undefined}
       className={cn(
         collapsed && "justify-center px-0",
-        "flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-brand-sky",
+        "flex h-11 items-center gap-3 rounded-lg px-3 text-[15px] font-medium outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-brand-sky",
         active ? "bg-white/10 text-white shadow-[inset_2px_0_0_0_var(--brand-sky)]" : "text-slate-300 hover:bg-white/8 hover:text-white",
       )}
     >
       <span className="relative inline-flex shrink-0">
-        <Icon className="size-[18px]" aria-hidden />
+        <Icon className="size-5" aria-hidden />
         {collapsed && !!badge && <span aria-hidden className="absolute -right-1 -top-1 size-2 rounded-full bg-amber-400 ring-2 ring-[#0b1030]" />}
       </span>
       {!collapsed && <span className="truncate">{item.label}</span>}
@@ -79,14 +79,14 @@ function NavGroup({ item, base, active, onNavigate, collapsed }: { item: Item; b
         </button>
       </div>
       {expanded && (
-        <ul aria-label={`${item.label} sections`} className="ml-5 space-y-0.5 border-l border-white/10 pl-2">
+        <ul aria-label={`${item.label} sections`} className="ml-5 mt-1 mb-1 space-y-1 border-l border-white/10 pl-2">
           {subs.map((s) => (
             <li key={s.label}>
               <Link
                 href={`${base}/${s.path}${s.query ? `?${s.query}` : ""}`}
                 onClick={onNavigate}
                 aria-current={active && isSub(s) ? "location" : undefined}
-                className={cn("flex h-8 items-center rounded-lg px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-brand-sky", active && isSub(s) ? "font-medium text-white" : "text-slate-400 hover:bg-white/8 hover:text-white")}
+                className={cn("flex h-9 items-center rounded-lg px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-brand-sky", active && isSub(s) ? "font-medium text-white" : "text-slate-400 hover:bg-white/8 hover:text-white")}
               >
                 {s.label}
               </Link>
@@ -133,7 +133,7 @@ export function SidebarNav({ base, onNavigate, collapsed = false }: { base: "/ap
     .filter((g) => g.items.length > 0);
 
   return (
-    <div className={cn("flex h-full flex-col gap-4 p-4", collapsed && "items-center px-2")}>
+    <div className={cn("flex h-full flex-col gap-5 p-4", collapsed && "items-center px-2")}>
       {collapsed ? (
         <Link href={`${base}/overview`} aria-label="AdFlo home" className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white outline-none focus-visible:ring-2 focus-visible:ring-brand-sky">
           <AdFloMark className="size-6" />
@@ -144,9 +144,9 @@ export function SidebarNav({ base, onNavigate, collapsed = false }: { base: "/ap
       <nav aria-label="Services" className="flex min-h-0 w-full flex-1 flex-col">
         <ul className="-mx-1 min-h-0 overflow-y-auto overflow-x-hidden px-1">
           {sections.map((g, i) => (
-            <li key={g.label ?? `group-${i}`} className={cn(i > 0 && (collapsed ? "mt-2 border-t border-white/10 pt-2" : "mt-0.5"))}>
-              {g.label && !collapsed && <p id={`nav-group-${g.label}`} className="px-3 pb-0.5 pt-2 text-xs font-medium text-slate-400">{g.label}</p>}
-              <ul aria-labelledby={g.label && !collapsed ? `nav-group-${g.label}` : undefined} className="space-y-0.5">
+            <li key={g.label ?? `group-${i}`} className={cn(i > 0 && (collapsed ? "mt-2 border-t border-white/10 pt-2" : "mt-3"))}>
+              {g.label && !collapsed && <p id={`nav-group-${g.label}`} className="px-3 pb-1.5 pt-2 text-[13px] font-medium text-slate-400">{g.label}</p>}
+              <ul aria-labelledby={g.label && !collapsed ? `nav-group-${g.label}` : undefined} className="space-y-1">
                 {g.items.map((item) => (
                   <li key={item.id}><NavGroup item={item} base={base} active={isActive(pathname, item.href, base) || (item.id === "crm" && isActive(pathname, `${base}/vendors`, base))} onNavigate={onNavigate} collapsed={collapsed} /></li>
                 ))}
