@@ -17,14 +17,14 @@ const link = (id: string): Link | null => {
 
 const STATUS = "What is left to do?";
 const HELP = "What can you do?";
-const MAIN_CHIPS = [STATUS, "New invoice", HELP];
+const MAIN_CHIPS = ["What needs my attention today?", STATUS, HELP];
 const SETUP_PATH = "/app/setup";
 
 export function greeting(config: SetupConfig): Turn {
   const name = config.business.name.trim();
   return {
     role: "assistant",
-    text: `${name ? `Welcome back, ${name}. ` : "Hi, "}I am Addy, the AdFlo assistant. Just talk to me like you would a colleague: ask how anything works, what is coming up, or tell me what you need done and I will take care of it. Account setup is done by you in Settings.`,
+    text: `${name ? `Welcome back, ${name}. ` : "Hi, "}I am Addy, your administrative assistant. I keep track of your deadlines, paperwork, invoices and equipment. Ask me what needs your attention, what is coming up, or tell me what you need done and I will take care of it. Account setup is done by you in Settings.`,
     chips: MAIN_CHIPS,
   };
 }

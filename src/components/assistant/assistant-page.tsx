@@ -326,7 +326,7 @@ function Chat({ today }: { today: string }) {
       <div className="space-y-3 border-t p-4">
         {fresh && (
           <ul className="flex flex-wrap gap-2" aria-label="Things to try">
-            {["Add a license renewal", "What is due this week?", "Draft an invoice"].map((c) => (
+            {["What needs my attention today?", "What is due this week?", "Who owes me money?"].map((c) => (
               <li key={c}><button type="button" onClick={() => void send(c)} className="h-8 rounded-full border bg-card px-3 text-xs font-medium text-primary outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring">{c}</button></li>
             ))}
           </ul>

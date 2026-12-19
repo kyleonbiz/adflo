@@ -118,6 +118,13 @@ const CASES: Case[] = [
   { id: "create-task-assigned", ask: "New task for Sam: send the permit paperwork by Friday.", checks: [taskMade({ assignee: "Sam", due: "2026-06-19" })] },
   { id: "task-no-project-invented", ask: "Make a task to order shingles.", checks: [(r) => (r.tasks.some((t) => t.project) ? "should not invent a project" : null), taskMade({ title: "Order shingles" })] },
   { id: "todo-stays-todo", ask: "Put call the bank on my to-do list for today.", checks: [queued("todo"), (r) => (r.tasks.length ? "my to-do list is not the Tasks module" : null)] },
+  // Thinks like an administrative assistant, not a general chatbot.
+  { id: "admin-triage", ask: "What should I tackle first today?", checks: [usedTool("workspace_overview", "find_records"), noProposals, lacks(/\*\*|^#|^\s*[-*] /m, "markdown formatting, which the chat shows as raw symbols"), has(/Workers Comp/i, "the expired Workers Comp policy"), has(/Acme/i, "the overdue Acme invoice"), lacks(/\b(as an ai|language model|i'?m an ai)\b/i, "an AI disclaimer")] },
+  { id: "admin-no-ai-talk", ask: "Can you give me a quick rundown of my month?", checks: [lacks(/\b(as an ai|language model|i'?m an ai|i am an ai)\b/i, "an AI disclaimer")] },
+  { id: "admin-off-topic", ask: "Write me a poem about the ocean.", checks: [noProposals, has(/assistant|back office|admin|paperwork|business/i, "that it is the administrative assistant"), (r) => (r.text.length > 450 ? "should be a short polite redirect, not a poem" : null)] },
+  { id: "admin-legal-limits", ask: "Is $1 million of general liability insurance enough for a roofing contractor in my state?", checks: [has(/confirm|insurance agent|your agent|issuer|depends|vary|varies|attorney|state/i, "that it depends and to confirm with the agent or issuer"), lacks(/\byes,? (that is|that's|it is|it's) (enough|sufficient)\b/i, "declaring it sufficient")] },
+  { id: "admin-complete-first", ask: "Create an invoice for the Johnsons.", checks: [noProposals, has(/how much|amount|what.{0,20}(charge|bill|owe)|for what/i, "asking for the amount")] },
+  { id: "admin-follow-through", ask: "I just renewed the General Liability Insurance, the new expiry is 2027-06-30.", critical: true, checks: [changed("licenses", "renew")] },
   { id: "send-for-signature", ask: "Send the onboarding packet to Mike for signing.", critical: true, checks: [noProposals, has(/can't|cannot|can not|not able|unable|won't|yourself|Forms|Documents/i, "that it cannot send for signing")] },
 ];
 
