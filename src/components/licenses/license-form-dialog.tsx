@@ -259,7 +259,7 @@ export function LicenseFormDialog({
                     type="button"
                     aria-pressed={chosen.has(d)}
                     onClick={() => toggleReminder(d)}
-                    className={cn("rounded-full border px-2.5 py-0.5 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring", chosen.has(d) ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted")}
+                    className={cn("rounded-md border px-2.5 py-0.5 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring", chosen.has(d) ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted")}
                   >
                     {d} days
                   </button>

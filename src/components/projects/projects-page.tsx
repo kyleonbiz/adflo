@@ -318,14 +318,14 @@ function ProjectsView({ today, preview, initialQuery, initialView, startNew, dra
         </div>
       </div>
 
-      <div role="tablist" aria-label="Tasks and projects" className="flex gap-1.5">
+      <div role="tablist" aria-label="Tasks and projects" className="flex gap-5 border-b">
         {([["tasks", "Tasks"], ["projects", "Projects"]] as const).map(([id, name]) => (
           <button
             key={id} type="button" role="tab" id={`tasks-tab-${id}`} aria-selected={view === id} aria-controls="tasks-panel" tabIndex={view === id ? 0 : -1}
             onClick={() => setView(id)} onKeyDown={(e) => onTabKeyDown(e, (n) => setView(n === 0 ? "tasks" : "projects"))}
             className={cn(
-              "rounded-full border px-3.5 py-1.5 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
-              view === id ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted",
+              "-mb-px border-b-2 px-0.5 pb-2.5 pt-1 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
+              view === id ? "border-primary font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
             )}
           >
             {name}

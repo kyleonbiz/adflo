@@ -16,18 +16,18 @@ const DOT: Record<string, string> = {
 export function SummaryTile({ label, value, tone, href, onClick, pressed }: { icon?: LucideIcon; label: string; value: string | number; tone: string; href?: string; onClick?: () => void; pressed?: boolean }) {
   const dot = DOT[tone];
   const body = (
-    <div className="flex h-full min-h-20 min-w-0 flex-col-reverse justify-end gap-1">
+    <div className="flex h-full min-w-0 flex-col-reverse justify-end gap-1">
       {/* The label comes first in the markup (so it leads the accessible name) and is shown under the number. */}
       <p className="flex items-center gap-2 text-sm text-muted-foreground">
         {dot && <span className={cn("size-2 shrink-0 rounded-full", dot)} aria-hidden />}
         {label}
       </p>
-      <p className="break-words text-2xl font-semibold tabular-nums sm:text-3xl">{value}</p>
+      <p className="break-words text-2xl font-medium tabular-nums">{value}</p>
     </div>
   );
-  const box = "block rounded-2xl border bg-card p-5 shadow-panel";
-  const interactive = cn(box, "w-full text-left outline-none transition-colors hover:border-primary/40 focus-visible:ring-2 focus-visible:ring-ring", pressed && "ring-2 ring-primary");
+  const box = "block border-l py-1 pl-5";
+  const interactive = cn(box, "w-full text-left outline-none transition-colors hover:border-foreground/30 focus-visible:ring-2 focus-visible:ring-ring", pressed && "border-primary hover:border-primary");
   if (onClick) return <button type="button" onClick={onClick} aria-pressed={pressed} className={interactive}>{body}</button>;
   if (!href) return <div className={box}>{body}</div>;
-  return <Link href={href} className={cn(box, "outline-none transition-colors hover:border-primary/40 focus-visible:ring-2 focus-visible:ring-ring")}>{body}</Link>;
+  return <Link href={href} className={cn(box, "outline-none transition-colors hover:border-foreground/30 focus-visible:ring-2 focus-visible:ring-ring")}>{body}</Link>;
 }

@@ -65,7 +65,7 @@ function Attention({ items, today }: { items: AttentionItem[]; today: string }) 
                 type="button"
                 aria-pressed={area === a}
                 onClick={() => { setArea(a); setAll(false); }}
-                className={cn("min-h-8 rounded-full border px-2.5 py-1 text-xs font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring", area === a ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted")}
+                className={cn("min-h-8 rounded-md border px-2.5 py-1 text-xs font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring", area === a ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted")}
               >
                 {a === "all" ? `All (${live.length})` : `${areaLabel(a)} (${counts(a)})`}
               </button>

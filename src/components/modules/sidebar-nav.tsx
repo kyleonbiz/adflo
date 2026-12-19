@@ -38,7 +38,7 @@ export function NavLink({ item, active, onNavigate, collapsed, badge }: { item: 
         {collapsed && !!badge && <span aria-hidden className="absolute -right-1 -top-1 size-2 rounded-full bg-amber-400 ring-2 ring-[#0b1030]" />}
       </span>
       {!collapsed && <span className="truncate">{item.label}</span>}
-      {!collapsed && !!badge && <span className="ml-auto inline-flex min-w-5 items-center justify-center rounded-full bg-amber-400 px-1.5 text-[11px] font-semibold leading-5 text-slate-900" aria-label={`${badge} new`}>{badge}</span>}
+      {!collapsed && !!badge && <span className="ml-auto text-xs tabular-nums text-amber-300" aria-label={`${badge} new`}>{badge}</span>}
     </Link>
   );
 }

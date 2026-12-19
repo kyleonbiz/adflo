@@ -1,10 +1,10 @@
 "use client";
 
+import { cn } from "@/lib/utils";
 import { useCallback, useEffect, useState } from "react";
-import { Check, Copy, FileDown, FolderInput, Inbox, Mail, RefreshCw, Reply, Send, Unplug, X } from "lucide-react";
+import { Check, Copy, FileDown, FolderInput, Mail, Paperclip, RefreshCw, Reply, Send, Unplug, X } from "lucide-react";
 import { useAudit } from "@/components/audit/use-audit";
 import { RecordBreadcrumb } from "@/components/records/record-layout";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { PreviewNote } from "@/components/ui/preview-note";
@@ -41,6 +41,8 @@ export function InboxPage({ preview }: { preview?: string }) {
   const [copied, setCopied] = useState(false);
   const [replacing, setReplacing] = useState(false);
   const [disconnecting, setDisconnecting] = useState(false);
+  const [tab, setTab] = useState<"waiting" | "handled">("waiting");
+  const [open, setOpen] = useState<string | null>(null);
   const [replyTo, setReplyTo] = useState<string | null>(null);
   const [replyText, setReplyText] = useState("");
 
@@ -137,6 +139,17 @@ export function InboxPage({ preview }: { preview?: string }) {
   const waiting = items.filter((i) => i.status === "new");
   const handled = items.filter((i) => i.status !== "new");
 
+  const shown = tab === "waiting" ? waiting : handled;
+  const connected = !!(data?.ready && data.mailbox && !data.mailbox.needsReconnect);
+  const sender = (i: Item) => i.fromName || i.fromEmail || "Unknown sender";
+  const shortDate = (iso: string) => { const d = new Date(iso); return d.toDateString() === new Date().toDateString() ? d.toLocaleTimeString([], { timeStyle: "short" }) : d.toLocaleDateString([], { month: "short", day: "numeric" }); };
+  const tabBtn = (id: "waiting" | "handled", label: string, n: number) => (
+    <button type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
+      className={cn("-mb-px border-b-2 px-0.5 py-2.5 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring", tab === id ? "border-primary font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}>
+      {label} <span className="ml-1 text-xs tabular-nums text-muted-foreground">{n}</span>
+    </button>
+  );
+
   return (
     <div className="space-y-5">
       <RecordBreadcrumb items={[{ label: "Dashboard", href: "/app/overview" }, { label: "Inbox" }]} />
@@ -146,117 +159,137 @@ export function InboxPage({ preview }: { preview?: string }) {
       </div>
       {preview && <PreviewNote>{preview}</PreviewNote>}
 
-      <section aria-label="Your email" className="space-y-3 rounded-2xl border bg-card p-4 shadow-panel">
-        {data?.ready && data.mailbox && !data.mailbox.needsReconnect ? (
-          <>
-            <div className="flex items-center gap-2 text-sm font-medium"><Mail className="size-4 text-primary" aria-hidden /> Your email</div>
-            <div className="flex flex-wrap items-center gap-2">
-              <code data-testid="inbox-mailbox" className="break-all rounded-lg bg-muted px-3 py-2 text-sm">{data.mailbox.email}</code>
-              <Badge variant="success">{data.mailbox.label} connected</Badge>
-              <Button size="sm" variant="outline" disabled={busy === "sync"} onClick={() => void checkNow()}><RefreshCw /> {busy === "sync" ? "Checking…" : "Check now"}</Button>
-              {data.canReplace && <Button size="sm" variant="ghost" onClick={() => setDisconnecting(true)}><Unplug /> Disconnect</Button>}
-            </div>
-            <p className="text-xs text-muted-foreground">Emails with documents attached that arrive at this address show up below, and you can reply from here. AdFlo never changes, moves or deletes anything in your mailbox, and only mail that arrives after you connected is brought in.</p>
-          </>
-        ) : (
-          <>
-            <div className="flex items-center gap-2 text-sm font-medium"><Mail className="size-4 text-primary" aria-hidden /> {data?.ready && data.mailbox ? "Reconnect your email" : "Connect your email"}</div>
-            <p className="text-sm text-muted-foreground">{data?.ready && data.mailbox ? `Access to ${data.mailbox.email} ended. Connect it again to keep new documents coming in.` : "Use the email address you already have. Documents people send to it show up here, and you reply from the same address."}</p>
-            {data?.ready && data.canReplace && data.connectable.length > 0 && (
-              <div className="flex flex-wrap gap-2">
-                {data.connectable.map((c) => <Button key={c.provider} asChild size="sm"><a href={`/api/inbox/mailbox/connect?provider=${c.provider}`} data-testid={`connect-${c.provider}`}><Mail /> Connect {c.label}</a></Button>)}
-              </div>
-            )}
-            {data?.ready && data.connectable.length === 0 && <p className="text-xs text-muted-foreground">Connecting an email address is not switched on yet. You can use the private address below in the meantime.</p>}
-            {data?.ready && !data.canReplace && <p className="text-xs text-muted-foreground">Ask an owner or admin to connect the business email.</p>}
-          </>
-        )}
-        <details className="text-sm">
-          <summary className="cursor-pointer text-xs font-medium text-muted-foreground">{data?.ready && data.mailbox ? "Private forwarding address" : "Or use a private forwarding address"}</summary>
-          <div className="mt-2 space-y-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <code data-testid="inbox-address" className="break-all rounded-lg bg-muted px-3 py-2 text-sm">{address}</code>
-              <Button size="sm" variant="outline" disabled={!data?.ready} onClick={async () => { try { await navigator.clipboard.writeText(address); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { setNotice(`Copy this address: ${address}`); } }}>
-                {copied ? <Check /> : <Copy />} {copied ? "Copied" : "Copy"}
-              </Button>
-              {data?.ready && data.canReplace && <Button size="sm" variant="ghost" onClick={() => setReplacing(true)}><RefreshCw /> Replace address</Button>}
-            </div>
-            <p className="text-xs text-muted-foreground">Forward mail to it, or give it to someone who should send documents without using your own address. PDFs, Word, Excel, PowerPoint, CSV, text and photos are kept. Anyone who has the address can send to it, so replace it if it leaks.</p>
-          </div>
-        </details>
-      </section>
-
       <p role="status" aria-live="polite" className={notice ? "text-sm text-muted-foreground" : "sr-only"}>{notice}</p>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
 
       {!preview && data === null && <div aria-busy="true" className="space-y-3"><Skeleton className="h-24" /><Skeleton className="h-24" /></div>}
       {!preview && data && !data.ready && !error && <p className="text-sm text-muted-foreground">The inbox is not switched on for this workspace yet.</p>}
 
-      {data?.ready && (
-        <>
-          <section aria-label="Waiting" className="space-y-3">
-            <h2 className="flex items-center gap-2 text-sm font-semibold text-muted-foreground"><Inbox className="size-4" aria-hidden /> Waiting <Badge variant="muted">{waiting.length}</Badge></h2>
-            {waiting.length === 0 && <p className="rounded-2xl border border-dashed bg-card/60 p-8 text-center text-sm text-muted-foreground" data-testid="inbox-empty">Nothing is waiting. Documents emailed to your address appear here.</p>}
-            <ul className="space-y-3">
-              {waiting.map((i) => (
-                <li key={i.id} data-testid="inbox-item" className="space-y-2 rounded-2xl border bg-card p-4 shadow-panel">
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="break-words font-medium">{i.subject || "(no subject)"}</p>
-                      <p className="break-words text-xs text-muted-foreground">From {i.fromName ? `${i.fromName} <${i.fromEmail}>` : i.fromEmail || "unknown sender"} · {when(i.receivedAt)}</p>
-                    </div>
-                    <div className="flex gap-2">
-                      <Button size="sm" disabled={busy === i.id || !i.attachments.some((a) => a.available)} onClick={() => void file(i)}><FolderInput /> {busy === i.id ? "Filing…" : "File in E-Files"}</Button>
-                      <Button size="sm" variant="outline" disabled={busy === i.id} onClick={() => void dismiss(i)}><X /> Dismiss</Button>
-                    </div>
-                  </div>
-                  {i.body && <p className="max-h-40 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-muted/50 p-3 text-sm">{i.body}</p>}
-                  {i.attachments.length > 0 && (
-                    <ul className="flex flex-wrap gap-2">
-                      {i.attachments.map((a, n) => (
-                        <li key={`${a.name}-${n}`}>
-                          <a className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-sm hover:bg-muted" href={`/api/inbox/${i.id}/file?n=${n}`} download={a.name}><FileDown className="size-4" aria-hidden /> {a.name} <span className="text-xs text-muted-foreground">{size(a.size)}</span></a>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  {i.skipped.length > 0 && <p className="text-xs text-muted-foreground">Not kept: {i.skipped.join(", ")}.</p>}
-                  {i.canReply && (
-                    replyTo === i.id ? (
-                      <div className="space-y-2">
-                        <label className="text-xs font-medium text-muted-foreground" htmlFor={`reply-${i.id}`}>Reply to {i.fromEmail}, from {data.mailbox?.email}</label>
-                        <textarea id={`reply-${i.id}`} value={replyText} onChange={(e) => setReplyText(e.target.value)} maxLength={5000} rows={4} className="w-full rounded-lg border bg-background p-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring" />
-                        <div className="flex gap-2">
-                          <Button size="sm" disabled={busy === i.id || !replyText.trim()} onClick={() => void sendReply(i)}><Send /> {busy === i.id ? "Sending…" : "Send reply"}</Button>
-                          <Button size="sm" variant="ghost" onClick={() => { setReplyTo(null); setReplyText(""); }}>Cancel</Button>
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="flex items-center gap-2">
-                        <Button size="sm" variant="outline" onClick={() => { setReplyTo(i.id); setReplyText(""); }}><Reply /> Reply</Button>
-                        {i.repliedAt && <span className="text-xs text-muted-foreground">Replied {when(i.repliedAt)}</span>}
-                      </div>
-                    )
-                  )}
-                </li>
-              ))}
-            </ul>
-          </section>
-          {handled.length > 0 && (
-            <details className="rounded-2xl border bg-card p-4 shadow-panel">
-              <summary className="cursor-pointer text-sm font-medium">Handled ({handled.length})</summary>
-              <ul className="mt-3 divide-y text-sm">
-                {handled.map((i) => (
-                  <li key={i.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
-                    <span className="min-w-0 break-words">{i.subject || "(no subject)"} <span className="text-xs text-muted-foreground">· {i.fromName || i.fromEmail} · {when(i.receivedAt)}</span></span>
-                    <Badge variant={i.status === "filed" ? "success" : "muted"}>{i.status === "filed" ? "Filed" : "Dismissed"}</Badge>
-                  </li>
-                ))}
-              </ul>
-            </details>
+      <section aria-label="Your email" className="overflow-hidden rounded-xl border bg-card">
+        {/* Account bar, like the top of a mailbox */}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b px-4 py-2.5">
+          {connected && data?.ready && data.mailbox ? (
+            <>
+              <Mail className="size-4 text-muted-foreground" aria-hidden />
+              <code data-testid="inbox-mailbox" className="break-all text-sm">{data.mailbox.email}</code>
+              <span className="flex items-center gap-1.5 text-xs text-emerald-700"><span className="size-1.5 rounded-full bg-emerald-500" aria-hidden />{data.mailbox.label} connected</span>
+              <div className="ml-auto flex items-center gap-1">
+                <Button size="sm" variant="ghost" disabled={busy === "sync"} onClick={() => void checkNow()}><RefreshCw /> {busy === "sync" ? "Checking…" : "Check now"}</Button>
+                {data.canReplace && <Button size="sm" variant="ghost" onClick={() => setDisconnecting(true)}><Unplug /> Disconnect</Button>}
+              </div>
+            </>
+          ) : (
+            <>
+              <Mail className="size-4 text-muted-foreground" aria-hidden />
+              <span className="text-sm font-medium">{data?.ready && data.mailbox ? "Reconnect your email" : "Connect your email"}</span>
+              {data?.ready && data.canReplace && data.connectable.length > 0 && (
+                <div className="ml-auto flex flex-wrap gap-2">
+                  {data.connectable.map((c) => <Button key={c.provider} asChild size="sm"><a href={`/api/inbox/mailbox/connect?provider=${c.provider}`} data-testid={`connect-${c.provider}`}><Mail /> Connect {c.label}</a></Button>)}
+                </div>
+              )}
+            </>
           )}
-        </>
-      )}
+        </div>
+        {!connected && (
+          <div className="space-y-1 border-b px-4 py-3 text-sm text-muted-foreground">
+            <p>{data?.ready && data.mailbox ? `Access to ${data.mailbox.email} ended. Connect it again to keep new documents coming in.` : "Use the email address you already have. Documents people send to it show up here, and you reply from the same address."}</p>
+            {data?.ready && data.connectable.length === 0 && <p className="text-xs">Connecting an email address is not switched on yet. You can use the private address below in the meantime.</p>}
+            {data?.ready && !data.canReplace && <p className="text-xs">Ask an owner or admin to connect the business email.</p>}
+          </div>
+        )}
+
+        {data?.ready && (
+          <>
+            <div role="tablist" aria-label="Inbox folders" className="flex gap-5 border-b px-4">
+              {tabBtn("waiting", "Waiting", waiting.length)}
+              {tabBtn("handled", "Handled", handled.length)}
+            </div>
+
+            {shown.length === 0 && (
+              <p className="px-4 py-12 text-center text-sm text-muted-foreground" data-testid={tab === "waiting" ? "inbox-empty" : undefined}>
+                {tab === "waiting" ? "Nothing is waiting. Documents emailed to your address appear here." : "Nothing handled yet."}
+              </p>
+            )}
+            <ul className="divide-y">
+              {shown.map((i) => {
+                const isOpen = tab === "waiting" && open === i.id;
+                const snippet = i.body.replace(/\s+/g, " ").trim().slice(0, 140);
+                return (
+                  <li key={i.id} data-testid="inbox-item" className={cn(isOpen && "bg-muted/30")}>
+                    <button type="button" aria-expanded={isOpen} disabled={tab === "handled"} onClick={() => setOpen(isOpen ? null : i.id)}
+                      className={cn("flex w-full items-center gap-4 px-4 py-2.5 text-left text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring", tab === "waiting" ? "hover:bg-muted/50" : "cursor-default text-muted-foreground")}>
+                      <span className={cn("w-40 shrink-0 truncate sm:w-52", tab === "waiting" && "font-semibold")}>{sender(i)}</span>
+                      <span className="min-w-0 flex-1 truncate">
+                        <span className={cn(tab === "waiting" && "font-semibold")}>{i.subject || "(no subject)"}</span>
+                        {snippet && <span className="text-muted-foreground"> – {snippet}</span>}
+                      </span>
+                      {i.attachments.length > 0 && <Paperclip className="size-4 shrink-0 text-muted-foreground" aria-label={`${i.attachments.length} attachment${i.attachments.length === 1 ? "" : "s"}`} />}
+                      <span className="w-20 shrink-0 text-right text-xs tabular-nums text-muted-foreground">{tab === "handled" ? (i.status === "filed" ? "Filed" : "Dismissed") : shortDate(i.receivedAt)}</span>
+                    </button>
+                    {isOpen && (
+                      <div className="space-y-4 px-4 pb-5 pt-2 sm:pl-6">
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <p className="break-words text-lg">{i.subject || "(no subject)"}</p>
+                            <p className="break-words text-xs text-muted-foreground">{i.fromName ? `${i.fromName} <${i.fromEmail}>` : i.fromEmail || "Unknown sender"} · {when(i.receivedAt)}</p>
+                          </div>
+                          <div className="flex gap-2">
+                            <Button size="sm" disabled={busy === i.id || !i.attachments.some((a) => a.available)} onClick={() => void file(i)}><FolderInput /> {busy === i.id ? "Filing…" : "File in E-Files"}</Button>
+                            <Button size="sm" variant="outline" disabled={busy === i.id} onClick={() => void dismiss(i)}><X /> Dismiss</Button>
+                          </div>
+                        </div>
+                        {i.body && <p className="max-h-60 overflow-auto whitespace-pre-wrap break-words text-sm">{i.body}</p>}
+                        {i.attachments.length > 0 && (
+                          <ul className="flex flex-wrap gap-2">
+                            {i.attachments.map((a, n) => (
+                              <li key={`${a.name}-${n}`}>
+                                <a className="inline-flex items-center gap-1.5 rounded-md border bg-card px-2.5 py-1.5 text-sm hover:bg-muted" href={`/api/inbox/${i.id}/file?n=${n}`} download={a.name}><FileDown className="size-4" aria-hidden /> {a.name} <span className="text-xs text-muted-foreground">{size(a.size)}</span></a>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                        {i.skipped.length > 0 && <p className="text-xs text-muted-foreground">Not kept: {i.skipped.join(", ")}.</p>}
+                        {i.canReply && (
+                          replyTo === i.id ? (
+                            <div className="space-y-2 rounded-lg border bg-card p-3">
+                              <label className="text-xs text-muted-foreground" htmlFor={`reply-${i.id}`}>Reply to {i.fromEmail}, from {data.mailbox?.email}</label>
+                              <textarea id={`reply-${i.id}`} value={replyText} onChange={(e) => setReplyText(e.target.value)} maxLength={5000} rows={4} className="w-full resize-y bg-transparent text-sm outline-none" />
+                              <div className="flex gap-2">
+                                <Button size="sm" disabled={busy === i.id || !replyText.trim()} onClick={() => void sendReply(i)}><Send /> {busy === i.id ? "Sending…" : "Send reply"}</Button>
+                                <Button size="sm" variant="ghost" onClick={() => { setReplyTo(null); setReplyText(""); }}>Cancel</Button>
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="flex items-center gap-3">
+                              <Button size="sm" variant="outline" onClick={() => { setReplyTo(i.id); setReplyText(""); }}><Reply /> Reply</Button>
+                              {i.repliedAt && <span className="text-xs text-muted-foreground">Replied {when(i.repliedAt)}</span>}
+                            </div>
+                          )
+                        )}
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </>
+        )}
+
+        <details className="border-t px-4 py-2.5 text-sm">
+          <summary className="cursor-pointer text-xs text-muted-foreground">{data?.ready && data.mailbox ? "Private forwarding address" : "Or use a private forwarding address"}</summary>
+          <div className="mt-3 space-y-2 pb-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <code data-testid="inbox-address" className="break-all rounded-md bg-muted px-3 py-1.5 text-sm">{address}</code>
+              <Button size="sm" variant="outline" disabled={!data?.ready} onClick={async () => { try { await navigator.clipboard.writeText(address); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { setNotice(`Copy this address: ${address}`); } }}>
+                {copied ? <Check /> : <Copy />} {copied ? "Copied" : "Copy"}
+              </Button>
+              {data?.ready && data.canReplace && <Button size="sm" variant="ghost" onClick={() => setReplacing(true)}><RefreshCw /> Replace address</Button>}
+            </div>
+            <p className="text-xs text-muted-foreground">Forward mail to it, or give it to someone who should send documents without using your own address. PDFs, Word, Excel, PowerPoint, CSV, text and photos are kept. Anyone who has the address can send to it, so replace it if it leaks.</p>
+            {connected && <p className="text-xs text-muted-foreground">AdFlo never changes, moves or deletes anything in your mailbox, and only mail that arrives after you connected is brought in.</p>}
+          </div>
+        </details>
+      </section>
 
       <ConfirmDialog open={disconnecting} title="Disconnect your email?" destructive confirmLabel="Disconnect" description="AdFlo stops checking this mailbox and forgets its saved access. Messages already in the Inbox stay, and nothing in your mailbox is touched." onConfirm={() => void disconnect()} onCancel={() => setDisconnecting(false)} />
       <ConfirmDialog open={replacing} title="Replace the inbox address?" destructive={false} confirmLabel="Replace" description="The current address stops working at once. Anyone who has it will need the new one. Messages already waiting stay." onConfirm={() => void replace()} onCancel={() => setReplacing(false)} />

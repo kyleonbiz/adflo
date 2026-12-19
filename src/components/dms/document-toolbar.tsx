@@ -65,7 +65,7 @@ export function DocumentToolbar({
                 <Icon className={cn("hidden size-4 min-[420px]:block", active && id === "starred" && "fill-amber-400 text-amber-500")} aria-hidden />
                 {label}
                 {id === "trash" && trashCount > 0 && (
-                  <span className="rounded-full bg-secondary px-1.5 text-[10px] tabular-nums">{trashCount}</span>
+                  <span className="text-xs tabular-nums text-muted-foreground">{trashCount}</span>
                 )}
               </button>
             );

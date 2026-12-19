@@ -91,7 +91,7 @@ export function RecordTabs({ tabs, initial, children }: { tabs: { id: string; la
               className={cn("-mb-px flex shrink-0 items-center gap-2 border-b-2 px-3 py-2.5 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring", on ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground")}
             >
               {t.label}
-              {t.count !== undefined && <span className="rounded-full bg-muted px-1.5 text-xs tabular-nums text-muted-foreground">{t.count}</span>}
+              {t.count !== undefined && <span className="text-xs tabular-nums text-muted-foreground">{t.count}</span>}
             </button>
           );
         })}

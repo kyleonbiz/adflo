@@ -7,9 +7,9 @@ import { Check } from "lucide-react";
  */
 export function EmptyState({ icon: Icon, title, description, points, children }: { icon: LucideIcon; title: string; description: string; points: [string, string, string]; children?: React.ReactNode }) {
   return (
-    <section aria-label={title} className="rounded-2xl border bg-card p-6 shadow-panel sm:p-8" data-testid="empty-state">
+    <section aria-label={title} className="border-t py-8" data-testid="empty-state">
       <div className="flex items-start gap-4">
-        <span className="flex size-11 shrink-0 items-center justify-center text-primary"><Icon className="size-5" aria-hidden /></span>
+        <Icon className="mt-1 size-5 shrink-0 text-muted-foreground" aria-hidden />
         <div className="min-w-0">
           <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
           <p className="mt-1 max-w-xl text-sm text-muted-foreground">{description}</p>
@@ -17,7 +17,7 @@ export function EmptyState({ icon: Icon, title, description, points, children }:
       </div>
       <ul className="mt-5 grid gap-3 sm:grid-cols-3">
         {points.map((p) => (
-          <li key={p} className="flex items-start gap-2 text-sm"><Check className="mt-0.5 size-4 shrink-0 text-emerald-600" aria-hidden /> <span>{p}</span></li>
+          <li key={p} className="flex items-start gap-2 text-sm"><Check className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden /> <span>{p}</span></li>
         ))}
       </ul>
       {children && <div className="mt-6 flex flex-wrap gap-2">{children}</div>}

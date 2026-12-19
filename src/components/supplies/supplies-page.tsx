@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, Download, Minus, Package, PackageX, Pencil, Plus, Save, Search, Send, ShoppingCart, Trash2 } from "lucide-react";
+import { Check, Download, Minus, Package, Pencil, Plus, Save, Search, Send, Trash2 } from "lucide-react";
 import { useAudit } from "@/components/audit/use-audit";
 import { downloadText } from "@/components/import/csv-source";
 import { EmptyState } from "@/components/modules/empty-state";
@@ -21,7 +21,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { textToPdf } from "@/lib/forms/pdf";
 import { useRecordsLoading, useRecordsState } from "@/lib/records/storage";
-import { MAX_COUNT, adjust, filterSupplies, isLow, isOut, reorderCsv, reorderText, suppliesToCsv, summarize, supplyFromForm, toBuy, validateSupply, type SupplyForm } from "@/lib/supplies/logic";
+import { MAX_COUNT, adjust, filterSupplies, isLow, isOut, reorderCsv, reorderGroups, reorderText, suppliesToCsv, summarize, supplyFromForm, toBuy, validateSupply, type SupplyForm } from "@/lib/supplies/logic";
 import { SUPPLY_CATEGORIES, type Supply } from "@/lib/supplies/types";
 
 const rid = () => `su-${Math.random().toString(36).slice(2, 10)}`;
@@ -126,6 +126,14 @@ export function SuppliesPage({ preview, startNew, draft: draftFields }: { previe
     setSaved(latest.current.map((x) => (x.id === s.id ? next : x)));
     if (isLow(next) && !isLow(s)) say(`${s.name} is running low: ${next.onHand} left.`);
   };
+  /** After a purchase: bring these items up to their restock level in one go. */
+  const restock = (items: Supply[], label: string) => {
+    const before = latest.current;
+    const buy = new Map(items.map((x) => [x.id, toBuy(x)]));
+    setSaved(before.map((x) => (buy.has(x.id) ? adjust(x, buy.get(x.id) ?? 0, today) : x)));
+    audit("restocked", `supplies: ${label}`, "Supplies", "/app/supplies");
+    say(`${label} restocked.`, before);
+  };
   const save = (v: SupplyForm) => {
     const item = editing && editing !== "new" ? editing : null;
     const next = supplyFromForm(v, item?.id ?? rid(), today, item ?? undefined);
@@ -167,10 +175,28 @@ export function SuppliesPage({ preview, startNew, draft: draftFields }: { previe
       ) : (
         <>
           <section aria-label="Summary" className="grid gap-3 sm:grid-cols-3">
-            <SummaryTile icon={Package} label="Supplies" value={summary.count} tone="text-primary" onClick={() => setShow("all")} pressed={show === "all"} />
-            <SummaryTile icon={AlertTriangle} label="Running low" value={summary.low} tone="text-amber-600" onClick={() => setShow("low")} pressed={show === "low"} />
-            <SummaryTile icon={PackageX} label="Out" value={summary.out} tone="text-red-600" onClick={() => setShow("out")} pressed={show === "out"} />
+            <SummaryTile label="Supplies" value={summary.count} tone="text-primary" onClick={() => setShow("all")} pressed={show === "all"} />
+            <SummaryTile label="Running low" value={summary.low} tone="text-amber-600" onClick={() => setShow("low")} pressed={show === "low"} />
+            <SummaryTile label="Out" value={summary.out} tone="text-red-600" onClick={() => setShow("out")} pressed={show === "out"} />
           </section>
+
+          {summary.low > 0 && (
+            <section aria-label="To buy" className="space-y-3" data-testid="to-buy">
+              <h2 className="text-sm font-medium">To buy <span className="ml-1 text-xs font-normal tabular-nums text-muted-foreground">{summary.low}</span></h2>
+              <div className="divide-y rounded-xl border bg-card">
+                {reorderGroups(list).map((g) => (
+                  <div key={g.supplier || "none"} className="px-4 py-3">
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="text-sm font-medium">{g.supplier || "No supplier set"}</p>
+                      <Button size="sm" variant="outline" onClick={() => restock(g.items, g.supplier || "Items")}><Check /> Restocked</Button>
+                    </div>
+                    <p className="mt-1 text-sm text-muted-foreground">{g.items.map((i) => `${i.name} × ${i.buy}`).join(", ")}</p>
+                  </div>
+                ))}
+              </div>
+              <p className="text-xs text-muted-foreground">Built from your counts. Tap Restocked after buying and each count goes back up to its restock level. Save or send the list from the buttons above.</p>
+            </section>
+          )}
 
           <section aria-label="Supplies list" className="space-y-3">
             <div className="flex flex-col gap-2 sm:flex-row">
@@ -189,9 +215,9 @@ export function SuppliesPage({ preview, startNew, draft: draftFields }: { previe
             </div>
 
             {visible.length === 0 ? (
-              <div className="rounded-2xl border border-dashed bg-card/60 p-10 text-center text-sm text-muted-foreground">No supplies match these filters.</div>
+              <div className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">No supplies match these filters.</div>
             ) : (
-              <ul className="divide-y overflow-hidden rounded-2xl border bg-card shadow-panel">
+              <ul className="divide-y overflow-hidden rounded-xl border bg-card">
                 {visible.map((s) => (
                   <li key={s.id} data-testid="supply-row" className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:gap-4">
                     <div className="min-w-0 flex-1">
@@ -207,6 +233,7 @@ export function SuppliesPage({ preview, startNew, draft: draftFields }: { previe
                     <div className="flex items-center gap-1">
                       <Button size="icon-sm" variant="outline" aria-label={`Use one ${s.name}`} disabled={s.onHand === 0} onClick={() => bump(s, -1)}><Minus /></Button>
                       <QuantityInput name={s.name} value={s.onHand} onCommit={(n) => bump(s, n - s.onHand)} />
+                      {isLow(s) && <Button size="sm" variant="ghost" aria-label={`Restocked ${s.name}`} onClick={() => restock([s], s.name)}>Restocked</Button>}
                       <Button size="icon-sm" variant="outline" aria-label={`Add one ${s.name}`} onClick={() => bump(s, 1)}><Plus /></Button>
                     </div>
                     <div className="flex items-center gap-1">
@@ -217,7 +244,6 @@ export function SuppliesPage({ preview, startNew, draft: draftFields }: { previe
                 ))}
               </ul>
             )}
-            {summary.low > 0 && <p className="flex items-center gap-2 text-xs text-muted-foreground"><ShoppingCart className="size-3.5" aria-hidden /> {summary.low} item{summary.low === 1 ? "" : "s"} on the reorder list. Save or send it from the buttons above.</p>}
           </section>
         </>
       )}

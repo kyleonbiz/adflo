@@ -67,14 +67,14 @@ function Body({ sources, today, view, onView, section, onSection }: { sources: R
   return (
     <div className="space-y-5">
       {picker}
-      <div role="tablist" aria-label="Reports" className="-mx-3 flex gap-1.5 overflow-x-auto px-3 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+      <div role="tablist" aria-label="Reports" className="-mx-3 flex gap-5 overflow-x-auto border-b px-3 sm:mx-0 sm:flex-wrap sm:px-0">
         {tabs.map((t) => (
           <button
             key={t.id} type="button" role="tab" id={`tab-${t.id}`} aria-selected={active === t.id} aria-controls="report-panel" tabIndex={active === t.id ? 0 : -1}
             onClick={() => onView(t.id)} onKeyDown={(e) => onTabKeyDown(e, (n) => onView(tabs[n].id))}
             className={cn(
-              "shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
-              active === t.id ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted",
+              "-mb-px shrink-0 whitespace-nowrap border-b-2 px-0.5 pb-2.5 pt-1 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
+              active === t.id ? "border-primary font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
             )}
           >
             {t.name}

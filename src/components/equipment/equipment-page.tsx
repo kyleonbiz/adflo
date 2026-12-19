@@ -106,7 +106,7 @@ function EquipmentDialog({ open, item, draft, people = [], onClose, onSave }: { 
                   const toggle = () => { const next = new Set(parseReminderDays(form.reminderDays).days); if (next.has(d)) next.delete(d); else next.add(d); set("reminderDays", [...next].sort((a, b) => b - a).join(", ")); };
                   return (
                     <button key={d} type="button" aria-pressed={chosen.has(d)} onClick={toggle}
-                      className={cn("rounded-full border px-2.5 py-0.5 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring", chosen.has(d) ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted")}>
+                      className={cn("rounded-md border px-2.5 py-1 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring", chosen.has(d) ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted")}>
                       {d} {d === 1 ? "day" : "days"}
                     </button>
                   );

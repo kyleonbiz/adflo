@@ -39,14 +39,14 @@ export function SettingsPage({ tab: requested, mode, base, preview }: { tab: Set
 <RecordBreadcrumb items={[{ label: "Dashboard", href: "/app/overview" }, { label: "Settings" }]} />
       <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
       <nav aria-label="Settings sections">
-        <ul className="flex flex-wrap gap-2">
+        <ul className="flex flex-wrap gap-x-5 border-b">
           {tabs.map((t) => (
             <li key={t.id}>
               <Link
                 href={`${base}/setup?tab=${t.id}`}
                 aria-current={t.id === tab ? "page" : undefined}
-                className={cn("flex h-9 items-center rounded-full border px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  t.id === tab ? "border-primary bg-accent font-medium text-primary" : "bg-card text-muted-foreground hover:text-foreground")}
+                className={cn("-mb-px flex h-10 items-center border-b-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  t.id === tab ? "border-primary font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}
               >
                 {t.label}
               </Link>

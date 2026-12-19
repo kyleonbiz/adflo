@@ -69,7 +69,7 @@ export function LicenseRecord({ license, today, people, actions, onBack }: {
           <button
             key={s.value} type="button" aria-pressed={license.stage === s.value}
             onClick={() => actions.onStage(license, s.value)}
-            className={cn("rounded-full border px-3 py-1 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring", license.stage === s.value ? "border-primary bg-primary/10 font-medium text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground")}
+            className={cn("rounded-md border px-3 py-1 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring", license.stage === s.value ? "border-primary bg-primary/10 font-medium text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground")}
           >
             {STAGE_LABEL[s.value]}
           </button>
