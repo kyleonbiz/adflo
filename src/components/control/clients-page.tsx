@@ -225,13 +225,13 @@ export function ClientsPage({ clients, plans, canEdit, isOwner = false, sample, 
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <Input aria-label="Search clients" placeholder="Search clients" value={q} onChange={(e) => setQ(e.target.value)} className="pl-9" />
         </div>
-        {(["all", ...CLIENT_STATUSES] as const).map((s) => (
+        {(["all", ...CLIENT_STATUSES] as const).filter((s) => s === "all" || s === filter || count(s) > 0).map((s) => (
           <button key={s} type="button" aria-pressed={filter === s} onClick={() => setFilter(s)}
             className={cn("h-8 rounded-full border px-3 text-xs font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring", filter === s ? "border-primary bg-accent text-accent-foreground" : "bg-card text-muted-foreground hover:bg-muted")}>
             {s === "all" ? `All ${clients.length}` : `${STATUS_LABEL[s]} ${count(s)}`}
           </button>
         ))}
-        {([["quiet", "Quiet 30d", clients.filter((c) => isQuiet(c)).length], ["pending", "Invitation pending", clients.filter((c) => nextReminder(c)?.kind === "signup").length]] as const).map(([id, label, n]) => (
+        {([["quiet", "Quiet 30d", clients.filter((c) => isQuiet(c)).length], ["pending", "Invitation pending", clients.filter((c) => nextReminder(c)?.kind === "signup").length]] as const).filter(([id, , n]) => n > 0 || filter === id).map(([id, label, n]) => (
           <button key={id} type="button" aria-pressed={filter === id} onClick={() => setFilter(filter === id ? "all" : id)}
             className={cn("h-8 rounded-full border px-3 text-xs font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring", filter === id ? "border-primary bg-accent text-accent-foreground" : "bg-card text-muted-foreground hover:bg-muted")}>
             {label} {n}

@@ -94,7 +94,7 @@ export function OnboardingPage({ rows, canAdd, canRemind = false, sample, auto }
       {(rest.length > 0 || fresh.length === 0) && (
         <>
       <div className="flex flex-wrap gap-2">
-        {FILTERS.map((f) => (
+        {FILTERS.filter((f) => f === "all" || f === filter || count(f) > 0).map((f) => (
           <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)}
             className={cn("h-8 rounded-md border px-3 text-xs font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring", filter === f ? "border-primary bg-accent text-accent-foreground" : "bg-card text-muted-foreground hover:bg-muted")}>
             {LABEL[f]} {count(f)}

@@ -159,7 +159,8 @@ test("billing: the same invoice screen as the client app, with a client picker, 
   await page.reload();
   await expect(page.getByTestId("invoice-card")).toHaveCount(4);
 
-  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Export CSV" }).click()]);
+  await page.getByRole("button", { name: "Share and export" }).click();
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("menuitem", { name: /Export CSV/ }).click()]);
   expect(download.suggestedFilename()).toMatch(/^invoice-report-\d{4}-\d{2}-\d{2}\.csv$/);
 });
 
