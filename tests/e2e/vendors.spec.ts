@@ -19,7 +19,8 @@ test.describe("vendors module", () => {
     await expect(duplicates.getByTestId("duplicate-pair")).toHaveCount(1);
     await expect(duplicates).toContainText("Similar name, Same email domain");
 
-    await page.getByRole("region", { name: "Summary" }).getByRole("button", { name: /^Onboarding/ }).click();
+    await page.getByRole("combobox", { name: "Filter by status" }).click();
+    await page.getByRole("option", { name: "Onboarding" }).click();
     await expect(page.getByTestId("vendor-card")).toHaveCount(3);
     await expect(card(page, "Hooli Logistics")).toBeVisible();
   });

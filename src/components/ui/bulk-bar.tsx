@@ -1,7 +1,6 @@
 "use client";
 import { useCallback, useState } from "react";
 import { ChevronDown } from "lucide-react";
-import { cn } from "@/lib/utils";
 
 /** A set of selected record ids, for the bulk-action bar. */
 export function useSelection() {
@@ -26,18 +25,16 @@ export function SelectBox({ checked, onChange, label }: { checked: boolean; onCh
  * The bar above a list: a select-all box, a "Bulk actions" menu for the actions that apply to the selected rows, and how many
  * are selected. It is always there when the list has rows, so it is clear that rows can be selected together.
  */
-export function BulkBar({ count, total, onSelectAll, onClear, children, noun = "selected", hidden = false, flush = false }: {
+export function BulkBar({ count, total, onSelectAll, onClear, children, noun = "selected", hidden = false }: {
   count: number; total: number; onSelectAll: () => void; onClear: () => void; children: React.ReactNode; noun?: string;
   /** Pages with their own selection mode keep the bar away until it is on. */
   hidden?: boolean;
-  /** Sits edge to edge inside a list panel instead of floating as its own rounded block. */
-  flush?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   if (total < 1 || hidden) return null;
   const all = count === total;
   return (
-    <div role="region" aria-label="Bulk actions" data-testid="bulk-bar" className={cn("relative flex flex-wrap items-center gap-3 bg-muted/70 px-4 py-2.5 text-sm", flush ? "border-b" : "rounded-lg")}>
+    <div role="region" aria-label="Bulk actions" data-testid="bulk-bar" className="relative flex flex-wrap items-center gap-3 rounded-lg bg-muted/70 px-4 py-2.5 text-sm">
       <input
         type="checkbox" checked={all} aria-label={all ? `Clear selection of ${total}` : `Select all ${total} ${noun}`}
         ref={(el) => { if (el) el.indeterminate = count > 0 && !all; }}
