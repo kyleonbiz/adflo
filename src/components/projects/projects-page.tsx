@@ -8,14 +8,13 @@ import { useAudit } from "@/components/audit/use-audit";
 import { useCurrentUserName } from "@/components/current-user";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { onTabKeyDown } from "@/components/ui/tab-keys";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/modules/empty-state";
-import { SummaryTile } from "@/components/modules/summary-tile";
+import { ListShell, RailGroup, RailItem } from "@/components/modules/list-shell";
 import { useToday } from "@/components/modules/use-today";
 import { formatDayLong } from "@/lib/dates";
 import { GENERAL_PROJECT_ID, addMilestone, addUpdate, completeTask, generalProject, isGeneral, overdueTasks, projectsReport, projectsReportCsv, removeMilestone, reopenTask, sortProjects, summarize, taskAlerts, toggleMilestone, type ProjectSort } from "@/lib/projects/logic";
@@ -34,7 +33,6 @@ import { textToPdf } from "@/lib/forms/pdf";
 import { ProjectFormDialog, type ProjectDraft } from "./project-form-dialog";
 import { STATUS_LABEL, TASK_BADGE } from "./status";
 import { TasksView, type TaskFilter } from "./tasks-view";
-import { cn } from "@/lib/utils";
 import { useRecordsLoading, useRecordsState } from "@/lib/records/storage";
 import { RecordBreadcrumb } from "@/components/records/record-layout";
 
@@ -318,21 +316,6 @@ function ProjectsView({ today, preview, initialQuery, initialView, startNew, dra
         </div>
       </div>
 
-      <div role="tablist" aria-label="Tasks and projects" className="flex gap-5 border-b">
-        {([["tasks", "Tasks"], ["projects", "Projects"]] as const).map(([id, name]) => (
-          <button
-            key={id} type="button" role="tab" id={`tasks-tab-${id}`} aria-selected={view === id} aria-controls="tasks-panel" tabIndex={view === id ? 0 : -1}
-            onClick={() => setView(id)} onKeyDown={(e) => onTabKeyDown(e, (n) => setView(n === 0 ? "tasks" : "projects"))}
-            className={cn(
-              "-mb-px border-b-2 px-0.5 pb-2.5 pt-1 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
-              view === id ? "border-primary font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {name}
-          </button>
-        ))}
-      </div>
-
       {preview && (
         <PreviewNote>{preview}</PreviewNote>
       )}
@@ -356,16 +339,25 @@ function ProjectsView({ today, preview, initialQuery, initialView, startNew, dra
         )}
       </div>
 
-      <section aria-label="Summary" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <SummaryTile icon={FolderKanban} label="Active projects" value={summary.activeProjects} tone="text-primary" pressed={view === "projects" && statusFilter === "active"}
-          onClick={() => { setView("projects"); setOverdueOnly(false); setStatusFilter("active"); }} />
-        <SummaryTile icon={ListTodo} label="Open tasks" value={summary.openTasks} tone="text-sky-600" onClick={() => { setTaskFilter("all"); clearFilters(); }} />
-        <SummaryTile icon={AlertTriangle} label="Overdue tasks" value={summary.overdueTasks} tone="text-red-600" pressed={view === "tasks" ? taskFilter === "overdue" : overdueOnly}
-          onClick={() => { if (view === "tasks") setTaskFilter("overdue"); else { setStatusFilter("all"); setOverdueOnly(true); } }} />
-        <SummaryTile icon={CheckCircle2} label="Done this month" value={summary.completedThisMonth} tone="text-emerald-600" />
-      </section>
-
-      <div role="tabpanel" id="tasks-panel" aria-labelledby={`tasks-tab-${view}`} className="space-y-5">
+      <ListShell label="Tasks and projects" rail={
+        <>
+          <div role="tablist" aria-label="Tasks and projects" className="space-y-0.5">
+            <RailItem tab label="Tasks" icon={ListTodo} count={summary.openTasks} active={view === "tasks"} onClick={() => setView("tasks")} />
+            <RailItem tab label="Projects" icon={FolderKanban} count={summary.activeProjects} active={view === "projects"} onClick={() => setView("projects")} />
+          </div>
+          <div role="region" aria-label="Summary">
+            <RailGroup>
+              <RailItem label="Active projects" count={summary.activeProjects} showZero active={view === "projects" && statusFilter === "active"}
+                onClick={() => { setView("projects"); setOverdueOnly(false); setStatusFilter("active"); }} />
+              <RailItem label="Open tasks" count={summary.openTasks} showZero onClick={() => { setTaskFilter("all"); clearFilters(); }} />
+              <RailItem label="Overdue tasks" count={summary.overdueTasks} showZero strong active={view === "tasks" ? taskFilter === "overdue" : overdueOnly}
+                onClick={() => { if (view === "tasks") setTaskFilter("overdue"); else { setStatusFilter("all"); setOverdueOnly(true); } }} />
+              <RailItem label="Done this month" count={summary.completedThisMonth} showZero />
+            </RailGroup>
+          </div>
+        </>
+      }>
+      <div role="tabpanel" id="tasks-panel" className="space-y-5 p-4">
       {view === "tasks" ? (
         <>
           <div className="relative">
@@ -498,6 +490,7 @@ function ProjectsView({ today, preview, initialQuery, initialView, startNew, dra
       </>
       )}
       </div>
+      </ListShell>
 
       <RoutinesDialog open={routinesOpen} projects={projects} onClose={() => setRoutinesOpen(false)} onAdd={installRoutine} />
       <ProjectFormDialog

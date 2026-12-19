@@ -15,7 +15,7 @@ export function ListShell({ label, rail, children }: { label: string; rail: Reac
 }
 
 /** A view or filter in the rail. The count is plain text on the right; `strong` makes it bold when it asks for attention. */
-export function RailItem({ label, count, icon: Icon, active, onClick, strong, href, showZero }: { label: string; count?: string | number; icon?: LucideIcon; active?: boolean; onClick?: () => void; strong?: boolean; href?: string; showZero?: boolean }) {
+export function RailItem({ label, count, icon: Icon, active, onClick, strong, href, showZero, tab }: { label: string; count?: string | number; icon?: LucideIcon; active?: boolean; onClick?: () => void; strong?: boolean; href?: string; showZero?: boolean; tab?: boolean }) {
   const cls = cn("flex w-full items-center gap-3 rounded-md px-3 text-left text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring", Icon ? "h-9" : "h-8", active ? "bg-accent font-medium text-foreground" : "text-muted-foreground hover:bg-muted");
   const body = (
     <>
@@ -25,7 +25,9 @@ export function RailItem({ label, count, icon: Icon, active, onClick, strong, hr
     </>
   );
   if (href) return <a href={href} className={cls}>{body}</a>;
-  return <button type="button" aria-pressed={active} onClick={onClick} className={cls}>{body}</button>;
+  return tab
+    ? <button type="button" role="tab" aria-selected={!!active} tabIndex={active ? 0 : -1} onClick={onClick} className={cls}>{body}</button>
+    : <button type="button" aria-pressed={active} onClick={onClick} className={cls}>{body}</button>;
 }
 
 /** A titled group of rail items, separated from the one above by a hairline. */
