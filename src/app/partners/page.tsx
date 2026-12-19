@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Check } from "lucide-react";
+import { PublicFooter } from "@/components/marketing/public-footer";
 import { Brand } from "@/components/brand";
 import { PartnerRequestForm } from "@/components/marketing/partner-request-form";
 
@@ -72,6 +73,7 @@ export default function PartnersPage() {
           <PartnerRequestForm />
         </div>
       </main>
+      <PublicFooter />
     </div>
   );
 }

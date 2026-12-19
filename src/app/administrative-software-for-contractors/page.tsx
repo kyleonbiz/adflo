@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Check } from "lucide-react";
+import { PublicFooter } from "@/components/marketing/public-footer";
 import { Brand } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import { CANONICAL_ORIGIN } from "@/lib/site-url";
@@ -112,14 +113,8 @@ export default function AdministrativeSoftwareForContractorsPage() {
           </Button>
         </div>
 
-        <nav aria-label="More from AdFlo" className="mt-10 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
-          <Link href="/" className="hover:text-foreground hover:underline">Home</Link>
-          <Link href="/partners" className="hover:text-foreground hover:underline">Partners</Link>
-          <Link href="/security" className="hover:text-foreground hover:underline">Security</Link>
-          <Link href="/terms" className="hover:text-foreground hover:underline">Terms</Link>
-          <Link href="/privacy" className="hover:text-foreground hover:underline">Privacy</Link>
-        </nav>
       </main>
+      <PublicFooter />
     </div>
   );
 }

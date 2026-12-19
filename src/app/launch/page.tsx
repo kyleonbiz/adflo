@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { FunnelBeacon } from "@/components/funnel-beacon";
+import { PublicFooter } from "@/components/marketing/public-footer";
 import { Brand } from "@/components/brand";
 import { LaunchListForm } from "@/components/marketing/launch-list-form";
 
@@ -47,6 +48,7 @@ export default function LaunchPage() {
           {POINTS.map((p) => <li key={p} className="flex gap-2.5"><Check className="mt-1 size-4 shrink-0 text-primary" aria-hidden="true" />{p}</li>)}
         </ul>
       </main>
+      <PublicFooter />
     </div>
   );
 }

@@ -319,7 +319,7 @@ export function LandingSections() {
         <div className={`${container} py-14 sm:py-20`}>
           <p className={eyebrow}>Pricing</p>
           <h2 id="pricing-title" className={h2}>One plan. Everything included.</h2>
-          <p className="mt-3 max-w-3xl text-foreground/80">The same plan for contractors and property managers. You pay for seats, not for jobs, properties or units, so adding a building or a client does not change the price.</p>
+          <p className="mx-auto mt-3 max-w-3xl text-center text-foreground/80">The same plan for contractors and property managers. You pay for seats, not for jobs, properties or units, so adding a building or a client does not change the price.</p>
           <div className="mt-8 grid gap-6 lg:grid-cols-2">
             <div className={`${card} relative flex flex-col ring-2 ring-primary`}>
               <p className="text-sm font-medium text-muted-foreground">AdFlo yearly</p>
@@ -350,7 +350,7 @@ export function LandingSections() {
             </div>
             <a href="#demo-form" className="shrink-0 rounded-lg border border-brand-blue/30 bg-white/80 px-5 py-3 text-center font-medium text-foreground transition hover:bg-white">Request a custom quote</a>
           </div>
-          <p className="mt-6 max-w-3xl text-sm text-muted-foreground">
+          <p className="mx-auto mt-6 max-w-3xl text-center text-sm text-muted-foreground">
             AdFlo is not a CRM, not an ERP, and not accounting, bookkeeping or payroll software. It is the administrative layer that sits alongside your accounting, payroll and construction or property management software. It does not replace them, so it does not price like them.
           </p>
         </div>
