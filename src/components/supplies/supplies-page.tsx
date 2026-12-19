@@ -174,7 +174,7 @@ export function SuppliesPage({ preview, startNew, draft: draftFields }: { previe
             { label: "Save reorder list", icon: <Save />, disabled: summary.low === 0, onSelect: async () => say((await saveToDocuments("Inventory to reorder", textToPdf(reorderText(list, today)), `inventory-to-reorder-${today}.pdf`)).message) },
             { label: "Send reorder list", icon: <Send />, disabled: summary.low === 0, onSelect: () => sendFile({ title: "Inventory to reorder", fileName: `inventory-to-reorder-${today}.pdf`, data: textToPdf(reorderText(list, today)), alternatives: [{ label: "CSV", fileName: `inventory-to-reorder-${today}.csv`, data: reorderCsv(list) }] }) },
           ]} />
-          <Button variant="outline" asChild><Link href="/app/assistant"><MessageCircle /> Ask</Link></Button>
+          <Button variant="outline" asChild><Link href={`/app/assistant?ask=${encodeURIComponent("What inventory is running low?")}`}><MessageCircle /> Ask</Link></Button>
           <Button onClick={() => setEditing("new")}><Plus /> Add inventory</Button>
         </div>
       </div>

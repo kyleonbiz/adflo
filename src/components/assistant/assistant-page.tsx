@@ -45,7 +45,7 @@ import { cn } from "@/lib/utils";
 const nowMs = () => Date.now();
 const newProposalId = () => `p-${Math.random().toString(36).slice(2, 10)}`;
 
-function Chat({ today }: { today: string }) {
+function Chat({ today, prefill }: { today: string; prefill?: string }) {
   const stored = useSetupConfig();
   const todos = useTodos();
   const reminders = useReminders();
@@ -56,7 +56,7 @@ function Chat({ today }: { today: string }) {
   const [undoers, setUndoers] = useState<Record<number, () => void>>({});
   const [undone, setUndone] = useState<Set<number>>(new Set());
   const [turns, setTurns] = useState<Turn[]>(() => [greeting(stored ?? emptyConfig())]);
-  const [text, setText] = useState("");
+  const [text, setText] = useState(prefill ?? "");
   const end = useRef<HTMLLIElement>(null);
   useEffect(() => { end.current?.scrollIntoView?.({ block: "end" }); }, [turns]);
 
@@ -353,7 +353,7 @@ function Chat({ today }: { today: string }) {
 const countQuickAction = () => { void fetch("/api/usage", { method: "POST" }).catch(() => {}); };
 
 /** Q&A and in-module assistant. Uses Claude through /api/assistant when an API key is set; otherwise the built-in rules answer. Claude only proposes: nothing is saved until the owner approves, and account setup stays manual in Settings. */
-export function AssistantPage() {
+export function AssistantPage({ prefill }: { prefill?: string }) {
   const today = useToday();
   return (
     <div className="space-y-5">
@@ -361,7 +361,7 @@ export function AssistantPage() {
         <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight"><Sparkles className="size-6 text-primary" aria-hidden /> Addy</h1>
         <p className="text-sm text-muted-foreground">Talk to Addy like a colleague who knows AdFlo. Ask how anything works, what is coming up, or tell her what you need done. Anything that changes your records waits for your Approve. You set up your account yourself in Settings.</p>
       </div>
-      {today ? <Chat today={today} /> : <Skeleton className="h-96 rounded-2xl" aria-busy="true" />}
+      {today ? <Chat today={today} prefill={prefill} /> : <Skeleton className="h-96 rounded-2xl" aria-busy="true" />}
     </div>
   );
 }
