@@ -141,6 +141,7 @@ export function SidebarNav({ base, onNavigate, collapsed = false }: { base: "/ap
       ) : (
         <Brand wordmark light href={`${base}/overview`} className="mx-auto w-40 py-1" />
       )}
+      <div aria-hidden className="h-px w-full shrink-0 bg-white/10" />
       <nav aria-label="Services" className="flex min-h-0 w-full flex-1 flex-col">
         <ul className="-mx-1 min-h-0 overflow-y-auto overflow-x-hidden px-1">
           {sections.map((g, i) => (
