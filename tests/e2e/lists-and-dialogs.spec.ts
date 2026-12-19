@@ -40,7 +40,7 @@ test.describe("dialogs and lists", () => {
     await expect(bar).toContainText("0 Selected");
     await bar.getByRole("checkbox").check();
     await expect(bar).toContainText("Selected");
-    await bar.getByRole("button", { name: "Bulk Actions" }).click();
+    await bar.getByRole("button", { name: "Bulk actions" }).click();
     for (const name of ["Mark sent", "Mark paid today", "Void", "Export", "Delete"]) await expect(bar.getByRole("button", { name })).toBeVisible();
     await bar.getByRole("checkbox").uncheck();
     await expect(bar).toContainText("0 Selected");
@@ -49,7 +49,7 @@ test.describe("dialogs and lists", () => {
     await expect(page.getByTestId("bulk-bar")).toBeVisible();
     await page.getByTestId("bulk-bar").getByRole("checkbox").check();
     const lbar = page.getByTestId("bulk-bar");
-    await lbar.getByRole("button", { name: "Bulk Actions" }).click();
+    await lbar.getByRole("button", { name: "Bulk actions" }).click();
     await expect(lbar.getByRole("button", { name: "Set reminders" })).toBeDisabled();
     await lbar.getByLabel("Reminder days to set on selected").fill("90, 30");
     await lbar.getByRole("button", { name: "Set reminders" }).click();

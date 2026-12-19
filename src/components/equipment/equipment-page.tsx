@@ -324,7 +324,7 @@ export function EquipmentPage({ preview, draft, startNew, initialQuery = "" }: {
                           <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm" data-testid="equipment-warranty">
                             {e.warrantyEndsOn && <span><span className="text-muted-foreground">Warranty {e.warrantyEndsOn < today ? "ended" : "ends"} </span><span className="font-medium">{formatDayLong(e.warrantyEndsOn)}</span></span>}
                             {(e.warrantyDocs ?? []).map((d) => <Link key={d.id} href={warrantyDocHref(d)} className="max-w-48 truncate text-primary hover:underline" data-testid="equipment-warranty-doc">{d.name}</Link>)}
-                            <button type="button" onClick={() => setDocsOf(e.id)} className="text-primary hover:underline" aria-label={`Warranty documents for ${e.name}`}>{(e.warrantyDocs?.length ?? 0) > 0 ? "Manage Documents" : "Warranty Documents"}</button>
+                            <button type="button" onClick={() => setDocsOf(e.id)} className="text-primary hover:underline" aria-label={`Warranty documents for ${e.name}`}>{(e.warrantyDocs?.length ?? 0) > 0 ? "Manage documents" : "Warranty documents"}</button>
                           </div>
                         )}
                       </div>

@@ -22,7 +22,7 @@ export function SelectBox({ checked, onChange, label }: { checked: boolean; onCh
 }
 
 /**
- * The bar above a list: a select-all box, a "Bulk Actions" menu for the actions that apply to the selected rows, and how many
+ * The bar above a list: a select-all box, a "Bulk actions" menu for the actions that apply to the selected rows, and how many
  * are selected. It is always there when the list has rows, so it is clear that rows can be selected together.
  */
 export function BulkBar({ count, total, onSelectAll, onClear, children, noun = "selected", hidden = false }: {
@@ -48,7 +48,7 @@ export function BulkBar({ count, total, onSelectAll, onClear, children, noun = "
           onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); }}
           className="inline-flex h-8 items-center gap-2 rounded-md border border-foreground/70 bg-card px-3 font-medium outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:border-border disabled:text-muted-foreground"
         >
-          Bulk Actions <ChevronDown className="size-4" aria-hidden />
+          Bulk actions <ChevronDown className="size-4" aria-hidden />
         </button>
         {open && count > 0 && (
           <div

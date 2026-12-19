@@ -42,7 +42,7 @@ export function FolderGrid({
         </h2>
         {canManage && (
           <Button variant="ghost" size="sm" onClick={() => setCreating(true)}>
-            <Plus /> New Folder
+            <Plus /> New folder
           </Button>
         )}
       </div>
