@@ -98,15 +98,17 @@ export function AutomationsSection({ base }: { base: "/app" }) {
             </button>
           ))}
         </div>
-        <div className="space-y-2 rounded-xl border bg-muted/40 p-4 text-sm">
-          <p className="font-medium">How it works</p>
+        <details className="group rounded-xl border p-4 text-sm">
+          <summary className="cursor-pointer font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring">How it works</summary>
+          <div className="mt-3">
           <ul className="list-disc space-y-1.5 pl-5 text-muted-foreground">
             <li>Only for a vendor added in the last {NEW_VENDOR_DAYS} days that has an email, and that has no packet to that address yet. Inactive vendors are skipped.</li>
             <li>Once per vendor: finishing or deleting the packet never starts another.</li>
             <li>An emailed packet is reminded about by the packet reminders above, if you have those on.</li>
             <li>Weekday mornings. Each one is written to the activity log.</li>
           </ul>
-        </div>
+          </div>
+        </details>
       </section>
 
       <section aria-label="Recurring invoices" className="space-y-4 rounded-2xl border bg-card p-5 shadow-panel">
@@ -129,14 +131,16 @@ export function AutomationsSection({ base }: { base: "/app" }) {
             </button>
           ))}
         </div>
-        <div className="space-y-2 rounded-xl border bg-muted/40 p-4 text-sm">
-          <p className="font-medium">How it works</p>
+        <details className="group rounded-xl border p-4 text-sm">
+          <summary className="cursor-pointer font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring">How it works</summary>
+          <div className="mt-3">
           <ul className="list-disc space-y-1.5 pl-5 text-muted-foreground">
             <li>Only for a series whose latest invoice was sent or paid. A draft or voided invoice does not start the next one.</li>
             <li>Nothing is created twice, and a series that stopped long ago is not brought back to life.</li>
             <li>To stop a series, set its latest invoice to one-time or void it.</li>
           </ul>
-        </div>
+          </div>
+        </details>
       </section>
 
       {emailsCustomers && !replyTo && (
@@ -173,10 +177,12 @@ function Card({ id, title, detail, on, onToggle, children }: { id: string; title
           <span className={cn("absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow transition-transform", on && "translate-x-5")} />
         </button>
       </div>
-      <div className="space-y-2 rounded-xl border bg-muted/40 p-4 text-sm">
-        <p className="font-medium">How it works</p>
+      <details className="group rounded-xl border p-4 text-sm">
+        <summary className="cursor-pointer font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring">How it works</summary>
+        <div className="mt-3">
         <ul className="list-disc space-y-1.5 pl-5 text-muted-foreground">{children}</ul>
-      </div>
+        </div>
+      </details>
     </section>
   );
 }
