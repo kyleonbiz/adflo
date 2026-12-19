@@ -21,7 +21,7 @@ export function AppFrame({ base, topRight, children, variant = "app", navBadges,
   const [open, setOpen] = useState(false);
   const collapsed = useSidebarCollapsed();
   return (
-    <div className="app-mesh min-h-dvh lg:flex">
+    <div className="app-mesh app-scale min-h-dvh lg:flex">
       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-card focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:shadow-float focus:outline-none focus:ring-2 focus:ring-ring">Skip to content</a>
       <aside id="sidebar" className={cn("vt-sidebar hidden sidebar-glass transition-[width] duration-200 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:shrink-0 lg:flex-col lg:overflow-hidden", collapsed ? "lg:w-[4.5rem]" : "lg:w-64")}>
         <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
