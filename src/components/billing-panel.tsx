@@ -12,14 +12,17 @@ const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en-
 export function BillingPanel() {
   const [state, setState] = useState<State | null>(null);
   const [message, setMessage] = useState("");
+  const [unavailable, setUnavailable] = useState("");
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     let live = true;
     fetch("/api/billing").then(async (res) => {
       const body = await res.json().catch(() => null);
-      if (live && res.ok && body?.ok) setState(body.data as State);
-    }).catch(() => {});
+      if (!live) return;
+      if (res.ok && body?.ok) setState(body.data as State);
+      else setUnavailable(body?.error?.message ?? "Billing could not be loaded.");
+    }).catch(() => { if (live) setUnavailable("Billing could not be loaded. Refresh to try again."); });
     return () => { live = false; };
   }, []);
 
@@ -34,10 +37,18 @@ export function BillingPanel() {
     setBusy(false);
   }
 
-  if (!state) return null;
+  if (!state) {
+    if (!unavailable) return null;
+    return (
+      <section aria-label="Billing" className="rounded-2xl border bg-card p-6 shadow-panel">
+        <h2 className="text-base font-semibold">Billing and payment method</h2>
+        <p className="mt-1 text-sm text-muted-foreground" data-testid="billing-unavailable">{unavailable}</p>
+      </section>
+    );
+  }
   return (
     <section aria-label="Billing" className="rounded-2xl border bg-card p-6 shadow-panel">
-      <h2 className="text-base font-semibold">Billing</h2>
+      <h2 className="text-base font-semibold">Billing and payment method</h2>
       {state.subscribed ? (
         <>
           <p className="mt-1 text-sm text-muted-foreground" data-testid="billing-status">
@@ -45,16 +56,17 @@ export function BillingPanel() {
             {state.periodEnd ? (state.cancelAtPeriodEnd ? ` · ends ${day(state.periodEnd)}` : ` · renews ${day(state.periodEnd)}`) : ""}
           </p>
           {(state.status === "past_due" || state.status === "unpaid") && (
-            <p className="mt-2 text-sm text-amber-700" data-testid="billing-cutoff-note">Your payment is overdue. Service is switched off automatically after 72 hours without payment. Update your card in Manage billing to keep it on. Nothing is deleted.</p>
+            <p className="mt-2 text-sm text-amber-700" data-testid="billing-cutoff-note">Your payment is overdue. Service is switched off automatically after 72 hours without payment. Use Update card to keep it on. Nothing is deleted.</p>
           )}
-          <div className="mt-3"><Button type="button" size="sm" disabled={busy} onClick={() => void go("/api/billing/portal")}>Manage billing</Button></div>
+          <div className="mt-3"><Button type="button" size="sm" disabled={busy} onClick={() => void go("/api/billing/portal")}>Update card</Button></div>
+          <p className="mt-2 text-xs text-muted-foreground">Add or change your credit or debit card, see invoices, switch plan or cancel on a secure page run by Stripe.</p>
         </>
       ) : (
         <>
-          <p className="mt-1 text-sm text-muted-foreground">Subscribe to AdFlo to pay online by card. You can change or cancel any time from Manage billing.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Add a credit or debit card to subscribe to AdFlo. You enter your card on a secure Stripe page, and AdFlo never sees or stores the number. You can change your card, switch plan or cancel any time after you subscribe.</p>
           <div className="mt-3 flex flex-wrap gap-2">
-            <Button type="button" size="sm" disabled={busy} onClick={() => void go("/api/billing/checkout", { interval: "month" })}>Subscribe monthly</Button>
-            <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => void go("/api/billing/checkout", { interval: "year" })}>Subscribe yearly</Button>
+            <Button type="button" size="sm" disabled={busy} onClick={() => void go("/api/billing/checkout", { interval: "month" })}>Add card, pay monthly</Button>
+            <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => void go("/api/billing/checkout", { interval: "year" })}>Add card, pay yearly</Button>
           </div>
         </>
       )}
