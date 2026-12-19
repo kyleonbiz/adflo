@@ -77,6 +77,19 @@ export async function sendGmail(token: string, o: { from: string; to: string; su
   return !!res?.ok;
 }
 
+/** A header value that may hold non-ASCII text: plain when it is ASCII, otherwise encoded so every mail program shows it right. */
+const header = (s: string) => { const c = s.replace(/[\r\n]+/g, " ").slice(0, 300); return /^[\x20-\x7e]*$/.test(c) ? c : `=?UTF-8?B?${Buffer.from(c).toString("base64")}?=`; };
+
+/** Sends a brand new email (not a reply) from the connected Gmail address. */
+export async function sendGmailNew(token: string, o: { from: string; to: string[]; subject: string; text: string }, f: Fetch = fetch): Promise<boolean> {
+  const raw = [`From: ${header(o.from)}`, `To: ${o.to.map((a) => header(a)).join(", ")}`, `Subject: ${header(o.subject)}`, "MIME-Version: 1.0", 'Content-Type: text/plain; charset="UTF-8"', "Content-Transfer-Encoding: base64", "", Buffer.from(o.text).toString("base64").replace(/(.{76})/g, "$1\r\n")].join("\r\n");
+  const res = await f(`${GMAIL}/messages/send`, {
+    method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+    body: JSON.stringify({ raw: Buffer.from(raw).toString("base64url") }),
+  }).catch(() => null);
+  return !!res?.ok;
+}
+
 // ----------------------------------------------------------------------------------------------------------- Microsoft
 interface MMessage { id: string; conversationId?: string; subject?: string; receivedDateTime: string; isDraft?: boolean; from?: { emailAddress?: { name?: string; address?: string } }; body?: { contentType?: string; content?: string }; bodyPreview?: string }
 interface MAttachment { name: string; contentType?: string; size: number; contentBytes?: string; "@odata.type"?: string }
@@ -114,6 +127,15 @@ export async function pullGraph(token: string, sinceMs: number, own: string, f: 
 export async function sendGraph(token: string, o: { text: string; threadRef: string }, f: Fetch = fetch): Promise<boolean> {
   const res = await f(`${GRAPH}/messages/${encodeURIComponent(o.threadRef)}/reply`, {
     method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" }, body: JSON.stringify({ comment: o.text }),
+  }).catch(() => null);
+  return !!res?.ok;
+}
+
+/** Sends a brand new email (not a reply) from the connected Microsoft address. */
+export async function sendGraphNew(token: string, o: { to: string[]; subject: string; text: string }, f: Fetch = fetch): Promise<boolean> {
+  const res = await f(`${GRAPH}/sendMail`, {
+    method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+    body: JSON.stringify({ message: { subject: o.subject, body: { contentType: "Text", content: o.text }, toRecipients: o.to.map((address) => ({ emailAddress: { address } })) }, saveToSentItems: true }),
   }).catch(() => null);
   return !!res?.ok;
 }

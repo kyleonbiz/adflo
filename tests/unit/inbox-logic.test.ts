@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { INBOX_LIMITS, attachmentKey, base64Size, cleanFileName, inboxAddress, keepDecision, newToken, parseInbound, tokenFromRecipients } from "@/lib/inbox/logic";
+import { INBOX_LIMITS, attachmentKey, parseRecipients, base64Size, cleanFileName, inboxAddress, keepDecision, newToken, parseInbound, tokenFromRecipients } from "@/lib/inbox/logic";
 
 const TOKEN = "abcdefghjk23456789xy";
 
@@ -56,5 +56,18 @@ describe("parseInbound", () => {
   it("cuts long text and measures base64 without decoding", () => {
     expect(parseInbound({ from: "a@x.com", to: "t@x.com", text: "y".repeat(50_000) })!.body.length).toBe(INBOX_LIMITS.maxBody);
     expect(base64Size("aGVsbG8=")).toBe(5);
+  });
+});
+
+describe("parseRecipients", () => {
+  it("splits on commas, semicolons and spaces, drops repeats, and strips angle brackets", () => {
+    expect(parseRecipients("a@b.co, <c@d.co>; A@B.co  e@f.org")).toEqual({ ok: ["a@b.co", "c@d.co", "e@f.org"], bad: [] });
+  });
+  it("reports what is not an address", () => {
+    expect(parseRecipients("a@b.co, nope, x@y").bad).toEqual(["nope", "x@y"]);
+    expect(parseRecipients("   ")).toEqual({ ok: [], bad: [] });
+  });
+  it("refuses anything that could add a header", () => {
+    expect(parseRecipients("a@b.co\nBcc:evil@x.co").bad.length).toBeGreaterThan(0);
   });
 });

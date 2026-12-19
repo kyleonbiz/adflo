@@ -3,7 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { storeInbound } from "@/lib/inbox/receive";
 import { decryptSecret, mailboxKey } from "./crypto";
 import { credentials, refreshAccess, type Provider } from "./oauth";
-import { pull, sendGmail, sendGraph } from "./providers";
+import { pull, sendGmail, sendGmailNew, sendGraph, sendGraphNew } from "./providers";
 
 export interface MailboxRow { workspace_id: string; provider: Provider; email: string; refresh_token_enc: string; synced_until_ms: number; status: string; last_synced_at: string | null }
 
@@ -70,4 +70,11 @@ export async function sendReply(admin: SupabaseClient, box: MailboxRow, o: { to:
   const token = await accessFor(admin, box, f);
   if (!token) return false;
   return box.provider === "google" ? sendGmail(token, { from: box.email, ...o }, f) : sendGraph(token, { text: o.text, threadRef: o.threadRef }, f);
+}
+
+/** Sends a new email from the connected mailbox. */
+export async function sendNew(admin: SupabaseClient, box: MailboxRow, o: { to: string[]; subject: string; text: string }, f: typeof fetch = fetch): Promise<boolean> {
+  const token = await accessFor(admin, box, f);
+  if (!token) return false;
+  return box.provider === "google" ? sendGmailNew(token, { from: box.email, ...o }, f) : sendGraphNew(token, o, f);
 }

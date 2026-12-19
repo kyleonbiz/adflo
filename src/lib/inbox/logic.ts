@@ -110,3 +110,20 @@ export function parseInbound(payload: unknown): InboundMessage | null {
 
 /** The key an attachment is stored under in the private inbox bucket. */
 export const attachmentKey = (workspaceId: string, itemId: string, n: number, name: string) => `${workspaceId}/${itemId}/${n}-${cleanFileName(name)}`;
+
+/** The most people one new email can go to. */
+export const MAX_RECIPIENTS = 10;
+const EMAIL = /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/;
+
+/** Splits what was typed in the To box (commas, semicolons or spaces) into clean addresses. `bad` holds anything that is not an address. */
+export function parseRecipients(input: string): { ok: string[]; bad: string[] } {
+  const parts = input.split(/[\s,;]+/).map((x) => x.trim()).filter(Boolean);
+  const seen = new Set<string>(); const ok: string[] = []; const bad: string[] = [];
+  for (const raw of parts) {
+    const a = raw.replace(/^<|>$/g, "");
+    if (!EMAIL.test(a) || a.length > 254) { bad.push(raw); continue; }
+    const k = a.toLowerCase();
+    if (!seen.has(k)) { seen.add(k); ok.push(a); }
+  }
+  return { ok, bad };
+}

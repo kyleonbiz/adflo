@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { decryptSecret, encryptSecret, mailboxKey, readState, signState } from "@/lib/inbox/mailbox/crypto";
 import { accountEmail, authorizeUrl, availableProviders, credentials, exchangeCode, refreshAccess } from "@/lib/inbox/mailbox/oauth";
-import { parseFrom, pullGmail, pullGraph, sendGmail, sendGraph, wanted } from "@/lib/inbox/mailbox/providers";
+import { parseFrom, pullGmail, pullGraph, sendGmail, sendGmailNew, sendGraph, sendGraphNew, wanted } from "@/lib/inbox/mailbox/providers";
 
 const key = randomBytes(32);
 const json = (body: unknown, ok = true) => ({ ok, json: async () => body }) as Response;
@@ -144,5 +144,26 @@ describe("reading and replying through the providers", () => {
     expect(await sendGraph("tok", { text: "Thanks", threadRef: "AAMk=" }, ok)).toBe(true);
     expect(urls[0]).toContain("/messages/AAMk%3D/reply");
     expect(await sendGraph("tok", { text: "Thanks", threadRef: "x" }, (async () => json({}, false)) as unknown as typeof fetch)).toBe(false);
+  });
+  it("sends a new Gmail message to several people, with no thread and no header injection, and keeps non-ASCII text intact", async () => {
+    let sent: { raw: string; threadId?: string } | null = null;
+    const f = (async (_u: string, init?: RequestInit) => { sent = JSON.parse(String(init?.body)); return json({}); }) as unknown as typeof fetch;
+    expect(await sendGmailNew("tok", { from: "boss@co.com", to: ["pat@vendor.com", "sam@sup.com"], subject: "Café order\r\nBcc: evil@x.com", text: "Hello, señor" }, f)).toBe(true);
+    const raw = Buffer.from(sent!.raw, "base64url").toString();
+    expect(raw).toContain("From: boss@co.com");
+    expect(raw).toContain("To: pat@vendor.com, sam@sup.com");
+    expect(raw).toMatch(/Subject: =\?UTF-8\?B\?/);
+    expect(raw).not.toMatch(/\r\nBcc:/);
+    expect(sent!.threadId).toBeUndefined();
+    const bodyB64 = raw.split("\r\n\r\n")[1].replace(/\r\n/g, "");
+    expect(Buffer.from(bodyB64, "base64").toString()).toBe("Hello, señor");
+  });
+  it("sends a new Outlook message and reports a refusal", async () => {
+    let call: { url: string; body: { message: { subject: string; toRecipients: { emailAddress: { address: string } }[] } } } | null = null;
+    const ok = (async (u: string, init?: RequestInit) => { call = { url: u, body: JSON.parse(String(init?.body)) }; return json({}); }) as unknown as typeof fetch;
+    expect(await sendGraphNew("tok", { to: ["a@b.co", "c@d.co"], subject: "Hi", text: "Body" }, ok)).toBe(true);
+    expect(call!.url).toMatch(/\/me\/sendMail$/);
+    expect(call!.body.message.toRecipients.map((r) => r.emailAddress.address)).toEqual(["a@b.co", "c@d.co"]);
+    expect(await sendGraphNew("tok", { to: ["a@b.co"], subject: "Hi", text: "Body" }, (async () => json({}, false)) as unknown as typeof fetch)).toBe(false);
   });
 });

@@ -2,16 +2,17 @@
 
 import { cn } from "@/lib/utils";
 import { useCallback, useEffect, useState } from "react";
-import { Archive, ArrowLeft, Check, Copy, FileDown, FolderInput, Inbox, Mail, Mails, Paperclip, RefreshCw, Reply, Search, Send, Unplug, X } from "lucide-react";
+import { Archive, ArrowLeft, Check, Copy, FileDown, Pencil, FolderInput, Inbox, Mail, Mails, Paperclip, RefreshCw, Reply, Search, Send, Unplug, X } from "lucide-react";
 import { useAudit } from "@/components/audit/use-audit";
 import { RecordBreadcrumb } from "@/components/records/record-layout";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { PreviewNote } from "@/components/ui/preview-note";
 import { Skeleton } from "@/components/ui/skeleton";
 import { createHttpApi } from "@/lib/dms/client/http-api";
 import { toDmsError } from "@/lib/dms/errors";
-import { DEFAULT_INBOX_DOMAIN } from "@/lib/inbox/logic";
+import { DEFAULT_INBOX_DOMAIN, MAX_RECIPIENTS, parseRecipients } from "@/lib/inbox/logic";
 
 interface Item {
   id: string; receivedAt: string; fromEmail: string; fromName: string; subject: string; body: string; status: "new" | "filed" | "dismissed";
@@ -47,6 +48,9 @@ export function InboxPage({ preview }: { preview?: string }) {
   const [open, setOpen] = useState<string | null>(null);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [query, setQuery] = useState("");
+  const [composing, setComposing] = useState(false);
+  const [draft, setDraft] = useState({ to: "", subject: "", text: "" });
+  const [composeError, setComposeError] = useState("");
   const [replyTo, setReplyTo] = useState<string | null>(null);
   const [replyText, setReplyText] = useState("");
 
@@ -130,6 +134,21 @@ export function InboxPage({ preview }: { preview?: string }) {
     if (await post2("/api/inbox/reply", { id: item.id, text: replyText })) { setNotice(`Reply sent to ${item.fromEmail}`); setReplyTo(null); setReplyText(""); await load(); }
     setBusy(null);
   }
+  async function sendNewEmail() {
+    const { ok, bad } = parseRecipients(draft.to);
+    if (ok.length === 0) { setComposeError(bad.length > 0 ? `Check the address: ${bad[0]}` : "Add who it is for"); return; }
+    if (bad.length > 0) { setComposeError(`Check the address: ${bad[0]}`); return; }
+    if (ok.length > MAX_RECIPIENTS) { setComposeError(`Send to ${MAX_RECIPIENTS} people or fewer at a time`); return; }
+    if (!draft.text.trim()) { setComposeError("Write a message first"); return; }
+    setBusy("compose"); setComposeError(""); setError(""); setNotice("");
+    const res = await fetch("/api/inbox/compose", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(draft) });
+    const body = (await res.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
+    setBusy(null);
+    if (!res.ok || !body?.ok) { setComposeError(body?.error ?? "The email was not sent. Try again"); return; }
+    audit("sent an email to", ok.join(", "), "Documents", "/app/inbox");
+    setNotice(`Email sent to ${ok.length === 1 ? ok[0] : `${ok.length} people`}`);
+    setComposing(false); setDraft({ to: "", subject: "", text: "" });
+  }
   async function post2(url: string, payload: unknown, onAdded?: (n: number) => void): Promise<boolean> {
     const res = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) });
     const body = (await res.json().catch(() => null)) as { ok?: boolean; error?: string; added?: number } | null;
@@ -184,6 +203,7 @@ export function InboxPage({ preview }: { preview?: string }) {
       <section aria-label="Your email" className="flex min-h-[34rem] flex-col overflow-hidden rounded-xl border bg-card md:flex-row">
         {/* Folder rail */}
         <aside className="shrink-0 space-y-4 border-b p-3 md:w-60 md:border-b-0 md:border-r">
+          {connected && <Button className="w-full justify-start" onClick={() => { setComposeError(""); setComposing(true); }}><Pencil /> Compose</Button>}
           {connected && <Button variant="outline" className="w-full justify-start" disabled={busy === "sync"} onClick={() => void checkNow()}><RefreshCw className={cn(busy === "sync" && "animate-spin")} /> {busy === "sync" ? "Checking…" : "Check now"}</Button>}
           <div role="tablist" aria-label="Inbox folders" className="space-y-0.5">
             {rail("waiting", "Waiting", waiting.length, Inbox)}
@@ -367,6 +387,33 @@ export function InboxPage({ preview }: { preview?: string }) {
         )}
       </section>
 
+      <Dialog open={composing} onOpenChange={(o) => { if (!o && busy !== "compose") setComposing(false); }}>
+        <DialogContent className="max-w-2xl p-0">
+          <div className="border-b px-6 py-4">
+            <DialogTitle>New email</DialogTitle>
+            <DialogDescription className="mt-1">Sent from {data?.ready && data.mailbox ? data.mailbox.email : "your connected email"}. Plain text, up to {MAX_RECIPIENTS} people, no attachments.</DialogDescription>
+          </div>
+          <form noValidate className="divide-y" onSubmit={(e) => { e.preventDefault(); void sendNewEmail(); }}>
+            <label className="flex items-center gap-3 px-6 py-2 text-sm">
+              <span className="w-14 shrink-0 text-muted-foreground">To</span>
+              <input value={draft.to} onChange={(e) => { setDraft({ ...draft, to: e.target.value }); setComposeError(""); }} autoFocus placeholder="name@company.com, another@company.com" maxLength={2000} className="h-8 min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground" />
+            </label>
+            <label className="flex items-center gap-3 px-6 py-2 text-sm">
+              <span className="w-14 shrink-0 text-muted-foreground">Subject</span>
+              <input value={draft.subject} onChange={(e) => { setDraft({ ...draft, subject: e.target.value }); setComposeError(""); }} maxLength={200} className="h-8 min-w-0 flex-1 bg-transparent outline-none" />
+            </label>
+            <label className="block px-6 py-3">
+              <span className="sr-only">Message</span>
+              <textarea value={draft.text} onChange={(e) => { setDraft({ ...draft, text: e.target.value }); setComposeError(""); }} rows={10} maxLength={10000} placeholder="Write your message" className="w-full resize-y bg-transparent text-sm leading-6 outline-none placeholder:text-muted-foreground" />
+            </label>
+            <div className="flex flex-wrap items-center gap-2 px-6 py-3">
+              <Button type="submit" disabled={busy === "compose"}><Send /> {busy === "compose" ? "Sending…" : "Send"}</Button>
+              <Button type="button" variant="ghost" disabled={busy === "compose"} onClick={() => setComposing(false)}>Discard</Button>
+              {composeError && <p role="alert" className="text-sm text-destructive">{composeError}</p>}
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
       <ConfirmDialog open={disconnecting} title="Disconnect your email?" destructive confirmLabel="Disconnect" description="AdFlo stops checking this mailbox and forgets its saved access. Messages already in the Inbox stay, and nothing in your mailbox is touched." onConfirm={() => void disconnect()} onCancel={() => setDisconnecting(false)} />
       <ConfirmDialog open={replacing} title="Replace the inbox address?" destructive={false} confirmLabel="Replace" description="The current address stops working at once. Anyone who has it will need the new one. Messages already waiting stay." onConfirm={() => void replace()} onCancel={() => setReplacing(false)} />
     </div>
