@@ -276,7 +276,8 @@ test.describe("Contacts module", () => {
   test("saves the filtered contact list", async ({ page }) => {
     await page.goto("/app/contacts");
     await page.getByRole("textbox", { name: "Search contacts" }).fill("northwind");
-    await page.getByRole("button", { name: "Save list" }).click();
+    await page.getByRole("button", { name: "Share and export" }).click();
+    await page.getByRole("menuitem", { name: "Save list" }).click();
     await expect(page.getByRole("status")).toContainText("Contact list (filtered) is kept in this browser");
   });
 
@@ -284,7 +285,8 @@ test.describe("Contacts module", () => {
     await page.goto("/app/contacts");
     await page.getByRole("textbox", { name: "Search contacts" }).fill("northwind");
     const download = page.waitForEvent("download");
-    await page.getByRole("button", { name: "Export CSV (2 shown)" }).click();
+    await page.getByRole("button", { name: "Share and export" }).click();
+    await page.getByRole("menuitem", { name: "Export CSV (2 shown)" }).click();
     const file = await download;
     await expect(page.getByRole("status")).toContainText("Exported 2 contacts (filtered list).");
     expect(file.suggestedFilename()).toMatch(/^contacts-\d{4}-\d{2}-\d{2}\.csv$/);

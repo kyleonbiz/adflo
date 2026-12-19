@@ -12,7 +12,8 @@ test.describe("calendar", () => {
 
   test("saves the agenda", async ({ page }) => {
     await page.goto("/app/calendar");
-    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await page.getByRole("button", { name: "Share and export" }).click();
+    await page.getByRole("menuitem", { name: "Save", exact: true }).click();
     await expect(page.getByRole("status")).toContainText("is kept in this browser");
   });
 

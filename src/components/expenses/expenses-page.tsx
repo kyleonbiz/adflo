@@ -13,6 +13,7 @@ import { useIsPreview, useSaveToDocuments } from "@/components/save-to-documents
 import { useSendDocument } from "@/components/send-document";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ActionsMenu } from "@/components/ui/split-button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -152,9 +153,11 @@ export function ExpensesPage({ preview, startNew, draft: draftFields }: { previe
           <p className="text-sm text-muted-foreground">A simple log of what you spent and the receipt for it, ready for your accountant. It sits alongside your accounting software and does not replace it.</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" disabled={visible.length === 0} onClick={() => downloadText(expensesToCsv(visible), `${base}.csv`, "text/csv")}><Download /> Export CSV</Button>
-          <Button variant="outline" disabled={visible.length === 0} onClick={async () => say((await saveToDocuments(`Expenses summary (${label})`, textToPdf(expensesText(visible, today, label)), `${base}-summary.pdf`)).message)}><Save /> Save summary</Button>
-          <Button variant="outline" disabled={visible.length === 0} onClick={() => sendFile({ title: `Expenses summary (${label})`, fileName: `${base}-summary.pdf`, data: textToPdf(expensesText(visible, today, label)), alternatives: [{ label: "CSV", fileName: `${base}.csv`, data: expensesToCsv(visible) }] })}><Send /> Send to accountant</Button>
+          <ActionsMenu actions={[
+            { label: "Export CSV", icon: <Download />, disabled: visible.length === 0, onSelect: () => downloadText(expensesToCsv(visible), `${base}.csv`, "text/csv") },
+            { label: "Save summary", icon: <Save />, disabled: visible.length === 0, onSelect: async () => say((await saveToDocuments(`Expenses summary (${label})`, textToPdf(expensesText(visible, today, label)), `${base}-summary.pdf`)).message) },
+            { label: "Send to accountant", icon: <Send />, disabled: visible.length === 0, onSelect: () => sendFile({ title: `Expenses summary (${label})`, fileName: `${base}-summary.pdf`, data: textToPdf(expensesText(visible, today, label)), alternatives: [{ label: "CSV", fileName: `${base}.csv`, data: expensesToCsv(visible) }] }) },
+          ]} />
           <Button onClick={() => setEditing("new")}><Plus /> Add expense</Button>
         </div>
       </div>

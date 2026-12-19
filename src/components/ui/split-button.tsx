@@ -37,6 +37,20 @@ export function SplitButton({
   );
 }
 
+/** The page header's secondary actions (save, send, print, export) behind one button, so the page keeps a single primary action in view. */
+export function ActionsMenu({ actions, label = "Share and export" }: { actions: MenuAction[]; label?: string }) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline">{label} <ChevronDown className="size-4" aria-hidden /></Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        {actions.map((a) => <DropdownMenuItem key={a.label} disabled={a.disabled} onSelect={a.onSelect}>{a.icon}{a.label}</DropdownMenuItem>)}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 /** One "Export" button that opens the choice of formats. */
 export function ExportMenu({ actions, disabled, label = "Export" }: { actions: MenuAction[]; disabled?: boolean; label?: string }) {
   return (

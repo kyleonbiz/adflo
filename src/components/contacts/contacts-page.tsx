@@ -9,7 +9,7 @@ import { useSendDocument } from "@/components/send-document";
 import { useSaveToDocuments } from "@/components/save-to-documents";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { SplitButton } from "@/components/ui/split-button";
+import { SplitButton, ActionsMenu } from "@/components/ui/split-button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -186,12 +186,12 @@ export function ContactsPage({ preview, initialQuery = "", initialAdd }: { previ
           <p className="text-sm text-muted-foreground">Keep your contacts in one place: import lists, clean them up, merge duplicates, track who needs a follow-up and export tidy data.</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" disabled={visible.length === 0} onClick={() => void saveList()}><Save /> Save list</Button>
-          <Button variant="outline" disabled={visible.length === 0} onClick={() => sendFile({ title: filtered ? "Contact list (filtered)" : "Contact list", fileName: `contact-list-${today}.pdf`, data: textToPdf(contactsListText(visible, today)) })}><Send /> Send list</Button>
+          <ActionsMenu actions={[
+            { label: "Save list", icon: <Save />, disabled: visible.length === 0, onSelect: () => void saveList() },
+            { label: "Send list", icon: <Send />, disabled: visible.length === 0, onSelect: () => sendFile({ title: filtered ? "Contact list (filtered)" : "Contact list", fileName: `contact-list-${today}.pdf`, data: textToPdf(contactsListText(visible, today)) }) },
+            { label: `Export CSV${filtered && visible.length > 0 ? ` (${visible.length} shown)` : ""}`, icon: <Download />, disabled: visible.length === 0, onSelect: exportCsv },
+          ]} />
           {sendDialog}
-          <Button variant="outline" disabled={visible.length === 0} onClick={exportCsv}>
-            <Download /> Export CSV{filtered && visible.length > 0 ? ` (${visible.length} shown)` : ""}
-          </Button>
           <SplitButton
             onClick={() => setFormFor("new")}
             menuLabel="More ways to bring in contacts"

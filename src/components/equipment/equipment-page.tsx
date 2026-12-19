@@ -13,6 +13,7 @@ import { useToday } from "@/components/modules/use-today";
 import { Badge } from "@/components/ui/badge";
 import { BulkBar, SelectBox, useSelection } from "@/components/ui/bulk-bar";
 import { Button } from "@/components/ui/button";
+import { ActionsMenu } from "@/components/ui/split-button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -210,10 +211,12 @@ export function EquipmentPage({ preview, draft, startNew, initialQuery = "" }: {
           <p className="text-sm text-muted-foreground">Keep track of tools, vehicles, appliances, HVAC units and keys, and never miss a service, inspection or warranty date.</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" disabled={visible.length === 0} onClick={async () => say((await saveToDocuments("Equipment register", textToPdf(equipmentRegisterText(visible, today)), `equipment-register-${today}.pdf`)).message)}><Save /> Save list</Button>
-          <Button variant="outline" disabled={visible.length === 0} onClick={() => sendFile({ title: "Equipment register", fileName: `equipment-register-${today}.pdf`, data: textToPdf(equipmentRegisterText(visible, today)), alternatives: [{ label: "CSV", fileName: `equipment-${today}.csv`, data: equipmentToCsv(visible, today) }] })}><Send /> Send list</Button>
+          <ActionsMenu actions={[
+            { label: "Save list", icon: <Save />, disabled: visible.length === 0, onSelect: async () => say((await saveToDocuments("Equipment register", textToPdf(equipmentRegisterText(visible, today)), `equipment-register-${today}.pdf`)).message) },
+            { label: "Send list", icon: <Send />, disabled: visible.length === 0, onSelect: () => sendFile({ title: "Equipment register", fileName: `equipment-register-${today}.pdf`, data: textToPdf(equipmentRegisterText(visible, today)), alternatives: [{ label: "CSV", fileName: `equipment-${today}.csv`, data: equipmentToCsv(visible, today) }] }) },
+            { label: "Export CSV", icon: <Download />, disabled: visible.length === 0, onSelect: () => downloadText(equipmentToCsv(visible, today), `equipment-${today}.csv`, "text/csv") },
+          ]} />
           {sendDialog}
-          <Button variant="outline" disabled={visible.length === 0} onClick={() => downloadText(equipmentToCsv(visible, today), `equipment-${today}.csv`, "text/csv")}><Download /> Export CSV</Button>
           <Button onClick={() => setEditing("new")}><Plus /> Add equipment</Button>
         </div>
       </div></>}

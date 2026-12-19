@@ -12,6 +12,7 @@ import { useSaveToDocuments } from "@/components/save-to-documents";
 import { textToPdf } from "@/lib/forms/pdf";
 import { useToday } from "@/components/modules/use-today";
 import { Button } from "@/components/ui/button";
+import { ActionsMenu } from "@/components/ui/split-button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { agenda, agendaText, buildEvents, byDay, EVENT_KINDS, monthGrid, monthLabel, monthOf, nextMonth, type CalendarEvent, type EventKind } from "@/lib/calendar/logic";
@@ -135,10 +136,12 @@ export function CalendarPage({ preview, live = false }: { preview?: string; live
               <SelectContent>{[30, 60, 90].map((n) => <SelectItem key={n} value={String(n)}>Next {n} days</SelectItem>)}</SelectContent>
             </Select>
           )}
-          <Button type="button" variant="outline" disabled={events.length === 0} onClick={async () => setNotice({ text: (await saveToDocuments(`Calendar, next ${window} days`, textToPdf(agendaText(events, today, window)), `calendar-next-${window}-days-${today}.pdf`)).message })}><Save /> Save</Button>
-          <Button type="button" variant="outline" disabled={events.length === 0} onClick={() => sendFile({ title: `Calendar, next ${window} days`, fileName: `calendar-next-${window}-days-${today}.pdf`, data: textToPdf(agendaText(events, today, window)) })}><Send /> Send</Button>
+          <ActionsMenu actions={[
+            { label: "Save", icon: <Save />, disabled: events.length === 0, onSelect: async () => setNotice({ text: (await saveToDocuments(`Calendar, next ${window} days`, textToPdf(agendaText(events, today, window)), `calendar-next-${window}-days-${today}.pdf`)).message }) },
+            { label: "Send", icon: <Send />, disabled: events.length === 0, onSelect: () => sendFile({ title: `Calendar, next ${window} days`, fileName: `calendar-next-${window}-days-${today}.pdf`, data: textToPdf(agendaText(events, today, window)) }) },
+            { label: "Download .ics", icon: <CalendarPlus />, disabled: events.length === 0, onSelect: () => downloadText(toIcs(events.filter((e) => !e.late).map((e) => ({ uid: e.id, day: e.day, summary: e.title, description: e.detail })), today), `adflo-calendar-${today}.ics`, "text/calendar") },
+          ]} />
           {sendDialog}
-          <Button type="button" variant="outline" disabled={events.length === 0} onClick={() => downloadText(toIcs(events.filter((e) => !e.late).map((e) => ({ uid: e.id, day: e.day, summary: e.title, description: e.detail })), today), `adflo-calendar-${today}.ics`, "text/calendar")}><CalendarPlus /> Download .ics</Button>
           <div role="tablist" aria-label="Calendar view" className="flex rounded-lg border bg-card p-0.5">
             {CALENDAR_VIEWS.map((v) => (
               <button

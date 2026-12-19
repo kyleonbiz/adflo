@@ -16,6 +16,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, CalendarClock, CheckCircle2, Download, Plus, Receipt, Search, Send } from "lucide-react";
 import { useAudit } from "@/components/audit/use-audit";
 import { Button } from "@/components/ui/button";
+import { ActionsMenu } from "@/components/ui/split-button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -306,14 +307,10 @@ export function InvoicesView({
         </div>
         <div className="flex flex-wrap gap-2">
           {headerActions}
-          <Button
-            variant="outline"
-            onClick={() => downloadCsv(invoicesToCsv(groups.flatMap((g) => g.invoices), today), `invoice-report-${today}.csv`)}
-            disabled={visible.length === 0}
-          >
-            <Download /> Export CSV ({visible.length})
-          </Button>
-          <Button variant="outline" disabled={visible.length === 0} onClick={() => sendFile({ title: "Invoice report", fileName: `invoice-report-${today}.csv`, data: invoicesToCsv(groups.flatMap((g) => g.invoices), today) })}><Send /> Send CSV</Button>
+          <ActionsMenu actions={[
+            { label: `Export CSV (${visible.length})`, icon: <Download />, disabled: visible.length === 0, onSelect: () => downloadCsv(invoicesToCsv(groups.flatMap((g) => g.invoices), today), `invoice-report-${today}.csv`) },
+            { label: "Send CSV", icon: <Send />, disabled: visible.length === 0, onSelect: () => sendFile({ title: "Invoice report", fileName: `invoice-report-${today}.csv`, data: invoicesToCsv(groups.flatMap((g) => g.invoices), today) }) },
+          ]} />
           <Button onClick={() => setFormFor("new")}><Plus /> New invoice</Button>
         </div>
       </div>

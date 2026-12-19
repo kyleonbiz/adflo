@@ -159,7 +159,8 @@ test.describe("invoices module", () => {
   test("exports the filtered list as CSV", async ({ page }) => {
     await page.goto("/app/invoices");
     const download = page.waitForEvent("download");
-    await page.getByRole("button", { name: "Export CSV" }).click();
+    await page.getByRole("button", { name: "Share and export" }).click();
+    await page.getByRole("menuitem", { name: "Export CSV" }).click();
     const file = await download;
     expect(file.suggestedFilename()).toMatch(/^invoice-report-\d{4}-\d{2}-\d{2}\.csv$/);
     const stream = await file.createReadStream();

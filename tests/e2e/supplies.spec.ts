@@ -33,9 +33,11 @@ test.describe("supplies", () => {
     await expect(row.getByRole("button", { name: "Use one Wire nuts" })).toBeDisabled();
 
     // The reorder list: saved, and offered to send (the preview cannot send).
-    await page.getByRole("button", { name: "Save reorder list" }).click();
+    await page.getByRole("button", { name: "Share and export" }).click();
+    await page.getByRole("menuitem", { name: "Save reorder list" }).click();
     await expect(page.getByRole("status")).toContainText("kept in this browser");
-    await page.getByRole("button", { name: "Send reorder list" }).click();
+    await page.getByRole("button", { name: "Share and export" }).click();
+    await page.getByRole("menuitem", { name: "Send reorder list" }).click();
     await expect(page.getByTestId("send-dialog")).toContainText("Supplies to reorder");
     await page.getByTestId("send-dialog").getByRole("button", { name: "Close" }).first().click();
 

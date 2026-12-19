@@ -13,6 +13,7 @@ import { useAudit } from "@/components/audit/use-audit";
 import { useCurrentUserName } from "@/components/current-user";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ActionsMenu } from "@/components/ui/split-button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -259,13 +260,13 @@ export function VendorsPage({ preview, startNew, draft }: { preview?: string; st
           <p className="text-sm text-muted-foreground">Onboard suppliers, collect their documents and catch expiries and duplicates.</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" disabled={vendors.length === 0} onClick={async () => say((await saveToDocuments("Vendor compliance summary", textToPdf(vendorSummaryText(vendors, today)), `vendor-compliance-summary-${today}.pdf`)).message)}><Save /> Save summary</Button>
-          <Button variant="outline" disabled={vendors.length === 0} onClick={() => sendFile({ title: "Vendor compliance summary", fileName: `vendor-compliance-summary-${today}.pdf`, data: textToPdf(vendorSummaryText(vendors, today)) })}><Send /> Send summary</Button>
+          <ActionsMenu actions={[
+            { label: "Save summary", icon: <Save />, disabled: vendors.length === 0, onSelect: async () => say((await saveToDocuments("Vendor compliance summary", textToPdf(vendorSummaryText(vendors, today)), `vendor-compliance-summary-${today}.pdf`)).message) },
+            { label: "Send summary", icon: <Send />, disabled: vendors.length === 0, onSelect: () => sendFile({ title: "Vendor compliance summary", fileName: `vendor-compliance-summary-${today}.pdf`, data: textToPdf(vendorSummaryText(vendors, today)) }) },
+            { label: "Print summary", icon: <Printer />, disabled: vendors.length === 0, onSelect: () => printText("Vendor compliance summary", vendorSummaryText(vendors, today)) },
+            { label: "Export CSV", icon: <Download />, disabled: visible.length === 0, onSelect: () => downloadCsv(vendorsToCsv(visible, today), `vendors-${today}.csv`) },
+          ]} />
           {sendDialog}
-          <Button variant="outline" disabled={vendors.length === 0} onClick={() => printText("Vendor compliance summary", vendorSummaryText(vendors, today))}><Printer /> Print summary</Button>
-          <Button variant="outline" disabled={visible.length === 0} onClick={() => downloadCsv(vendorsToCsv(visible, today), `vendors-${today}.csv`)}>
-            <Download /> Export CSV
-          </Button>
           <Button onClick={() => setFormFor("new")}><Plus /> Add vendor</Button>
         </div>
       </div>

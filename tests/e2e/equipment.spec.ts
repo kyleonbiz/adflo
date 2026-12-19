@@ -32,7 +32,9 @@ test.describe("equipment", () => {
     await dialog.getByLabel("Name").fill("Box truck");
     await dialog.getByRole("button", { name: "Add equipment" }).click();
 
-    await page.getByRole("button", { name: "Save list" }).click();
+    await page.getByRole("button", { name: "Share and export" }).click();
+
+    await page.getByRole("menuitem", { name: "Save list" }).click();
     await expect(page.getByRole("status").first()).toContainText("Equipment register is kept in this browser");
 
     await page.getByRole("button", { name: "History of Box truck" }).click();

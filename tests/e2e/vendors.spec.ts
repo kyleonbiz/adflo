@@ -27,13 +27,15 @@ test.describe("vendors module", () => {
 
   test("saves the compliance summary", async ({ page }) => {
     await page.goto("/app/vendors");
-    await page.getByRole("button", { name: "Save summary" }).click();
+    await page.getByRole("button", { name: "Share and export" }).click();
+    await page.getByRole("menuitem", { name: "Save summary" }).click();
     await expect(page.getByText("Vendor compliance summary is kept in this browser")).toBeVisible();
   });
 
   test("offers to email the compliance summary, and says the preview cannot", async ({ page }) => {
     await page.goto("/app/vendors");
-    await page.getByRole("button", { name: "Send summary" }).click();
+    await page.getByRole("button", { name: "Share and export" }).click();
+    await page.getByRole("menuitem", { name: "Send summary" }).click();
     const dialog = page.getByTestId("send-dialog");
     await expect(dialog).toContainText("Send by email");
     await expect(dialog).toContainText("vendor-compliance-summary-");
@@ -218,7 +220,8 @@ test.describe("vendors module", () => {
   test("exports the vendor list as CSV", async ({ page }) => {
     await page.goto("/app/vendors");
     const download = page.waitForEvent("download");
-    await page.getByRole("button", { name: "Export CSV" }).click();
+    await page.getByRole("button", { name: "Share and export" }).click();
+    await page.getByRole("menuitem", { name: "Export CSV" }).click();
     const file = await download;
     expect(file.suggestedFilename()).toMatch(/^vendors-\d{4}-\d{2}-\d{2}\.csv$/);
     let text = "";

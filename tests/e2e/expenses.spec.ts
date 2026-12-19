@@ -38,12 +38,15 @@ test.describe("expenses", () => {
     await page.getByRole("option", { name: "Missing a receipt" }).click();
     await expect(page.getByTestId("expense-row")).toHaveCount(2);
     const download = page.waitForEvent("download");
-    await page.getByRole("button", { name: "Export CSV" }).click();
+    await page.getByRole("button", { name: "Share and export" }).click();
+    await page.getByRole("menuitem", { name: "Export CSV" }).click();
     expect((await download).suggestedFilename()).toMatch(/^expenses-.*\.csv$/);
-    await page.getByRole("button", { name: "Send to accountant" }).click();
+    await page.getByRole("button", { name: "Share and export" }).click();
+    await page.getByRole("menuitem", { name: "Send to accountant" }).click();
     await expect(page.getByTestId("send-dialog")).toContainText("Expenses summary");
     await page.getByTestId("send-dialog").getByRole("button", { name: "Close" }).first().click();
-    await page.getByRole("button", { name: "Save summary" }).click();
+    await page.getByRole("button", { name: "Share and export" }).click();
+    await page.getByRole("menuitem", { name: "Save summary" }).click();
     await expect(page.getByRole("status")).toContainText("kept in this browser");
 
     // Delete, with undo.

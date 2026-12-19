@@ -12,6 +12,7 @@ import { useSaveToDocuments } from "@/components/save-to-documents";
 import { useSendDocument } from "@/components/send-document";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ActionsMenu } from "@/components/ui/split-button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -153,9 +154,11 @@ export function SuppliesPage({ preview, startNew, draft: draftFields }: { previe
           <p className="text-sm text-muted-foreground">What you keep on hand and run out of, with a reorder level for each, so a reorder list is always ready.</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" disabled={list.length === 0} onClick={() => downloadText(suppliesToCsv(list), `supplies-${today}.csv`, "text/csv")}><Download /> Export CSV</Button>
-          <Button variant="outline" disabled={summary.low === 0} onClick={async () => say((await saveToDocuments("Supplies to reorder", textToPdf(reorderText(list, today)), `supplies-to-reorder-${today}.pdf`)).message)}><Save /> Save reorder list</Button>
-          <Button variant="outline" disabled={summary.low === 0} onClick={() => sendFile({ title: "Supplies to reorder", fileName: `supplies-to-reorder-${today}.pdf`, data: textToPdf(reorderText(list, today)), alternatives: [{ label: "CSV", fileName: `supplies-to-reorder-${today}.csv`, data: reorderCsv(list) }] })}><Send /> Send reorder list</Button>
+          <ActionsMenu actions={[
+            { label: "Export CSV", icon: <Download />, disabled: list.length === 0, onSelect: () => downloadText(suppliesToCsv(list), `supplies-${today}.csv`, "text/csv") },
+            { label: "Save reorder list", icon: <Save />, disabled: summary.low === 0, onSelect: async () => say((await saveToDocuments("Supplies to reorder", textToPdf(reorderText(list, today)), `supplies-to-reorder-${today}.pdf`)).message) },
+            { label: "Send reorder list", icon: <Send />, disabled: summary.low === 0, onSelect: () => sendFile({ title: "Supplies to reorder", fileName: `supplies-to-reorder-${today}.pdf`, data: textToPdf(reorderText(list, today)), alternatives: [{ label: "CSV", fileName: `supplies-to-reorder-${today}.csv`, data: reorderCsv(list) }] }) },
+          ]} />
           <Button onClick={() => setEditing("new")}><Plus /> Add supply</Button>
         </div>
       </div>

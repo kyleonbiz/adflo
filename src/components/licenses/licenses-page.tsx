@@ -14,7 +14,7 @@ import { AlertTriangle, BellRing, CalendarClock, CalendarPlus, Download, FileTex
 import { useAudit } from "@/components/audit/use-audit";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { SplitButton } from "@/components/ui/split-button";
+import { SplitButton, ActionsMenu } from "@/components/ui/split-button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -203,11 +203,13 @@ export function LicensesPage({ preview, initialQuery = "", startNew, draft }: { 
           <p className="text-sm text-muted-foreground">Track expiry dates, collect required documents and stay ahead of every renewal.</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" disabled={licenses.length === 0} onClick={async () => say((await saveToDocuments("Licenses and renewals summary", textToPdf(licenseSummaryText(licenses, today)), `licenses-and-renewals-summary-${today}.pdf`)).message)}><Save /> Save summary</Button>
-          <Button variant="outline" disabled={licenses.length === 0} onClick={() => sendFile({ title: "Licenses and renewals summary", fileName: `licenses-and-renewals-summary-${today}.pdf`, data: textToPdf(licenseSummaryText(licenses, today)) })}><Send /> Send summary</Button>
+          <ActionsMenu actions={[
+            { label: "Save summary", icon: <Save />, disabled: licenses.length === 0, onSelect: async () => say((await saveToDocuments("Licenses and renewals summary", textToPdf(licenseSummaryText(licenses, today)), `licenses-and-renewals-summary-${today}.pdf`)).message) },
+            { label: "Send summary", icon: <Send />, disabled: licenses.length === 0, onSelect: () => sendFile({ title: "Licenses and renewals summary", fileName: `licenses-and-renewals-summary-${today}.pdf`, data: textToPdf(licenseSummaryText(licenses, today)) }) },
+            { label: "Print summary", icon: <Printer />, disabled: licenses.length === 0, onSelect: () => printText("Licenses and renewals summary", licenseSummaryText(licenses, today)) },
+            { label: "Add to calendar", icon: <CalendarPlus />, disabled: licenses.length === 0, onSelect: () => downloadText(toIcs(licenseCalendarEvents(licenses, today), today), `renewals-${today}.ics`, "text/calendar") },
+          ]} />
           {sendDialog}
-          <Button variant="outline" disabled={licenses.length === 0} onClick={() => printText("Licenses and renewals summary", licenseSummaryText(licenses, today))}><Printer /> Print summary</Button>
-          <Button variant="outline" disabled={licenses.length === 0} onClick={() => downloadText(toIcs(licenseCalendarEvents(licenses, today), today), `renewals-${today}.ics`, "text/calendar")}><CalendarPlus /> Add to calendar</Button>
           <input
             ref={uploadInput}
             type="file"

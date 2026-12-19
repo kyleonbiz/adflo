@@ -45,7 +45,8 @@ test.describe("platform modules", () => {
 
   test("licenses: the summary can be saved", async ({ page }) => {
     await page.goto("/app/licenses");
-    await page.getByRole("button", { name: "Save summary" }).click();
+    await page.getByRole("button", { name: "Share and export" }).click();
+    await page.getByRole("menuitem", { name: "Save summary" }).click();
     await expect(page.getByText("Licenses and renewals summary is kept in this browser")).toBeVisible();
   });
 
@@ -215,7 +216,8 @@ test.describe("platform modules", () => {
   test("licenses: the renewals can be added to a calendar", async ({ page }) => {
     await page.goto("/app/licenses");
     const download = page.waitForEvent("download");
-    await page.getByRole("button", { name: "Add to calendar" }).click();
+    await page.getByRole("button", { name: "Share and export" }).click();
+    await page.getByRole("menuitem", { name: "Add to calendar" }).click();
     const file = await download;
     expect(file.suggestedFilename()).toMatch(/^renewals-.*\.ics$/);
     let text = "";
