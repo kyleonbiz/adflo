@@ -31,11 +31,11 @@ In AdFlo, open Help & Training and choose Open support. Choose Question, Problem
 
 ## Maintaining the Setup guide (Help & Training)
 
-The Setup guide has a captioned video and a numbered list of steps for each part of AdFlo.
+The Setup guide has a narrated, captioned video and a numbered list of steps for each part of AdFlo.
 
 - Content (steps and the words of each video): `src/lib/help/guide.json`.
 - Videos, caption files (`.vtt`) and poster images: `public/guide/`, written by `scripts/record-guide-videos.mjs`.
 - To change a guide, edit `guide.json`, start the app in preview mode (the command is at the top of the script), and run `node scripts/record-guide-videos.mjs <guide id>`. Record only the guides you changed. Commit the new files in `public/guide/` with the change.
-- The videos are silent. The caption is burned into the picture and also provided as a caption track, so it can be turned off.
+- The voice-over is synthesized speech (Piper, voice en_US-lessac-medium) that reads the caption text, so what is said matches what is shown. The caption is burned into the picture and also provided as a caption track. Setup for the voice is in the comment at the top of the script; without it the script records silent videos. Each scene is held until its line has been spoken, so a longer caption makes a longer scene.
 - A unit test fails if a guide has no video, poster or caption file, or if its captions differ from the content file.
 - Keep these articles in step with the guide. If a button or screen name changes, change it here too.

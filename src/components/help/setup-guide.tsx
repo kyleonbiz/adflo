@@ -9,7 +9,7 @@ const SECTIONS = guide.sections as Section[];
 const GUIDES = guide.guides as Guide[];
 
 /**
- * The setup guide on Help & Training: a numbered list and a captioned video for each step of setting up the account and
+ * The setup guide on Help & Training: a numbered list and a narrated, captioned video for each step of setting up the account and
  * for each module. Videos and caption files are written by scripts/record-guide-videos.mjs into public/guide.
  */
 export function SetupGuide() {
@@ -18,8 +18,8 @@ export function SetupGuide() {
       <div className="rounded-2xl border bg-card p-6 shadow-panel">
         <h2 id="setup-guide-title" className="text-base font-semibold">Setup guide</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Set up your account in the order below, then open the guide for any module. Each guide has a short video with captions,
-          and a numbered list of steps.
+          Set up your account in the order below, then open the guide for any module. Each guide has a short video with a voice-over
+          and captions, and a numbered list of steps.
         </p>
         <nav aria-label="Guides on this page" className="mt-4 space-y-3 text-sm">
           {SECTIONS.map((s) => (

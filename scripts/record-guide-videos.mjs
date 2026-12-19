@@ -4,7 +4,7 @@
  *
  * Source: src/lib/help/guide.json (each guide's "scenes": an optional path to open, an optional click, optional fill fields, optional selectors to hide, then a caption held for some seconds).
  * Output, per guide, in public/guide/:
- *   <id>.mp4   silent H.264 video, 1440 x 900, with the caption burned in at the bottom
+ *   <id>.mp4   H.264 video, 1440 x 900, with the caption burned in at the bottom and a spoken narration of it (AAC)
  *   <id>.vtt   WebVTT captions with the same text and timing (the page loads it as a caption track)
  *   <id>.jpg   poster frame
  *
@@ -15,6 +15,12 @@
  *
  * Needs ffmpeg on the PATH and Playwright's Chromium (it is used from /opt/pw-browsers when present).
  * The base URL comes from GUIDE_BASE_URL (default http://localhost:3101).
+ *
+ * Narration is synthesized speech from Piper (https://github.com/OHF-Voice/piper1-gpl), read from the same text as the caption:
+ *   python3 -m venv /path/tts && /path/tts/bin/pip install piper-tts
+ *   download en_US-lessac-medium.onnx and its .onnx.json from https://huggingface.co/rhasspy/piper-voices (en/en_US/lessac/medium)
+ *   GUIDE_TTS_PYTHON=/path/tts/bin/python GUIDE_TTS_VOICE=/path/en_US-lessac-medium.onnx node scripts/record-guide-videos.mjs
+ * Each scene is held until its line has been spoken. With neither variable set the videos are silent, as before.
  */
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
@@ -31,6 +37,20 @@ const CHROMIUM = "/opt/pw-browsers/chromium";
 const WIDTH = 1440;
 const HEIGHT = 900;
 const LEAD_IN = 0.4; // seconds of the recording kept before the first caption
+const TTS_PYTHON = process.env.GUIDE_TTS_PYTHON;
+const TTS_VOICE = process.env.GUIDE_TTS_VOICE;
+const NARRATE = Boolean(TTS_PYTHON && TTS_VOICE);
+const SPEECH_PAD = 0.8; // seconds a scene stays up after its line has been spoken
+const SPEECH_LEAD = 0.15; // seconds after the caption appears before the voice starts
+
+/** The caption as it should be spoken: product words and file types a speech engine would otherwise mangle. */
+const spoken = (text) => text
+  .replace(/\.ics\b/g, " dot I C S")
+  .replace(/\bCSV\b/g, "C S V")
+  .replace(/\bHVAC\b/g, "H V A C")
+  .replace(/E-Files/g, "E Files")
+  .replace(/90\+/g, "90 or more")
+  .replace(/&/g, "and");
 
 const guide = JSON.parse(await readFile(join(ROOT, "src", "lib", "help", "guide.json"), "utf8"));
 const only = new Set(process.argv.slice(2));
@@ -103,9 +123,35 @@ function run(cmd, args) {
   });
 }
 
+/** Speaks one line to a wav file with Piper, and returns its length in seconds. */
+async function speak(text, file) {
+  await new Promise((ok, fail) => {
+    const child = spawn(TTS_PYTHON, ["-W", "ignore", "-m", "piper", "-m", TTS_VOICE, "--length-scale", "0.95", "-f", file], { stdio: ["pipe", "ignore", "pipe"] });
+    let err = "";
+    child.stderr.on("data", (d) => (err += d));
+    child.on("close", (code) => (code === 0 ? ok() : fail(new Error(`piper exited ${code}: ${err.slice(-400)}`))));
+    child.stdin.end(spoken(text) + "\n");
+  });
+  let out = "";
+  await new Promise((ok, fail) => {
+    const p = spawn("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", file], { stdio: ["ignore", "pipe", "inherit"] });
+    p.stdout.on("data", (d) => (out += d));
+    p.on("close", (code) => (code === 0 ? ok() : fail(new Error("ffprobe failed"))));
+  });
+  return parseFloat(out);
+}
+
 async function recordGuide(browser, g, tmp) {
   const dir = join(tmp, g.id);
   await mkdir(dir, { recursive: true });
+  // Speak every line first, so each scene can be held for as long as its line takes.
+  const voice = [];
+  if (NARRATE) {
+    for (const [i, scene] of g.scenes.entries()) {
+      const file = join(dir, `voice${i}.wav`);
+      voice.push({ file, seconds: await speak(scene.caption, file) });
+    }
+  }
   const context = await browser.newContext({ viewport: { width: WIDTH, height: HEIGHT }, reducedMotion: "reduce" });
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);
@@ -125,7 +171,7 @@ async function recordGuide(browser, g, tmp) {
 
   const cues = [];
   let poster = null;
-  for (const scene of g.scenes) {
+  for (const [index, scene] of g.scenes.entries()) {
     // A scene with no path carries on from the page the last scene left open (for example to save a form it filled in).
     if (scene.path) {
       await page.goto(BASE + scene.path, { waitUntil: "domcontentloaded", timeout: 180_000 });
@@ -151,10 +197,11 @@ async function recordGuide(browser, g, tmp) {
     const start = Date.now() / 1000;
     await page.evaluate(SET_CAPTION, scene.caption);
     if (!poster) poster = await page.screenshot({ type: "jpeg", quality: 82 });
-    await sleep(scene.seconds * 1000);
+    const hold = NARRATE ? Math.max(scene.seconds, voice[index].seconds + SPEECH_LEAD + SPEECH_PAD) : scene.seconds;
+    await sleep(hold * 1000);
     const end = Date.now() / 1000;
     await page.evaluate(SET_CAPTION, "");
-    cues.push({ start, end, text: scene.caption });
+    cues.push({ start, end, text: scene.caption, voice: voice[index]?.file });
   }
   await cdp.send("Page.stopScreencast").catch(() => {});
   await sleep(300);
@@ -178,11 +225,20 @@ async function recordGuide(browser, g, tmp) {
   await writeFile(list, lines.join("\n") + "\n");
 
   const mp4 = join(OUT, `${g.id}.mp4`);
-  await run("ffmpeg", [
-    "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", list,
-    "-vf", `fps=25,format=yuv420p`, "-an",
-    "-c:v", "libx264", "-preset", "medium", "-crf", "27", "-movflags", "+faststart", "-t", duration.toFixed(3), mp4,
-  ]);
+  const narrated = cues.filter((c) => c.voice);
+  const video = ["-c:v", "libx264", "-preset", "medium", "-crf", "27", "-movflags", "+faststart", "-t", duration.toFixed(3), mp4];
+  if (narrated.length === 0) {
+    await run("ffmpeg", ["-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", list, "-vf", "fps=25,format=yuv420p", "-an", ...video]);
+  } else {
+    // Each spoken line starts just after its caption appears; the lines are mixed onto one audio track.
+    const delays = narrated.map((c, k) => `[${k + 1}:a]adelay=${Math.round((c.start - offset + SPEECH_LEAD) * 1000)}:all=1[a${k}]`);
+    const mix = `${narrated.map((_, k) => `[a${k}]`).join("")}amix=inputs=${narrated.length}:normalize=0:dropout_transition=0,loudnorm=I=-18:TP=-2[aud]`;
+    await run("ffmpeg", [
+      "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", list, ...narrated.flatMap((c) => ["-i", c.voice]),
+      "-filter_complex", `[0:v]fps=25,format=yuv420p[vid];${delays.join(";")};${mix}`,
+      "-map", "[vid]", "-map", "[aud]", "-c:a", "aac", "-b:a", "96k", ...video,
+    ]);
+  }
 
   const vtt = ["WEBVTT", "", ...cues.flatMap((c, i) => [
     String(i + 1),
@@ -192,7 +248,7 @@ async function recordGuide(browser, g, tmp) {
   ])].join("\n");
   await writeFile(join(OUT, `${g.id}.vtt`), vtt);
   await writeFile(join(OUT, `${g.id}.jpg`), poster);
-  console.log(`  ${g.id}: ${duration.toFixed(1)}s, ${cues.length} captions, ${frames.length} frames`);
+  console.log(`  ${g.id}: ${duration.toFixed(1)}s, ${cues.length} captions, ${narrated.length ? "narrated" : "silent"}`);
 }
 
 await mkdir(OUT, { recursive: true });
