@@ -6,6 +6,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: `${CANONICAL_ORIGIN}/`, changeFrequency: "weekly", priority: 1 },
     { url: `${CANONICAL_ORIGIN}/launch`, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${CANONICAL_ORIGIN}/administrative-software-for-contractors`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${CANONICAL_ORIGIN}/partners`, changeFrequency: "monthly", priority: 0.5 },
     { url: `${CANONICAL_ORIGIN}/security`, changeFrequency: "yearly", priority: 0.4 },
     { url: `${CANONICAL_ORIGIN}/terms`, changeFrequency: "yearly", priority: 0.3 },

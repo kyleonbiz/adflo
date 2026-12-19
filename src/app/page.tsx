@@ -111,6 +111,7 @@ export default function HomePage() {
         <footer className="border-t bg-white py-4 text-center text-sm text-muted-foreground">
           © {new Date().getFullYear()} AdFlo · The Administrative Operations Platform ·{" "}
           <a href="#pricing" className="inline-block px-1.5 py-2.5 underline underline-offset-2 hover:text-foreground">Pricing</a> ·{" "}
+          <Link href="/administrative-software-for-contractors" className="inline-block px-1.5 py-2.5 underline underline-offset-2 hover:text-foreground">For contractors</Link> ·{" "}
           <Link href="/partners" className="inline-block px-1.5 py-2.5 underline underline-offset-2 hover:text-foreground">Partners</Link> ·{" "}
           <Link href="/security" className="inline-block px-1.5 py-2.5 underline underline-offset-2 hover:text-foreground">Security</Link> ·{" "}
           <Link href="/terms" className="inline-block px-1.5 py-2.5 underline underline-offset-2 hover:text-foreground">Terms</Link> ·{" "}
