@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { AppTopBar } from "@/components/app-header";
 import { PlanFeaturesProvider } from "@/components/plan-features";
+import { AddyWidget } from "@/components/assistant/addy-widget";
 import { SaveModeProvider } from "@/components/save-to-documents";
 import { CurrentUserProvider } from "@/components/current-user";
 import { NoWorkspaceNotice } from "@/components/auth/no-workspace-notice";
@@ -42,7 +43,7 @@ async function loadNotifications() {
 
 function Frame({ preview = false, topRight, userName, workspaceName, features = null, industries = FALLBACK_LIVE, wrap, children }: { preview?: boolean; topRight: React.ReactNode; userName?: string; workspaceName?: string; features?: string[] | null; industries?: typeof FALLBACK_LIVE; wrap?: (children: React.ReactNode) => React.ReactNode; children: React.ReactNode }) {
   // A signed-in workspace saves its records to the database (`wrap` adds that); the preview keeps them in this browser.
-  const sync = <><DocLetterhead />{children}</>;
+  const sync = <><DocLetterhead />{children}<AddyWidget /></>;
   const body = wrap ? wrap(sync) : sync;
   return <PlanFeaturesProvider features={features}><LiveIndustries industries={industries}><AppFrame base="/app" topRight={topRight} workspaceName={workspaceName}><CurrentUserProvider name={userName}><SaveModeProvider preview={preview}>{body}</SaveModeProvider></CurrentUserProvider></AppFrame></LiveIndustries></PlanFeaturesProvider>;
 }

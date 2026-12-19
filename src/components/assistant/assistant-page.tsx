@@ -46,7 +46,8 @@ import { cn } from "@/lib/utils";
 const nowMs = () => Date.now();
 const newProposalId = () => `p-${Math.random().toString(36).slice(2, 10)}`;
 
-function Chat({ today, prefill }: { today: string; prefill?: string }) {
+/** Addy's conversation. `compact` fills its parent (the corner chat) instead of sizing itself (Addy's own page). */
+export function AddyChat({ today, prefill, compact = false }: { today: string; prefill?: string; compact?: boolean }) {
   const stored = useSetupConfig();
   const todos = useTodos();
   const reminders = useReminders();
@@ -292,8 +293,8 @@ function Chat({ today, prefill }: { today: string; prefill?: string }) {
   const reset = () => { setTurns([greeting(stored ?? emptyConfig())]); setUndoers({}); setUndone(new Set()); setText(""); };
 
   return (
-    <section aria-label="Conversation with Addy" className="flex flex-col rounded-2xl border bg-card shadow-panel">
-      <ol aria-live="polite" aria-label="Conversation" className="max-h-[60vh] min-h-72 space-y-3 overflow-y-auto p-4" data-testid="assistant-log">
+    <section aria-label="Conversation with Addy" className={cn("flex flex-col bg-card", compact ? "h-full min-h-0" : "rounded-2xl border shadow-panel")}>
+      <ol aria-live="polite" aria-label="Conversation" className={cn("space-y-3 overflow-y-auto", compact ? "min-h-0 flex-1 p-3" : "max-h-[60vh] min-h-72 p-4")} data-testid="assistant-log">
         {turns.map((t, i) => (
           <li key={i} className={cn("flex", t.role === "user" && "justify-end")}>
             <div className={cn("max-w-[85%] space-y-2 rounded-2xl px-4 py-2.5 text-sm", t.role === "user" ? "bg-primary text-primary-foreground" : "bg-muted")}>
@@ -324,7 +325,7 @@ function Chat({ today, prefill }: { today: string; prefill?: string }) {
         {busy && <li className="text-xs text-muted-foreground" role="status">Thinking…</li>}
         <li ref={end} aria-hidden="true" className="h-0" />
       </ol>
-      <div className="space-y-3 border-t p-4">
+      <div className={cn("space-y-3 border-t", compact ? "p-3" : "p-4")}>
         {fresh && !(last?.role === "assistant" && last.chips) && (
           <ul className="flex flex-wrap gap-2" aria-label="Things to try">
             {["What needs my attention today?", "What is due this week?", "Who owes me money?"].map((c) => (
@@ -363,7 +364,7 @@ export function AssistantPage({ prefill }: { prefill?: string }) {
         <h1 className="text-2xl font-semibold tracking-tight">Addy</h1>
         <p className="text-sm text-muted-foreground">Talk to Addy like a colleague who knows AdFlo. Ask how anything works, what is coming up, or tell her what you need done. Anything that changes your records waits for your Approve. You set up your account yourself in Settings.</p>
       </div>
-      {today ? <Chat today={today} prefill={prefill} /> : <Skeleton className="h-96 rounded-2xl" aria-busy="true" />}
+      {today ? <AddyChat today={today} prefill={prefill} /> : <Skeleton className="h-96 rounded-2xl" aria-busy="true" />}
     </div>
   );
 }

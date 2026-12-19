@@ -5,14 +5,14 @@ test.beforeEach(async ({ context }) => {
   await context.addInitScript(() => { try { window.localStorage.setItem("adflo.sample-opt-out.v1", "1"); } catch { /* storage blocked */ } });
 });
 
-test("the assistant sits under Dashboard and leaves setup to Settings", async ({ page }) => {
+test("Addy is a chat in the bottom-left corner, not a menu item, and leaves setup to Settings", async ({ page }) => {
   await page.goto("/app/overview");
   const links = page.getByRole("navigation", { name: "Services" }).getByRole("link");
   await expect(links.nth(0)).toHaveText("Dashboard");
-  await expect(links.nth(1)).toHaveText("Addy");
-  await links.nth(1).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Addy" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Services" }).getByRole("link", { name: "Addy", exact: true })).toHaveCount(0);
 
+  await page.getByTestId("addy-launcher").click();
+  await expect(page.getByTestId("addy-panel")).toBeVisible();
   // Asking it to set up the account points to Settings; nothing is installed.
   await page.getByLabel("Message Addy").fill("set up my business");
   await page.getByRole("button", { name: "Send" }).click();
