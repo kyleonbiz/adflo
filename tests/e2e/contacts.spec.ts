@@ -32,7 +32,8 @@ test.describe("Contacts module", () => {
     await page.getByRole("textbox", { name: "Search contacts" }).fill("globex");
     await expect(page.getByTestId("contact-row")).toHaveCount(1);
     await page.getByRole("textbox", { name: "Search contacts" }).fill("");
-    await page.getByRole("button", { name: /^Lead/ }).click();
+    await page.getByRole("combobox", { name: "Filter by category" }).click();
+    await page.getByRole("option", { name: "Lead" }).click();
     await expect(page.getByTestId("contact-row")).toHaveCount(2);
   });
 

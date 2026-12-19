@@ -1,13 +1,13 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ChevronDown, Download, Pencil, Plus, Search, Trash2, UserCheck, Users } from "lucide-react";
+import { AlertTriangle, ChevronDown, ClipboardList, Download, Pencil, Plus, Search, ShieldCheck, Trash2, UserCheck, Users } from "lucide-react";
 import { useAudit } from "@/components/audit/use-audit";
 import { useSaveToDocuments } from "@/components/save-to-documents";
 import { textToPdf } from "@/lib/forms/pdf";
 import { downloadText } from "@/components/import/csv-source";
 import { EmptyState } from "@/components/modules/empty-state";
-import { ListShell, ListToolbar, RailGroup, RailItem } from "@/components/modules/list-shell";
+import { SummaryTile } from "@/components/modules/summary-tile";
 import { useToday } from "@/components/modules/use-today";
 import { PersonDetails, PersonProfile } from "@/components/people/person-profile";
 import { Badge } from "@/components/ui/badge";
@@ -182,36 +182,36 @@ export function PeoplePage({ preview, startNew, initialQuery = "" }: { preview?:
         </EmptyState>
       ) : (
         <>
-          <ListShell label="People list" rail={
-            <>
-              <div role="region" aria-label="Summary">
-                <RailGroup first>
-                  <RailItem label="Everyone" count={list.length} icon={UserCheck} active={filter === "all"} onClick={() => setFilter("all")} />
-                  <RailItem label="Active" count={summary.active} active={filter === "active"} onClick={() => setFilter("active")} />
-                  <RailItem label="Needs attention" count={list.filter(needsAttention).length} strong active={filter === "attention"} onClick={() => setFilter("attention")} />
-                  <RailItem label="Former" count={list.filter((p) => p.status === "former").length} active={filter === "former"} onClick={() => setFilter("former")} />
-                </RailGroup>
-                <RailGroup title="Credentials and reviews">
-                  <RailItem label="Expired credentials" count={summary.withExpired} strong onClick={() => setFilter("attention")} />
-                  <RailItem label="Expiring soon" count={summary.withExpiring} onClick={() => setFilter("attention")} />
-                  <RailItem label="Reviews due" count={summary.reviewsDue} onClick={() => setFilter("attention")} />
-                </RailGroup>
+          <section aria-label="Summary" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <SummaryTile icon={UserCheck} label="Active people" value={summary.active} tone="text-primary" onClick={() => setFilter("active")} pressed={filter === "active"} />
+            <SummaryTile icon={AlertTriangle} label="Expired credentials" value={summary.withExpired} tone="text-red-600" onClick={() => setFilter("attention")} pressed={filter === "attention"} />
+            <SummaryTile icon={ShieldCheck} label="Expiring soon" value={summary.withExpiring} tone="text-amber-600" onClick={() => setFilter("attention")} />
+            <SummaryTile icon={ClipboardList} label="Reviews due" value={summary.reviewsDue} tone="text-sky-600" onClick={() => setFilter("attention")} />
+          </section>
+
+          <section aria-label="People list" className="space-y-3">
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <div className="relative flex-1">
+                <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+                <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search name, role or email" aria-label="Search people" className="pl-9" />
               </div>
-            </>
-          }>
-            <ListToolbar>
-              <div className="relative min-w-48 flex-1">
-                <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-                <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search people" aria-label="Search people"
-                  className="h-8 w-full rounded-md bg-muted pl-8 pr-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring" />
+              <div className="sm:w-48">
+                <Select value={filter} onValueChange={(v) => setFilter(v as typeof filter)}>
+                  <SelectTrigger aria-label="Filter people"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="active">Active</SelectItem>
+                    <SelectItem value="attention">Credentials or reviews need attention</SelectItem>
+                    <SelectItem value="former">Former</SelectItem>
+                    <SelectItem value="all">Everyone</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
-              <span className="text-xs tabular-nums text-muted-foreground">{visible.length} of {list.length}</span>
-            </ListToolbar>
+            </div>
 
             {visible.length === 0 ? (
-              <div className="px-4 py-16 text-center text-sm text-muted-foreground">No one matches these filters.</div>
+              <div className="rounded-2xl border border-dashed bg-card/60 p-10 text-center text-sm text-muted-foreground">No one matches these filters.</div>
             ) : (
-              <ul className="divide-y">
+              <ul className="divide-y overflow-hidden rounded-2xl border bg-card shadow-panel">
                 {visible.map((p) => {
                   const s = credentialSummary(p, lic, today);
                   const expanded = open.has(p.id);
@@ -262,7 +262,7 @@ export function PeoplePage({ preview, startNew, initialQuery = "" }: { preview?:
                 })}
               </ul>
             )}
-          </ListShell>
+          </section>
         </>
       )}
 

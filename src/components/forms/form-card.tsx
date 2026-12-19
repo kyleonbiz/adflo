@@ -62,7 +62,7 @@ export function FormCard({ form, submissions, actions, selected, onSelect }: { f
   const panelId = `form-subs-${form.id}`;
 
   return (
-    <li className="border-b bg-card last:border-b-0" data-testid="form-card">
+    <li className="rounded-2xl border bg-card shadow-panel" data-testid="form-card">
       <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0 space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
