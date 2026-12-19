@@ -2,10 +2,10 @@
 
 import { OPEN_ADDY } from "@/components/assistant/addy-widget";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, ArrowUpDown, Check, ChevronDown, Download, MessageCircle, Package, Plus, Save, Search, Send, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Check, ChevronDown, Download, FileSpreadsheet, MessageCircle, Package, Plus, Save, Search, Send, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAudit } from "@/components/audit/use-audit";
-import { downloadText } from "@/components/import/csv-source";
+import { downloadText, downloadXlsxFromCsv } from "@/components/import/csv-source";
 import { EmptyState } from "@/components/modules/empty-state";
 import { useToday } from "@/components/modules/use-today";
 import { RecordBreadcrumb } from "@/components/records/record-layout";
@@ -171,6 +171,7 @@ export function SuppliesPage({ preview, startNew, draft: draftFields }: { previe
         <div className="flex flex-wrap gap-2">
           <ActionsMenu actions={[
             { label: "Export CSV", icon: <Download />, disabled: list.length === 0, onSelect: () => downloadText(suppliesToCsv(list), `inventory-${today}.csv`, "text/csv") },
+            { label: "Export Excel / Sheets", icon: <FileSpreadsheet />, disabled: list.length === 0, onSelect: () => void downloadXlsxFromCsv(suppliesToCsv(list), `inventory-${today}.xlsx`) },
             { label: "Save reorder list", icon: <Save />, disabled: summary.low === 0, onSelect: async () => say((await saveToDocuments("Inventory to reorder", textToPdf(reorderText(list, today)), `inventory-to-reorder-${today}.pdf`)).message) },
             { label: "Send reorder list", icon: <Send />, disabled: summary.low === 0, onSelect: () => sendFile({ title: "Inventory to reorder", fileName: `inventory-to-reorder-${today}.pdf`, data: textToPdf(reorderText(list, today)), alternatives: [{ label: "CSV", fileName: `inventory-to-reorder-${today}.csv`, data: reorderCsv(list) }] }) },
           ]} />

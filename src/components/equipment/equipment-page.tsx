@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { AlertTriangle, CalendarClock, Download, History, Pencil, Plus, Save, Search, Send, Trash2, Wrench } from "lucide-react";
+import { AlertTriangle, CalendarClock, Download, FileSpreadsheet, History, Pencil, Plus, Save, Search, Send, Trash2, Wrench } from "lucide-react";
 import { useAudit } from "@/components/audit/use-audit";
 import { useSendDocument } from "@/components/send-document";
 import { useIsPreview, useSaveToDocuments } from "@/components/save-to-documents";
@@ -21,7 +21,7 @@ import { Label } from "@/components/ui/label";
 import { PreviewNote } from "@/components/ui/preview-note";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { downloadText } from "@/components/import/csv-source";
+import { downloadText, downloadXlsxFromCsv } from "@/components/import/csv-source";
 import { EquipmentHistory } from "@/components/equipment/equipment-history";
 import { EquipmentRecord } from "@/components/equipment/equipment-record";
 import { WarrantyDocumentsDialog, warrantyDocHref } from "@/components/equipment/warranty-documents-dialog";
@@ -215,6 +215,7 @@ export function EquipmentPage({ preview, draft, startNew, initialQuery = "" }: {
             { label: "Save list", icon: <Save />, disabled: visible.length === 0, onSelect: async () => say((await saveToDocuments("Equipment register", textToPdf(equipmentRegisterText(visible, today)), `equipment-register-${today}.pdf`)).message) },
             { label: "Send list", icon: <Send />, disabled: visible.length === 0, onSelect: () => sendFile({ title: "Equipment register", fileName: `equipment-register-${today}.pdf`, data: textToPdf(equipmentRegisterText(visible, today)), alternatives: [{ label: "CSV", fileName: `equipment-${today}.csv`, data: equipmentToCsv(visible, today) }] }) },
             { label: "Export CSV", icon: <Download />, disabled: visible.length === 0, onSelect: () => downloadText(equipmentToCsv(visible, today), `equipment-${today}.csv`, "text/csv") },
+            { label: "Export Excel / Sheets", icon: <FileSpreadsheet />, disabled: visible.length === 0, onSelect: () => void downloadXlsxFromCsv(equipmentToCsv(visible, today), `equipment-${today}.xlsx`) },
           ]} />
           {sendDialog}
           <Button onClick={() => setEditing("new")}><Plus /> Add equipment</Button>

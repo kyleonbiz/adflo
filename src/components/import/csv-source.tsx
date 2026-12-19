@@ -33,12 +33,26 @@ export function useCsvInput({ allowExcel = false }: { allowExcel?: boolean } = {
 }
 
 export function downloadText(text: string, name: string, type = "text/csv") {
-  const url = URL.createObjectURL(new Blob([text], { type: `${type};charset=utf-8` }));
+  // A UTF-8 byte order mark makes Excel read accents and symbols correctly; Google Sheets ignores it.
+  const body = type === "text/csv" && !text.startsWith("\uFEFF") ? `\uFEFF${text}` : text;
+  const url = URL.createObjectURL(new Blob([body], { type: `${type};charset=utf-8` }));
   const a = document.createElement("a");
   a.href = url;
   a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000); // revoking at once can cancel the download in some browsers
+}
+
+/** Saves an export as an Excel workbook (.xlsx), which Excel and Google Sheets both open directly. */
+export async function downloadXlsxFromCsv(csv: string, name: string) {
+  const { csvToXlsx } = await import("@/lib/export/csv-to-xlsx");
+  const bytes = csvToXlsx(csv, name.replace(/\.\w+$/, "").slice(0, 31));
+  const url = URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name.replace(/\.\w+$/, "") + ".xlsx";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export function CsvSource({

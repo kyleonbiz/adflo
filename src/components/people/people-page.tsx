@@ -1,11 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { AlertTriangle, ChevronDown, ClipboardList, Download, Pencil, Plus, Search, ShieldCheck, Trash2, UserCheck, Users } from "lucide-react";
+import { AlertTriangle, ChevronDown, ClipboardList, Download, FileSpreadsheet, Pencil, Plus, Search, ShieldCheck, Trash2, UserCheck, Users } from "lucide-react";
 import { useAudit } from "@/components/audit/use-audit";
 import { useSaveToDocuments } from "@/components/save-to-documents";
 import { textToPdf } from "@/lib/forms/pdf";
-import { downloadText } from "@/components/import/csv-source";
+import { downloadText, downloadXlsxFromCsv } from "@/components/import/csv-source";
 import { EmptyState } from "@/components/modules/empty-state";
 import { SummaryTile } from "@/components/modules/summary-tile";
 import { useToday } from "@/components/modules/use-today";
@@ -162,6 +162,7 @@ export function PeoplePage({ preview, startNew, initialQuery = "" }: { preview?:
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" disabled={visible.length === 0} onClick={() => downloadText(peopleToCsv(visible), `people-${today}.csv`, "text/csv")}><Download /> Export CSV</Button>
+          <Button variant="outline" disabled={visible.length === 0} onClick={() => void downloadXlsxFromCsv(peopleToCsv(visible), `people-${today}.xlsx`)}><FileSpreadsheet /> Export Excel / Sheets</Button>
           <Button onClick={() => setEditing("new")}><Plus /> Add person</Button>
         </div>
       </div>

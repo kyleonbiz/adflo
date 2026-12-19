@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, CircleDollarSign, Download, FileCheck2, HandCoins, Paperclip, Pencil, Plus, ReceiptText, Save, Search, Send, Trash2 } from "lucide-react";
+import { AlertTriangle, CircleDollarSign, Download, FileCheck2, FileSpreadsheet, HandCoins, Paperclip, Pencil, Plus, ReceiptText, Save, Search, Send, Trash2 } from "lucide-react";
 import { useAudit } from "@/components/audit/use-audit";
-import { downloadText } from "@/components/import/csv-source";
+import { downloadText, downloadXlsxFromCsv } from "@/components/import/csv-source";
 import { EmptyState } from "@/components/modules/empty-state";
 import { SummaryTile } from "@/components/modules/summary-tile";
 import { useToday } from "@/components/modules/use-today";
@@ -155,6 +155,7 @@ export function ExpensesPage({ preview, startNew, draft: draftFields }: { previe
         <div className="flex flex-wrap gap-2">
           <ActionsMenu actions={[
             { label: "Export CSV", icon: <Download />, disabled: visible.length === 0, onSelect: () => downloadText(expensesToCsv(visible), `${base}.csv`, "text/csv") },
+            { label: "Export Excel / Sheets", icon: <FileSpreadsheet />, disabled: visible.length === 0, onSelect: () => void downloadXlsxFromCsv(expensesToCsv(visible), `${base}.xlsx`) },
             { label: "Save summary", icon: <Save />, disabled: visible.length === 0, onSelect: async () => say((await saveToDocuments(`Expenses summary (${label})`, textToPdf(expensesText(visible, today, label)), `${base}-summary.pdf`)).message) },
             { label: "Send to accountant", icon: <Send />, disabled: visible.length === 0, onSelect: () => sendFile({ title: `Expenses summary (${label})`, fileName: `${base}-summary.pdf`, data: textToPdf(expensesText(visible, today, label)), alternatives: [{ label: "CSV", fileName: `${base}.csv`, data: expensesToCsv(visible) }] }) },
           ]} />

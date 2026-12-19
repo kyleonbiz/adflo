@@ -8,7 +8,8 @@ import { textToPdf } from "@/lib/forms/pdf";
 import { printText } from "@/lib/forms/print";
 import { PreviewNote } from "@/components/ui/preview-note";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, BellRing, CheckCircle2, Copy, Download, FileWarning, Merge, Plus, Printer, Save, Search, Send, Store, X } from "lucide-react";
+import { downloadText, downloadXlsxFromCsv } from "@/components/import/csv-source";
+import { AlertTriangle, BellRing, CheckCircle2, Copy, Download, FileSpreadsheet, FileWarning, Merge, Plus, Printer, Save, Search, Send, Store, X } from "lucide-react";
 import { useAudit } from "@/components/audit/use-audit";
 import { useCurrentUserName } from "@/components/current-user";
 import { Badge } from "@/components/ui/badge";
@@ -66,14 +67,7 @@ function readFilters(): { q: string; status: "all" | VendorStatus; category: "al
 
 const rid = (prefix: string) => `${prefix}-${Math.random().toString(36).slice(2, 10)}`;
 
-function downloadCsv(text: string, name: string) {
-  const url = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = name;
-  a.click();
-  URL.revokeObjectURL(url);
-}
+const downloadCsv = (text: string, name: string) => downloadText(text, name);
 
 /**
  * Vendor administration. Vendors live in this component's state (starting empty) until the
@@ -265,6 +259,7 @@ export function VendorsPage({ preview, startNew, draft }: { preview?: string; st
             { label: "Send summary", icon: <Send />, disabled: vendors.length === 0, onSelect: () => sendFile({ title: "Vendor compliance summary", fileName: `vendor-compliance-summary-${today}.pdf`, data: textToPdf(vendorSummaryText(vendors, today)) }) },
             { label: "Print summary", icon: <Printer />, disabled: vendors.length === 0, onSelect: () => printText("Vendor compliance summary", vendorSummaryText(vendors, today)) },
             { label: "Export CSV", icon: <Download />, disabled: visible.length === 0, onSelect: () => downloadCsv(vendorsToCsv(visible, today), `vendors-${today}.csv`) },
+            { label: "Export Excel / Sheets", icon: <FileSpreadsheet />, disabled: visible.length === 0, onSelect: () => void downloadXlsxFromCsv(vendorsToCsv(visible, today), `vendors-${today}.xlsx`) },
           ]} />
           {sendDialog}
           <Button onClick={() => setFormFor("new")}><Plus /> Add vendor</Button>

@@ -13,7 +13,8 @@ import { saveInvoiceToDocuments } from "@/lib/invoices/save-to-documents";
 import { PreviewNote } from "@/components/ui/preview-note";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, CalendarClock, CheckCircle2, Download, Plus, Receipt, Search, Send } from "lucide-react";
+import { downloadText, downloadXlsxFromCsv } from "@/components/import/csv-source";
+import { AlertTriangle, CalendarClock, CheckCircle2, Download, FileSpreadsheet, Plus, Receipt, Search, Send } from "lucide-react";
 import { useAudit } from "@/components/audit/use-audit";
 import { Button } from "@/components/ui/button";
 import { ActionsMenu } from "@/components/ui/split-button";
@@ -53,14 +54,7 @@ const matchesFilter = (i: Invoice, f: StatusFilter, today: string) =>
 
 const newId = () => `inv-${Math.random().toString(36).slice(2, 10)}`;
 
-function downloadCsv(text: string, name: string) {
-  const url = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = name;
-  a.click();
-  URL.revokeObjectURL(url);
-}
+const downloadCsv = (text: string, name: string) => downloadText(text, name);
 
 /**
  * Invoice administration in the client app. Records come from the workspace's saved invoices (the browser, or the
@@ -309,6 +303,7 @@ export function InvoicesView({
           {headerActions}
           <ActionsMenu actions={[
             { label: `Export CSV (${visible.length})`, icon: <Download />, disabled: visible.length === 0, onSelect: () => downloadCsv(invoicesToCsv(groups.flatMap((g) => g.invoices), today), `invoice-report-${today}.csv`) },
+            { label: "Export Excel / Sheets", icon: <FileSpreadsheet />, disabled: visible.length === 0, onSelect: () => void downloadXlsxFromCsv(invoicesToCsv(groups.flatMap((g) => g.invoices), today), `invoice-report-${today}.xlsx`) },
             { label: "Send CSV", icon: <Send />, disabled: visible.length === 0, onSelect: () => sendFile({ title: "Invoice report", fileName: `invoice-report-${today}.csv`, data: invoicesToCsv(groups.flatMap((g) => g.invoices), today) }) },
           ]} />
           <Button onClick={() => setFormFor("new")}><Plus /> New invoice</Button>

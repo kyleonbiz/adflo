@@ -3,7 +3,7 @@
 import { PreviewNote } from "@/components/ui/preview-note";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { ChevronDown, Clock, Download, FileText, GitMerge, Mail, Pencil, Phone, Plus, Save, Search, Send, Trash2, Upload, Users, X } from "lucide-react";
+import { ChevronDown, Clock, Download, FileSpreadsheet, FileText, GitMerge, Mail, Pencil, Phone, Plus, Save, Search, Send, Trash2, Upload, Users, X } from "lucide-react";
 import { useAudit } from "@/components/audit/use-audit";
 import { useSendDocument } from "@/components/send-document";
 import { useSaveToDocuments } from "@/components/save-to-documents";
@@ -17,7 +17,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/modules/empty-state";
 import { SummaryTile } from "@/components/modules/summary-tile";
 import { useToday } from "@/components/modules/use-today";
-import { downloadText } from "@/components/import/csv-source";
+import { downloadText, downloadXlsxFromCsv } from "@/components/import/csv-source";
 import { daysBetween, formatDayShort } from "@/lib/dates";
 import { textToPdf } from "@/lib/forms/pdf";
 import { applyImport, contactDuplicates, contactsListText, contactsToCsv, isStale, STALE_DAYS, summarize } from "@/lib/contacts/logic";
@@ -167,6 +167,12 @@ export function ContactsPage({ preview, initialQuery = "", initialAdd }: { previ
     setUndo(null);
   };
 
+  const exportXlsx = () => {
+    void downloadXlsxFromCsv(contactsToCsv(visible), `contacts-${today}.xlsx`);
+    setNotice(`Exported ${visible.length} contact${visible.length === 1 ? "" : "s"}${filtered ? " (filtered list)" : ""}.`);
+    setUndo(null);
+  };
+
   const saveList = async () => {
     const result = await saveToDocuments(filtered ? "Contact list (filtered)" : "Contact list", textToPdf(contactsListText(visible, today)), `contact-list-${today}.pdf`);
     setNotice(result.message);
@@ -190,6 +196,7 @@ export function ContactsPage({ preview, initialQuery = "", initialAdd }: { previ
             { label: "Save list", icon: <Save />, disabled: visible.length === 0, onSelect: () => void saveList() },
             { label: "Send list", icon: <Send />, disabled: visible.length === 0, onSelect: () => sendFile({ title: filtered ? "Contact list (filtered)" : "Contact list", fileName: `contact-list-${today}.pdf`, data: textToPdf(contactsListText(visible, today)) }) },
             { label: `Export CSV${filtered && visible.length > 0 ? ` (${visible.length} shown)` : ""}`, icon: <Download />, disabled: visible.length === 0, onSelect: exportCsv },
+            { label: "Export Excel / Sheets", icon: <FileSpreadsheet />, disabled: visible.length === 0, onSelect: exportXlsx },
           ]} />
           {sendDialog}
           <SplitButton
