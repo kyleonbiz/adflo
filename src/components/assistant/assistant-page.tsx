@@ -324,7 +324,7 @@ function Chat({ today }: { today: string }) {
         <li ref={end} aria-hidden="true" className="h-0" />
       </ol>
       <div className="space-y-3 border-t p-4">
-        {fresh && (
+        {fresh && !(last?.role === "assistant" && last.chips) && (
           <ul className="flex flex-wrap gap-2" aria-label="Things to try">
             {["What needs my attention today?", "What is due this week?", "Who owes me money?"].map((c) => (
               <li key={c}><button type="button" onClick={() => void send(c)} className="h-8 rounded-full border bg-card px-3 text-xs font-medium text-primary outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring">{c}</button></li>
