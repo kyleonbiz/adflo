@@ -46,7 +46,7 @@ describe("the admin diagram on the landing page", () => {
   it("has the same diagram redrawn top to bottom for phones", () => {
     render(<AdminFlow />);
     const stacked = screen.getByTestId("admin-flow-stacked");
-    expect(stacked).toHaveTextContent("Where It Comes From");
+    expect(stacked).toHaveTextContent("Where it comes from");
     expect(stacked).toHaveTextContent("Your Business");
   });
 });

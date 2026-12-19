@@ -57,7 +57,7 @@ ${c.panel.map(([k, v]) => `<table role="presentation" width="100%" cellpadding="
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:${PAGE};">${escapeHtml(c.preheader ?? c.headline)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${PAGE}" style="background:${PAGE};"><tr><td align="center" style="padding:28px 12px;">
 <table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:560px;background:#ffffff;border-radius:10px;overflow:hidden;">
-<tr><td align="center" bgcolor="#0f2a7a" style="padding:30px 24px;background:#0f2a7a;background-image:linear-gradient(135deg,#1b66e0 0%,#0f2a7a 55%,#080d20 100%);"><img src="${logo}" width="150" alt="AdFlo" style="display:block;border:0;height:auto;"></td></tr>
+<tr><td align="center" bgcolor="#0f2a7a" style="padding:30px 24px;background:#0f2a7a;"><img src="${logo}" width="150" alt="AdFlo" style="display:block;border:0;height:auto;"></td></tr>
 <tr><td style="padding:34px 32px 12px;">
 <h1 style="margin:0 0 20px;font:600 28px/1.25 ${FONT};color:${NAVY};">${escapeHtml(c.headline)}</h1>
 ${(c.intro ?? []).map((p) => para(p)).join("\n")}

@@ -67,8 +67,8 @@ const STEPS: Step[] = [
   },
 ];
 
-const FILL: Record<Tone, string> = { muted: "#243468", blue: "#2f48bd", amber: "#b45309", green: "#0f766e", brand: "#4f3df5" };
-const HUB_FILL: Record<Tone, string> = { muted: "#243468", blue: "#2a3f9c", amber: "#c2570a", green: "#0f766e", brand: "url(#adflo-hub)" };
+const FILL: Record<Tone, string> = { muted: "#243468", blue: "#2f48bd", amber: "#b45309", green: "#0f766e", brand: "#1b66e0" };
+const HUB_FILL: Record<Tone, string> = { muted: "#243468", blue: "#2a3f9c", amber: "#c2570a", green: "#0f766e", brand: "#1b66e0" };
 const GROUP = "#070d26";
 const GROUP_EDGE = "#1d2b66";
 const T = { transition: "fill .45s ease, stroke .45s ease, opacity .45s ease" } as const;
@@ -106,12 +106,6 @@ function Diagram({ step }: { step: Step }) {
   const hub = step.hub;
   return (
     <svg viewBox="0 0 1000 480" role="img" aria-label={step.summary} className="hidden h-auto w-full xl:block" data-testid="admin-flow-diagram">
-      <defs>
-        <linearGradient id="adflo-hub" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#31a8ff" /><stop offset="0.55" stopColor="#4f3df5" /><stop offset="1" stopColor="#9654f4" />
-        </linearGradient>
-        <filter id="hub-glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="14" /></filter>
-      </defs>
 
       {/* connectors, drawn first so the boxes sit on top */}
       <Line d="M330 92 V196 H470 V216" color={step.line} moving={moving} />
@@ -120,7 +114,7 @@ function Diagram({ step }: { step: Step }) {
       <Line d="M580 264 H800" color={step.line} moving={moving} />
       <Line d="M500 312 V396" color={step.line} moving={moving} />
 
-      <Group x={60} y={28} w={880} h={64} caption="Where It Comes From" />
+      <Group x={60} y={28} w={880} h={64} caption="Where it comes from" />
       {BRANCHES.map((b, i) => <Chip key={b} x={76 + i * 108} y={42} w={100} h={36} label={b} tone="blue" />)}
       <Chip x={272} y={123} w={116} h={30} label={step.connectors[0]} tone="brand" size={11.5} />
       <Chip x={612} y={123} w={116} h={30} label={step.connectors[1]} tone="brand" size={11.5} />
@@ -131,11 +125,9 @@ function Diagram({ step }: { step: Step }) {
 
       <Group x={800} y={210} w={180} h={132} caption={step.outTitle} />
       {step.out.map((o, i) => <Chip key={o} x={816} y={222 + i * 40} w={148} h={32} label={o} tone={step.outTone} size={12} />)}
-      <Chip x={635} y={249} w={100} h={30} label="Leads To" tone="muted" size={11.5} />
+      <Chip x={635} y={249} w={100} h={30} label="Leads to" tone="muted" size={11.5} />
 
       {/* the hub: the middle of the story */}
-      {hub.tone === "amber" && <rect x={420} y={216} width={160} height={96} rx={14} fill="#f59e0b" opacity={0.45} filter="url(#hub-glow)" />}
-      {hub.tone === "brand" && <rect x={420} y={216} width={160} height={96} rx={14} fill="#4f3df5" opacity={0.5} filter="url(#hub-glow)" />}
       <rect x={420} y={216} width={160} height={96} rx={14} fill={HUB_FILL[hub.tone]} stroke="#ffffff22" style={T} />
       <text x={500} y={258} textAnchor="middle" fill="#fff" fontSize={hub.label.length > 6 ? 17 : 26} fontWeight={700}>{hub.label}</text>
       <text x={500} y={286} textAnchor="middle" fill="#ffffffcc" fontSize={13} fontWeight={500}>{hub.sub}</text>
@@ -153,14 +145,8 @@ function Phone({ step }: { step: Step }) {
   const hub = step.hub;
   return (
     <svg viewBox="0 0 360 712" role="img" aria-label={step.summary} className="mx-auto h-auto w-full max-w-md xl:hidden" data-testid="admin-flow-stacked">
-      <defs>
-        <linearGradient id="adflo-hub-m" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#31a8ff" /><stop offset="0.55" stopColor="#4f3df5" /><stop offset="1" stopColor="#9654f4" />
-        </linearGradient>
-        <filter id="hub-glow-m" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="12" /></filter>
-      </defs>
 
-      <Group x={12} y={28} w={336} h={128} caption="Where It Comes From" />
+      <Group x={12} y={28} w={336} h={128} caption="Where it comes from" />
       {BRANCHES.map((b, i) => <Chip key={b} x={24 + (i % 3) * 108} y={40 + Math.floor(i / 3) * 40} w={100} h={32} label={b} tone="blue" size={13} />)}
       {/* everything under the top group moves down together, to make room for its third row of chips */}
       <g transform="translate(0 40)">
@@ -172,15 +158,12 @@ function Phone({ step }: { step: Step }) {
 
       <Chip x={60} y={134} w={100} h={30} label={step.connectors[0]} tone="brand" size={12.5} />
       <Chip x={200} y={134} w={100} h={30} label={step.connectors[1]} tone="brand" size={12.5} />
-
-      {hub.tone === "amber" && <rect x={100} y={198} width={160} height={84} rx={14} fill="#f59e0b" opacity={0.45} filter="url(#hub-glow-m)" />}
-      {hub.tone === "brand" && <rect x={100} y={198} width={160} height={84} rx={14} fill="#4f3df5" opacity={0.5} filter="url(#hub-glow-m)" />}
-      <rect x={100} y={198} width={160} height={84} rx={14} fill={hub.tone === "brand" ? "url(#adflo-hub-m)" : HUB_FILL[hub.tone]} stroke="#ffffff22" style={T} />
+      <rect x={100} y={198} width={160} height={84} rx={14} fill={HUB_FILL[hub.tone]} stroke="#ffffff22" style={T} />
       <text x={180} y={234} textAnchor="middle" fill="#fff" fontSize={hub.label.length > 6 ? 19 : 28} fontWeight={700}>{hub.label}</text>
       <text x={180} y={262} textAnchor="middle" fill="#ffffffcc" fontSize={12.5} fontWeight={500}>{hub.sub}</text>
 
       <Chip x={37} y={296} w={100} h={30} label={step.leftLabel} tone={step.leftTone === "muted" ? "muted" : "brand"} size={12.5} />
-      <Chip x={223} y={296} w={100} h={30} label="Leads To" tone="muted" size={12.5} />
+      <Chip x={223} y={296} w={100} h={30} label="Leads to" tone="muted" size={12.5} />
 
       <Group x={12} y={372} w={150} h={120} caption="Other Systems" />
       {SYSTEMS.map((s, i) => <Chip key={s} x={24} y={384 + i * 36} w={126} h={30} label={s} tone="muted" size={13} />)}

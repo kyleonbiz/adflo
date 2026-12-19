@@ -17,7 +17,7 @@ export default function OpengraphImage() {
           justifyContent: "center",
           padding: "0 90px",
           color: "white",
-          background: "linear-gradient(135deg, #040826 0%, #0b2a7a 55%, #287cff 100%)",
+          background: "#060d38",
         }}
       >
         <div style={{ display: "flex", fontSize: 120, fontWeight: 700, letterSpacing: -3 }}>AdFlo</div>
