@@ -3,7 +3,8 @@
 import { PreviewNote } from "@/components/ui/preview-note";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { Download, History, Search } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronDown, Download, History, Search } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toCsv } from "@/lib/csv";
@@ -29,6 +30,8 @@ export function ActivityPage({ preview }: { preview?: string }) {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [limit, setLimit] = useState(PAGE);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [oldestFirst, setOldestFirst] = useState(false);
   const people = useMemo(() => [...new Set(entries.map((e) => e.by))].sort((a, b) => a.localeCompare(b)), [entries]);
   const q = query.trim().toLowerCase();
   const matching = entries.filter((e) => {
@@ -37,13 +40,15 @@ export function ActivityPage({ preview }: { preview?: string }) {
       (!q || `${e.by} ${e.verb} ${e.what}`.toLowerCase().includes(q));
   });
   const work = useMemo(() => addyWork(entries, monthNow()), [entries]);
-  const shown = matching.slice(0, limit);
+  const ordered = oldestFirst ? [...matching].reverse() : matching;
+  const shown = ordered.slice(0, limit);
+  const filterCount = (area !== "all" ? 1 : 0) + (person !== "all" ? 1 : 0) + (q ? 1 : 0) + (from ? 1 : 0) + (to ? 1 : 0);
   const filtered = matching.length !== entries.length;
 
   return (
     <div className="space-y-5">
       <RecordBreadcrumb items={[{ label: "Dashboard", href: "/app/overview" }, { label: "Activity" }]} />
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b pb-5">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Activity</h1>
           <p className="text-sm text-muted-foreground">Who did what, and when.</p>
@@ -65,8 +70,15 @@ export function ActivityPage({ preview }: { preview?: string }) {
         </p>
       )}
 
-      <div className="flex flex-col gap-2 lg:flex-row lg:flex-wrap">
-        <div className="relative min-w-52 flex-1">
+      <div className="overflow-hidden rounded-md border-2 border-primary bg-muted/40">
+        <button type="button" aria-expanded={searchOpen} onClick={() => setSearchOpen((o) => !o)} className="flex h-14 w-full items-center justify-center gap-2 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <Search className="size-4" aria-hidden /> {searchOpen ? "Hide search" : "Click here to search"}
+          {filterCount > 0 && <span className="font-normal text-muted-foreground">({filterCount} applied)</span>}
+          <ChevronDown className={cn("size-4 transition-transform", searchOpen && "rotate-180")} aria-hidden />
+        </button>
+        {searchOpen && (
+          <div className="grid gap-3 border-t border-primary/30 bg-card p-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <Input value={query} onChange={(e) => { setQuery(e.target.value); setLimit(PAGE); }} placeholder="Search activity" aria-label="Search activity" className="pl-9" />
         </div>
@@ -86,6 +98,8 @@ export function ActivityPage({ preview }: { preview?: string }) {
         </Select>
         <Input type="date" value={from} max={to || undefined} onChange={(e) => { setFrom(e.target.value); setLimit(PAGE); }} aria-label="From date" className="lg:w-40" />
         <Input type="date" value={to} min={from || undefined} onChange={(e) => { setTo(e.target.value); setLimit(PAGE); }} aria-label="To date" className="lg:w-40" />
+          </div>
+        )}
       </div>
 
       {preview && <PreviewNote>{preview}</PreviewNote>}
@@ -99,17 +113,33 @@ export function ActivityPage({ preview }: { preview?: string }) {
           </p>
         </section>
       ) : (
-        <ul className="divide-y rounded-2xl border bg-card shadow-panel" aria-label="Activity">
-          {shown.map((e) => (
-            <li key={e.id} data-testid="activity-item" className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 py-3">
-              <p className="min-w-0 text-sm">
-                <span className="font-semibold">{e.by}</span> {e.verb}{" "}
-                <Link href={e.href} className="rounded underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{e.what}</Link>
-              </p>
-              <p className="shrink-0 text-xs text-muted-foreground">{areaLabel(e.area)} · <time dateTime={e.at}>{formatWhen(e.at)}</time></p>
-            </li>
-          ))}
-        </ul>
+        <div className="overflow-x-auto rounded-md border bg-card">
+          <table className="w-full min-w-[32rem] text-sm" aria-label="Activity">
+            <thead className="border-b bg-muted/60">
+              <tr>
+                <th scope="col" className="px-3 py-2 text-left font-medium">What happened</th>
+                <th scope="col" className="px-3 py-2 text-left font-medium">Area</th>
+                <th scope="col" aria-sort={oldestFirst ? "ascending" : "descending"} className="px-3 py-2 text-left font-medium">
+                  <button type="button" onClick={() => setOldestFirst((o) => !o)} className="inline-flex items-center gap-1 rounded outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                    When {oldestFirst ? <ArrowUp className="size-3.5" aria-hidden /> : <ArrowDown className="size-3.5" aria-hidden />}
+                  </button>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {shown.map((e) => (
+                <tr key={e.id} data-testid="activity-item" className="border-b align-top last:border-b-0 hover:bg-muted/40">
+                  <td className="px-3 py-3">
+                    <span className="font-semibold">{e.by}</span> {e.verb}{" "}
+                    <Link href={e.href} className="rounded text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{e.what}</Link>
+                  </td>
+                  <td className="whitespace-nowrap px-3 py-3">{areaLabel(e.area)}</td>
+                  <td className="whitespace-nowrap px-3 py-3 text-muted-foreground"><time dateTime={e.at}>{formatWhen(e.at)}</time></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
       {matching.length > shown.length && (
         <div className="flex justify-center"><Button variant="outline" onClick={() => setLimit((n) => n + PAGE)}>Show more ({matching.length - shown.length} left)</Button></div>
