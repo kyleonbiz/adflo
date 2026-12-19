@@ -60,6 +60,10 @@
       "schedule": "37 11 * * *"
     },
     {
+      "path": "/api/maintenance/payment-reminders",
+      "schedule": "47 12 * * *"
+    },
+    {
       "path": "/api/maintenance/monthly-billing",
       "schedule": "17 10 1-3 * *"
     },

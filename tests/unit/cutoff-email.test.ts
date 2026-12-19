@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cutoffEmail } from "@/lib/billing/cutoff-email";
+import { cutoffEmail, renewalEmail, renewalNoticeDue } from "@/lib/billing/cutoff-email";
 import { warningDue } from "@/lib/billing/sync";
 
 const d = { company: "Acme Roofing", ownerName: "Pat Lee", billingUrl: "https://www.adflo.pro/app/billing" };
@@ -33,5 +33,28 @@ describe("warningDue", () => {
     expect(warningDue({ ...c, past_due_since: ago(23) }, 24, NOW)).toBe(false);
     expect(warningDue({ ...c, past_due_since: ago(73) }, 24, NOW)).toBe(false);
     expect(warningDue({ ...c, cutoff_warning_sent_at: ago(1) }, 24, NOW)).toBe(false);
+  });
+});
+
+describe("renewal reminder", () => {
+  const NOW = new Date("2026-12-19T12:00:00Z");
+  const inDays = (n: number) => new Date(NOW.getTime() + n * 86_400_000).toISOString();
+  const c = { status: "active", billing_status: "active", billing_interval: "month", current_period_end: inDays(2), cancel_at_period_end: false, renewal_notice_for: null };
+  it("goes out 3 days ahead for monthly and 7 for yearly, once per renewal", () => {
+    expect(renewalNoticeDue(c, NOW)).toBe(true);
+    expect(renewalNoticeDue({ ...c, current_period_end: inDays(5) }, NOW)).toBe(false);
+    expect(renewalNoticeDue({ ...c, billing_interval: "year", current_period_end: inDays(5) }, NOW)).toBe(true);
+    expect(renewalNoticeDue({ ...c, renewal_notice_for: c.current_period_end }, NOW)).toBe(false);
+  });
+  it("skips subscriptions that are cancelling, overdue or already past their end", () => {
+    expect(renewalNoticeDue({ ...c, cancel_at_period_end: true }, NOW)).toBe(false);
+    expect(renewalNoticeDue({ ...c, billing_status: "past_due" }, NOW)).toBe(false);
+    expect(renewalNoticeDue({ ...c, current_period_end: inDays(-1) }, NOW)).toBe(false);
+  });
+  it("says when the card is charged and links to Billing", () => {
+    const m = renewalEmail({ company: "Acme Roofing", ownerName: "Pat Lee", renewsOn: "January 3, 2027", billingUrl: "https://www.adflo.pro/app/billing" });
+    expect(m.subject).toBe("Your AdFlo subscription renews on January 3, 2027");
+    expect(m.text).toContain("Hi Pat,");
+    expect(m.html).toContain("https://www.adflo.pro/app/billing");
   });
 });

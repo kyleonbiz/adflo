@@ -17,6 +17,7 @@ import { LiveIndustries } from "@/components/live-industries";
 import { loadLiveIndustries } from "@/lib/setup/live-server";
 import { FALLBACK_LIVE } from "@/lib/setup/types";
 import { DeletionBanner } from "@/components/settings/deletion-banner";
+import { PaymentBanner } from "@/components/payment-banner";
 import { IdleLogout } from "@/components/auth/idle-logout";
 import { AutoSample } from "@/components/auto-sample";
 import { FunnelBeacon } from "@/components/funnel-beacon";
@@ -142,6 +143,7 @@ export async function renderAppLayout(children: React.ReactNode): Promise<React.
     <Frame userName={fullName} workspaceName={ws?.name} features={features} industries={industries} wrap={(c) => <RecordsProvider workspaceId={membership.workspaceId}>{c}</RecordsProvider>} topRight={<AppTopBar workspaceName={ws?.name} userLabel={fullName} notifications={notifications} isStaff={!!staff} supportItems={supportItems} />}>
       <IdleLogout surface="app" />
       {ws?.deletion_requested_at && <DeletionBanner requestedAt={ws.deletion_requested_at as string} />}
+      <PaymentBanner />
       {trialPhaseNow === "trial" && trial && <WorkspaceTrialBanner daysLeft={trialDaysLeft(trial.endsAt)} endsOn={trialEndsOn} />}
       {trialPhaseNow === "expired" && <WorkspaceTrialEndedBanner />}
       {children}
