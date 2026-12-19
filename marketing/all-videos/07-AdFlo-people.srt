@@ -1,0 +1,23 @@
+1
+00:00:00,400 --> 00:00:03,000
+AdFlo People: Your team, with the credentials and training each person holds.
+
+2
+00:00:03,300 --> 00:00:09,000
+Who works for you, and their credentials.
+
+3
+00:00:09,800 --> 00:00:15,500
+See expiring credentials first.
+
+4
+00:00:16,300 --> 00:00:22,000
+Mark former team members, keep the records.
+
+5
+00:00:22,800 --> 00:00:28,500
+Employees and contractors, side by side.
+
+6
+00:00:29,100 --> 00:00:31,900
+AdFlo, the Administrative Operations Platform. adflo.pro
