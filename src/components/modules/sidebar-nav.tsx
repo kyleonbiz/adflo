@@ -139,7 +139,7 @@ export function SidebarNav({ base, onNavigate, collapsed = false }: { base: "/ap
           <AdFloMark className="size-6" />
         </Link>
       ) : (
-        <Brand wordmark light href={`${base}/overview`} className="w-44 px-1" />
+        <Brand wordmark light href={`${base}/overview`} className="mx-auto w-40 py-1" />
       )}
       <nav aria-label="Services" className="flex min-h-0 w-full flex-1 flex-col">
         <ul className="-mx-1 min-h-0 overflow-y-auto overflow-x-hidden px-1">

@@ -34,7 +34,7 @@ export function ControlNav({ onNavigate, collapsed = false, badges }: { base?: "
         </Link>
       ) : (
         <div className="space-y-2">
-          <Brand wordmark light href="/control" className="w-44 px-1" />
+          <Brand wordmark light href="/control" className="mx-auto w-40 py-1" />
           <p className="px-1 text-xs font-medium text-brand-sky">Control center</p>
         </div>
       )}
