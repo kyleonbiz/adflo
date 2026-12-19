@@ -313,7 +313,7 @@ function ProjectsView({ today, preview, initialQuery, initialView, startNew, dra
               </DropdownMenuContent>
             </DropdownMenu>{sendDialog}</>
           )}
-          {view === "tasks" && <Button variant="outline" onClick={() => setRoutinesOpen(true)}><Repeat /> Recurring Routines</Button>}
+          {view === "tasks" && <Button variant="outline" onClick={() => setRoutinesOpen(true)}><Repeat /> Recurring routines</Button>}
           <Button variant={view === "tasks" ? "outline" : "default"} onClick={() => setFormFor("new")}><Plus /> New project</Button>
         </div>
       </div>

@@ -37,7 +37,7 @@ export function EmptyState({
         )}
         {(variant === "all" || variant === "folder") && onUpload && (
           <Button onClick={onUpload}>
-            <Upload /> Upload Documents
+            <Upload /> Upload documents
           </Button>
         )}
       </div>

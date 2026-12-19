@@ -45,7 +45,7 @@ export function EquipmentRecord({ item, today, onBack, onEdit, onDelete, onHisto
         }
         actions={
           <>
-            {canService && <Button variant="outline" aria-label={`Log service for ${item.name}`} onClick={() => onService(item)}><Wrench /> Log Service</Button>}
+            {canService && <Button variant="outline" aria-label={`Log service for ${item.name}`} onClick={() => onService(item)}><Wrench /> Log service</Button>}
             <Button variant="outline" aria-label={`Edit ${item.name}`} onClick={() => onEdit(item)}><Pencil /> Edit</Button>
             <Button variant="ghost" size="icon" aria-label={`Delete ${item.name}`} onClick={() => onDelete(item)}><Trash2 /></Button>
           </>

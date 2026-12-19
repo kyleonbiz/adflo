@@ -21,7 +21,7 @@ describe("state components", () => {
     rerender(<EmptyState variant="trash" />);
     expect(screen.getByText("Trash is empty")).toBeInTheDocument();
     rerender(<EmptyState variant="all" onUpload={() => {}} />);
-    expect(screen.getByRole("button", { name: /Upload Documents/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Upload documents/ })).toBeInTheDocument();
   });
   it("shows an accessible error with a working retry", async () => {
     const retry = vi.fn();

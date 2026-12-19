@@ -333,7 +333,7 @@ export function EquipmentPage({ preview, draft, startNew, initialQuery = "" }: {
                       </div>
                       <div className="flex items-center gap-2">
                         {(e.status === "in_service" || e.status === "in_repair") && (
-                          <Button size="sm" variant="outline" aria-label={`Log service for ${e.name}`} onClick={() => { setSaved(list.map((x) => (x.id === e.id ? logService(x, today) : x))); audit("logged service on", e.name, "Equipment", "/app/equipment"); say(`Service logged for ${e.name}.${e.serviceEveryDays ? ` Next one in ${e.serviceEveryDays} days.` : ""}`, list); }}><Wrench /> Log Service</Button>
+                          <Button size="sm" variant="outline" aria-label={`Log service for ${e.name}`} onClick={() => { setSaved(list.map((x) => (x.id === e.id ? logService(x, today) : x))); audit("logged service on", e.name, "Equipment", "/app/equipment"); say(`Service logged for ${e.name}.${e.serviceEveryDays ? ` Next one in ${e.serviceEveryDays} days.` : ""}`, list); }}><Wrench /> Log service</Button>
                         )}
                         <Button size="icon-sm" variant="ghost" aria-label={`History of ${e.name}`} title="History" onClick={() => setHistoryOf(e.id)}><History /></Button>
                         <Button size="icon-sm" variant="ghost" aria-label={`Edit ${e.name}`} onClick={() => setEditing(e)}><Pencil /></Button>

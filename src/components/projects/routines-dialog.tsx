@@ -30,10 +30,10 @@ export function RoutinesDialog({ open, projects, onClose, onAdd }: { open: boole
       <DialogContent className="max-h-[85vh] max-w-2xl overflow-y-auto p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <DialogTitle>Recurring Routines</DialogTitle>
+            <DialogTitle>Recurring routines</DialogTitle>
             <DialogDescription className="mt-1">The administrative chores a business has to keep doing. Adding a routine puts its tasks on your list, each repeating on its own schedule: finish one and the next is set.</DialogDescription>
           </div>
-          {!adding && <Button size="sm" variant="outline" onClick={() => setAdding(true)}><Plus /> Add Routine</Button>}
+          {!adding && <Button size="sm" variant="outline" onClick={() => setAdding(true)}><Plus /> Add routine</Button>}
         </div>
         {adding && (
           <form onSubmit={submit} aria-label="New routine" className="mt-4 space-y-3 rounded-xl border bg-card p-4">

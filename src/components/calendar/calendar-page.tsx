@@ -142,12 +142,12 @@ export function CalendarPage({ preview, live = false }: { preview?: string; live
             { label: "Download .ics", icon: <CalendarPlus />, disabled: events.length === 0, onSelect: () => downloadText(toIcs(events.filter((e) => !e.late).map((e) => ({ uid: e.id, day: e.day, summary: e.title, description: e.detail })), today), `adflo-calendar-${today}.ics`, "text/calendar") },
           ]} />
           {sendDialog}
-          <div role="tablist" aria-label="Calendar view" className="flex rounded-lg border bg-card p-0.5">
+          <div role="tablist" aria-label="Calendar view" className="flex rounded-[10px] border bg-card p-0.5">
             {CALENDAR_VIEWS.map((v) => (
               <button
                 key={v} type="button" role="tab" aria-selected={view === v} tabIndex={view === v ? 0 : -1} onClick={() => setView(v)}
                 onKeyDown={(e) => onTabKeyDown(e, (n) => setView(CALENDAR_VIEWS[n]))}
-                className={cn("rounded-md px-3 py-1.5 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring", view === v ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}
+                className={cn("rounded-lg px-3 py-1.5 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring", view === v ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground")}
               >
                 {{ month: "Month", week: "Week", agenda: "Agenda", next: "Next month" }[v]}
               </button>
