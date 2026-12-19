@@ -313,7 +313,7 @@ export function InboxPage({ preview }: { preview?: string }) {
               </ul>
             </div>
           )) : (
-            <p className="px-4 py-16 text-center text-sm text-muted-foreground">{preview ? "Connect your email to see documents sent to your business here." : ""}</p>
+            <p className="px-4 py-16 text-center text-sm text-muted-foreground">{preview ? "Documents sent to your business will show up here once an email is connected." : ""}</p>
           )}
         </div>
       </section>
