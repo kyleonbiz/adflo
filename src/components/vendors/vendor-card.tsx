@@ -106,7 +106,7 @@ export function VendorCard({ vendor, today, actions, focusKey, selected, onSelec
   const panelId = `vendor-docs-${vendor.id}`;
 
   return (
-    <li ref={ref} className="scroll-mt-4 rounded-2xl border bg-card shadow-panel" data-testid="vendor-card">
+    <li ref={ref} className="scroll-mt-4 border-b bg-card last:border-b-0" data-testid="vendor-card">
       <div className="flex flex-col gap-3 p-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0 space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">

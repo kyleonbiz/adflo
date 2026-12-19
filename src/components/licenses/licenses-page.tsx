@@ -10,7 +10,7 @@ import { printText } from "@/lib/forms/print";
 import { readParam, useUrlFilters } from "@/lib/url-filters";
 import { PreviewNote } from "@/components/ui/preview-note";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, BellRing, CalendarClock, CalendarPlus, Download, FileText, FileWarning, Hourglass, Plus, Printer, Save, Search, Send, ShieldCheck, Upload } from "lucide-react";
+import { BellRing, CalendarPlus, Download, FileText, Plus, Printer, Save, Search, Send, ShieldCheck, Upload } from "lucide-react";
 import { useAudit } from "@/components/audit/use-audit";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -20,7 +20,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/modules/empty-state";
-import { SummaryTile } from "@/components/modules/summary-tile";
+import { ListShell, ListToolbar, RailGroup, RailItem } from "@/components/modules/list-shell";
 import { useToday } from "@/components/modules/use-today";
 import { formatDayLong } from "@/lib/dates";
 import { toIcs } from "@/lib/ics";
@@ -37,7 +37,7 @@ import { LicenseRecord } from "./license-record";
 import { LICENSE_UPLOAD_ACCEPT } from "@/lib/licenses/upload";
 import { LicenseFormDialog } from "./license-form-dialog";
 import { RenewDialog } from "./renew-dialog";
-import { SEVERITY_BADGE, STAGE_LABEL, STATUS_LABEL } from "./status";
+import { SEVERITY_BADGE, STAGE_LABEL } from "./status";
 import { useRecordsLoading, useRecordsState, useStoredRecords } from "@/lib/records/storage";
 import type { Person } from "@/lib/people/types";
 import { licenseRecords } from "@/lib/records/sources";
@@ -286,14 +286,6 @@ export function LicensesPage({ preview, initialQuery = "", startNew, draft }: { 
         </p>
       )}
 
-      <section aria-label="Summary" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        <SummaryTile icon={ShieldCheck} label="Active" value={summary.active} tone="text-emerald-600" pressed={statusFilter === "active"} onClick={() => toggleFilter("active")} />
-        <SummaryTile icon={Hourglass} label="Renewal window" value={summary.renewalWindow} tone="text-sky-600" pressed={statusFilter === "renewal_window"} onClick={() => toggleFilter("renewal_window")} />
-        <SummaryTile icon={CalendarClock} label="Expiring in 30 days" value={summary.expiring} tone="text-amber-600" pressed={statusFilter === "expiring"} onClick={() => toggleFilter("expiring")} />
-        <SummaryTile icon={AlertTriangle} label="Expired" value={summary.expired} tone="text-red-600" pressed={statusFilter === "expired"} onClick={() => toggleFilter("expired")} />
-        <SummaryTile icon={FileWarning} label="Documents missing" value={summary.missingDocuments} tone="text-primary" pressed={statusFilter === "missing_docs"} onClick={() => toggleFilter("missing_docs")} />
-      </section>
-
       {licenses.length > 0 && (
         <p className="text-sm text-muted-foreground" data-testid="compliance">
           <span className="font-medium text-foreground">Compliance {standing.percent}%</span> · {standing.inGoodStanding} of {standing.total} in date with every document on file
@@ -330,38 +322,31 @@ export function LicensesPage({ preview, initialQuery = "", startNew, draft }: { 
         )}
       </section>
 
-      <section aria-label="Licenses" className="space-y-3">
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-            <Input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search name, issuer, number or holder"
-              aria-label="Search licenses"
-              className="pl-9"
-            />
+      <ListShell label="Licenses" rail={
+        <>
+          <div role="region" aria-label="Summary">
+            <RailGroup first>
+              <RailItem label="All licenses" count={licenses.length} icon={ShieldCheck} active={statusFilter === "all"} onClick={() => setStatusFilter("all")} />
+              <RailItem label="Active" count={summary.active} active={statusFilter === "active"} onClick={() => toggleFilter("active")} />
+              <RailItem label="Renewal window" count={summary.renewalWindow} active={statusFilter === "renewal_window"} onClick={() => toggleFilter("renewal_window")} />
+              <RailItem label="Expiring in 30 days" count={summary.expiring} strong active={statusFilter === "expiring"} onClick={() => toggleFilter("expiring")} />
+              <RailItem label="Expired" count={summary.expired} strong active={statusFilter === "expired"} onClick={() => toggleFilter("expired")} />
+              <RailItem label="Documents missing" count={summary.missingDocuments} active={statusFilter === "missing_docs"} onClick={() => toggleFilter("missing_docs")} />
+              {summary.needsReview > 0 && <RailItem label="Needs review" count={summary.needsReview} active={statusFilter === "needs_review"} onClick={() => toggleFilter("needs_review")} />}
+            </RailGroup>
           </div>
-          <div className="sm:w-48">
-            <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as Filter)}>
-              <SelectTrigger aria-label="Filter by status"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All statuses</SelectItem>
-                <SelectItem value="attention">Needs attention</SelectItem>
-                <SelectItem value="missing_docs">Documents missing</SelectItem>
-                <SelectItem value="needs_review">Needs review</SelectItem>
-                {(Object.keys(STATUS_LABEL) as LicenseStatus[]).map((s) => <SelectItem key={s} value={s}>{STATUS_LABEL[s]}</SelectItem>)}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="sm:w-52">
-            <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-              <SelectTrigger aria-label="Filter by category"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All categories</SelectItem>
-                {LICENSE_CATEGORIES.map((c) => <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}
-              </SelectContent>
-            </Select>
+          <RailGroup title="Categories">
+            {LICENSE_CATEGORIES.filter((c) => licenses.some((l) => l.category === c.value)).map((c) => (
+              <RailItem key={c.value} label={c.label} count={licenses.filter((l) => l.category === c.value).length} active={categoryFilter === c.value} onClick={() => setCategoryFilter(categoryFilter === c.value ? "all" : c.value)} />
+            ))}
+          </RailGroup>
+        </>
+      }>
+        <ListToolbar>
+          <div className="relative min-w-48 flex-1">
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search licenses" aria-label="Search licenses"
+              className="h-8 w-full rounded-md bg-muted pl-8 pr-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring" />
           </div>
           <div className="sm:w-44">
             <Select value={sort} onValueChange={(v) => setSort(v as Sort)}>
@@ -372,7 +357,8 @@ export function LicensesPage({ preview, initialQuery = "", startNew, draft }: { 
               </SelectContent>
             </Select>
           </div>
-        </div>
+          <span className="text-xs tabular-nums text-muted-foreground">{visible.length} of {licenses.length}</span>
+        </ListToolbar>
 
         {visible.length === 0 ? (
           licenses.length === 0 ? (
@@ -381,14 +367,14 @@ export function LicensesPage({ preview, initialQuery = "", startNew, draft }: { 
               <Button variant="outline" onClick={() => openForm("new")}><Plus /> Add license</Button>
             </EmptyState>
           ) : (
-            <div className="rounded-2xl border border-dashed bg-card/60 p-10 text-center text-sm text-muted-foreground">
+            <div className="px-4 py-16 text-center text-sm text-muted-foreground">
               No licenses match these filters.{" "}
               <button type="button" className="font-medium text-primary hover:underline" onClick={() => { setQuery(""); setStatusFilter("all"); setCategoryFilter("all"); }}>Clear filters</button>
             </div>
           )
         ) : (
           <>
-          <BulkBar count={sel.size} total={visible.length} onSelectAll={() => sel.set(visible.map((l) => l.id))} onClear={sel.clear}>
+          <BulkBar flush count={sel.size} total={visible.length} onSelectAll={() => sel.set(visible.map((l) => l.id))} onClear={sel.clear}>
             <form className="flex items-center gap-1" onSubmit={(e) => {
               e.preventDefault();
               const r = parseReminderDays(bulkDays);
@@ -406,12 +392,12 @@ export function LicensesPage({ preview, initialQuery = "", startNew, draft }: { 
             <Button size="sm" variant="outline" onClick={() => downloadText(licensesToCsv(licenses.filter((l) => sel.has(l.id)), today), `licenses-selected-${today}.csv`, "text/csv")}><Download /> Export</Button>
             <Button size="sm" variant="destructive" onClick={() => setBulkDelete(true)}>Delete</Button>
           </BulkBar>
-          <ul className="space-y-3">
+          <ul>
             {visible.map((l) => <LicenseCard key={l.id} license={l} today={today} actions={actions} focusToken={focus.id === l.id ? focus.token : 0} selected={sel.has(l.id)} onSelect={() => sel.toggle(l.id)} />)}
           </ul>
           </>
         )}
-      </section>
+      </ListShell>
       </>)}
 
       <LicenseFormDialog

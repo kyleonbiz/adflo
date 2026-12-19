@@ -56,7 +56,7 @@ export function LicenseCard({ license, today, actions, focusToken = 0, selected,
   }, [focusToken, license.id]);
 
   return (
-    <li id={`license-${license.id}`} className="scroll-mt-20 rounded-2xl border bg-card shadow-panel" data-testid="license-card">
+    <li id={`license-${license.id}`} className="scroll-mt-20 border-b bg-card last:border-b-0" data-testid="license-card">
       <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0 space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">

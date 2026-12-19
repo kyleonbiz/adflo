@@ -53,12 +53,10 @@ test.describe("invoices module", () => {
     await expect(page.getByRole("group", { name: /^Due soon/ })).toContainText("INV-0043");
     await expect(page.getByRole("group", { name: /^Drafts/ })).toContainText("INV-0045");
 
-    await page.getByRole("combobox", { name: "Filter by status" }).click();
-    await page.getByRole("option", { name: "Overdue" }).click();
+    await page.getByRole("button", { name: /^Overdue/ }).first().click();
     await expect(page.getByTestId("invoice-card")).toHaveCount(2);
 
-    await page.getByRole("combobox", { name: "Filter by status" }).click();
-    await page.getByRole("option", { name: "Sent (unpaid)" }).click();
+    await page.getByRole("button", { name: /^Sent \(unpaid\)/ }).click();
     await expect(page.getByTestId("invoice-card")).toHaveCount(4); // includes overdue and due-soon
   });
 

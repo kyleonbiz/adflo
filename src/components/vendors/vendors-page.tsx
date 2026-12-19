@@ -8,7 +8,7 @@ import { textToPdf } from "@/lib/forms/pdf";
 import { printText } from "@/lib/forms/print";
 import { PreviewNote } from "@/components/ui/preview-note";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, BellRing, CheckCircle2, Copy, Download, FileWarning, Merge, Plus, Printer, Save, Search, Send, Store, X } from "lucide-react";
+import { AlertTriangle, BellRing, Copy, Download, Merge, Plus, Printer, Save, Search, Send, Store, X } from "lucide-react";
 import { useAudit } from "@/components/audit/use-audit";
 import { useCurrentUserName } from "@/components/current-user";
 import { Badge } from "@/components/ui/badge";
@@ -16,11 +16,10 @@ import { Button } from "@/components/ui/button";
 import { ActionsMenu } from "@/components/ui/split-button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/modules/empty-state";
-import { SummaryTile } from "@/components/modules/summary-tile";
+import { ListShell, ListToolbar, RailGroup, RailItem } from "@/components/modules/list-shell";
 import { useToday } from "@/components/modules/use-today";
 import {
   activate, defaultRequirements, duplicatePairs, fileProblem, hasDocumentIssues, mergeVendors, needsAttention, pairKey,
@@ -288,15 +287,6 @@ export function VendorsPage({ preview, startNew, draft }: { preview?: string; st
         )}
       </div>
 
-      <section aria-label="Summary" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <SummaryTile icon={Store} label="Vendors" value={summary.vendors} tone="text-primary" onClick={clearFilters} />
-        <SummaryTile icon={CheckCircle2} label="Onboarding" value={summary.onboarding} tone="text-amber-600" pressed={statusFilter === "onboarding"}
-          onClick={() => { setIssuesOnly(false); setStatusFilter("onboarding"); }} />
-        <SummaryTile icon={FileWarning} label="Document issues" value={summary.documentIssues} tone="text-red-600" pressed={issuesOnly}
-          onClick={() => { setStatusFilter("all"); setIssuesOnly(true); }} />
-        <SummaryTile icon={Copy} label="Possible duplicates" value={pairs.length} tone="text-sky-600" href="#vendor-duplicates" />
-      </section>
-
       {followUps.length > 0 && (
         <section aria-labelledby="vendor-followups" className="rounded-2xl border bg-card p-4 shadow-panel" data-testid="followups">
           <h2 id="vendor-followups" className="flex items-center gap-2 text-base font-semibold"><BellRing className="size-4 text-amber-600" aria-hidden /> Follow up today</h2>
@@ -370,14 +360,29 @@ export function VendorsPage({ preview, startNew, draft }: { preview?: string; st
         </section>
       </div>
 
-      <section aria-labelledby="vendor-list-title" className="space-y-3">
+      <ListShell label="Vendor list" rail={
+        <>
+          <div role="region" aria-label="Summary">
+            <RailGroup first>
+              <RailItem label="Vendors" count={summary.vendors} icon={Store} active={statusFilter === "all" && !issuesOnly} onClick={clearFilters} />
+              {(Object.keys(STATUS_LABEL) as VendorStatus[]).map((st) => (
+                <RailItem key={st} label={STATUS_LABEL[st]} count={vendors.filter((v) => v.status === st).length} active={statusFilter === st && !issuesOnly}
+                  onClick={() => { setIssuesOnly(false); setStatusFilter(statusFilter === st ? "all" : st); }} />
+              ))}
+              <RailItem label="Document issues" count={summary.documentIssues} strong active={issuesOnly} onClick={() => { setStatusFilter("all"); setIssuesOnly(!issuesOnly); }} />
+              <RailItem label="Possible duplicates" count={pairs.length} showZero href="#vendor-duplicates" />
+            </RailGroup>
+          </div>
+        </>
+      }>
         <h2 id="vendor-list-title" className="sr-only">Vendor list</h2>
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-            <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search name, contact, email or category" aria-label="Search vendors" className="px-9" />
+        <ListToolbar>
+          <div className="relative min-w-48 flex-1">
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search vendors" aria-label="Search vendors"
+              className="h-8 w-full rounded-md bg-muted pl-8 pr-8 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring" />
             {query && (
-              <button type="button" aria-label="Clear search" onClick={() => setQuery("")} className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <button type="button" aria-label="Clear search" onClick={() => setQuery("")} className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 <X className="size-4" aria-hidden />
               </button>
             )}
@@ -399,18 +404,10 @@ export function VendorsPage({ preview, startNew, draft }: { preview?: string; st
               </SelectContent>
             </Select>
           </div>
-          <div className="sm:w-52">
-            <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as typeof statusFilter)}>
-              <SelectTrigger aria-label="Filter by status"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All statuses</SelectItem>
-                {(Object.keys(STATUS_LABEL) as VendorStatus[]).map((s) => <SelectItem key={s} value={s}>{STATUS_LABEL[s]}</SelectItem>)}
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
+          <span className="text-xs tabular-nums text-muted-foreground">{visible.length} of {vendors.length}</span>
+        </ListToolbar>
         {issuesOnly && (
-          <p className="text-sm text-muted-foreground">Showing vendors with expiring or expired documents. <button type="button" onClick={() => setIssuesOnly(false)} className="font-medium text-primary underline-offset-2 hover:underline">Show all</button></p>
+          <p className="border-b px-4 py-2 text-sm text-muted-foreground">Showing vendors with expiring or expired documents. <button type="button" onClick={() => setIssuesOnly(false)} className="font-medium text-primary underline-offset-2 hover:underline">Show all</button></p>
         )}
         {visible.length === 0 ? (
           vendors.length === 0 ? (
@@ -418,23 +415,23 @@ export function VendorsPage({ preview, startNew, draft }: { preview?: string; st
               <Button onClick={() => setFormFor("new")}><Plus /> Add vendor</Button>
             </EmptyState>
           ) : (
-            <div className="space-y-3 rounded-2xl border border-dashed bg-card/60 p-10 text-center text-sm text-muted-foreground">
+            <div className="space-y-3 px-4 py-16 text-center text-sm text-muted-foreground">
               <p>No vendors match these filters.</p>
               {filtered && <Button variant="outline" onClick={clearFilters}>Clear filters</Button>}
             </div>
           )
         ) : (
           <>
-          <BulkBar count={sel.size} total={visible.length} onSelectAll={() => sel.set(visible.map((v) => v.id))} onClear={sel.clear}>
+          <BulkBar flush count={sel.size} total={visible.length} onSelectAll={() => sel.set(visible.map((v) => v.id))} onClear={sel.clear}>
             <Button size="sm" variant="outline" onClick={() => downloadCsv(vendorsToCsv(vendors.filter((v) => sel.has(v.id)), today), `vendors-selected-${today}.csv`)}><Download /> Export</Button>
             <Button size="sm" variant="destructive" onClick={() => setBulkDelete(true)}>Delete</Button>
           </BulkBar>
-          <ul className="space-y-3">
+          <ul>
             {visible.map((v) => <VendorCard key={v.id} vendor={v} today={today} actions={actions} focusKey={focus?.id === v.id ? focus.n : undefined} selected={sel.has(v.id)} onSelect={() => sel.toggle(v.id)} />)}
           </ul>
           </>
         )}
-      </section>
+      </ListShell>
 
       <VendorFormDialog
         open={formFor !== null}

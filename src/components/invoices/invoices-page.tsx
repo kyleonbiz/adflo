@@ -13,7 +13,7 @@ import { saveInvoiceToDocuments } from "@/lib/invoices/save-to-documents";
 import { PreviewNote } from "@/components/ui/preview-note";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, CalendarClock, CheckCircle2, Download, Plus, Receipt, Search, Send } from "lucide-react";
+import { Download, Plus, Receipt, Search, Send } from "lucide-react";
 import { useAudit } from "@/components/audit/use-audit";
 import { Button } from "@/components/ui/button";
 import { ActionsMenu } from "@/components/ui/split-button";
@@ -23,7 +23,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/modules/empty-state";
-import { SummaryTile } from "@/components/modules/summary-tile";
+import { ListShell, ListToolbar, RailGroup, RailItem } from "@/components/modules/list-shell";
 import { useToday } from "@/components/modules/use-today";
 import { formatDayLong } from "@/lib/dates";
 import { e2eSeed } from "@/lib/e2e-seed";
@@ -47,7 +47,6 @@ import { RecordBreadcrumb } from "@/components/records/record-layout";
 /** "sent" matches every sent invoice however close to due; the rest match one state. */
 type StatusFilter = "all" | "sent" | Exclude<InvoiceState, "upcoming">;
 const FILTERS: StatusFilter[] = ["draft", "sent", "due_soon", "due_today", "overdue", "paid", "void"];
-const FILTER_LABEL: Record<StatusFilter, string> = { all: "All statuses", sent: "Sent (unpaid)", draft: "Draft", due_soon: "Due soon", due_today: "Due today", overdue: "Overdue", paid: "Paid", void: "Void" };
 const matchesFilter = (i: Invoice, f: StatusFilter, today: string) =>
   f === "all" || (f === "sent" ? i.status === "sent" : invoiceState(i, today) === f);
 
@@ -323,23 +322,34 @@ export function InvoicesView({
         {notice && undoer?.text === notice && <Button size="sm" variant="outline" className="h-7" onClick={undoer.run}>Undo</Button>}
       </p>
 
-      <section aria-label="Summary" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <SummaryTile icon={Receipt} label="Outstanding" value={formatMoney(summary.outstandingCents)} tone="text-primary" />
-        <SummaryTile icon={AlertTriangle} label={`Overdue (${summary.overdueCount})`} value={formatMoney(summary.overdueCents)} tone="text-red-600" />
-        <SummaryTile icon={CalendarClock} label="Due in 7 days" value={summary.dueSoonCount} tone="text-amber-600" />
-        <SummaryTile icon={CheckCircle2} label="Paid this month" value={formatMoney(summary.paidThisMonthCents)} tone="text-emerald-600" />
-      </section>
-
-      <section aria-label="Invoices" className="space-y-3">
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-            <Input
+      <ListShell label="Invoices" rail={
+        <>
+          <RailGroup first>
+            <RailItem label="All invoices" count={invoices.length} icon={Receipt} active={stateFilter === "all"} onClick={() => setStateFilter("all")} />
+            {([["sent", "Sent (unpaid)"], ["draft", "Draft"], ["due_soon", "Due soon"], ["due_today", "Due today"], ["overdue", "Overdue"], ["paid", "Paid"], ["void", "Void"]] as [StatusFilter, string][]).map(([f, label]) => (
+              <RailItem key={f} label={label} count={invoices.filter((i) => matchesFilter(i, f, today)).length} active={stateFilter === f} strong={f === "overdue"} onClick={() => setStateFilter(stateFilter === f ? "all" : f)} />
+            ))}
+          </RailGroup>
+          <div role="region" aria-label="Summary" className="space-y-2 border-t px-3 pt-3 text-sm">
+            <p className="text-xs text-muted-foreground">Owed</p>
+            <dl className="space-y-1.5">
+              <div className="flex justify-between gap-2"><dt className="text-muted-foreground">Outstanding</dt><dd className="tabular-nums">{formatMoney(summary.outstandingCents)}</dd></div>
+              <div className="flex justify-between gap-2"><dt className="text-muted-foreground">Overdue ({summary.overdueCount})</dt><dd className="tabular-nums text-red-700">{formatMoney(summary.overdueCents)}</dd></div>
+              <div className="flex justify-between gap-2"><dt className="text-muted-foreground">Due in 7 days</dt><dd className="tabular-nums">{summary.dueSoonCount}</dd></div>
+              <div className="flex justify-between gap-2"><dt className="text-muted-foreground">Paid this month</dt><dd className="tabular-nums">{formatMoney(summary.paidThisMonthCents)}</dd></div>
+            </dl>
+          </div>
+        </>
+      }>
+        <ListToolbar>
+          <div className="relative min-w-48 flex-1">
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+            <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search number, client or description"
+              placeholder="Search invoices"
               aria-label="Search invoices"
-              className="pl-9"
+              className="h-8 w-full rounded-md bg-muted pl-8 pr-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
             />
           </div>
           <div className="sm:w-40">
@@ -364,18 +374,10 @@ export function InvoicesView({
               </SelectContent>
             </Select>
           </div>
-          <div className="sm:w-52">
-            <Select value={stateFilter} onValueChange={(v) => setStateFilter(v as StatusFilter)}>
-              <SelectTrigger aria-label="Filter by status"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All statuses</SelectItem>
-                {FILTERS.map((s) => <SelectItem key={s} value={s}>{FILTER_LABEL[s]}</SelectItem>)}
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
+          <span className="text-xs tabular-nums text-muted-foreground">{visible.length} of {invoices.length}</span>
+        </ListToolbar>
 
-        <BulkBar count={sel.size} total={shownIds.length} onSelectAll={() => sel.set(shownIds)} onClear={sel.clear}>
+        <BulkBar flush count={sel.size} total={shownIds.length} onSelectAll={() => sel.set(shownIds)} onClear={sel.clear}>
           <Button size="sm" variant="outline" onClick={() => bulkPatch(markSent, "marked as sent", (i) => i.status === "draft")}>Mark sent</Button>
           <Button size="sm" variant="outline" onClick={() => bulkPatch((i) => markPaid(i, today), "marked as paid", (i) => i.status === "sent")}>Mark paid today</Button>
           <Button size="sm" variant="outline" disabled={!inDatabase || reminding} title={inDatabase ? undefined : "Reminders are sent once your workspace is connected."} onClick={askReminders}>Send reminders</Button>
@@ -390,23 +392,23 @@ export function InvoicesView({
               <Button onClick={() => setFormFor("new")}><Plus /> New invoice</Button>
             </EmptyState>
           ) : (
-            <div className="rounded-2xl border border-dashed bg-card/60 p-10 text-center text-sm text-muted-foreground">No invoices match these filters.</div>
+            <p className="px-4 py-16 text-center text-sm text-muted-foreground">No invoices match these filters.</p>
           )
         ) : (
-          <div className="space-y-5">
+          <div>
             {groups.map((g) => (
               <div key={g.key} role="group" aria-labelledby={`group-${g.key}`}>
-                <h2 id={`group-${g.key}`} className="mb-2 flex items-baseline gap-2 text-sm font-semibold">
+                <h2 id={`group-${g.key}`} className="flex items-baseline gap-2 border-b bg-muted/40 px-4 py-1.5 text-xs font-medium text-muted-foreground">
                   {g.label} <span className="font-normal text-muted-foreground">{g.invoices.length}</span>
                 </h2>
-                <ul className="divide-y overflow-hidden rounded-2xl border bg-card shadow-panel">
+                <ul className="divide-y border-b last:border-b-0">
                   {g.invoices.map((i) => <InvoiceCard key={i.id} invoice={i} today={today} actions={actions} selected={sel.has(i.id)} onSelect={() => sel.toggle(i.id)} />)}
                 </ul>
               </div>
             ))}
           </div>
         )}
-      </section>
+      </ListShell>
 
       <InvoiceFormDialog
         open={formFor !== null}
