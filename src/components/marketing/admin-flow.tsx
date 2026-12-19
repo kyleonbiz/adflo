@@ -25,7 +25,7 @@ interface Step {
   summary: string;
 }
 
-const BRANCHES = ["Licenses", "Insurance", "Vendors", "Invoices", "Equipment", "Expenses", "Supplies", "Forms"];
+const BRANCHES = ["Licenses", "Insurance", "Vendors", "Invoices", "Equipment", "Expenses", "Inventory", "Forms"];
 const SYSTEMS = ["Accounting", "Payroll", "Construction"];
 
 const STEPS: Step[] = [

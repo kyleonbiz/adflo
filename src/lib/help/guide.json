@@ -330,19 +330,19 @@
     {
       "id": "supplies",
       "section": "modules",
-      "title": "Supplies",
+      "title": "Inventory",
       "href": "/app/supplies",
       "summary": "What you keep on hand, with reorder levels and a list ready to send.",
       "steps": [
-        "Open Supplies and select Add supply. Enter the item, how much you have, and the level in Reorder at.",
-        "Supplies that run low are flagged, so you can see what to buy first.",
+        "Open Inventory and select Add inventory. Enter the item, how much you have, and the level in Reorder at.",
+        "Items that run low are flagged, so you can see what to buy first.",
         "Select Save reorder list, or Send reorder list, to pass on what needs buying.",
         "Use Export CSV to keep a copy of your stock list."
       ],
       "scenes": [
-        { "path": "/app/supplies", "caption": "Supplies lists what you keep on hand, with the level at which each one needs reordering.", "seconds": 5 },
-        { "path": "/app/supplies", "click": "Add supply", "fill": [{ "label": "Item", "value": "Wire nuts" }, { "label": "Quantity", "value": "3" }, { "label": "Reorder at", "value": "10" }], "caption": "Select Add supply. Enter the item, how many you have, and the level to reorder at.", "seconds": 6 },
-        { "click": "Add supply", "caption": "Save it, and anything that runs low is flagged for reordering.", "seconds": 5 },
+        { "path": "/app/supplies", "caption": "Inventory lists what you keep on hand, with the level at which each one needs reordering.", "seconds": 5 },
+        { "path": "/app/supplies", "click": "Add inventory", "fill": [{ "label": "Item", "value": "Wire nuts" }, { "label": "Quantity", "value": "3" }, { "label": "Reorder at", "value": "10" }], "caption": "Select Add inventory. Enter the item, how many you have, and the level to reorder at.", "seconds": 6 },
+        { "click": "Add inventory", "caption": "Save it, and anything that runs low is flagged for reordering.", "seconds": 5 },
         { "caption": "Send reorder list passes on everything that needs buying.", "seconds": 5 }
       ]
     },

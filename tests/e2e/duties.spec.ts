@@ -8,7 +8,7 @@ test.describe("administrative duties", () => {
     await expect(page.getByTestId("duty")).toHaveCount(12);
     await expect(page.getByTestId("duties-summary")).toHaveText("8 in AdFlo, 2 partly, 2 outside AdFlo");
     await expect(page.getByText("Outside AdFlo", { exact: true })).toHaveCount(2);
-    await page.getByTestId("duty").filter({ hasText: "Order and stock supplies" }).getByRole("link", { name: "Supplies" }).click();
-    await expect(page.getByRole("heading", { name: "Supplies", level: 1 })).toBeVisible();
+    await page.getByTestId("duty").filter({ hasText: "Order and stock inventory" }).getByRole("link", { name: "Inventory" }).click();
+    await expect(page.getByRole("heading", { name: "Inventory", level: 1 })).toBeVisible();
   });
 });

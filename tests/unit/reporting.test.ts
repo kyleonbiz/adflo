@@ -144,6 +144,6 @@ describe("supplies report", () => {
     expect(r.table.rows.map((x) => x[0])).toEqual(["Wire nuts", "Gloves", "Tape"]);
     expect(r.table.rows[0][4]).toBe(20);
     for (const row of r.table.rows) expect(row).toHaveLength(r.table.headers.length);
-    expect(r.breakdowns.find((b) => b.title === "Supplies by location")?.rows).toEqual([{ label: "Truck 2", value: 2 }]);
+    expect(r.breakdowns.find((b) => b.title === "Inventory by location")?.rows).toEqual([{ label: "Truck 2", value: 2 }]);
   });
 });

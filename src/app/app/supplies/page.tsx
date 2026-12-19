@@ -3,7 +3,7 @@ import { SuppliesPage } from "@/components/supplies/supplies-page";
 import { draftFromParams } from "@/lib/assistant/guardrails";
 import { renderAppShell } from "@/lib/app-shell";
 
-export const metadata: Metadata = { title: "Supplies" };
+export const metadata: Metadata = { title: "Inventory" };
 export const dynamic = "force-dynamic";
 
 export default async function SuppliesRoute({ searchParams }: PageProps<"/app/supplies">) {

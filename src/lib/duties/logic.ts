@@ -65,7 +65,7 @@ export function buildDuties(src: DashboardSources, extras: DutiesExtras, today: 
       { id: "tech", name: "Support office technology", coverage: "outside", summary: "IT help and device support are not part of AdFlo.", where: [], live: none },
     ] },
     { id: "operations", name: "Supplies, facilities and operations", duties: [
-      { id: "supplies", name: "Order and stock supplies", coverage: "covered", summary: "Track what you keep on hand and get a reorder list when it runs low.", where: [L("Supplies", "supplies")], live: sup.count === 0 ? none : sup.out + sup.low > 0 ? (sup.out > 0 ? bad : warn)(`${sup.out} out, ${sup.low} running low`) : ok("Everything stocked") },
+      { id: "supplies", name: "Order and stock inventory", coverage: "covered", summary: "Track what you keep on hand and get a reorder list when it runs low.", where: [L("Inventory", "supplies")], live: sup.count === 0 ? none : sup.out + sup.low > 0 ? (sup.out > 0 ? bad : warn)(`${sup.out} out, ${sup.low} running low`) : ok("Everything stocked") },
       { id: "vendors", name: "Manage vendors and facilities", coverage: "covered", summary: "Vendor paperwork, insurance and equipment service dates are tracked so nothing lapses.", where: [L("Vendors", "vendors"), L("Equipment", "equipment")], live: vendorGaps + equipLate > 0 ? bad(`${n(vendorGaps, "vendor document")} to fix, ${n(equipLate, "equipment item")} overdue`) : ok("Vendors and equipment are in order") },
       { id: "workflows", name: "Coordinate projects and workflows", coverage: "covered", summary: "Projects and tasks, with due dates and what is late.", where: [L("Projects", "projects")], live: overdue > 0 ? bad(n(overdue, "overdue task")) : ok("No overdue tasks") },
     ] },

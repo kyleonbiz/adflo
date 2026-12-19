@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, Download, Minus, Package, PackageX, Plus, Save, Search, Send, ShoppingCart, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Check, ChevronDown, Download, Package, Plus, Save, Search, Send, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAudit } from "@/components/audit/use-audit";
 import { downloadText } from "@/components/import/csv-source";
@@ -12,6 +12,7 @@ import { useSaveToDocuments } from "@/components/save-to-documents";
 import { useSendDocument } from "@/components/send-document";
 import { Button } from "@/components/ui/button";
 import { ActionsMenu } from "@/components/ui/split-button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -21,9 +22,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { textToPdf } from "@/lib/forms/pdf";
 import { useRecordsLoading, useRecordsState } from "@/lib/records/storage";
-import { MAX_COUNT, adjust, filterSupplies, isLow, isOut, reorderCsv, reorderGroups, reorderText, suppliesToCsv, summarize, supplyFromForm, toBuy, validateSupply, type SupplyForm } from "@/lib/supplies/logic";
+import { adjust, filterSupplies, isLow, isOut, reorderCsv, reorderGroups, reorderText, suppliesToCsv, summarize, supplyFromForm, toBuy, validateSupply, type SupplyForm } from "@/lib/supplies/logic";
 import { SUPPLY_CATEGORIES, type Supply } from "@/lib/supplies/types";
 
+type SortKey = "name" | "onHand" | "reorderAt" | "category" | "location";
 const rid = () => `su-${Math.random().toString(36).slice(2, 10)}`;
 const BLANK: SupplyForm = { name: "", category: "Consumables", onHand: "0", reorderAt: "0", restockTo: "", location: "", supplier: "", note: "" };
 const toForm = (s: Supply): SupplyForm => ({ name: s.name, category: s.category, onHand: String(s.onHand), reorderAt: String(s.reorderAt), restockTo: s.restockTo ? String(s.restockTo) : "", location: s.location, supplier: s.supplier, note: s.note });
@@ -45,7 +47,7 @@ function SupplyDialog({ open, item, draft, onClose, onSave }: { open: boolean; i
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-2xl p-6">
-        <DialogTitle>{item ? "Edit supply" : "Add a supply"}</DialogTitle>
+        <DialogTitle>{item ? "Edit inventory item" : "Add inventory"}</DialogTitle>
         <DialogDescription className="mt-1">How much you have and when to reorder. Individual tools and vehicles belong in Equipment.</DialogDescription>
         <form noValidate className="mt-4 space-y-4" onSubmit={(e) => { e.preventDefault(); const errs = validateSupply(form); setErrors(errs); if (Object.keys(errs).length === 0) onSave(form); }}>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -69,30 +71,11 @@ function SupplyDialog({ open, item, draft, onClose, onSave }: { open: boolean; i
           </div>
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
-            <Button type="submit">{item ? "Save changes" : "Add supply"}</Button>
+            <Button type="submit">{item ? "Save changes" : "Add inventory"}</Button>
           </div>
         </form>
       </DialogContent>
     </Dialog>
-  );
-}
-
-/** The count for one supply: type a number (saved on Enter or when you click away), or use minus and plus around it. */
-function QuantityInput({ name, value, onCommit }: { name: string; value: number; onCommit: (n: number) => void }) {
-  const [draft, setDraft] = useState<string | null>(null);
-  const done = () => {
-    const text = (draft ?? "").trim();
-    setDraft(null);
-    if (/^\d{1,7}$/.test(text)) onCommit(Math.min(MAX_COUNT, Number(text)));
-  };
-  return (
-    <label className="block text-center">
-      <span className="sr-only">Quantity</span>
-      <input data-testid="supply-count" aria-label={`Quantity of ${name}`} inputMode="numeric" maxLength={7}
-        value={draft ?? String(value)} onFocus={(e) => e.currentTarget.select()} onChange={(e) => setDraft(e.target.value.replace(/\D/g, ""))}
-        onBlur={done} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); else if (e.key === "Escape") { setDraft(null); e.currentTarget.blur(); } }}
-        className="w-16 rounded-md border bg-background px-1 py-0.5 text-center text-sm font-semibold tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring" />
-    </label>
   );
 }
 
@@ -111,12 +94,14 @@ export function SuppliesPage({ preview, startNew, draft: draftFields }: { previe
   const [category, setCategory] = useState("all");
   const [show, setShow] = useState<"all" | "low" | "out">("all");
   const [location, setLocation] = useState("");
+  const [sort, setSort] = useState<{ key: SortKey; dir: "asc" | "desc" }>({ key: "name", dir: "asc" });
+  const [searchOpen, setSearchOpen] = useState(false);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [editing, setEditing] = useState<Supply | "new" | null>(startNew ? "new" : null);
   const [deleting, setDeleting] = useState<Supply | null>(null);
   const [notice, setNotice] = useState<{ text: string; undo?: () => void } | null>(null);
 
-  if (!today || loading) return <div className="space-y-4" aria-busy="true"><Skeleton className="h-10 w-64" /><Skeleton className="h-24" /><Skeleton className="h-40" /></div>;
+  if (!today || loading) return <div className="space-y-4" aria-busy="true"><Skeleton className="h-10 w-64" /><Skeleton className="h-14" /><Skeleton className="h-40" /></div>;
 
   const say = (text: string, before?: Supply[]) => setNotice({ text, undo: before ? () => { setSaved(before); setNotice({ text: "Restored." }); } : undefined });
   const summary = summarize(list);
@@ -127,19 +112,20 @@ export function SuppliesPage({ preview, startNew, draft: draftFields }: { previe
   const categories = tally((x) => x.category);
   const locations = tally((x) => x.location).slice(0, 6);
   const box = "size-4 shrink-0 rounded-[3px] border-border accent-[var(--primary)]";
-  const rail = (id: "all" | "low" | "out", label: string, n: number, Icon: typeof Package) => (
-    <button type="button" aria-pressed={show === id} onClick={() => { setShow(id); setPicked(new Set()); }}
-      className={cn("flex h-9 w-full items-center gap-3 rounded-md px-3 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring", show === id ? "bg-accent font-medium text-foreground" : "text-muted-foreground hover:bg-muted")}>
-      <Icon className="size-4" aria-hidden /> <span className="flex-1 text-left">{label}</span>
-      <span className={cn("text-xs tabular-nums", id !== "all" && n > 0 && "font-semibold text-foreground")}>{n > 0 ? n : ""}</span>
-    </button>
+  const sorted = [...visible].sort((x, y) => {
+    const dir = sort.dir === "asc" ? 1 : -1;
+    const a = x[sort.key]; const b = y[sort.key];
+    return (typeof a === "number" && typeof b === "number" ? a - b : String(a).localeCompare(String(b))) * dir;
+  });
+  const head = (key: SortKey, label: string) => (
+    <th scope="col" aria-sort={sort.key === key ? (sort.dir === "asc" ? "ascending" : "descending") : "none"} className="px-3 py-2 text-left font-medium">
+      <button type="button" onClick={() => setSort((c) => ({ key, dir: c.key === key && c.dir === "asc" ? "desc" : "asc" }))} className="inline-flex items-center gap-1 rounded outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        {label}
+        {sort.key === key ? (sort.dir === "asc" ? <ArrowUp className="size-3.5" aria-hidden /> : <ArrowDown className="size-3.5" aria-hidden />) : <ArrowUpDown className="size-3.5 text-muted-foreground" aria-hidden />}
+      </button>
+    </th>
   );
-  const chip = (label: string, n: number, on: boolean, click: () => void) => (
-    <button key={label} type="button" aria-pressed={on} onClick={() => { click(); setPicked(new Set()); }}
-      className={cn("flex h-8 w-full items-center gap-3 rounded-md px-3 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring", on ? "bg-accent font-medium text-foreground" : "text-muted-foreground hover:bg-muted")}>
-      <span className="min-w-0 flex-1 truncate text-left">{label}</span><span className="text-xs tabular-nums">{n}</span>
-    </button>
-  );
+  const filterCount = (show !== "all" ? 1 : 0) + (category !== "all" ? 1 : 0) + (location ? 1 : 0) + (query.trim() ? 1 : 0);
   const removeMany = (items: Supply[]) => {
     const before = latest.current; const gone = new Set(items.map((x) => x.id));
     setSaved(before.filter((x) => !gone.has(x.id)));
@@ -172,20 +158,22 @@ export function SuppliesPage({ preview, startNew, draft: draftFields }: { previe
     setEditing(null);
   };
 
+  const allSelected = sorted.length > 0 && chosen.length === sorted.length;
   return (
     <div className="space-y-5">
-      <RecordBreadcrumb items={[{ label: "Dashboard", href: "/app/overview" }, { label: "Supplies" }]} />
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b pb-5">
+      <RecordBreadcrumb items={[{ label: "Dashboard", href: "/app/overview" }, { label: "Inventory" }]} />
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Supplies</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Inventory</h1>
           <p className="text-sm text-muted-foreground">What you keep on hand and run out of, with a reorder level for each, so a reorder list is always ready.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <ActionsMenu actions={[
-            { label: "Export CSV", icon: <Download />, disabled: list.length === 0, onSelect: () => downloadText(suppliesToCsv(list), `supplies-${today}.csv`, "text/csv") },
-            { label: "Save reorder list", icon: <Save />, disabled: summary.low === 0, onSelect: async () => say((await saveToDocuments("Supplies to reorder", textToPdf(reorderText(list, today)), `supplies-to-reorder-${today}.pdf`)).message) },
-            { label: "Send reorder list", icon: <Send />, disabled: summary.low === 0, onSelect: () => sendFile({ title: "Supplies to reorder", fileName: `supplies-to-reorder-${today}.pdf`, data: textToPdf(reorderText(list, today)), alternatives: [{ label: "CSV", fileName: `supplies-to-reorder-${today}.csv`, data: reorderCsv(list) }] }) },
+            { label: "Export CSV", icon: <Download />, disabled: list.length === 0, onSelect: () => downloadText(suppliesToCsv(list), `inventory-${today}.csv`, "text/csv") },
+            { label: "Save reorder list", icon: <Save />, disabled: summary.low === 0, onSelect: async () => say((await saveToDocuments("Inventory to reorder", textToPdf(reorderText(list, today)), `inventory-to-reorder-${today}.pdf`)).message) },
+            { label: "Send reorder list", icon: <Send />, disabled: summary.low === 0, onSelect: () => sendFile({ title: "Inventory to reorder", fileName: `inventory-to-reorder-${today}.pdf`, data: textToPdf(reorderText(list, today)), alternatives: [{ label: "CSV", fileName: `inventory-to-reorder-${today}.csv`, data: reorderCsv(list) }] }) },
           ]} />
+          <Button onClick={() => setEditing("new")}><Plus /> Add inventory</Button>
         </div>
       </div>
       {sendDialog}
@@ -198,99 +186,119 @@ export function SuppliesPage({ preview, startNew, draft: draftFields }: { previe
 
       {list.length === 0 ? (
         <EmptyState icon={Package} title="List what you keep on hand" description="Add the things you run out of, say how many you have and when to reorder, and AdFlo keeps the reorder list for you."
-          points={["Tap minus as you use things and plus as you restock", "See what is running low or out", "Send the reorder list to whoever buys, as a PDF or spreadsheet"]}>
-          <Button onClick={() => setEditing("new")}><Plus /> Add supply</Button>
+          points={["Use Quick actions to count things down as you use them and up as you restock", "See what is running low or out", "Send the reorder list to whoever buys, as a PDF or spreadsheet"]}>
+          <Button onClick={() => setEditing("new")}><Plus /> Add inventory</Button>
         </EmptyState>
       ) : (
-        <section aria-label="Supplies" className="flex flex-col overflow-hidden rounded-xl border bg-card md:flex-row">
-          {/* Folder rail */}
-          <aside className="shrink-0 space-y-4 border-b p-3 md:w-60 md:border-b-0 md:border-r">
-            <Button className="w-full justify-start" onClick={() => setEditing("new")}><Plus /> Add supply</Button>
-            <div className="space-y-0.5">
-              {rail("all", "All supplies", summary.count, Package)}
-              {rail("low", "Running low", summary.low, ShoppingCart)}
-              {rail("out", "Out", summary.out, PackageX)}
-            </div>
-            {categories.length > 0 && (
-              <div className="space-y-1 border-t pt-3">
-                <p className="px-3 text-xs text-muted-foreground">Categories</p>
-                {categories.map(([c, n]) => chip(c, n, category === c, () => setCategory(category === c ? "all" : c)))}
+        <section aria-label="Inventory" className="space-y-3">
+          <div className="overflow-hidden rounded-md border-2 border-primary bg-muted/40">
+            <button type="button" aria-expanded={searchOpen} onClick={() => setSearchOpen((o) => !o)} className="flex h-14 w-full items-center justify-center gap-2 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <Search className="size-4" aria-hidden /> {searchOpen ? "Hide search" : "Click here to search"}
+              {filterCount > 0 && <span className="font-normal text-muted-foreground">({filterCount} applied)</span>}
+              <ChevronDown className={cn("size-4 transition-transform", searchOpen && "rotate-180")} aria-hidden />
+            </button>
+            {searchOpen && (
+              <div className="grid gap-3 border-t border-primary/30 bg-card p-4 sm:grid-cols-2 lg:grid-cols-4">
+                <Input value={query} onChange={(e) => { setQuery(e.target.value); setPicked(new Set()); }} placeholder="Search inventory" aria-label="Search inventory" />
+                <Select value={show} onValueChange={(v) => { setShow(v as "all" | "low" | "out"); setPicked(new Set()); }}>
+                  <SelectTrigger aria-label="Filter by stock"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All items ({summary.count})</SelectItem>
+                    <SelectItem value="low">Running low ({summary.low})</SelectItem>
+                    <SelectItem value="out">Out ({summary.out})</SelectItem>
+                  </SelectContent>
+                </Select>
+                <Select value={category} onValueChange={(v) => { setCategory(v); setPicked(new Set()); }}>
+                  <SelectTrigger aria-label="Filter by category"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All categories</SelectItem>
+                    {categories.map(([c, n]) => <SelectItem key={c} value={c}>{c} ({n})</SelectItem>)}
+                  </SelectContent>
+                </Select>
+                <Select value={location || "all"} onValueChange={(v) => { setLocation(v === "all" ? "" : v); setPicked(new Set()); }}>
+                  <SelectTrigger aria-label="Filter by location"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All locations</SelectItem>
+                    {locations.map(([l, n]) => <SelectItem key={l} value={l}>{l} ({n})</SelectItem>)}
+                  </SelectContent>
+                </Select>
               </div>
-            )}
-            {locations.length > 0 && (
-              <div className="space-y-1 border-t pt-3">
-                <p className="px-3 text-xs text-muted-foreground">Locations</p>
-                {locations.map(([l, n]) => chip(l, n, location === l, () => setLocation(location === l ? "" : l)))}
-              </div>
-            )}
-          </aside>
-
-          <div className="min-w-0 flex-1">
-            <div className="flex min-h-12 flex-wrap items-center gap-2 border-b px-4 py-2">
-              <input type="checkbox" className={box} aria-label="Select all" checked={visible.length > 0 && chosen.length === visible.length} onChange={() => setPicked(chosen.length === visible.length ? new Set() : new Set(visible.map((x) => x.id)))} />
-              {chosen.length > 0 && (
-                <>
-                  <span className="text-xs tabular-nums text-muted-foreground">{chosen.length} selected</span>
-                  {chosen.some(isLow) && <Button size="sm" onClick={() => { restock(chosen.filter(isLow), `${chosen.filter(isLow).length} item${chosen.filter(isLow).length === 1 ? "" : "s"}`); setPicked(new Set()); }}><Check /> Restocked</Button>}
-                  <Button size="sm" variant="ghost" onClick={() => removeMany(chosen)}><Trash2 /> Delete</Button>
-                </>
-              )}
-              <div className="relative ml-auto w-full sm:w-64">
-                <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-                <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search supplies" aria-label="Search supplies" className="h-8 w-full rounded-md bg-muted pl-8 pr-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring" />
-              </div>
-              <span className="text-xs tabular-nums text-muted-foreground">{visible.length === 0 ? "0" : `1–${visible.length}`} of {list.length}</span>
-            </div>
-
-            {show === "low" && summary.low > 0 && (
-              <div data-testid="to-buy" className="space-y-2 border-b bg-muted/30 px-4 py-3">
-                <p className="text-sm font-medium">To buy</p>
-                {reorderGroups(list).map((g) => (
-                  <div key={g.supplier || "none"} className="flex items-start justify-between gap-3">
-                    <p className="min-w-0 text-sm"><span className="font-medium">{g.supplier || "No supplier set"}</span> <span className="text-muted-foreground">{g.items.map((i) => `${i.name} × ${i.buy}`).join(", ")}</span></p>
-                    <Button size="sm" variant="outline" className="shrink-0" onClick={() => restock(g.items, g.supplier || "Items")}><Check /> Restocked</Button>
-                  </div>
-                ))}
-                <p className="text-xs text-muted-foreground">Built from your counts. Tap Restocked after buying and each count goes back up to its restock level. Save or send the list from Share and export.</p>
-              </div>
-            )}
-
-            {visible.length === 0 ? (
-              <p className="px-4 py-16 text-center text-sm text-muted-foreground">No supplies match.</p>
-            ) : (
-              <ul>
-                {visible.map((s) => {
-                  const flag = isOut(s) ? "Out" : isLow(s) ? "Running low" : "";
-                  return (
-                    <li key={s.id} data-testid="supply-row" className={cn("group flex flex-wrap items-center gap-x-3 gap-y-1 border-b px-4 py-2 transition-colors last:border-b-0 hover:bg-muted/50", picked.has(s.id) && "bg-accent hover:bg-accent")}>
-                      <input type="checkbox" className={box} aria-label={`Select ${s.name}`} checked={picked.has(s.id)} onChange={() => toggle(s.id)} />
-                      <button type="button" onClick={() => setEditing(s)} className="flex min-w-0 flex-1 basis-56 items-center gap-4 text-left text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={`Edit ${s.name}`}>
-                        <span className={cn("w-40 shrink-0 truncate sm:w-48", flag && "font-semibold")}>{s.name}</span>
-                        <span className="min-w-0 flex-1 truncate text-muted-foreground">
-                          {flag && <span className={cn("mr-2 font-medium", isOut(s) ? "text-red-700" : "text-amber-800")}>{flag}</span>}
-                          {[s.category, s.reorderAt > 0 ? `reorder at ${s.reorderAt}` : "no reorder level", isLow(s) && `buy ${toBuy(s)}`, s.location, s.supplier].filter(Boolean).join(" · ")}
-                        </span>
-                      </button>
-                      <div className="flex items-center gap-1">
-                        <Button size="icon-sm" variant="outline" aria-label={`Use one ${s.name}`} disabled={s.onHand === 0} onClick={() => bump(s, -1)}><Minus /></Button>
-                        <QuantityInput name={s.name} value={s.onHand} onCommit={(n) => bump(s, n - s.onHand)} />
-                        <Button size="icon-sm" variant="outline" aria-label={`Add one ${s.name}`} onClick={() => bump(s, 1)}><Plus /></Button>
-                      </div>
-                      <div className="flex items-center gap-0.5 sm:opacity-0 sm:transition-opacity sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
-                        <Button size="icon-sm" variant="ghost" aria-label={`Delete ${s.name}`} onClick={() => setDeleting(s)}><Trash2 /></Button>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
             )}
           </div>
+
+          <div className="flex items-center gap-1 border bg-card text-sm" role="toolbar" aria-label="Bulk actions">
+            <span className="bg-muted px-4 py-2.5 text-muted-foreground">Bulk actions</span>
+            <Button size="sm" variant="ghost" className="text-primary" disabled={!chosen.some(isLow)} onClick={() => { restock(chosen.filter(isLow), `${chosen.filter(isLow).length} item${chosen.filter(isLow).length === 1 ? "" : "s"}`); setPicked(new Set()); }}><Check /> Restocked</Button>
+            <Button size="sm" variant="ghost" className="text-primary" disabled={chosen.length === 0} onClick={() => removeMany(chosen)}><Trash2 /> Delete</Button>
+          </div>
+          <p className="text-sm tabular-nums">{chosen.length} selected</p>
+
+          {show === "low" && summary.low > 0 && (
+            <div data-testid="to-buy" className="space-y-2 rounded-md border bg-muted/30 px-4 py-3">
+              <p className="text-sm font-medium">To buy</p>
+              {reorderGroups(list).map((g) => (
+                <div key={g.supplier || "none"} className="flex items-start justify-between gap-3">
+                  <p className="min-w-0 text-sm"><span className="font-medium">{g.supplier || "No supplier set"}</span> <span className="text-muted-foreground">{g.items.map((i) => `${i.name} × ${i.buy}`).join(", ")}</span></p>
+                  <Button size="sm" variant="outline" className="shrink-0" onClick={() => restock(g.items, g.supplier || "Items")}><Check /> Restocked</Button>
+                </div>
+              ))}
+              <p className="text-xs text-muted-foreground">Built from your counts. Select Restocked after buying and each count goes back up to its restock level. Save or send the list from Share and export.</p>
+            </div>
+          )}
+
+          {sorted.length === 0 ? (
+            <p className="rounded-md border bg-card px-4 py-16 text-center text-sm text-muted-foreground">No inventory matches.</p>
+          ) : (
+            <div className="overflow-x-auto rounded-md border bg-card">
+              <table className="w-full min-w-[40rem] text-sm">
+                <thead className="border-b bg-muted/60">
+                  <tr>
+                    <th scope="col" className="w-10 px-3 py-2"><input type="checkbox" className={box} aria-label="Select all" checked={allSelected} onChange={() => setPicked(allSelected ? new Set() : new Set(sorted.map((x) => x.id)))} /></th>
+                    {head("name", "Name")}{head("onHand", "Quantity")}{head("reorderAt", "Reorder")}{head("category", "Category")}{head("location", "Location")}
+                    <th scope="col" className="w-32 px-3 py-2"><span className="sr-only">Quick actions</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sorted.map((s) => {
+                    const flag = isOut(s) ? "Out" : isLow(s) ? "Running low" : "";
+                    return (
+                      <tr key={s.id} data-testid="supply-row" className={cn("border-b align-top last:border-b-0 hover:bg-muted/40", picked.has(s.id) && "bg-accent hover:bg-accent")}>
+                        <td className="px-3 py-3"><input type="checkbox" className={box} aria-label={`Select ${s.name}`} checked={picked.has(s.id)} onChange={() => toggle(s.id)} /></td>
+                        <td className="px-3 py-3">
+                          <button type="button" onClick={() => setEditing(s)} aria-label={`Edit ${s.name}`} className="rounded text-left text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring">{s.name}</button>
+                          {flag && <p className={cn("text-xs", isOut(s) ? "text-red-700" : "text-amber-800")}>{flag}{isLow(s) && ` · buy ${toBuy(s)}`}</p>}
+                        </td>
+                        <td className={cn("px-3 py-3 tabular-nums", isLow(s) && "font-medium text-red-600")} data-testid="supply-count">{s.onHand}</td>
+                        <td className="px-3 py-3 tabular-nums">{s.reorderAt}</td>
+                        <td className="px-3 py-3">{s.category}</td>
+                        <td className="px-3 py-3">{s.location}</td>
+                        <td className="px-3 py-3 text-right">
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="link" size="sm" aria-label={`Quick actions for ${s.name}`}>Quick actions <ChevronDown className="size-3.5" aria-hidden /></Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem onSelect={() => setEditing(s)}>Edit</DropdownMenuItem>
+                              <DropdownMenuItem onSelect={() => bump(s, 1)}>Add one</DropdownMenuItem>
+                              <DropdownMenuItem disabled={s.onHand === 0} onSelect={() => bump(s, -1)}>Use one</DropdownMenuItem>
+                              {isLow(s) && <DropdownMenuItem onSelect={() => restock([s], s.name)}>Restocked</DropdownMenuItem>}
+                              <DropdownMenuItem onSelect={() => setDeleting(s)}>Delete</DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
         </section>
       )}
 
       <SupplyDialog open={editing !== null} item={editing && editing !== "new" ? editing : null} draft={editing === "new" ? draftFields : undefined} onClose={() => setEditing(null)} onSave={save} />
       <ConfirmDialog
-        open={!!deleting} title="Delete this supply?" description={<>{deleting?.name} will be removed from the list.</>}
+        open={!!deleting} title="Delete this item?" description={<>{deleting?.name} will be removed from the list.</>}
         onCancel={() => setDeleting(null)}
         onConfirm={() => { if (deleting) { const before = latest.current; setSaved(before.filter((e) => e.id !== deleting.id)); audit("deleted", `supply: ${deleting.name}`, "Supplies", "/app/supplies"); say(`${deleting.name} deleted.`, before); } setDeleting(null); }}
       />

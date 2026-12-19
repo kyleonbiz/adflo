@@ -54,7 +54,7 @@ const CAPABILITIES = [
     time: "Service, inspection and warranty dates with reminders, and a history for every item." },
   { icon: ReceiptText, name: "Expenses", best: "Keeping every receipt with the expense it belongs to.",
     time: "See missing receipts and money still owed to staff. Administrative tracking only, not bookkeeping or accounting software." },
-  { icon: Package, name: "Supplies", best: "Knowing what is running low before a job stops.",
+  { icon: Package, name: "Inventory", best: "Knowing what is running low before a job stops.",
     time: "A reorder list grouped by supplier, kept apart from the individual tools and vehicles in Equipment." },
   { icon: FolderKanban, name: "Projects & tasks", best: "Keeping administrative to-dos with clear owners and deadlines.",
     time: "Recurring tasks and Remind me on every task." },

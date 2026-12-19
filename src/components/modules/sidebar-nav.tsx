@@ -122,7 +122,7 @@ export function SidebarNav({ base, onNavigate, collapsed = false }: { base: "/ap
   const calendar: Item = { id: "calendar", label: "Calendar", href: `${base}/calendar` };
   const inbox: Item = { id: "inbox", label: "Inbox", href: `${base}/inbox` };
   const expenses: Item = { id: "expenses", label: "Expenses", href: `${base}/expenses` };
-  const supplies: Item = { id: "supplies", label: "Supplies", href: `${base}/supplies` };
+  const supplies: Item = { id: "supplies", label: "Inventory", href: `${base}/supplies` };
   const duties: Item = { id: "duties", label: "Admin Duties", href: `${base}/duties` };
   const activity: Item = { id: "activity", label: "Activity", href: `${base}/activity` };
 

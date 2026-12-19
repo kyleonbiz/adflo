@@ -273,15 +273,15 @@ function supplies(src: ReportSources): Omit<ModuleReport, "id" | "name" | "href"
   return {
     count: list.length, noun: "supplies",
     metrics: [
-      { label: "Supplies tracked", value: String(s.count), tone: "neutral" },
+      { label: "Inventory tracked", value: String(s.count), tone: "neutral" },
       { label: "Running low", value: String(s.low - s.out), tone: tone(s.low - s.out, "warning") },
       { label: "Out of stock", value: String(s.out), tone: tone(s.out, "danger") },
       { label: "To reorder", value: String(list.filter(isLow).length), tone: tone(list.filter(isLow).length, "warning") },
     ],
     breakdowns: [
-      { title: "Supplies by status", rows: tally(list, SUPPLY_STATE, SUPPLY_ORDER) },
-      { title: "Supplies by category", rows: tally(list, (x) => x.category) },
-      { title: "Supplies by location", rows: tally(list.filter((x) => x.location), (x) => x.location) },
+      { title: "Inventory by status", rows: tally(list, SUPPLY_STATE, SUPPLY_ORDER) },
+      { title: "Inventory by category", rows: tally(list, (x) => x.category) },
+      { title: "Inventory by location", rows: tally(list.filter((x) => x.location), (x) => x.location) },
     ],
     table: {
       headers: ["Name", "Category", "On hand", "Reorder at", "Buy up to", "Status", "Location", "Supplier", "Last counted"],
@@ -323,7 +323,7 @@ const BUILDERS: Partial<Record<string, (src: ReportSources, today: string) => Om
 /** Expenses and Supplies are menu items beside the modules, not catalogue modules, but each has its own report, placed after Equipment. */
 type CatalogueEntry = (typeof MODULES)[number];
 const entry = (id: string, name: string, slug: string): CatalogueEntry => ({ id, number: "", name, slug, status: "available", summary: "" });
-const CATALOGUE: readonly CatalogueEntry[] = MODULES.flatMap((m) => (m.id === "equipment" ? [m, entry("expenses", "Expenses", "expenses"), entry("supplies", "Supplies", "supplies")] : [m]));
+const CATALOGUE: readonly CatalogueEntry[] = MODULES.flatMap((m) => (m.id === "equipment" ? [m, entry("expenses", "Expenses", "expenses"), entry("supplies", "Inventory", "supplies")] : [m]));
 
 /** One report per module that holds records, in catalogue order. */
 export function buildReports(src: ReportSources, today: string, base: "/app" = "/app"): ModuleReport[] {
