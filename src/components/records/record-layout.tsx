@@ -52,7 +52,7 @@ export function PropertyList({ groups }: { groups: { title?: string; rows: { lab
     <div className="space-y-6">
       {groups.map((g, gi) => (
         <section key={g.title ?? gi} aria-label={g.title} className="rounded-2xl border bg-card shadow-panel">
-          {g.title && <h2 className="border-b px-5 py-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{g.title}</h2>}
+          {g.title && <h2 className="border-b px-5 py-3 text-xs font-semibold text-muted-foreground">{g.title}</h2>}
           <dl className="divide-y">
             {g.rows.map((r) => (
               <div key={r.label} className="grid grid-cols-[minmax(0,9rem)_1fr] items-baseline gap-4 px-5 py-3 text-sm">

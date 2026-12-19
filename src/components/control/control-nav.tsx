@@ -35,7 +35,7 @@ export function ControlNav({ onNavigate, collapsed = false, badges }: { base?: "
       ) : (
         <div className="space-y-2">
           <Brand wordmark light href="/control" className="w-44 px-1" />
-          <p className="px-1 text-[11px] font-semibold uppercase tracking-wider text-brand-sky">Control center</p>
+          <p className="px-1 text-xs font-medium text-brand-sky">Control center</p>
         </div>
       )}
       <nav aria-label="Control center" className="flex w-full flex-1 flex-col">

@@ -31,7 +31,7 @@ export function PlanLimitsTable() {
     <div className="space-y-3">
       <div className="overflow-x-auto rounded-xl border">
         <table className="w-full min-w-[24rem] text-left text-sm">
-          <thead className="border-b bg-muted/40 text-xs uppercase tracking-wide text-muted-foreground">
+          <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
             <tr><th className="px-3 py-2 font-medium"><span className="sr-only">Limit</span></th><th className="px-3 py-2 font-medium">{t.label}</th></tr>
           </thead>
           <tbody className="divide-y">

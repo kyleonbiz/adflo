@@ -181,7 +181,7 @@ export function CalendarPage({ preview, live = false }: { preview?: string; live
                 <h2 className="text-base font-semibold">{formatDayShort(w.start < next.month ? next.month : w.start)} to {formatDayShort(w.end > nextEnd ? nextEnd : w.end)}</h2>
                 {[...byDay(w.events)].map(([day, list]) => (
                   <div key={day} className="mt-2">
-                    <h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{formatDayLong(day)}</h3>
+                    <h3 className="text-xs font-medium text-muted-foreground">{formatDayLong(day)}</h3>
                     <ul className="divide-y">{list.map((e) => <EventRow key={e.id} e={e} testId="next-month-event" onRemove={removeReminder} />)}</ul>
                   </div>
                 ))}

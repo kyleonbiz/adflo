@@ -60,15 +60,15 @@ function Body({ invoice, today, onDownload, onSave, onSendFile, onSendReceipt, o
 
       <div className="grid gap-5 sm:grid-cols-2">
         <div className="space-y-1">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">From</p>
+          <p className="text-xs font-semibold text-muted-foreground">From</p>
           <p className="font-semibold">{s.name}</p>
           <Contact icon={MapPin}>{s.address}</Contact>
           <Contact icon={Phone}>{s.phone}</Contact>
           <Contact icon={Mail}>{s.email}</Contact>
         </div>
         <div className="space-y-1">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Bill to</p>
-          <p className="font-semibold uppercase">{invoice.client}</p>
+          <p className="text-xs font-semibold text-muted-foreground">Bill to</p>
+          <p className="font-medium">{invoice.client}</p>
           <Contact icon={Mail}>{invoice.clientEmail}</Contact>
         </div>
       </div>

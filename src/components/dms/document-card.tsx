@@ -58,7 +58,7 @@ export function DocumentCard({
         </span>
 
         <span className="w-full min-w-0">
-          <span className="line-clamp-2 break-words text-sm font-bold leading-snug" title={doc.displayName}>
+          <span className="line-clamp-2 break-words text-sm font-semibold leading-snug" title={doc.displayName}>
             {doc.displayName}
           </span>
           <span className="mt-1 block text-xs text-muted-foreground tabular-nums">
@@ -87,7 +87,7 @@ export function DocumentCard({
         {doc.tags.length > 0 && (
           <span className="flex flex-wrap justify-center gap-1.5" aria-label="Tags">
             {shownTags.map((t) => (
-              <Badge key={t} variant="muted" className="text-[10px] font-semibold uppercase tracking-wide">
+              <Badge key={t} variant="muted" className="text-xs font-medium">
                 {t}
               </Badge>
             ))}

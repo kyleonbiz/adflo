@@ -35,7 +35,7 @@ export function PlansPage({ plans, canEdit, sample }: { plans: Plan[]; canEdit: 
       {sample && <p className="py-1 pl-3 text-sm border-l-2 border-amber-500 text-foreground">Preview with sample plans.</p>}
       <div className="overflow-x-auto rounded-2xl border bg-card shadow-panel">
         <table className="w-full min-w-[32rem] text-left text-sm">
-          <thead className="border-b text-xs uppercase tracking-wide text-muted-foreground"><tr><th className="px-4 py-3 font-medium">Plan</th><th className="px-4 py-3 text-right font-medium">Price / month</th><th className="px-4 py-3 text-right font-medium">Seats included</th><th className="px-4 py-3 font-medium">Status</th></tr></thead>
+          <thead className="border-b text-xs text-muted-foreground"><tr><th className="px-4 py-3 font-medium">Plan</th><th className="px-4 py-3 text-right font-medium">Price / month</th><th className="px-4 py-3 text-right font-medium">Seats included</th><th className="px-4 py-3 font-medium">Status</th></tr></thead>
           <tbody className="divide-y">
             {current.map((p) => (
               <PlanRow key={p.id} plan={p} canEdit={canEdit && !sample} busy={busy} onSave={(body) => call(`/api/control/plans/${p.id}`, "PATCH", body)} />
@@ -107,7 +107,7 @@ function FeaturePicker({ plan, blurb, canEdit, busy, onSave }: { plan: Plan; blu
       </div>
       {(["Modules", "Extras"] as const).map((group) => (
         <fieldset key={group} className="space-y-1.5">
-          <legend className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{group}</legend>
+          <legend className="text-xs font-medium text-muted-foreground">{group}</legend>
           {FEATURES.filter((f) => f.group === group).map((f) => (
             <label key={f.key} className="flex items-center gap-2 text-sm">
               <input type="checkbox" className="size-4 accent-[var(--brand-blue)]" checked={picked.includes(f.key)} disabled={!canEdit} onChange={() => toggle(f.key)} />

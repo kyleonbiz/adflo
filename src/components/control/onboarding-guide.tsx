@@ -62,7 +62,7 @@ export function OnboardingGuide({ client, canEdit, onEdit }: { client: ClientRec
                   <button type="button" aria-expanded={isOpen} aria-controls={`guide-${s.key}`} onClick={() => setOpen(isOpen ? null : s.key)}
                     className="flex w-full items-center justify-between gap-2 rounded text-left outline-none focus-visible:ring-2 focus-visible:ring-ring">
                     <span className="min-w-0">
-                      <span className="mr-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">Step {i + 1}</span>
+                      <span className="mr-2 text-xs font-medium text-muted-foreground">Step {i + 1}</span>
                       <span className={cn("text-sm font-medium", on && "text-muted-foreground line-through")}>{s.label}</span>
                       {next === s.key && !on && <Badge variant="default" className="ml-2 align-middle">Next</Badge>}
                     </span>

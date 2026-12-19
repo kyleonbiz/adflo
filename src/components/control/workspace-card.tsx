@@ -159,7 +159,7 @@ export function WorkspaceCard({ client, plans, unlinked, canEdit, isOwner = fals
     ["Owner", client.ownerName ? `${client.ownerName}${client.ownerEmail ? ` · ${client.ownerEmail}` : ""}` : client.ownerEmail || "—"],
     ["Client since", dayOrNever(client.startedOn)],
   ];
-  const sub = "text-xs font-semibold uppercase tracking-wide text-muted-foreground";
+  const sub = "text-xs font-semibold text-muted-foreground";
   const owner = isOwner && canEdit;
 
   return (
@@ -173,7 +173,7 @@ export function WorkspaceCard({ client, plans, unlinked, canEdit, isOwner = fals
           {canEdit && onEdit && <Button variant="outline" size="sm" onClick={onEdit}><Pencil /> Edit details</Button>}
         </div>
         <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
-          {facts.map(([k, v]) => (<div key={k} className="min-w-0"><dt className="text-xs uppercase tracking-wide text-muted-foreground">{k}</dt><dd className="mt-0.5 break-words text-sm font-medium">{v}</dd></div>))}
+          {facts.map(([k, v]) => (<div key={k} className="min-w-0"><dt className="text-xs text-muted-foreground">{k}</dt><dd className="mt-0.5 break-words text-sm font-medium">{v}</dd></div>))}
         </dl>
         {client.notes && <p className="whitespace-pre-wrap border-t pt-3 text-sm text-muted-foreground">{client.notes}</p>}
       </div>

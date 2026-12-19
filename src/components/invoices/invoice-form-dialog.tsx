@@ -78,7 +78,7 @@ function Field({ id, label, error, children }: { id: string; label: string; erro
 
 const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
   <fieldset className="space-y-3 sm:col-span-2">
-    <legend className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{title}</legend>
+    <legend className="text-xs font-semibold text-muted-foreground">{title}</legend>
     <div className="grid gap-4 sm:grid-cols-2">{children}</div>
   </fieldset>
 );
@@ -212,7 +212,7 @@ export function InvoiceFormDialog({
             </Section>
 
             <fieldset className="space-y-3 sm:col-span-2">
-              <legend className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Service details</legend>
+              <legend className="text-xs font-semibold text-muted-foreground">Service details</legend>
               {fields.map((f, n) => (
                 <div key={f.id} className="grid grid-cols-[1fr_4.5rem_6rem_auto] items-start gap-2" data-testid="invoice-line">
                   <Field id={`inv-item-${n}-description`} label={n === 0 ? "Description" : "Description"} error={errors.items?.[n]?.description?.message}>

@@ -247,7 +247,7 @@ export function ClientsPage({ clients, plans, canEdit, isOwner = false, sample, 
       ) : (
         <div className="overflow-x-auto rounded-2xl border bg-card shadow-panel">
           <table className="w-full min-w-[58rem] text-left text-sm">
-            <thead className="border-b text-xs uppercase tracking-wide text-muted-foreground">
+            <thead className="border-b text-xs text-muted-foreground">
               <tr>
                 {["Client", "Status", "Plan", "Seats", "Last sign-in", "Owner", "Workspace"].map((h) => <th key={h} scope="col" className="whitespace-nowrap px-3 py-3 font-medium">{h}</th>)}
                 {canEdit && <th scope="col" className="whitespace-nowrap px-3 py-3 font-medium">Account</th>}
