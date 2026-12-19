@@ -37,6 +37,13 @@ export default function HelpRoute() {
         <h2 className="text-base font-semibold">Good to know</h2>
         <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-muted-foreground">{TIPS.map((t) => <li key={t}>{t}</li>)}</ul>
       </section>
+      <section aria-label="Billing" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-6 shadow-panel">
+        <div>
+          <h2 className="text-base font-semibold">Billing</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Your subscription, usage this month and what the plan includes.</p>
+        </div>
+        <Link href="/app/billing" className="inline-flex h-9 items-center rounded-md border px-4 text-sm font-medium outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring">Open billing</Link>
+      </section>
       <section aria-label="Modules" className="rounded-2xl border bg-card p-6 shadow-panel">
         <h2 className="text-base font-semibold">What each service does</h2>
         <ul className="mt-3 space-y-3 text-sm">
