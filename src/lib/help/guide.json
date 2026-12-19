@@ -161,7 +161,7 @@
       "scenes": [
         { "path": "/app/invoices", "caption": "Invoices are grouped by status: overdue, drafts, sent, and paid.", "seconds": 5 },
         { "path": "/app/invoices", "click": "New invoice", "caption": "Select New invoice to create one. Save it as a draft until you are ready to send it.", "seconds": 5 },
-        { "path": "/app/invoices", "click": "Export CSV", "caption": "Export CSV gives your accountant a list of every invoice.", "seconds": 4 }
+        { "path": "/app/invoices", "click": "Share and export", "caption": "Export CSV gives your accountant a list of every invoice.", "seconds": 4 }
       ]
     },
     {
@@ -179,7 +179,7 @@
       "scenes": [
         { "path": "/app/licenses", "caption": "Licenses & Renewals lists each license with its expiry date and the documents it needs.", "seconds": 5 },
         { "path": "/app/licenses", "click": "Add license", "caption": "Select Add license, then enter the name, number, issuer and expiry date.", "seconds": 5 },
-        { "path": "/app/licenses", "click": "Add to calendar", "caption": "Add to calendar puts each expiry date on your calendar, so nothing lapses by surprise.", "seconds": 4 }
+        { "path": "/app/licenses", "click": "Share and export", "caption": "Add to calendar puts each expiry date on your calendar, so nothing lapses by surprise.", "seconds": 4 }
       ]
     },
     {
@@ -268,7 +268,7 @@
       ],
       "scenes": [
         { "path": "/app/projects", "caption": "Tasks lists your to-dos with due dates. Overdue tasks are highlighted.", "seconds": 5 },
-        { "path": "/app/projects", "click": "Recurring Routines", "caption": "Recurring Routines set up chores that come back on a schedule.", "seconds": 4 },
+        { "path": "/app/projects", "click": "Recurring routines", "caption": "Recurring Routines set up chores that come back on a schedule.", "seconds": 4 },
         { "path": "/app/projects", "click": "tab:Projects", "caption": "The Projects tab groups related tasks under one bigger job.", "seconds": 4 }
       ]
     },
@@ -361,7 +361,7 @@
       "scenes": [
         { "path": "/app/calendar", "caption": "The Calendar shows dates from across AdFlo: renewals, inspections and tasks.", "seconds": 5 },
         { "path": "/app/calendar", "click": "tab:Week", "caption": "Choose Month, Week or Agenda at the top to change how the dates are shown.", "seconds": 4 },
-        { "path": "/app/calendar", "click": "Download .ics", "caption": "Download .ics adds these dates to your phone or another calendar app.", "seconds": 4 }
+        { "path": "/app/calendar", "click": "Share and export", "caption": "Download .ics adds these dates to your phone or another calendar app.", "seconds": 4 }
       ]
     },
     {

@@ -15,6 +15,7 @@
  *
  * Needs ffmpeg on the PATH and Playwright's Chromium (it is used from /opt/pw-browsers when present).
  * The base URL comes from GUIDE_BASE_URL (default http://localhost:3101).
+ * GUIDE_SCENES, GUIDE_OUT, GUIDE_W and GUIDE_H point it at another scenes file, output folder and size (scripts/site-videos.json records the homepage videos into public/videos at 1920 x 1080).
  *
  * Narration is synthesized speech from Piper (https://github.com/OHF-Voice/piper1-gpl), read from the same text as the caption:
  *   python3 -m venv /path/tts && /path/tts/bin/pip install piper-tts
@@ -31,11 +32,11 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const OUT = join(ROOT, "public", "guide");
+const OUT = process.env.GUIDE_OUT ? resolve(process.env.GUIDE_OUT) : join(ROOT, "public", "guide");
 const BASE = process.env.GUIDE_BASE_URL ?? "http://localhost:3101";
 const CHROMIUM = "/opt/pw-browsers/chromium";
-const WIDTH = 1440;
-const HEIGHT = 900;
+const WIDTH = Number(process.env.GUIDE_W ?? 1440);
+const HEIGHT = Number(process.env.GUIDE_H ?? 900);
 const LEAD_IN = 0.4; // seconds of the recording kept before the first caption
 const TTS_PYTHON = process.env.GUIDE_TTS_PYTHON;
 const TTS_VOICE = process.env.GUIDE_TTS_VOICE;
@@ -52,7 +53,7 @@ const spoken = (text) => text
   .replace(/90\+/g, "90 or more")
   .replace(/&/g, "and");
 
-const guide = JSON.parse(await readFile(join(ROOT, "src", "lib", "help", "guide.json"), "utf8"));
+const guide = JSON.parse(await readFile(process.env.GUIDE_SCENES ? resolve(process.env.GUIDE_SCENES) : join(ROOT, "src", "lib", "help", "guide.json"), "utf8"));
 const only = new Set(process.argv.slice(2));
 const guides = guide.guides.filter((g) => only.size === 0 || only.has(g.id));
 if (guides.length === 0) {
@@ -70,9 +71,9 @@ const SET_CAPTION = (text) => {
     el.id = "guide-caption";
     Object.assign(el.style, {
       position: "fixed", left: "50%", bottom: "40px", transform: "translateX(-50%)", zIndex: "2147483647",
-      maxWidth: "980px", padding: "14px 24px", borderRadius: "12px", background: "rgba(11,16,48,0.9)",
+      maxWidth: "980px", padding: "14px 24px", borderRadius: "12px", background: "#0b1030",
       color: "#fff", font: "600 22px/1.35 system-ui, -apple-system, Segoe UI, sans-serif", textAlign: "center",
-      pointerEvents: "none", boxShadow: "0 8px 30px rgba(0,0,0,0.25)",
+      pointerEvents: "none",
     });
     document.body.appendChild(el);
   }
@@ -178,6 +179,7 @@ async function recordGuide(browser, g, tmp) {
       await waitForPage(page);
     }
     // "hide" removes page furniture that only shows in preview mode (for example the demo-mode note on the sign-in form).
+    await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" }); // the dev-server badge
     for (const selector of scene.hide ?? []) await page.addStyleTag({ content: `${selector} { display: none !important; }` });
     if (scene.click) {
       try {

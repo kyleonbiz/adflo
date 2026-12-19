@@ -1,0 +1,49 @@
+{
+  "guides": [
+    {
+      "id": "adflo-demo-15s",
+      "scenes": [
+        {
+          "path": "/app",
+          "caption": "Every record, organized by folder.",
+          "seconds": 4
+        },
+        {
+          "path": "/app/licenses",
+          "caption": "Track every license and renewal date.",
+          "seconds": 5
+        },
+        {
+          "path": "/app/equipment",
+          "caption": "Know what you own, where it is and what is due.",
+          "seconds": 5
+        }
+      ]
+    },
+    {
+      "id": "adflo-walkthrough-30s",
+      "scenes": [
+        {
+          "path": "/app/overview",
+          "caption": "Start each day knowing what needs attention.",
+          "seconds": 6
+        },
+        {
+          "path": "/app/invoices",
+          "caption": "What you are owed, and what is overdue.",
+          "seconds": 6
+        },
+        {
+          "path": "/app/people",
+          "caption": "Who works for you, and their credentials.",
+          "seconds": 6
+        },
+        {
+          "path": "/app/calendar",
+          "caption": "Every deadline, in one calendar.",
+          "seconds": 6
+        }
+      ]
+    }
+  ]
+}
