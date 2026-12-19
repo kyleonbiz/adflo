@@ -1,6 +1,6 @@
 import { expect, test } from "./fixtures";
 
-test.describe("setup guide on Help & Training", () => {
+test.describe("setup guide on Help", () => {
   test("the guide sits on the Help page with a video, captions and steps for each module", async ({ page }) => {
     test.setTimeout(150_000); // a cold dev server compiles the help page on first visit
     await page.goto("/app/help");

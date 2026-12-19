@@ -1,6 +1,6 @@
 # Help articles (v2)
 
-Short answers for support replies and the website. Each one matches a guide in Help & Training > Setup guide, which has a captioned video and numbered steps. When you reply to a client, link them to that page.
+Short answers for support replies and the website. Each one matches a guide in Help > Setup guide, which has a captioned video and numbered steps. When you reply to a client, link them to that page.
 
 ## 1. Create your account and sign in
 Open the sign-up page and enter your full name, email and a password. The free trial lasts 14 days and needs no credit card. If AdFlo asks you to confirm your email, open the message we send, then sign in. Forgot your password? On the sign-in page choose Forgot password and follow the emailed link. The link works once. For extra protection, turn on two-factor sign-in under Settings. Still stuck? Email support@adflo.pro and we will send a new link. (Guide: Create your account and sign in.)
@@ -27,9 +27,9 @@ Open Addy and describe what you need, for example "Draft an invoice" or "What is
 The Setup guide has one guide for each part of AdFlo: Dashboard, Addy, E-Files, Invoices, Licenses & Renewals, Equipment, People, Contacts, Vendors, Tasks, Forms & Paperwork, Reporting, Expenses, Supplies, Calendar, Inbox, Administrative Duties and Activity. Vendors is under the Contacts menu.
 
 ## Contacting support
-In AdFlo, open Help & Training and choose Open support. Choose Question, Problem or Request. Our reply shows in the support page and arrives by email. You can also email support@adflo.pro. Support hours are weekdays, 9am to 5pm Eastern, excluding US holidays. We aim to reply to every request within one business day.
+In AdFlo, open Help and choose Open support. Choose Question, Problem or Request. Our reply shows in the support page and arrives by email. You can also email support@adflo.pro. Support hours are weekdays, 9am to 5pm Eastern, excluding US holidays. We aim to reply to every request within one business day.
 
-## Maintaining the Setup guide (Help & Training)
+## Maintaining the Setup guide (Help)
 
 The Setup guide has a narrated, captioned video and a numbered list of steps for each part of AdFlo.
 

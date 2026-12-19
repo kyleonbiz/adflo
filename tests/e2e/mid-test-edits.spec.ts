@@ -98,10 +98,10 @@ test.describe("reporting", () => {
 });
 
 test.describe("navigation", () => {
-  test("has a Help & Training button in the header", async ({ page }) => {
+  test("has a Help button in the header", async ({ page }) => {
     await page.goto("/app/overview");
-    await page.getByRole("link", { name: "Help & Training" }).click();
-    await expect(page.getByRole("heading", { level: 1, name: "Help & Training" })).toBeVisible();
+    await page.getByRole("link", { name: "Help", exact: true }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Help", exact: true })).toBeVisible();
   });
 
   test("module names are capitalised", async ({ page }) => {

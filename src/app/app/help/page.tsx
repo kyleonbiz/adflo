@@ -6,7 +6,7 @@ import { RecordBreadcrumb } from "@/components/records/record-layout";
 import { IndustryGuide } from "@/components/help/industry-guide";
 import { SetupGuide } from "@/components/help/setup-guide";
 
-export const metadata: Metadata = { title: "Help & Training" };
+export const metadata: Metadata = { title: "Help" };
 export const dynamic = "force-dynamic";
 
 const TIPS = [
@@ -19,9 +19,9 @@ const TIPS = [
 export default function HelpRoute() {
   return renderAppShell("/app/help", () => (
     <div className="mx-auto max-w-3xl space-y-6">
-<RecordBreadcrumb items={[{ label: "Dashboard", href: "/app/overview" }, { label: "Help & Training" }]} />
+<RecordBreadcrumb items={[{ label: "Dashboard", href: "/app/overview" }, { label: "Help" }]} />
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Help &amp; Training</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Help</h1>
         <p className="mt-1 text-sm text-muted-foreground">Set up your account, then learn each part of AdFlo with a captioned video and steps. Need a hand? Send us a request below.</p>
       </div>
       <SetupGuide />

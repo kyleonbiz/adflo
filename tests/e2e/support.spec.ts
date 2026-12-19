@@ -1,7 +1,7 @@
 import { expect, test } from "./fixtures";
 
 test.describe("client support", () => {
-  test("Help & Training leads to Support, which explains the preview", async ({ page }) => {
+  test("Help leads to Support, which explains the preview", async ({ page }) => {
     await page.goto("/app/help");
     await page.getByRole("link", { name: "Open support" }).click();
     await expect(page).toHaveURL(/\/app\/support$/);

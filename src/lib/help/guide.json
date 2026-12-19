@@ -1,5 +1,5 @@
 {
-  "_comment": "Setup guide content for Help & Training. Each guide's steps are shown as a numbered list on the Help page. Each scene is one part of the captioned video: scenes are recorded by scripts/record-guide-videos.mjs, which writes public/guide/<id>.mp4 and <id>.vtt. After editing this file, run: node scripts/record-guide-videos.mjs",
+  "_comment": "Setup guide content for Help. Each guide's steps are shown as a numbered list on the Help page. Each scene is one part of the captioned video: scenes are recorded by scripts/record-guide-videos.mjs, which writes public/guide/<id>.mp4 and <id>.vtt. After editing this file, run: node scripts/record-guide-videos.mjs",
   "sections": [
     { "id": "get-started", "title": "Get started", "intro": "Set up your account once, then invite your team." },
     { "id": "modules", "title": "Using each module", "intro": "One guide for each part of AdFlo, in the order they appear in the menu." }
@@ -421,13 +421,13 @@
       "href": "/app/help",
       "summary": "Where to find guides, send us a request and check what your plan includes.",
       "steps": [
-        "Open Help & Training for the guides, your plan and your usage.",
+        "Open Help for the guides, your plan and your usage.",
         "Select Open support to ask a question, report a problem or make a request.",
         "Our team replies in the support page and by email. Support hours are weekdays, 9am to 5pm Eastern.",
         "For more seats, use Request more seats under Your usage. For storage or Claude actions, email support@adflo.pro."
       ],
       "scenes": [
-        { "path": "/app/help", "caption": "Help & Training has a guide for each part of AdFlo, plus your plan and usage.", "seconds": 5 },
+        { "path": "/app/help", "caption": "Help has a guide for each part of AdFlo, plus your plan and usage.", "seconds": 5 },
         { "path": "/app/support", "caption": "Support lists your requests. Open one to follow our replies in one place.", "seconds": 5 }
       ]
     }

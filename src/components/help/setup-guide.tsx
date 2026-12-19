@@ -9,7 +9,7 @@ const SECTIONS = guide.sections as Section[];
 const GUIDES = guide.guides as Guide[];
 
 /**
- * The setup guide on Help & Training: a numbered list and a narrated, captioned video for each step of setting up the account and
+ * The setup guide on Help: a numbered list and a narrated, captioned video for each step of setting up the account and
  * for each module. Videos and caption files are written by scripts/record-guide-videos.mjs into public/guide.
  */
 export function SetupGuide() {
