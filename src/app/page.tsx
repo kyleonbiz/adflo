@@ -58,7 +58,7 @@ export default function HomePage() {
       {process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN && (
         <Script src="/stats/js/script.js" data-domain={process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN} data-api="/stats/api/event" strategy="afterInteractive" />
       )}
-      <div className="hero-gradient relative isolate overflow-hidden pb-4">
+      <div className="hero-gradient relative isolate overflow-hidden pb-10">
         {/* Looping background film behind the navy hero, as on the reference site: muted, autoplaying, decorative. Still image shows until it plays, and when reduced motion is on. */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[860px] overflow-hidden [mask-image:linear-gradient(to_bottom,#000_78%,transparent)]">
           <video
@@ -106,7 +106,7 @@ export default function HomePage() {
         </main>
       </div>
       {/* Below the demo the page switches to the app's own look: a quiet grey page with flat white cards. */}
-      <div className="landing-light relative flex-1 text-foreground">
+      <div className="landing-light relative -mt-6 flex-1 rounded-t-3xl text-foreground">
         <LandingSections />
         <footer className="border-t bg-white py-4 text-center text-sm text-muted-foreground">
           © {new Date().getFullYear()} AdFlo · The Administrative Operations Platform ·{" "}
