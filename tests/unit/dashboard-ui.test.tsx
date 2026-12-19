@@ -29,7 +29,7 @@ describe("Dashboard", () => {
     expect(screen.getByRole("img", { name: /^Open work by area/ })).toBeTruthy();
     expect(screen.getByRole("img", { name: /^Due in the next 7 days/ })).toBeTruthy();
     expect(screen.getByRole("img", { name: /Today's to-dos done: 0%/ })).toBeTruthy();
-    expect(screen.getByText("NEEDS ATTENTION")).toBeTruthy();
+    expect(within(screen.getByTestId("progress")).getByText("Needs attention")).toBeTruthy();
   });
 
   it("shows five attention items, expands to all, and filters by area", async () => {

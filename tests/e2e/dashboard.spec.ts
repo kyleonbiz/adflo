@@ -7,7 +7,7 @@ test.describe("dashboard", () => {
     await expect(page.getByRole("heading", { name: "Dashboard", exact: true })).toBeVisible();
     await expect(page.getByTestId("workload")).toBeVisible();
     await expect(page.getByTestId("upcoming")).toBeVisible();
-    await expect(page.getByTestId("progress")).toContainText("ALL CLEAR");
+    await expect(page.getByTestId("progress")).toContainText("All clear");
     await expect(page.getByTestId("today-todos")).toBeVisible();
     // The first visit to /app/invoices compiles it in development, which can take a long while on a cold server, and a click
     // that lands before then can be dropped: so click again until it navigates, rather than waiting a few seconds once.

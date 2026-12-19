@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { AlertTriangle, ArrowDown, BellOff, CheckCircle2, Clock, Receipt, FolderKanban, Info, ListPlus, ShieldCheck } from "lucide-react";
+import { AlertTriangle, ArrowDown, BellOff, CheckCircle2, Clock, Info, ListPlus, ShieldCheck } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { AdminHealth } from "@/components/modules/admin-health";
-import { MiniBars, ProgressRing, UpcomingChart, WorkloadChart } from "@/components/modules/dashboard-charts";
+import { ProgressRing, UpcomingChart, WorkloadChart } from "@/components/modules/dashboard-charts";
 import { SampleDataBanner } from "@/components/modules/sample-data";
 import { TodayTodos } from "@/components/modules/today-todos";
 import { useToday } from "@/components/modules/use-today";
@@ -54,7 +54,7 @@ function Attention({ items, today }: { items: AttentionItem[]; today: string }) 
   const addToToday = (i: AttentionItem) => saveTodos(pruneTodos(addTodo(todos, i.text, today, newTodoId(), { href: i.href, area: i.area }), today));
 
   return (
-    <section aria-labelledby="attention-heading" className="rounded-2xl border bg-card p-4 shadow-panel" data-testid="attention">
+    <section aria-labelledby="attention-heading" className="rounded-2xl border bg-card p-5 shadow-panel" data-testid="attention">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="attention-heading" className="text-base font-semibold">Needs your attention</h2>
         {live.length > 0 && (
@@ -119,36 +119,24 @@ const NOTE = {
   warn: { Icon: Clock, tone: "text-amber-600" },
   bad: { Icon: ArrowDown, tone: "text-red-600" },
 } as const;
-const KPI_ICON: Record<string, { Icon: LucideIcon; box: string }> = {
-  money: { Icon: Receipt, box: "text-emerald-700" },
-  tasks: { Icon: FolderKanban, box: "text-amber-600" },
-};
 
-function KpiCard({ kpi, bars }: { kpi: Kpi; bars: number[] }) {
+function KpiCard({ kpi }: { kpi: Kpi }) {
   const { Icon: NoteIcon, tone } = NOTE[kpi.note.tone];
-  const icon = KPI_ICON[kpi.id];
   return (
-    <Link href={kpi.href} className="flex min-h-36 flex-col justify-between rounded-xl border bg-card p-4 shadow-panel outline-none transition-colors hover:border-primary/40 focus-visible:ring-2 focus-visible:ring-ring">
+    <Link href={kpi.href} className="flex min-h-32 flex-col justify-between rounded-2xl border bg-card p-5 shadow-panel outline-none transition-colors hover:border-primary/40 focus-visible:ring-2 focus-visible:ring-ring">
       <div>
         <p className="text-3xl font-semibold tabular-nums">{kpi.value}</p>
         <p className="text-sm text-muted-foreground">{kpi.label}</p>
       </div>
-      <div className="mt-3 flex items-end justify-between gap-2">
-        <p className={cn("flex items-center gap-1.5 text-sm font-medium", tone)}><NoteIcon className="size-4" aria-hidden /> {kpi.note.text}</p>
-        {icon ? (
-          <span className={cn("grid size-10 shrink-0 place-items-center", icon.box)}><icon.Icon className="size-6" aria-hidden /></span>
-        ) : (
-          <MiniBars values={bars} label="Needs attention by area" />
-        )}
-      </div>
+      <p className={cn("mt-3 flex items-center gap-1.5 text-sm font-medium", tone)}><NoteIcon className="size-4" aria-hidden /> {kpi.note.text}</p>
     </Link>
   );
 }
 
 const STATUS = {
-  clear: { text: "ALL CLEAR", dot: "bg-emerald-500", line: "Nothing is late or due soon." },
-  watch: { text: "WORTH A LOOK", dot: "bg-amber-400", line: "A few things are coming due." },
-  attention: { text: "NEEDS ATTENTION", dot: "bg-red-500", line: "Something is overdue." },
+  clear: { text: "All clear", dot: "bg-emerald-500", line: "Nothing is late or due soon." },
+  watch: { text: "Worth a look", dot: "bg-amber-400", line: "A few things are coming due." },
+  attention: { text: "Needs attention", dot: "bg-red-500", line: "Something is overdue." },
 } as const;
 
 /** How much of today's list is done, next to the overall state of the back office. */
@@ -158,14 +146,14 @@ function ProgressCard({ today, status }: { today: string; status: DashboardData[
   const pct = list.length === 0 ? 0 : Math.round((done / list.length) * 100);
   const s = STATUS[status];
   return (
-    <section aria-labelledby="progress-heading" className="rounded-2xl border bg-card p-4 shadow-panel" data-testid="progress">
+    <section aria-labelledby="progress-heading" className="rounded-2xl border bg-card p-5 shadow-panel" data-testid="progress">
       <h2 id="progress-heading" className="text-base font-semibold">Today&apos;s progress</h2>
       <div className="mt-2 flex items-center justify-around gap-3">
         <ProgressRing percent={pct} label="Today's to-dos done" />
         <div className="text-sm">
           <p className="text-muted-foreground">{list.length === 0 ? "No to-dos for today" : `${done} of ${list.length} to-dos done`}</p>
           <p className="mt-3 text-muted-foreground">Status</p>
-          <p className="flex items-center gap-2 font-semibold tracking-wide"><span className={cn("size-3 rounded-full", s.dot)} aria-hidden /> {s.text}</p>
+          <p className="flex items-center gap-2 font-medium"><span className={cn("size-2 rounded-full", s.dot)} aria-hidden /> {s.text}</p>
           <p className="mt-1 max-w-48 text-xs text-muted-foreground">{s.line}</p>
         </div>
       </div>
@@ -186,10 +174,10 @@ const LICENSE_STATE = {
 /** The dashboard's Licenses & Renewals tab: where each license stands and which ones need action next. */
 function WarrantiesSection({ panel }: { panel: WarrantiesPanel }) {
   return (
-    <section aria-labelledby="warranties-heading" className="rounded-2xl border bg-card p-4 shadow-panel" data-testid="warranties-panel">
+    <section aria-labelledby="warranties-heading" className="rounded-2xl border bg-card p-5 shadow-panel" data-testid="warranties-panel">
       <div className="flex items-center justify-between gap-3">
         <h2 id="warranties-heading" className="text-base font-semibold">Warranties</h2>
-        <Link href="/app?q=warranty" className="text-sm text-primary hover:underline">Warranty Documents</Link>
+        <Link href="/app?q=warranty" className="text-sm text-primary hover:underline">Open warranty documents</Link>
       </div>
       {panel.next.length === 0 ? (
         <p className="mt-2 text-sm text-muted-foreground">{panel.total === 0 ? "No warranties tracked yet. Add a warranty end date to a piece of equipment, and file the paperwork in the Warranties folder in E-Files." : "No warranties are ending."}</p>
@@ -240,7 +228,7 @@ function LicensesTab({ panel }: { panel: LicensesPanel }) {
         ))}
       </div>
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_16rem]">
-        <section aria-labelledby="next-heading" className="rounded-2xl border bg-card p-4 shadow-panel">
+        <section aria-labelledby="next-heading" className="rounded-2xl border bg-card p-5 shadow-panel">
           <h2 id="next-heading" className="text-base font-semibold">Expiring next</h2>
           <ul className="mt-2 divide-y">
             {panel.next.map((l) => (
@@ -256,7 +244,7 @@ function LicensesTab({ panel }: { panel: LicensesPanel }) {
             ))}
           </ul>
         </section>
-        <section aria-labelledby="standing-heading" className="rounded-2xl border bg-card p-4 shadow-panel">
+        <section aria-labelledby="standing-heading" className="rounded-2xl border bg-card p-5 shadow-panel">
           <h2 id="standing-heading" className="flex items-center gap-2 text-base font-semibold"><ShieldCheck className="size-4 text-emerald-700" aria-hidden /> Good standing</h2>
           <p className="mt-2 text-3xl font-semibold tabular-nums" data-testid="licenses-standing">{panel.inGoodStanding}%</p>
           <p className="mt-1 text-sm text-muted-foreground">Not expired, with every required document in.</p>
@@ -313,7 +301,7 @@ function CredentialsTab({ panel }: { panel: CredentialsPanel }) {
           <p className="mt-1 text-3xl font-semibold tabular-nums text-red-600">{panel.expired}</p>
         </div>
       </div>
-      <section aria-labelledby="credentials-next-heading" className="rounded-2xl border bg-card p-4 shadow-panel">
+      <section aria-labelledby="credentials-next-heading" className="rounded-2xl border bg-card p-5 shadow-panel">
         <div className="flex items-center justify-between gap-3">
           <h2 id="credentials-next-heading" className="text-base font-semibold">Expiring next</h2>
           <Link href="/app/people" className="text-sm text-primary hover:underline">Open People</Link>
@@ -345,7 +333,7 @@ function FinishSetup() {
   const setup = useSetupConfig();
   if (setup?.completedOn) return null;
   return (
-    <aside aria-label="Finish setup" data-testid="finish-setup" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card px-4 py-3 shadow-panel">
+    <aside aria-label="Finish setup" data-testid="finish-setup" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card px-5 py-3 shadow-panel">
       <p className="text-sm"><span className="font-semibold">Finish guided setup.</span> <span className="text-muted-foreground">Pick your industry and the services you use, and AdFlo sets up templates and reminders for you.</span></p>
       <Button asChild size="sm"><Link href="/app/setup?tab=setup">Continue setup</Link></Button>
     </aside>
@@ -354,7 +342,6 @@ function FinishSetup() {
 
 export function Dashboard({ data, health, serverToday }: { base?: "/app"; data: DashboardData; health?: Health; serverToday: string; name?: string }) {
   const today = useToday(serverToday) ?? serverToday;
-  const bars = data.workload.map((w) => w.attention);
   const [tab, setTab] = useState<DashboardTab>("overview");
 
   return (
@@ -376,17 +363,17 @@ export function Dashboard({ data, health, serverToday }: { base?: "/app"; data: 
       {tab === "licenses" ? <LicensesTab panel={data.licenses} /> : tab === "warranties" ? <WarrantiesTab panel={data.warranties} /> : tab === "credentials" ? <CredentialsTab panel={data.credentials} /> : (<>
       {health && <AdminHealth health={health} />}
       <section aria-label="At a glance" className="grid gap-4 sm:grid-cols-3">
-        {data.kpis.map((k) => <KpiCard key={k.id} kpi={k} bars={bars} />)}
+        {data.kpis.map((k) => <KpiCard key={k.id} kpi={k} />)}
       </section>
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="min-w-0 space-y-5">
-          <section aria-labelledby="workload-heading" className="rounded-2xl border bg-card p-4 shadow-panel" data-testid="workload">
+          <section aria-labelledby="workload-heading" className="rounded-2xl border bg-card p-5 shadow-panel" data-testid="workload">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 id="workload-heading" className="text-base font-semibold">Open work by area</h2>
               <p className="flex items-center gap-4 text-xs text-muted-foreground">
-                <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-brand-sky" aria-hidden /> Open</span>
-                <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-brand-purple-deep" aria-hidden /> Needs attention</span>
+                <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-muted-foreground/30" aria-hidden /> Open</span>
+                <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-primary" aria-hidden /> Needs attention</span>
               </p>
             </div>
             <div className="mt-3"><WorkloadChart rows={data.workload} /></div>
@@ -394,7 +381,7 @@ export function Dashboard({ data, health, serverToday }: { base?: "/app"; data: 
 
           <div className="grid gap-5 lg:grid-cols-2">
             <ProgressCard today={today} status={data.status} />
-            <section aria-labelledby="upcoming-heading" className="rounded-2xl border bg-card p-4 shadow-panel" data-testid="upcoming">
+            <section aria-labelledby="upcoming-heading" className="rounded-2xl border bg-card p-5 shadow-panel" data-testid="upcoming">
               <h2 id="upcoming-heading" className="text-base font-semibold">Due in the next 7 days</h2>
               <div className="mt-2"><UpcomingChart days={data.upcoming} /></div>
             </section>
