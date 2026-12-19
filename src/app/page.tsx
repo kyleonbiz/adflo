@@ -3,7 +3,6 @@ import Link from "next/link";
 import Script from "next/script";
 import { Menu } from "lucide-react";
 import { Brand } from "@/components/brand";
-import { AuthBackdrop } from "@/components/auth/auth-backdrop";
 import { Button } from "@/components/ui/button";
 import { FunnelBeacon } from "@/components/funnel-beacon";
 import { Hero } from "@/components/marketing/hero";
@@ -59,11 +58,7 @@ export default function HomePage() {
       {process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN && (
         <Script src="/stats/js/script.js" data-domain={process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN} data-api="/stats/api/event" strategy="afterInteractive" />
       )}
-      <div className="hero-gradient relative isolate overflow-hidden">
-        {/* The same faint grid as the sign-in screen, behind the top of the page and fading out below it. */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[860px] overflow-hidden [mask-image:linear-gradient(to_bottom,#000_78%,transparent)]">
-          <AuthBackdrop />
-        </div>
+      <div className="hero-gradient relative isolate overflow-hidden pb-4">
         {/* Looping background film behind the navy hero, as on the reference site: muted, autoplaying, decorative. Still image shows until it plays, and when reduced motion is on. */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[860px] overflow-hidden [mask-image:linear-gradient(to_bottom,#000_78%,transparent)]">
           <video
@@ -84,10 +79,10 @@ export default function HomePage() {
           <div className="flex items-center gap-2">
           <a href="#platform" className="hidden rounded-md px-3 py-1.5 text-sm font-medium text-white/90 hover:text-white sm:block">Platform</a>
           <a href="#solutions" className="hidden rounded-md px-3 py-1.5 text-sm font-medium text-white/90 hover:text-white sm:block">Solutions</a>
-          <a href="#faq" className="hidden rounded-md px-3 py-1.5 text-sm font-medium text-white/90 hover:text-white sm:block">Resources</a>
-          <Link href="/login" className="px-2 py-1.5 text-sm font-medium text-white/90 hover:text-white">Sign In</Link>
+          <a href="#faq" className="hidden rounded-md px-3 py-1.5 text-sm font-medium text-white/90 hover:text-white sm:block">FAQ</a>
+          <Link href="/login" className="px-2 py-1.5 text-sm font-medium text-white/90 hover:text-white">Sign in</Link>
           <Button asChild size="sm" className="px-4">
-            <Link href="/launch">Get Started</Link>
+            <Link href="/launch">Get started</Link>
           </Button>
           <details className="relative sm:hidden">
             <summary aria-label="Menu" className="flex size-9 cursor-pointer list-none items-center justify-center rounded-md text-white/90 hover:text-white [&::-webkit-details-marker]:hidden">
@@ -96,7 +91,7 @@ export default function HomePage() {
             <div className="absolute right-0 z-20 mt-2 w-44 rounded-lg border border-white/15 bg-[#0b1530] p-1.5 shadow-lg">
               <a href="#platform" className="block rounded-md px-3 py-2.5 text-sm font-medium text-white/90 hover:bg-white/10">Platform</a>
               <a href="#solutions" className="block rounded-md px-3 py-2.5 text-sm font-medium text-white/90 hover:bg-white/10">Solutions</a>
-              <a href="#faq" className="block rounded-md px-3 py-2.5 text-sm font-medium text-white/90 hover:bg-white/10">Resources</a>
+              <a href="#faq" className="block rounded-md px-3 py-2.5 text-sm font-medium text-white/90 hover:bg-white/10">FAQ</a>
               <a href="#pricing" className="block rounded-md px-3 py-2.5 text-sm font-medium text-white/90 hover:bg-white/10">Pricing</a>
             </div>
           </details>
@@ -109,10 +104,6 @@ export default function HomePage() {
             </div>
           </Hero>
         </main>
-        {/* A wave that joins the navy hero to the light page below. */}
-        <svg aria-hidden="true" viewBox="0 0 1440 120" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-14 w-full sm:h-24">
-          <path d="M0,64 C240,8 480,8 720,56 C960,104 1200,104 1440,48 L1440,120 L0,120 Z" fill="#f6f7fb" />
-        </svg>
       </div>
       {/* Below the demo the page switches to the app's own look: a quiet grey page with flat white cards. */}
       <div className="landing-light relative flex-1 text-foreground">

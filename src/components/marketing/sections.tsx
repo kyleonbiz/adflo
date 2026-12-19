@@ -1,6 +1,6 @@
 import Link from "next/link";
 import {
-  BadgeCheck, BarChart3, CalendarDays, Check, FileSignature, FolderKanban, Receipt, Sparkles, Store, Users, Layers, Eye,
+  BadgeCheck, BarChart3, CalendarDays, Check, FileSignature, FolderKanban, Receipt, Store, Users, Layers, Eye, MessageCircle,
   AlertTriangle, Package, ReceiptText, Wrench,
 } from "lucide-react";
 import { AdminFlow } from "@/components/marketing/admin-flow";
@@ -14,11 +14,11 @@ import { TRIAL_DAYS } from "@/lib/billing/trial";
 const swipe = "-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-3 sm:mx-0 sm:grid sm:snap-none sm:overflow-visible sm:px-0 sm:pb-0";
 const swipeItem = "w-[78%] shrink-0 snap-center sm:w-auto sm:shrink";
 const container = "mx-auto w-full max-w-6xl px-5 sm:px-8";
-const card = "rounded-[28px] bg-white p-6 shadow-[0_6px_18px_rgba(0,0,0,0.10)] transition-shadow duration-150 hover:shadow-[0_10px_24px_rgba(0,0,0,0.14)]";
-const eyebrow = "mx-auto block w-fit rounded-full border border-primary/30 bg-primary/10 px-4 py-1 text-sm font-semibold text-primary"
-const eyebrowLeft = "block w-fit rounded-full border border-primary/30 bg-primary/10 px-4 py-1 text-sm font-semibold text-primary"
+const card = "rounded-2xl border border-foreground/10 bg-white p-6 transition-colors duration-150 hover:border-foreground/20";
+const eyebrow = "mx-auto block w-fit text-sm font-medium text-primary"
+const eyebrowLeft = "block w-fit text-sm font-medium text-primary"
 const primaryBtn = "bg-primary text-white shadow-sm transition-colors hover:bg-[#1757c2]";
-const h2 = "mt-3 text-center text-3xl font-semibold leading-tight tracking-normal text-foreground sm:text-[44px] sm:leading-[1.15]";
+const h2 = "mt-3 text-center text-3xl font-semibold leading-tight tracking-normal text-foreground sm:text-5xl sm:leading-tight";
 const h2Left = h2.replace("text-center", "text-left");
 
 const USE_CASES = [
@@ -69,7 +69,7 @@ const CAPABILITIES = [
 ];
 
 const ADDY_DOES = [
-  { icon: Sparkles, title: "Answers your questions", text: "Ask how something works or what is left to do. Addy will not set up your account for you." },
+  { icon: MessageCircle, title: "Answers your questions", text: "Ask how something works or what is left to do. Addy will not set up your account for you." },
   { icon: Receipt, title: "Creates invoices", text: "“Invoice Acme $1,200 due Friday.” Addy fills it in, you review it and approve." },
   { icon: FolderKanban, title: "Prepares records for review", text: "Contacts, vendors, projects, licenses and equipment: Addy opens the form with your details already in. You check it and press save." },
   { icon: CalendarDays, title: "Keeps your to-dos and reminders", text: "“Add call the accountant to my to-do list.” “Remind me to renew the permit in 3 days.” It lands on your list and calendar." },
@@ -299,14 +299,14 @@ export function LandingSections() {
               <p className="mt-2 text-5xl font-semibold tracking-tight text-foreground">${TIERS[0].limits.annualCents / 100} <span className="text-lg font-normal text-muted-foreground">a year</span></p>
               <p className="mt-2 text-sm font-medium text-foreground">About ${(TIERS[0].limits.annualCents / 1200).toFixed(2)} a month when paid yearly.</p>
               <p className="mt-1 text-sm text-foreground/80">Includes your seat. Extra seats are ${TIERS[0].limits.seatAnnualCents / 100} a year each.</p>
-              <Link href="/launch" className={`mt-6 block rounded-full px-6 py-3 text-center ${primaryBtn}`}>Start your free {TRIAL_DAYS}-day trial</Link>
+              <Link href="/launch" className={`mt-6 block rounded-[10px] px-6 py-3 text-center ${primaryBtn}`}>Start your free {TRIAL_DAYS}-day trial</Link>
             </div>
             <div className={`${card} flex flex-col`}>
               <p className="text-sm font-medium text-muted-foreground">AdFlo monthly</p>
               <p className="mt-2 text-5xl font-semibold tracking-tight text-foreground">${PRICE_CENTS / 100} <span className="text-lg font-normal text-muted-foreground">a month</span></p>
               <p className="mt-2 text-sm font-medium text-foreground">Includes your seat. Add teammates for ${SEAT_CENTS / 100} a month each.</p>
               <p className="mt-1 text-sm text-foreground/80">A team of 5 pays ${(PRICE_CENTS + 4 * SEAT_CENTS) / 100} a month.</p>
-              <Link href="/launch" className="mt-6 block rounded-full border-2 border-foreground/20 px-6 py-3 text-center font-semibold text-foreground transition hover:bg-foreground/5">Start on monthly billing</Link>
+              <Link href="/launch" className="mt-6 block rounded-[10px] border border-foreground/20 px-6 py-3 text-center font-medium text-foreground transition hover:bg-foreground/5">Start on monthly billing</Link>
             </div>
           </div>
           <ul className="mt-6 grid gap-3 sm:grid-cols-2" aria-label="What the plan includes">
@@ -351,7 +351,7 @@ export function LandingSections() {
             </p>
             <p className="mt-3 text-sm text-muted-foreground">A personal walkthrough is optional. It is there for larger teams, multiple locations, partners and organizations with a formal purchasing process.</p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/launch" className={`rounded-full px-6 py-3 ${primaryBtn}`}>Get Started</Link>
+              <Link href="/launch" className={`rounded-[10px] px-6 py-3 ${primaryBtn}`}>Get started</Link>
               <a href="#demo-form" className="rounded-lg border border-brand-blue/30 bg-white/70 px-5 py-3 font-medium text-foreground transition hover:bg-white">Talk to us about a larger team</a>
             </div>
           </div>

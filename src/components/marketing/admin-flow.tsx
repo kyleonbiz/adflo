@@ -251,7 +251,7 @@ export function AdminFlow() {
             <span className="text-white">{step.lead} </span>
             <span className="text-[#7f9be0]">{step.rest}</span>
           </p>
-          <div className="mt-5 rounded-2xl bg-[radial-gradient(rgba(255,255,255,0.07)_1px,transparent_1px)] [background-size:16px_16px] md:p-2">
+          <div className="mt-5 rounded-2xl md:p-2">
             <Diagram step={step} />
             <Phone step={step} />
           </div>

@@ -50,7 +50,7 @@ export function HeroCarousel() {
     return () => window.clearInterval(t);
   }, [auto, paused, n]);
 
-  const arrow = "absolute top-1/2 z-10 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#0b1530] shadow-lg outline-none transition hover:bg-white focus-visible:ring-2 focus-visible:ring-white";
+  const arrow = "absolute top-1/2 z-10 flex size-11 -translate-y-1/2 items-center justify-center rounded-xl bg-white/90 text-[#0b1530] outline-none transition-colors hover:bg-white focus-visible:ring-2 focus-visible:ring-white";
   const layer = (k: number) => `absolute inset-0 transition-opacity duration-700 ${k === i ? "opacity-100" : "pointer-events-none opacity-0"}`;
 
   return (
@@ -102,7 +102,7 @@ export function HeroCarousel() {
         <div className="flex items-center" role="group" aria-label="Choose a slide">
           {SLIDES.map((s, k) => (
             <button key={s.file} type="button" onClick={() => choose(k)} aria-label={`Show slide ${k + 1}: ${s.caption}`} aria-current={k === i ? "true" : undefined} className="flex size-8 items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-white">
-              <span className={`block h-2 rounded-full transition-all ${k === i ? "w-6 bg-white" : "w-2 bg-white/40"}`} />
+              <span className={`block h-2 w-6 origin-center rounded-full transition-[transform,background-color] ${k === i ? "scale-x-100 bg-white" : "scale-x-[0.34] bg-white/40"}`} />
             </button>
           ))}
         </div>
