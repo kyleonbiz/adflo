@@ -59,21 +59,6 @@ export default function HomePage() {
         <Script src="/stats/js/script.js" data-domain={process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN} data-api="/stats/api/event" strategy="afterInteractive" />
       )}
       <div className="hero-gradient relative isolate overflow-hidden pb-10">
-        {/* Looping background film behind the navy hero, as on the reference site: muted, autoplaying, decorative. Still image shows until it plays, and when reduced motion is on. */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[860px] overflow-hidden [mask-image:linear-gradient(to_bottom,#000_78%,transparent)]">
-          <video
-            className="absolute inset-0 size-full object-cover motion-reduce:hidden"
-            src="/videos/adflo-demo-15s.mp4"
-            poster="/videos/adflo-demo-poster.jpg"
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="metadata"
-            tabIndex={-1}
-          />
-          <div className="absolute inset-0 bg-[#040826]/97" />
-        </div>
         <nav className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6" aria-label="Main">
           <Brand wordmark light className="w-28 py-2 sm:w-32" />
           <div className="flex items-center gap-2">

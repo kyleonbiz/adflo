@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   BadgeCheck, BarChart3, CalendarDays, Check, FileSignature, FolderKanban, Receipt, Store, Users, Layers, Eye, MessageCircle,
-  AlertTriangle, Inbox, Package, ReceiptText, Wrench,
+  AlertTriangle, Inbox, Package, ReceiptText, Wrench, History, Download, Lock, ShieldCheck, UserCog,
 } from "lucide-react";
 import { AdminFlow } from "@/components/marketing/admin-flow";
 import { LiveDemo } from "@/components/marketing/live-demo";
@@ -109,10 +109,12 @@ const AUDIENCE = [
 ];
 
 const TRUST = [
-  { title: "Roles and permissions", text: "Invite your team and give each person a role: Read-only, Employee, Administrator or Owner. Only owners can close the workspace." },
-  { title: "Activity you can review", text: "An activity log and audit trail show what changed in your records." },
-  { title: "You approve what Addy prepares", text: "Drafts open for review. Nothing is saved, sent or signed without you." },
-  { title: "Your data stays yours", text: "Administrators and owners can export your workspace data at any time. Read how we handle it in our privacy policy." },
+  { icon: Lock, title: "Separate workspaces", text: "Every record belongs to one workspace, and the database itself refuses to show it to anyone outside it." },
+  { icon: UserCog, title: "Roles and permissions", text: "Invite your team and give each person a role: Read-only, Employee, Administrator or Owner. Only owners can close the workspace." },
+  { icon: History, title: "A log nobody can edit", text: "The Activity log shows who did what and when. Once a line is written, nobody can change or remove it." },
+  { icon: ShieldCheck, title: "Private files", text: "Documents are kept in private storage. Shared links expire and can be revoked at any time." },
+  { icon: Eye, title: "You approve what Addy prepares", text: "Drafts open for review. Nothing is saved, sent or signed without you." },
+  { icon: Download, title: "Your data stays yours", text: "Administrators and owners can export the whole workspace at any time. AdFlo staff see account details, not your records or documents." },
 ];
 
 /** Set NEXT_PUBLIC_WALKTHROUGH_VIDEO_URL to the 60 to 90 second walkthrough (mp4 or webm) and the section appears; unset, it stays hidden. */
@@ -168,8 +170,8 @@ export function LandingSections() {
         <p className={eyebrow}>Four core areas</p>
         <h2 id="core-title" className={h2}>What the platform organizes</h2>
         <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {CORE_AREAS.map(({ icon: Icon, name, text }, k) => (
-            <li key={name} className={`${card.replace("bg-white ", "")} ${k % 2 === 0 ? "bg-[#e6eaf0]" : "bg-[#dcecfa]"} shadow-none hover:shadow-none`}>
+          {CORE_AREAS.map(({ icon: Icon, name, text }) => (
+            <li key={name} className={`${card} shadow-none hover:shadow-none`}>
               <span className="flex size-10 items-center justify-center text-primary"><Icon className="size-5" aria-hidden="true" /></span>
               <h3 className="mt-3 font-semibold">{name}</h3>
               <p className="mt-1 text-sm text-foreground/75">{text}</p>
@@ -298,16 +300,19 @@ export function LandingSections() {
       </section>
 
       <section id="trust" className={`${container} scroll-mt-4 pb-14 sm:pb-20`} aria-labelledby="trust-title">
-        <p className={eyebrow}>Trust and control</p>
+        <p className={eyebrow}>Security and control</p>
         <h2 id="trust-title" className={h2}>Clear controls over who sees and changes your records</h2>
-        <ul tabIndex={0} aria-label="Trust and control, swipe to see more" className={`mt-8 ${swipe} sm:grid-cols-2 lg:grid-cols-4`}>
-          {TRUST.map((t) => (
-            <li key={t.title} className={`${card} ${swipeItem}`}>
-              <h3 className="font-semibold">{t.title}</h3>
-              <p className="mt-1 text-sm text-muted-foreground">{t.text}</p>
+        <p className="mx-auto mt-2 max-w-2xl text-center text-muted-foreground">What the product does today, stated plainly.</p>
+        <ul tabIndex={0} aria-label="Security and control, swipe to see more" className={`mt-8 ${swipe} sm:grid-cols-2 lg:grid-cols-3`}>
+          {TRUST.map(({ icon: Icon, title, text }) => (
+            <li key={title} className={`${card} ${swipeItem}`}>
+              <span className="flex size-10 items-center justify-center text-primary"><Icon className="size-5" aria-hidden="true" /></span>
+              <h3 className="mt-3 font-semibold">{title}</h3>
+              <p className="mt-1 text-sm text-muted-foreground">{text}</p>
             </li>
           ))}
         </ul>
+        <p className="mt-6 text-center text-sm"><Link href="/security" className="font-medium text-primary underline-offset-2 hover:underline">Read how AdFlo protects your records</Link></p>
       </section>
 
       <section id="pricing" className="scroll-mt-4 border-y border-brand-blue/10 bg-white/40" aria-labelledby="pricing-title">
