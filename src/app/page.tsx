@@ -72,7 +72,7 @@ export default function HomePage() {
             preload="metadata"
             tabIndex={-1}
           />
-          <div className="absolute inset-0 bg-[#040826]/92" />
+          <div className="absolute inset-0 bg-[#040826]/97" />
         </div>
         <nav className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6" aria-label="Main">
           <Brand wordmark light className="w-28 py-2 sm:w-32" />
