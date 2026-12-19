@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { ArrowRight, BookOpen } from "lucide-react";
+import { MODULE_ICONS } from "@/components/modules/module-icons";
 import guide from "@/lib/help/guide.json";
 
 type Scene = { path: string; click?: string; caption: string; seconds: number };
@@ -21,19 +23,38 @@ export function SetupGuide() {
           Set up your account in the order below, then open the guide for any module. Each guide has a short video with a voice-over
           and captions, and a numbered list of steps.
         </p>
-        <nav aria-label="Guides on this page" className="mt-4 space-y-3 text-sm">
-          {SECTIONS.map((s) => (
-            <div key={s.id}>
-              <p className="font-medium">{s.title}</p>
-              <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
-                {GUIDES.filter((g) => g.section === s.id).map((g) => (
-                  <li key={g.id}>
-                    <a href={`#guide-${g.id}`} className="text-primary hover:underline">{g.title}</a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+        <nav aria-label="Guides on this page" className="mt-5 space-y-6">
+          {SECTIONS.map((s, si) => {
+            const items = GUIDES.filter((g) => g.section === s.id);
+            const numbered = si === 0;
+            return (
+              <div key={s.id}>
+                <div className="flex items-baseline justify-between border-b pb-2">
+                  <p className="text-sm font-semibold">{s.title}</p>
+                  <p className="text-xs text-muted-foreground">{items.length} guides</p>
+                </div>
+                <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+                  {items.map((g, i) => {
+                    const Icon = MODULE_ICONS[g.id] ?? BookOpen;
+                    return (
+                      <li key={g.id}>
+                        <a
+                          href={`#guide-${g.id}`}
+                          className="group flex h-11 items-center gap-3 rounded-lg border bg-background px-3 text-sm font-medium outline-none transition-colors hover:border-primary/40 hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                          <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-md bg-brand-blue/10 text-xs font-semibold text-brand-blue">
+                            {numbered ? i + 1 : <Icon className="size-4" />}
+                          </span>
+                          <span className="truncate">{g.title}</span>
+                          <ArrowRight className="ml-auto size-4 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" aria-hidden />
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            );
+          })}
         </nav>
       </div>
 
