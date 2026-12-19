@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { Database } from "lucide-react";
 import { useToday } from "@/components/modules/use-today";
 import { Button } from "@/components/ui/button";
 import { useRecordsInDatabase, useStoredRecords, type RecordKind } from "@/lib/records/storage";
@@ -80,7 +79,7 @@ export function DemoDataSection() {
         <p className="text-sm text-muted-foreground">Dates in the sample are worked out from today, so some invoices are late and some licenses are close to expiring. It is saved in this browser only.</p>
       </section>
       <section className="space-y-3 rounded-2xl border bg-card p-5 shadow-panel" aria-label="Clear records">
-        <h3 className="flex items-center gap-2 text-base font-semibold"><Database className="size-4" aria-hidden /> Start blank</h3>
+        <h3 className="text-base font-semibold">Start blank</h3>
         <p className="text-sm text-muted-foreground">
           {loaded ? "Removes the sample data from every service." : "Removes every invoice, license, vendor, contact and project saved in this browser."} E-Files, forms and settings are not touched.
         </p>
