@@ -1,7 +1,8 @@
+import Image from "next/image";
 import Link from "next/link";
 import {
   BadgeCheck, BarChart3, CalendarDays, Check, FileSignature, FolderKanban, Receipt, Store, Users, Layers, Eye, MessageCircle,
-  AlertTriangle, Package, ReceiptText, Wrench,
+  AlertTriangle, Inbox, Package, ReceiptText, Wrench,
 } from "lucide-react";
 import { AdminFlow } from "@/components/marketing/admin-flow";
 import { LiveDemo } from "@/components/marketing/live-demo";
@@ -41,15 +42,22 @@ const PROBLEMS = [
   "Invoices and documents that take a search through email to find",
 ];
 
-const CAPABILITIES = [
+/** Capabilities with a `photo` lead the grid as image cards; the rest follow as compact cards. `pos` keeps each photo's label in view when it is cropped to the card. */
+const CAPABILITIES: { icon: typeof Layers; name: string; best: string; time: string; photo?: { src: string; alt: string; w: number; h: number; pos: string } }[] = [
   { icon: Layers, name: "E-Files & records", best: "Finding any contract, certificate or file in seconds.",
-    time: "Search instead of digging through folders and inboxes." },
+    time: "Search instead of digging through folders and inboxes.",
+    photo: { src: "/platform/e-files.png", alt: "A contractor reviewing paperwork beside an E-Files panel listing contracts, permits and records", w: 540, h: 467, pos: "center top" } },
+  { icon: Inbox, name: "Inbox", best: "Keeping the documents people email you with the records they belong to.",
+    time: "Send or forward them to your AdFlo address, then file the attachments straight into your records.",
+    photo: { src: "/platform/inbox.png", alt: "A team member at a desk beside an Inbox panel showing new messages and updates", w: 536, h: 467, pos: "center top" } },
   { icon: Receipt, name: "Invoices", best: "Organizing the invoices you send and receive, with their due dates.",
-    time: "Administrative tracking only. It is not bookkeeping or accounting software." },
+    time: "Administrative tracking only. It is not bookkeeping or accounting software.",
+    photo: { src: "/platform/invoices.png", alt: "Three colleagues reviewing an invoice on a laptop", w: 846, h: 458, pos: "70% top" } },
   { icon: Store, name: "Vendors", best: "Keeping suppliers, terms and contracts under control.",
     time: "Payment terms and tax-form checks in one profile." },
   { icon: BadgeCheck, name: "Licenses & Renewals", best: "Keeping licenses, permits and insurance records with their renewal dates.",
-    time: "Expiry dates kept in one place, with reminders. You remain responsible for completing renewals." },
+    time: "Expiry dates kept in one place, with reminders. You remain responsible for completing renewals.",
+    photo: { src: "/platform/compliance.png", alt: "A contractor at a laptop beside a panel listing licenses, renewals and deadlines", w: 812, h: 458, pos: "100% top" } },
   { icon: Wrench, name: "Equipment & assets", best: "Knowing who has which tool, truck or key, and when each is due for service.",
     time: "Service, inspection and warranty dates with reminders, and a history for every item." },
   { icon: ReceiptText, name: "Expenses", best: "Keeping every receipt with the expense it belongs to.",
@@ -65,7 +73,8 @@ const CAPABILITIES = [
   { icon: CalendarDays, name: "Calendar", best: "Seeing what is coming up before it is urgent.",
     time: "Due dates, expiries and reminders on one month grid." },
   { icon: BarChart3, name: "Reporting", best: "Answering “how are we doing?” without building a report.",
-    time: "A report for every service, including equipment, expenses and supplies, plus scheduled reports." },
+    time: "A report for every service, including equipment, expenses and supplies, plus scheduled reports.",
+    photo: { src: "/platform/reporting.png", alt: "A team member reviewing charts on a monitor under a Reporting label", w: 564, h: 467, pos: "100% top" } },
 ];
 
 const ADDY_DOES = [
@@ -190,8 +199,21 @@ export function LandingSections() {
         <p className={eyebrow}>Platform</p>
         <h2 id="capabilities-title" className={h2}>What AdFlo keeps track of for you</h2>
         <p className="mx-auto mt-2 max-w-2xl text-center text-muted-foreground">Every part of the app works from the same records, so the Dashboard, the bell and Reporting always agree.</p>
-        <ul tabIndex={0} aria-label="Platform capabilities, swipe to see more" className={`mt-8 ${swipe} sm:grid-cols-2 lg:grid-cols-3`}>
-          {CAPABILITIES.map(({ icon: Icon, name, best, time }) => (
+        <ul tabIndex={0} aria-label="Platform capabilities with photos, swipe to see more" className={`mt-8 ${swipe} sm:grid-cols-2 lg:grid-cols-6`}>
+          {CAPABILITIES.filter((c) => c.photo).map(({ icon: Icon, name, best, time, photo }, k) => (
+            <li key={name} className={`${card} ${swipeItem} flex flex-col overflow-hidden !p-0 ${k < 3 ? "lg:col-span-2" : "lg:col-span-3"}`}>
+              {photo && <Image src={photo.src} alt={photo.alt} width={photo.w} height={photo.h} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 78vw" className="aspect-[16/10] w-full object-cover" style={{ objectPosition: photo.pos }} />}
+              <div className="p-6">
+                <span className="flex size-10 items-center justify-center text-primary"><Icon className="size-5" aria-hidden="true" /></span>
+                <h3 className="mt-3 font-semibold">{name}</h3>
+                <p className="mt-1 text-sm text-foreground/85">{best}</p>
+                <p className="mt-3 border-t border-brand-blue/10 pt-3 text-sm text-muted-foreground">{time}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <ul tabIndex={0} aria-label="More platform capabilities, swipe to see more" className={`mt-4 ${swipe} sm:grid-cols-2 lg:grid-cols-4`}>
+          {CAPABILITIES.filter((c) => !c.photo).map(({ icon: Icon, name, best, time }) => (
             <li key={name} className={`${card} ${swipeItem}`}>
               <span className="flex size-10 items-center justify-center text-primary"><Icon className="size-5" aria-hidden="true" /></span>
               <h3 className="mt-3 font-semibold">{name}</h3>
