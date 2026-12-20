@@ -29,12 +29,12 @@ export function NavLink({ item, active, onNavigate, collapsed, badge }: { item: 
       title={collapsed ? item.label : undefined}
       className={cn(
         collapsed && "justify-center px-0",
-        "flex h-11 items-center gap-3 rounded-lg px-3 text-[15px] font-medium outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-brand-sky",
-        active ? "bg-white/10 text-white shadow-[inset_2px_0_0_0_var(--brand-sky)]" : "text-slate-300 hover:bg-white/8 hover:text-white",
+        "flex h-12 items-center gap-3.5 rounded-xl px-4 text-base font-medium outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-brand-sky",
+        active ? "bg-brand-sky/25 text-white" : "text-slate-300 hover:bg-white/8 hover:text-white",
       )}
     >
       <span className="relative inline-flex shrink-0">
-        <Icon className="size-5" aria-hidden />
+        <Icon className="size-[22px]" aria-hidden />
         {collapsed && !!badge && <span aria-hidden className="absolute -right-1 -top-1 size-2 rounded-full bg-amber-400 ring-2 ring-[#0b1030]" />}
       </span>
       {!collapsed && <span className="truncate">{item.label}</span>}
@@ -146,7 +146,7 @@ export function SidebarNav({ base, onNavigate, collapsed = false }: { base: "/ap
           {sections.map((g, i) => (
             <li key={g.label ?? `group-${i}`} className={cn(i > 0 && (collapsed ? "mt-2 border-t border-white/10 pt-2" : "mt-5"))}>
               {g.label && !collapsed && <p id={`nav-group-${g.label}`} className="px-3 pb-2 pt-1 text-[13px] font-semibold tracking-wide text-slate-400">{g.label}</p>}
-              <ul aria-labelledby={g.label && !collapsed ? `nav-group-${g.label}` : undefined} className="space-y-1">
+              <ul aria-labelledby={g.label && !collapsed ? `nav-group-${g.label}` : undefined} className="space-y-1.5">
                 {g.items.map((item) => (
                   <li key={item.id}><NavGroup item={item} base={base} active={isActive(pathname, item.href, base) || (item.id === "crm" && isActive(pathname, `${base}/vendors`, base))} onNavigate={onNavigate} collapsed={collapsed} /></li>
                 ))}
