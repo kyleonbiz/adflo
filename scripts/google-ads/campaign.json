@@ -29,7 +29,7 @@
     "Works With Your Accounting"
   ],
   "descriptions": [
-    "Licenses, insurance, equipment and paperwork in one place. Reminders before anything expires.",
+    "Licenses, insurance, equipment and paperwork in one place, with expiry reminders.",
     "Works alongside your accounting and project software. Join the list for a free trial."
   ],
   "stopRules": { "spendWithNoSignupsUsd": 150 }
