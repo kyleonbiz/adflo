@@ -92,7 +92,7 @@ export function AiTeamPage({ assignments, today, canEdit, sample, configured, pr
                 </div>
               </details>
               {canEdit && <div className="mt-3"><Button size="sm" variant={open === a.id ? "secondary" : "outline"} aria-expanded={open === a.id} onClick={() => setOpen(open === a.id ? null : a.id)}>{open === a.id ? "Close conversation" : `Ask ${a.title}`}</Button></div>}
-              {open === a.id && <Conversation agent={a} today={today} configured={configured} onAdd={(p) => call("/api/control/ai-team/assignments", "POST", p)} busy={busy} />}
+              {open === a.id && <Conversation agent={a} today={today} configured={configured} saveError={message} onAdd={(p) => call("/api/control/ai-team/assignments", "POST", p)} busy={busy} />}
             </li>
           ))}
         </ul>
@@ -115,7 +115,7 @@ export function AiTeamPage({ assignments, today, canEdit, sample, configured, pr
             <label className="flex items-center gap-2"><input type="checkbox" checked={showDone} onChange={(e) => setShowDone(e.target.checked)} />Show done</label>
           </div>
         </div>
-        {canEdit && <NewAssignment today={today} busy={busy} onAdd={(p) => call("/api/control/ai-team/assignments", "POST", p)} />}
+        {canEdit && <NewAssignment today={today} busy={busy} error={message} onAdd={(p) => call("/api/control/ai-team/assignments", "POST", p)} />}
         {board.length === 0 ? (
           <p className="rounded-2xl border bg-card p-6 text-center text-sm text-muted-foreground">{assignments.length ? "Nothing matches." : "Nothing on the board yet. Hand the Operations Assistant your first priority."}</p>
         ) : (
@@ -163,7 +163,7 @@ function Row({ a, today, canEdit, busy, onPatch, onDelete }: { a: Assignment; to
   );
 }
 
-function NewAssignment({ today, busy, onAdd }: { today: string; busy: boolean; onAdd: (p: AssignmentInput) => Promise<boolean> }) {
+function NewAssignment({ today, busy, error, onAdd }: { today: string; busy: boolean; error: string; onAdd: (p: AssignmentInput) => Promise<boolean> }) {
   const [f, setF] = useState({ agent: "operations" as AgentId, title: "", brief: "", dueOn: "", priority: "normal" as AssignmentInput["priority"] });
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -180,13 +180,14 @@ function NewAssignment({ today, busy, onAdd }: { today: string; busy: boolean; o
       <div className="space-y-1"><Label htmlFor="as-brief">Brief</Label><textarea id="as-brief" className={AREA} rows={3} maxLength={4000} value={f.brief} onChange={(e) => setF({ ...f, brief: e.target.value })} placeholder="Why it matters, what done looks like, what to use" /></div>
       <div className="flex items-center justify-between gap-3">
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.priority === "high"} onChange={(e) => setF({ ...f, priority: e.target.checked ? PRIORITIES[1] : PRIORITIES[0] })} />High priority</label>
-        <Button type="submit" disabled={busy || !f.title.trim()}>Add to board</Button>
+        <Button type="submit" disabled={busy || !f.title.trim()}>{busy ? "Adding" : "Add to board"}</Button>
       </div>
+      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
     </form>
   );
 }
 
-function Conversation({ agent, today, configured, onAdd, busy }: { agent: Agent; today: string; configured: boolean; onAdd: (p: AssignmentInput) => Promise<boolean>; busy: boolean }) {
+function Conversation({ agent, today, configured, saveError, onAdd, busy }: { agent: Agent; today: string; configured: boolean; saveError: string; onAdd: (p: AssignmentInput) => Promise<boolean>; busy: boolean }) {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [text, setText] = useState("");
   const [thinking, setThinking] = useState(false);
@@ -228,14 +229,14 @@ function Conversation({ agent, today, configured, onAdd, busy }: { agent: Agent;
                 <p className="text-xs text-muted-foreground">Proposed for {titleOf(p.agent)}{p.dueOn ? ` · due ${p.dueOn}` : " · no deadline"}{p.priority === "high" ? " · high priority" : ""}</p>
                 <p className="font-medium">{p.title}</p>
                 {p.brief && <p className="mt-1 whitespace-pre-wrap text-muted-foreground">{p.brief}</p>}
-                <Button size="sm" className="mt-2" disabled={busy} onClick={() => approve(i, j)}>Add to board</Button>
+                <Button size="sm" className="mt-2" disabled={busy} onClick={() => approve(i, j)}>{busy ? "Adding" : "Add to board"}</Button>
               </div>
             ))}
           </li>
         ))}
       </ol>
       {thinking && <p role="status" className="text-sm text-muted-foreground">{agent.title} is working on it.</p>}
-      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      {(error || saveError) && <p role="alert" className="text-sm text-destructive">{error || saveError}</p>}
       <form onSubmit={(e) => { e.preventDefault(); void send(text); }} className="space-y-2">
         <textarea className={AREA} rows={3} value={text} maxLength={6000} aria-label={`Message to ${agent.title}`} placeholder={`Ask the ${agent.title}. Today is ${today}.`} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); void send(text); } }} disabled={!configured} />
         <div className="flex justify-between"><span className="text-xs text-muted-foreground">Ctrl or Cmd + Enter to send. Conversations are not saved.</span><Button type="submit" size="sm" disabled={thinking || !text.trim() || !configured}>Send</Button></div>
