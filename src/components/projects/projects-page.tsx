@@ -5,7 +5,6 @@ import { PreviewNote } from "@/components/ui/preview-note";
 import { useEffect, useMemo, useState } from "react";
 import { AlertTriangle, CheckCircle2, Download, FolderKanban, ListTodo, Plus, Repeat, Save, Search, Send, X } from "lucide-react";
 import { useAudit } from "@/components/audit/use-audit";
-import { useFileRecordInEFiles } from "@/components/save-to-documents";
 import { useCurrentUserName } from "@/components/current-user";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -90,7 +89,6 @@ export function ProjectsPage({ preview, initialQuery = "", initialView = "tasks"
 
 function ProjectsView({ today, preview, initialQuery, initialView, startNew, draft }: { today: string; preview?: string; initialQuery: string; initialView: ProjectsViewName; startNew?: boolean; draft?: ProjectDraft }) {
   const audit = useAudit();
-  const fileInEFiles = useFileRecordInEFiles("Tasks", "/app/projects?view=projects");
   const me = useCurrentUserName();
   const [stored, setStored] = useRecordsState<Project>("projects");
   const seed = useMemo(() => e2eSeed<Project>("projects") ?? [], []);
@@ -255,11 +253,6 @@ function ProjectsView({ today, preview, initialQuery, initialView, startNew, dra
       setProjects((all) => [...all, { ...values, status, id, tasks }]);
       if (tasks.length > 0) setOpen((o) => ({ ...o, [id]: true }));
       audit("created the project", values.name, "Tasks", "/app/projects?view=projects");
-      fileInEFiles(values.name, [
-        values.name, "Project record", "",
-        ...[["Client", values.client], ["Status", status], ["Start", values.startOn], ["Due", values.dueOn], ["Description", values.description]].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`),
-        ...(tasks.length > 0 ? ["", "Tasks:", ...tasks.map((t) => `- ${t.title}`)] : []),
-      ].join("\n") + "\n", "other");
       setNotice(tasks.length > 0 ? `${values.name} created with ${plural(tasks.length, "task")}.` : `${values.name} created.`);
     }
   };

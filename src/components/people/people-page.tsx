@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import { AlertTriangle, ChevronDown, ClipboardList, Download, FileSpreadsheet, Pencil, Plus, Search, ShieldCheck, Trash2, UserCheck, Users } from "lucide-react";
 import { useAudit } from "@/components/audit/use-audit";
-import { useFileRecordInEFiles } from "@/components/save-to-documents";
 import { useSaveToDocuments } from "@/components/save-to-documents";
 import { textToPdf } from "@/lib/forms/pdf";
 import { downloadText, downloadXlsxFromCsv } from "@/components/import/csv-source";
@@ -99,7 +98,6 @@ export function PeoplePage({ preview, startNew, draft, initialQuery = "" }: { pr
   const today = useToday();
   const loading = useRecordsLoading();
   const audit = useAudit();
-  const fileInEFiles = useFileRecordInEFiles("People", "/app/people");
   const saveToDocuments = useSaveToDocuments("People", "/app/people");
   const [saved, setSaved] = useRecordsState<Person>("people");
   const licenses = useStoredRecords<License>("licenses");
@@ -152,10 +150,6 @@ export function PeoplePage({ preview, startNew, draft, initialQuery = "" }: { pr
       const next = personFromForm(v, rid(), today);
       setSaved([next, ...list]);
       audit("added", next.name, "People", "/app/people");
-      fileInEFiles(next.name, [
-        `${next.name}`, "Team member record", "",
-        ...[["Role", next.role], ["Type", next.kind], ["Status", next.status], ["Started", next.startedOn ?? ""], ["Added", next.createdOn]].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`),
-      ].join("\n") + "\n", "hr");
       say(`${next.name} added.`);
     }
     setEditing(null);
