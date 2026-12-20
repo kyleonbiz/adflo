@@ -1,4 +1,4 @@
-import { addDays, daysBetween, formatDayLong, isDay } from "@/lib/dates";
+import { addDays, addMonths, daysBetween, formatDayLong, isDay } from "@/lib/dates";
 import { formatMoney, invoiceState, summarize as invoiceSummary } from "@/lib/invoices/logic";
 import { equipmentAlerts, WARRANTY_SOON_DAYS } from "@/lib/equipment/logic";
 import type { Equipment } from "@/lib/equipment/types";
@@ -11,7 +11,7 @@ import { summarize as projectSummary, taskAlerts } from "@/lib/projects/logic";
 import type { Project } from "@/lib/projects/types";
 import { isLow, isOut, summarize as supplySummary } from "@/lib/supplies/logic";
 import type { Supply } from "@/lib/supplies/types";
-import { needsAttention as vendorsNeedingAttention } from "@/lib/vendors/logic";
+import { docState, hasDocumentIssues, needsAttention as vendorsNeedingAttention, onboardingProgress } from "@/lib/vendors/logic";
 import type { Vendor } from "@/lib/vendors/types";
 
 /** Everything the dashboard reads. It is empty until the services are stored in the database; fill `loadDashboardSources` for the database. */
@@ -78,7 +78,41 @@ export interface CredentialsPanel {
   next: { id: string; name: string; holder: string; expiresOn: string; daysLeft: number; status: LicenseStatus; href: string }[];
 }
 
+/** Invoices by where they stand today: one slice of the donut and one tile each. */
+export interface InvoicesPanel {
+  total: number;
+  /** In the order they are drawn; states with none are still listed so the tiles stay put. */
+  states: { id: "draft" | "upcoming" | "due_soon" | "due_today" | "overdue" | "paid"; label: string; count: number; cents: number }[];
+  outstandingCents: number;
+}
+
+/** How ready the vendors' paperwork is: the share of active vendors with every required document in and current. */
+export interface VendorsPanel {
+  total: number;
+  active: number;
+  onboarding: number;
+  /** Share of active vendors with every required document received and not expired, 0 to 100. */
+  paperworkReady: number;
+  /** Share of active vendors with a document that is expiring or expired, 0 to 100. */
+  needAttention: number;
+  /** Share of active vendors with a required document still missing, 0 to 100. */
+  missingDocs: number;
+  needAttentionCount: number;
+  missingCount: number;
+}
+
+/** Money in (invoices paid) and money out (expenses) over the last six months, on the day each was paid or spent. */
+export interface MoneyPanel {
+  incomeCents: number;
+  expenseCents: number;
+  outstandingCents: number;
+  months: { month: string; label: string; incomeCents: number; expenseCents: number }[];
+}
+
 export interface DashboardData {
+  invoicesPanel: InvoicesPanel;
+  vendorsPanel: VendorsPanel;
+  money: MoneyPanel;
   kpis: Kpi[];
   licenses: LicensesPanel;
   warranties: WarrantiesPanel;
@@ -273,9 +307,62 @@ export function buildDashboard(src: DashboardSources, today: string, base = "/ap
   };
 
   return {
+    invoicesPanel: invoicesPanel(src.invoices, today), vendorsPanel: vendorsPanel(src.vendors, today), money: moneyPanel(src, today),
     kpis, workload, items, licenses, warranties, credentials,
     upcoming: upcomingLoad(src, today),
     status: items.some((i) => i.severity === "critical") ? "attention" : items.length > 0 ? "watch" : "clear",
+  };
+}
+
+const INVOICE_STATES: InvoicesPanel["states"][number]["id"][] = ["draft", "upcoming", "due_soon", "due_today", "overdue", "paid"];
+const INVOICE_LABEL: Record<(typeof INVOICE_STATES)[number], string> = { draft: "Draft", upcoming: "Sent, not yet due", due_soon: "Due in the next 7 days", due_today: "Due today", overdue: "Overdue", paid: "Paid" };
+
+export function invoicesPanel(invoices: Invoice[], today: string): InvoicesPanel {
+  const states = INVOICE_STATES.map((id) => ({ id, label: INVOICE_LABEL[id], count: 0, cents: 0 }));
+  let outstandingCents = 0;
+  for (const i of invoices) {
+    const st = invoiceState(i, today);
+    const row = states.find((s) => s.id === st);
+    if (!row) continue; // void invoices are left out
+    row.count++; row.cents += i.amountCents;
+    if (i.status === "sent") outstandingCents += i.amountCents;
+  }
+  return { total: states.reduce((n, s) => n + s.count, 0), states, outstandingCents };
+}
+
+export function vendorsPanel(vendors: Vendor[], today: string): VendorsPanel {
+  const active = vendors.filter((v) => v.status === "active");
+  const pct = (n: number) => (active.length === 0 ? 0 : Math.round((n / active.length) * 100));
+  const issues = active.filter((v) => hasDocumentIssues(v, today)).length;
+  const missing = active.filter((v) => v.documents.some((d) => d.required && docState(d, today) === "missing")).length;
+  const ready = active.filter((v) => { const p = onboardingProgress(v, today); return p.done === p.total && !hasDocumentIssues(v, today); }).length;
+  return {
+    total: vendors.length, active: active.length, onboarding: vendors.filter((v) => v.status === "onboarding").length,
+    paperworkReady: pct(ready), needAttention: pct(issues), missingDocs: pct(missing), needAttentionCount: issues, missingCount: missing,
+  };
+}
+
+const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+export function moneyPanel(src: DashboardSources, today: string): MoneyPanel {
+  const months = Array.from({ length: 6 }, (_, i) => {
+    const month = addMonths(`${today.slice(0, 7)}-01`, i - 5).slice(0, 7);
+    return { month, label: MONTH_NAMES[Number(month.slice(5, 7)) - 1], incomeCents: 0, expenseCents: 0 };
+  });
+  for (const i of src.invoices) {
+    if (i.status !== "paid" || !i.paidOn) continue;
+    const m = months.find((x) => x.month === i.paidOn!.slice(0, 7));
+    if (m) m.incomeCents += i.amountCents;
+  }
+  for (const e of src.expenses ?? []) {
+    const m = months.find((x) => x.month === e.on.slice(0, 7));
+    if (m) m.expenseCents += e.amountCents;
+  }
+  return {
+    months,
+    incomeCents: months.reduce((n, m) => n + m.incomeCents, 0),
+    expenseCents: months.reduce((n, m) => n + m.expenseCents, 0),
+    outstandingCents: src.invoices.filter((i) => i.status === "sent").reduce((n, i) => n + i.amountCents, 0),
   };
 }
 

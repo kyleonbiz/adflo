@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { AlertTriangle, ArrowDown, BellOff, CheckCircle2, Clock, Info, ListPlus, ShieldCheck } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { AdminHealth } from "@/components/modules/admin-health";
-import { ProgressRing, UpcomingChart, WorkloadChart } from "@/components/modules/dashboard-charts";
+import { DonutChart, MoneyChart, ProgressRing, UpcomingChart, WorkloadChart } from "@/components/modules/dashboard-charts";
 import { SampleDataBanner } from "@/components/modules/sample-data";
 import { TodayTodos } from "@/components/modules/today-todos";
 import { useToday } from "@/components/modules/use-today";
@@ -13,7 +13,8 @@ import { Badge } from "@/components/ui/badge";
 import { onTabKeyDown } from "@/components/ui/tab-keys";
 import { Button } from "@/components/ui/button";
 import { formatDayLong } from "@/lib/dates";
-import type { Area, AttentionItem, CredentialsPanel, DashboardData, Kpi, LicensesPanel, Severity, WarrantiesPanel } from "@/lib/dashboard/logic";
+import { formatMoney } from "@/lib/invoices/logic";
+import type { Area, AttentionItem, CredentialsPanel, DashboardData, InvoicesPanel, Kpi, LicensesPanel, MoneyPanel, VendorsPanel, Severity, WarrantiesPanel } from "@/lib/dashboard/logic";
 import { isSnoozed, pruneSnoozed, snooze } from "@/lib/dashboard/snooze";
 import { saveSnoozed, useSnoozed } from "@/lib/dashboard/storage";
 import { buildDashboard } from "@/lib/dashboard/logic";
@@ -157,6 +158,132 @@ function ProgressCard({ today, status }: { today: string; status: DashboardData[
           <p className="mt-1 max-w-48 text-xs text-muted-foreground">{s.line}</p>
         </div>
       </div>
+    </section>
+  );
+}
+
+const INVOICE_COLOR: Record<InvoicesPanel["states"][number]["id"], string> = {
+  draft: "#94a3b8", upcoming: "#0ea5e9", due_soon: "#f59e0b", due_today: "#f97316", overdue: "#dc2626", paid: "#16a34a",
+};
+
+/** Invoices by status: a donut and a tile for each status, each linking to the invoices. */
+function InvoicesOverview({ panel }: { panel: InvoicesPanel }) {
+  return (
+    <section aria-labelledby="inv-overview-heading" className="rounded-2xl border bg-card p-5 shadow-panel" data-testid="invoices-overview">
+      <div className="flex items-center justify-between gap-3">
+        <h2 id="inv-overview-heading" className="text-base font-semibold">Invoices</h2>
+        <Link href="/app/invoices" className="text-sm text-primary hover:underline">Open invoices</Link>
+      </div>
+      {panel.total === 0 ? (
+        <p className="mt-2 text-sm text-muted-foreground">No invoices yet. Create one and its status shows here.</p>
+      ) : (
+        <div className="mt-3 grid items-center gap-5 md:grid-cols-[auto_minmax(0,1fr)]">
+          <div className="flex flex-col items-center gap-3">
+            <DonutChart total={panel.total} label="Invoices by status" slices={panel.states.map((s) => ({ label: s.label, value: s.count, color: INVOICE_COLOR[s.id] }))} />
+            <ul className="flex max-w-60 flex-wrap justify-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+              {panel.states.map((s) => <li key={s.id} className="flex items-center gap-1.5"><span className="size-2 rounded-sm" style={{ background: INVOICE_COLOR[s.id] }} aria-hidden />{s.label}</li>)}
+            </ul>
+          </div>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {panel.states.map((s) => (
+              <Link key={s.id} href="/app/invoices" className="rounded-lg border border-l-4 bg-card px-4 py-2.5 outline-none transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring" style={{ borderLeftColor: INVOICE_COLOR[s.id] }}>
+                <span className="text-2xl font-medium tabular-nums text-primary">{s.count}</span>
+                <span className="ml-2 text-sm">{s.label}</span>
+                {s.count > 0 && <span className="block text-xs text-muted-foreground">{formatMoney(s.cents)}</span>}
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** How ready the vendors' paperwork is, in the three shares that matter. */
+function VendorReadiness({ panel }: { panel: VendorsPanel }) {
+  const cells = [
+    { id: "ready", pct: panel.paperworkReady, label: "Paperwork ready", note: "Every required document in and current", tone: "text-emerald-700", bg: "bg-emerald-50 dark:bg-emerald-950/30", bar: "bg-emerald-500" },
+    { id: "attention", pct: panel.needAttention, label: "Documents expiring or expired", note: `${panel.needAttentionCount} ${panel.needAttentionCount === 1 ? "vendor" : "vendors"}`, tone: "text-amber-700", bg: "bg-amber-50 dark:bg-amber-950/30", bar: "bg-amber-500" },
+    { id: "missing", pct: panel.missingDocs, label: "Required documents missing", note: `${panel.missingCount} ${panel.missingCount === 1 ? "vendor" : "vendors"}`, tone: "text-red-700", bg: "bg-red-50 dark:bg-red-950/30", bar: "bg-red-500" },
+  ];
+  return (
+    <section aria-labelledby="vendor-ready-heading" className="rounded-2xl border bg-card p-5 shadow-panel" data-testid="vendor-readiness">
+      <div className="flex items-center justify-between gap-3">
+        <h2 id="vendor-ready-heading" className="text-base font-semibold">Vendor paperwork</h2>
+        <Link href="/app/vendors" className="text-sm text-primary hover:underline">Open vendors</Link>
+      </div>
+      {panel.active === 0 ? (
+        <p className="mt-2 text-sm text-muted-foreground">{panel.total === 0 ? "No vendors yet. Add a vendor and AdFlo tracks its W-9, insurance and contract." : `${panel.onboarding} ${panel.onboarding === 1 ? "vendor is" : "vendors are"} still onboarding. Readiness shows once a vendor is active.`}</p>
+      ) : (
+        <>
+          <p className="mt-1 text-sm text-muted-foreground">Across {panel.active} active {panel.active === 1 ? "vendor" : "vendors"}{panel.onboarding > 0 ? `, ${panel.onboarding} still onboarding` : ""}.</p>
+          <div className="mt-3 grid gap-3 sm:grid-cols-3">
+            {cells.map((c) => (
+              <Link key={c.id} href="/app/vendors" className={cn("flex flex-col overflow-hidden rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring", c.bg)}>
+                <span className="px-4 pt-3">
+                  <span className={cn("block text-3xl font-medium tabular-nums", c.tone)}>{c.pct}%</span>
+                  <span className="block text-sm font-medium">{c.label}</span>
+                  <span className="block pb-3 text-xs text-muted-foreground">{c.note}</span>
+                </span>
+                <span className={cn("mt-auto h-1", c.bar)} aria-hidden />
+              </Link>
+            ))}
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
+
+/** Money in and out over the last six months, as a chart or a table. */
+function MoneyOverview({ panel }: { panel: MoneyPanel }) {
+  const [view, setView] = useState<"graph" | "table">("graph");
+  const tiles = [
+    { label: "Income, last 6 months", value: panel.incomeCents, href: "/app/invoices" },
+    { label: "Expenses, last 6 months", value: panel.expenseCents, href: "/app/expenses" },
+    { label: "Still owed to you", value: panel.outstandingCents, href: "/app/invoices" },
+  ];
+  const empty = panel.incomeCents === 0 && panel.expenseCents === 0;
+  return (
+    <section aria-labelledby="money-heading" className="rounded-2xl border bg-card p-5 shadow-panel" data-testid="money-overview">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="money-heading" className="text-base font-semibold">Money in and out</h2>
+        <div role="group" aria-label="Show as" className="flex overflow-hidden rounded-md border text-xs font-medium">
+          {(["graph", "table"] as const).map((v) => (
+            <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)} className={cn("px-3 py-1.5 outline-none focus-visible:ring-2 focus-visible:ring-ring", view === v ? "bg-primary text-primary-foreground" : "hover:bg-muted")}>{v === "graph" ? "Graph" : "Table"}</button>
+          ))}
+        </div>
+      </div>
+      <p className="mt-1 text-xs text-muted-foreground">Invoices count in the month they were paid and expenses in the month they were spent. For your accountant&apos;s books, use your accounting software.</p>
+      <div className="mt-3 grid gap-3 sm:grid-cols-3">
+        {tiles.map((t) => (
+          <Link key={t.label} href={t.href} className="block border-l-4 border-sky-500 rounded-lg border bg-card px-4 py-2.5 outline-none transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring">
+            <span className="block text-2xl font-medium tabular-nums text-primary">{formatMoney(t.value)}</span>
+            <span className="block text-sm text-muted-foreground">{t.label}</span>
+          </Link>
+        ))}
+      </div>
+      {view === "graph" ? (
+        <div className="mt-4">
+          <p className="mb-1 flex justify-center gap-4 text-xs text-muted-foreground">
+            <span className="flex items-center gap-1.5"><span className="size-2 rounded-sm bg-sky-500" aria-hidden /> Income</span>
+            <span className="flex items-center gap-1.5"><span className="size-2 rounded-sm bg-red-600" aria-hidden /> Expense</span>
+          </p>
+          <MoneyChart months={panel.months} />
+          {empty && <p className="text-center text-sm text-muted-foreground">Nothing paid or spent in the last six months yet.</p>}
+        </div>
+      ) : (
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead><tr className="border-b text-left text-xs text-muted-foreground"><th className="py-2 font-medium">Month</th><th className="py-2 text-right font-medium">Income</th><th className="py-2 text-right font-medium">Expense</th><th className="py-2 text-right font-medium">Net</th></tr></thead>
+            <tbody className="divide-y">
+              {panel.months.map((m) => (
+                <tr key={m.month}><td className="py-2">{m.label}</td><td className="py-2 text-right tabular-nums">{formatMoney(m.incomeCents)}</td><td className="py-2 text-right tabular-nums">{formatMoney(m.expenseCents)}</td><td className={cn("py-2 text-right tabular-nums", m.incomeCents < m.expenseCents && "text-red-600")}>{formatMoney(m.incomeCents - m.expenseCents)}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </section>
   );
 }
@@ -368,6 +495,9 @@ export function Dashboard({ data, health, serverToday }: { base?: "/app"; data: 
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="min-w-0 space-y-5">
+          <InvoicesOverview panel={data.invoicesPanel} />
+          <MoneyOverview panel={data.money} />
+          <VendorReadiness panel={data.vendorsPanel} />
           <section aria-labelledby="workload-heading" className="rounded-2xl border bg-card p-5 shadow-panel" data-testid="workload">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 id="workload-heading" className="text-base font-semibold">Open work by area</h2>

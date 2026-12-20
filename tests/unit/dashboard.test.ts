@@ -168,3 +168,30 @@ describe("expenses and supplies on the dashboard", () => {
     expect(w.find((x) => x.label === "Supplies")).toEqual({ label: "Supplies", open: 2, attention: 1 });
   });
 });
+
+describe("dashboard panels", () => {
+  it("counts every non-void invoice once by status, and sums what is still owed", () => {
+    const d = buildDashboard(sources(), T);
+    const inv = sources().invoices;
+    expect(d.invoicesPanel.total).toBe(inv.filter((i) => i.status !== "void").length);
+    expect(d.invoicesPanel.states.reduce((n, s) => n + s.count, 0)).toBe(d.invoicesPanel.total);
+    expect(d.invoicesPanel.outstandingCents).toBe(inv.filter((i) => i.status === "sent").reduce((n, i) => n + i.amountCents, 0));
+  });
+  it("covers six months ending this one, with income on the paid day and expenses on the spent day", () => {
+    const base = sources();
+    const d = buildDashboard({
+      ...base,
+      invoices: [{ ...base.invoices[0], status: "paid", paidOn: "2026-09-03", amountCents: 50_000 }],
+      expenses: [{ id: "e1", on: "2026-10-02", vendor: "Depot", amountCents: 12_000, category: "Materials", paidWith: "card", job: "", note: "", createdOn: "2026-10-02" }],
+    }, T);
+    expect(d.money.months.map((m) => m.month)).toEqual(["2026-05", "2026-06", "2026-07", "2026-08", "2026-09", "2026-10"]);
+    expect(d.money.incomeCents).toBe(50_000);
+    expect(d.money.months[4].incomeCents).toBe(50_000);
+    expect(d.money.expenseCents).toBe(12_000);
+  });
+  it("reads vendor paperwork as shares of active vendors, zero when none are active", () => {
+    expect(buildDashboard(sources(), T).vendorsPanel.paperworkReady).toBeGreaterThanOrEqual(0);
+    const none = buildDashboard({ ...sources(), vendors: [] }, T).vendorsPanel;
+    expect([none.active, none.paperworkReady, none.needAttention, none.missingDocs]).toEqual([0, 0, 0, 0]);
+  });
+});
