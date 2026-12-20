@@ -4,7 +4,9 @@ import { createContext, useCallback, useContext } from "react";
 import { useAudit } from "@/components/audit/use-audit";
 import type { AuditArea } from "@/lib/audit/logic";
 import { toDmsError } from "@/lib/dms/errors";
+import { textToPdf } from "@/lib/forms/pdf";
 import { savePdfToDocuments, type SaveResult } from "@/lib/forms/save-document";
+import { createHttpApi } from "@/lib/dms/client/http-api";
 
 const PreviewContext = createContext(false);
 
@@ -50,4 +52,21 @@ export function useAutoSaveToDocuments(area: AuditArea, href: string) {
     filedAutomatically.add(fileName);
     void save(title, pdf, fileName).then((r) => { if (!r.ok) filedAutomatically.delete(fileName); });
   }, [preview, save]);
+}
+
+/**
+ * Returns `file(name, text, category)`: files a one-page PDF of a new record in the workspace's E-Files, named after the record so a search
+ * for it finds the file, and logs it. Quiet on purpose: the record is already saved, so a failure is not reported. Does nothing in the preview.
+ */
+export function useFileRecordInEFiles(area: AuditArea, href: string) {
+  const preview = useContext(PreviewContext);
+  const audit = useAudit();
+  return useCallback((name: string, text: string, category: "hr" | "other"): void => {
+    if (preview) return;
+    const base = name.replace(/[\\/:*?"<>|]+/g, " ").trim() || "Record";
+    const file = new File([textToPdf(text) as BlobPart], `${base}.pdf`, { type: "application/pdf" });
+    void createHttpApi("live").uploadFile({ file, folderId: null, category })
+      .then(() => audit("saved to E-Files", name, area, href))
+      .catch(() => {});
+  }, [preview, audit, area, href]);
 }
