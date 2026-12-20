@@ -1,0 +1,36 @@
+{
+  "_note": "Source of truth: docs/advertising-plan.md, section 'Exception: Google Ads credit test'. Edit here, then run create-campaign.mjs.",
+  "name": "AdFlo | Pre-launch | Search | Contractors",
+  "dailyBudgetUsd": 25,
+  "durationDays": 20,
+  "totalCapUsd": 500,
+  "geoTargetConstants": ["geoTargetConstants/2840"],
+  "language": "languageConstants/1000",
+  "finalUrl": "https://www.adflo.pro/?utm_source=google&utm_medium=cpc&utm_campaign=prelaunch_search",
+  "keywords": [
+    { "text": "contractor license renewal reminder", "match": "PHRASE" },
+    { "text": "track business licenses and insurance", "match": "PHRASE" },
+    { "text": "keep track of contractor insurance certificates", "match": "PHRASE" },
+    { "text": "track equipment warranties for business", "match": "PHRASE" },
+    { "text": "small business compliance tracking", "match": "PHRASE" }
+  ],
+  "negativeKeywords": [
+    "free", "template", "jobs", "salary", "course", "exam", "download",
+    "accounting", "payroll", "quickbooks", "project management", "estimating"
+  ],
+  "headlines": [
+    "Contractor Admin, One Place",
+    "Licenses & Insurance Tracked",
+    "Reminders Before Expiry",
+    "Track Trucks, Tools & Gear",
+    "Less Paperwork, More Jobs",
+    "Join the AdFlo Launch List",
+    "Free Trial Opens Jan 15",
+    "Works With Your Accounting"
+  ],
+  "descriptions": [
+    "Licenses, insurance, equipment and paperwork in one place. Reminders before anything expires.",
+    "Works alongside your accounting and project software. Join the list for a free trial."
+  ],
+  "stopRules": { "spendWithNoSignupsUsd": 150 }
+}
