@@ -15,7 +15,7 @@ Use that boundary in every ad. Do not describe AdFlo as only a compliance tool, 
 ## Offer
 
 - Free 14-day trial, then $99 a month per workspace plus $10 a seat (`docs/unit-economics.md`). The trial length is `TRIAL_DAYS` in `src/lib/billing/trial.ts`; if it changes, change it here and check the ad copy.
-- The pilot terms in `docs/pilot-terms.md` apply to early customers. Keep any promotional offer to what those terms say. Note: they still describe a 3-day trial, which no longer matches the 14-day trial above; settle which applies to pilot customers before advertising to them.
+- The pilot terms in `docs/pilot-terms.md` apply to early customers. Keep any promotional offer to what those terms say. They use the same 14-day trial as above.
 
 ## Audiences
 

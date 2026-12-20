@@ -15,11 +15,11 @@ The purpose of the pilot is to evaluate AdFlo in a real business, gather feedbac
 
 ## 2. Pilot period
 
-The pilot lasts **6 weeks** from the effective date unless extended in writing. It begins with a **free 3-day trial** at the start of week 1. AdFlo may offer an extension or end the pilot with written notice.
+The pilot lasts **6 weeks** from the effective date unless extended in writing. It begins with a **free 14-day trial** at the start of week 1. AdFlo may offer an extension or end the pilot with written notice.
 
 ## 3. Pilot rate
 
-- **Trial:** free for the first 3 days.
+- **Trial:** free for the first 14 days.
 - **Pilot rate:** after the trial, **$99 per month plus $10 per additional seat**, prorated for the 6-week period.
 - **No onboarding fee.** AdFlo does not charge one.
 - Seats are added or removed on request, and billing follows the seats in use.
