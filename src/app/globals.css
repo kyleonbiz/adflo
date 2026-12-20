@@ -285,13 +285,10 @@ input[type="radio"] {
   .auth-panel { background: #fff; }
 }
 
-/* Start-up screen after sign-in: the logo settles in, a bar fills while the steps change, then the screen fades into the app. */
-@keyframes boot-mark { from { opacity: 0; transform: scale(.82); } to { opacity: 1; transform: none; } }
+/* Welcome screen after sign-in (the website video's closing card): the logo settles in, the line rises under it, then it fades into the app. */
+@keyframes boot-mark { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
 @keyframes boot-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-@keyframes boot-fill { from { width: 0; } to { width: 100%; } }
-@keyframes boot-leave { to { opacity: 0; transform: scale(1.03); } }
-.boot-mark { animation: boot-mark .6s cubic-bezier(.2,.8,.2,1) both; }
-.boot-word { animation: boot-rise .5s ease-out .2s both; }
-.boot-bar { animation: boot-rise .5s ease-out .35s both; }
-.boot-fill { animation: boot-fill linear both; animation-delay: .35s; }
+@keyframes boot-leave { to { opacity: 0; } }
+.boot-mark { animation: boot-mark .7s cubic-bezier(.2,.8,.2,1) both; }
+.boot-word { animation: boot-rise .6s ease-out .45s both; }
 .boot-leave { animation: boot-leave .5s ease-in both; pointer-events: none; }
