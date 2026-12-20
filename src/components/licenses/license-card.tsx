@@ -81,7 +81,7 @@ export function LicenseCard({ license, today, actions, focusToken = 0, selected,
           )}
           {alerts.length > 0 && (
             <ul className="flex flex-wrap gap-1.5 pt-0.5" aria-label="Alerts">
-              {alerts.map((a) => <li key={a.message}><Badge variant={SEVERITY_BADGE[a.severity]}>{a.message}</Badge></li>)}
+              {alerts.map((a) => <li key={a.message} className="min-w-0"><Badge variant={SEVERITY_BADGE[a.severity]} className="whitespace-normal">{a.message}</Badge></li>)}
             </ul>
           )}
           {license.renewalCost ? <p className="text-xs text-muted-foreground">Renewal fee about ${license.renewalCost.toLocaleString("en-US")}.</p> : null}
