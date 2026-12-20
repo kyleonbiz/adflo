@@ -12,8 +12,8 @@ export function AppTopBar({ workspaceName, userLabel, badge, notifications, cont
   return (
     <>
       {notifications && (
-        <Link href="/app/help" className="inline-flex h-9 items-center gap-1.5 rounded-md border px-3 text-sm font-medium outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-brand-sky">
-          <CircleHelp className="size-4" aria-hidden /> <span className="hidden sm:inline">Help</span><span className="sr-only sm:hidden">Help</span>
+        <Link href="/app/help" className="hidden h-9 items-center gap-1.5 sm:inline-flex rounded-md border px-3 text-sm font-medium outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-brand-sky">
+          <CircleHelp className="size-4" aria-hidden /> Help
         </Link>
       )}
       {isStaff && (
@@ -23,7 +23,7 @@ export function AppTopBar({ workspaceName, userLabel, badge, notifications, cont
       )}
       {notifications && <NotificationBell serverToday={notifications.today} extra={supportItems} />}
       {controlAlerts && <ControlBell items={controlAlerts} />}
-      {badge && <span className="rounded-md border px-2 py-1 text-xs font-medium text-muted-foreground">{badge}</span>}
+      {badge && <span className="rounded-md border px-1.5 py-1 text-xs font-medium text-muted-foreground sm:px-2">{badge}</span>}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="outline" size="sm" aria-label={userLabel ? `Account menu for ${userLabel}` : "Account menu"} className="max-w-56 gap-2 pl-1.5">
@@ -34,6 +34,7 @@ export function AppTopBar({ workspaceName, userLabel, badge, notifications, cont
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-56">
           {workspaceName && <p className="truncate px-2 py-1.5 text-xs text-muted-foreground">{workspaceName}</p>}
+          {notifications && <DropdownMenuItem asChild className="sm:hidden"><Link href="/app/help"><CircleHelp /> Help</Link></DropdownMenuItem>}
           <DropdownMenuItem asChild><Link href="/app/setup"><Settings /> My Settings</Link></DropdownMenuItem>
           <DropdownMenuItem asChild><Link href="/app/billing"><CreditCard /> Billing</Link></DropdownMenuItem>
           {userLabel && (
