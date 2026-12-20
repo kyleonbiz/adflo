@@ -28,8 +28,13 @@ export function AppFrame({ base, topRight, children, variant = "app", navBadges,
           <Nav base={base as "/app"} collapsed={collapsed} badges={navBadges} />
         </div>
         <div className={cn("shrink-0 border-t border-white/10 p-3 pb-12", collapsed && "px-2 pb-12")}>
-          {workspaceName && !collapsed && <p className="mb-2 truncate px-2 text-sm font-medium text-white/90">{workspaceName}</p>}
-          <button type="button" onClick={() => saveSidebarCollapsed(!collapsed)} aria-expanded={!collapsed} aria-controls="sidebar" aria-label={collapsed ? "Expand menu" : undefined} className={cn("flex h-9 w-full items-center gap-2 rounded-lg px-2 text-sm text-slate-300 outline-none hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-brand-sky", collapsed && "justify-center")}>
+          {workspaceName && !collapsed && (
+            <div className="mb-2 flex items-center gap-3 rounded-lg bg-white/[0.04] p-2 ring-1 ring-inset ring-white/[0.06]">
+              <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-sky/15 text-sm font-medium text-brand-sky">{workspaceName.trim().charAt(0).toUpperCase()}</span>
+              <p className="min-w-0 truncate text-sm font-medium text-slate-200">{workspaceName}</p>
+            </div>
+          )}
+          <button type="button" onClick={() => saveSidebarCollapsed(!collapsed)} aria-expanded={!collapsed} aria-controls="sidebar" aria-label={collapsed ? "Expand menu" : undefined} className={cn("flex h-9 w-full items-center gap-2 rounded-lg px-2 text-sm text-slate-400 outline-none hover:bg-white/5 hover:text-white focus-visible:ring-2 focus-visible:ring-brand-sky", collapsed && "justify-center")}>
             {collapsed ? <PanelLeftOpen className="size-4" aria-hidden /> : <PanelLeftClose className="size-4" aria-hidden />}{!collapsed && "Minimize"}
           </button>
         </div>
@@ -54,7 +59,7 @@ export function AppFrame({ base, topRight, children, variant = "app", navBadges,
                       <X className="size-4" aria-hidden />
                     </DialogPrimitive.Close>
                     <div className="min-h-0 flex-1"><Nav base={base as "/app"} onNavigate={() => setOpen(false)} badges={navBadges} /></div>
-                    {workspaceName && <p className="shrink-0 truncate border-t border-white/10 p-4 text-sm font-medium text-white/90">{workspaceName}</p>}
+                    {workspaceName && <p className="shrink-0 truncate border-t border-white/10 p-4 text-sm font-medium text-slate-200">{workspaceName}</p>}
                   </DialogPrimitive.Content>
                 </DialogPrimitive.Portal>
               </DialogPrimitive.Root>

@@ -29,12 +29,12 @@ export function NavLink({ item, active, onNavigate, collapsed, badge }: { item: 
       title={collapsed ? item.label : undefined}
       className={cn(
         collapsed && "justify-center px-0",
-        "flex h-12 items-center gap-3.5 rounded-xl px-4 text-base font-medium outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-brand-sky",
-        active ? "bg-brand-sky/25 text-white" : "text-slate-300 hover:bg-white/8 hover:text-white",
+        "relative flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-brand-sky",
+        active ? "bg-white/[0.07] text-white shadow-[inset_0_1px_0_0_rgb(255,255,255,0.06)] [&_svg]:text-brand-sky before:absolute before:left-0 before:top-2.5 before:h-5 before:w-[3px] before:rounded-r-full before:bg-brand-sky" : "text-slate-400 hover:bg-white/5 hover:text-white",
       )}
     >
       <span className="relative inline-flex shrink-0">
-        <Icon className="size-[22px]" aria-hidden />
+        <Icon className="size-[18px]" strokeWidth={1.5} aria-hidden />
         {collapsed && !!badge && <span aria-hidden className="absolute -right-1 -top-1 size-2 rounded-full bg-amber-400 ring-2 ring-[#0b1030]" />}
       </span>
       {!collapsed && <span className="truncate">{item.label}</span>}
@@ -132,7 +132,7 @@ export function SidebarNav({ base, onNavigate, collapsed = false }: { base: "/ap
     .filter((g) => g.items.length > 0);
 
   return (
-    <div className={cn("flex h-full flex-col gap-2 p-4", collapsed && "items-center px-2")}>
+    <div className={cn("flex h-full flex-col gap-3 p-4", collapsed && "items-center px-2")}>
       {collapsed ? (
         <Link href={`${base}/overview`} aria-label="AdFlo home" className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white outline-none focus-visible:ring-2 focus-visible:ring-brand-sky">
           <AdFloMark className="size-6" />
@@ -144,9 +144,9 @@ export function SidebarNav({ base, onNavigate, collapsed = false }: { base: "/ap
       <nav aria-label="Services" className="flex min-h-0 w-full flex-1 flex-col">
         <ul className="-mx-1 min-h-0 overflow-y-auto overflow-x-hidden px-1">
           {sections.map((g, i) => (
-            <li key={g.label ?? `group-${i}`} className={cn(i > 0 && (collapsed ? "mt-2 border-t border-white/10 pt-2" : "mt-3"))}>
-              {g.label && !collapsed && <p id={`nav-group-${g.label}`} className="px-4 pb-1.5 pt-2 text-[13px] font-semibold tracking-wide text-slate-400">{g.label}</p>}
-              <ul aria-labelledby={g.label && !collapsed ? `nav-group-${g.label}` : undefined} className="space-y-1.5">
+            <li key={g.label ?? `group-${i}`} className={cn(i > 0 && (collapsed ? "mt-2 border-t border-white/10 pt-2" : "mt-6"))}>
+              {g.label && !collapsed && <p id={`nav-group-${g.label}`} className="px-3 pb-2 text-xs font-medium text-slate-500">{g.label}</p>}
+              <ul aria-labelledby={g.label && !collapsed ? `nav-group-${g.label}` : undefined} className="space-y-0.5">
                 {g.items.map((item) => (
                   <li key={item.id}><NavGroup item={item} base={base} active={isActive(pathname, item.href, base) || (item.id === "crm" && isActive(pathname, `${base}/vendors`, base))} onNavigate={onNavigate} collapsed={collapsed} /></li>
                 ))}
