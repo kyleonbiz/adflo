@@ -6,6 +6,8 @@ import {
 } from "lucide-react";
 import { AdminFlow } from "@/components/marketing/admin-flow";
 import { LiveDemo } from "@/components/marketing/live-demo";
+import { AddyDemo } from "@/components/marketing/addy-demo";
+import { UseCaseStories } from "@/components/marketing/use-case-stories";
 import { ProductTour } from "@/components/marketing/product-tour";
 import { DemoRequestForm } from "@/components/marketing/demo-request-form";
 import { PRICE_CENTS, SEAT_CENTS, TIERS } from "@/lib/control/tiers";
@@ -186,6 +188,8 @@ export function LandingSections() {
 
       <AdminFlow />
 
+      <UseCaseStories />
+
       <ProductTour />
 
       <LiveDemo />
@@ -234,6 +238,7 @@ export function LandingSections() {
         <p className={eyebrow}>Optional assistant</p>
         <h2 id="addy-title" className={`${h2} mx-auto max-w-3xl`}>Meet Addy, the optional built-in assistant.</h2>
         <p className="mx-auto mt-3 max-w-2xl text-center text-muted-foreground">AdFlo organizes your business administration. Addy helps cut down the work of managing it: ask in plain language, and every important step stays in your hands.</p>
+        <AddyDemo />
         <ul tabIndex={0} aria-label="What Addy does, swipe to see more" className={`mt-8 ${swipe} sm:grid-cols-2 lg:grid-cols-3`}>
           {ADDY_DOES.map(({ icon: Icon, title, text }) => (
             <li key={title} className={`${card} ${swipeItem}`}>
@@ -256,6 +261,10 @@ export function LandingSections() {
       <section id="how-it-works" className={`${container} scroll-mt-4 pb-14 sm:pb-20`} aria-labelledby="how-title">
         <p className={eyebrow}>How it works</p>
         <h2 id="how-title" className={h2}>From sign-up to organized: what to expect</h2>
+        <figure className="mx-auto mt-8 max-w-4xl overflow-hidden rounded-xl border bg-white p-2.5 shadow-sm sm:p-4">
+          <Image src="/guide/guided-setup.jpg" alt="AdFlo guided setup, with sample data: choose your industry and the services you use" width={1440} height={900} sizes="(min-width: 896px) 860px, 100vw" className="w-full rounded-lg" />
+          <figcaption className="px-1 pt-3 text-sm text-foreground/80"><span className="font-semibold text-foreground">Guided setup.</span> Pick your industry and the services you use, and AdFlo loads the templates and reminders for you.</figcaption>
+        </figure>
         <ol className="mt-8 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
           {HOW.map((s) => (
             <li key={s.n} className="flex gap-4">
