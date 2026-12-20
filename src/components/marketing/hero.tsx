@@ -1,4 +1,4 @@
-import { HeroPicture } from "./hero-audience";
+import { HeroEyebrow, HeroPicture } from "./hero-audience";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { TRIAL_DAYS } from "@/lib/billing/trial";
@@ -11,7 +11,7 @@ export function Hero({ children }: { children?: React.ReactNode }) {
       <div className="relative mx-auto grid max-w-[88rem] items-center 2xl:max-w-[100rem] gap-8 px-4 pb-12 pt-6 sm:px-6 sm:pt-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,5fr)] lg:gap-10 lg:pb-14">
       <div className="relative mx-auto max-w-3xl text-center lg:mx-0 lg:max-w-none lg:text-left">
         <HeroPicture />
-        <p className="text-sm font-medium text-white/70">For contractors and skilled trades, tailored to your trade</p>
+        <HeroEyebrow />
         <h1 id="hero-title" className="mt-3 text-balance text-3xl font-semibold tracking-tight sm:text-4xl lg:text-4xl xl:text-5xl">
           The Administrative Operations Platform
         </h1>

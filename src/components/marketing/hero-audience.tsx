@@ -25,3 +25,13 @@ export function HeroPicture() {
   const p = PICTURES[audience];
   return <Image key={audience} src={p.src} alt={p.alt} width={p.w} height={p.h} priority sizes="(min-width: 1024px) 40vw, 100vw" className="mx-auto mb-6 aspect-[2.7/1] w-full max-w-xl rounded-2xl border border-white/15 object-cover lg:mx-0" />;
 }
+
+const EYEBROWS = {
+  contractors: "For contractors and skilled trades, tailored to your trade",
+  property: "For property managers, tailored to your properties",
+} as const;
+
+export function HeroEyebrow() {
+  const { audience } = useHeroAudience();
+  return <p className="text-sm font-medium text-white/70">{EYEBROWS[audience]}</p>;
+}
