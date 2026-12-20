@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { INDUSTRIES, toggleError, type Industry } from "@/lib/setup/types";
 
@@ -41,7 +40,7 @@ export function IndustriesPage({ live: initial, canEdit, sample }: { live: Indus
           const on = live.includes(i);
           return (
             <li key={i} className="flex items-center justify-between gap-3 px-4 py-3" data-testid="industry-row">
-              <span className="flex items-center gap-2 text-sm font-medium">{i}{on && <Badge variant="muted">Open</Badge>}</span>
+              <span className="flex items-center gap-2 text-sm font-medium">{i}</span>
               <Switch checked={on} disabled={!canEdit || busy !== null} onCheckedChange={(v) => flip(i, v)} aria-label={`${i} open to new sign-ups`} />
             </li>
           );

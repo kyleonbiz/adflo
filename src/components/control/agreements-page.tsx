@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { ChevronRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -197,8 +198,8 @@ function TemplateRow({ t, canDelete }: { t: AgreementTemplate; canDelete: boolea
   }
   return (
     <li className="py-2.5 text-sm">
-      <details>
-        <summary className="cursor-pointer rounded outline-none focus-visible:ring-2 focus-visible:ring-ring"><span className="font-medium">{t.title}</span> <span className="text-muted-foreground">v{t.version} · effective {day(t.effectiveDate)}{t.accepted ? " · accepted, locked" : ""}</span></summary>
+      <details className="group">
+        <summary className="flex cursor-pointer list-none items-baseline gap-2 rounded outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden"><ChevronRight className="size-4 shrink-0 translate-y-0.5 text-muted-foreground transition-transform group-open:rotate-90" aria-hidden /><span><span className="font-medium">{t.title}</span> <span className="text-muted-foreground">v{t.version} · effective {day(t.effectiveDate)}{t.accepted ? " · accepted, locked" : ""}</span></span></summary>
         <div className="mt-2 max-h-64 overflow-y-auto rounded-lg bg-muted p-3"><AgreementText body={t.body} /></div>
       </details>
       {canDelete && (
