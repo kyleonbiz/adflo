@@ -376,10 +376,7 @@ export function LicensesPage({ preview, initialQuery = "", startNew, draft }: { 
 
         {visible.length === 0 ? (
           licenses.length === 0 ? (
-            <EmptyState icon={ShieldCheck} title="Track your first license" description="Add a license, permit, insurance policy or certification with its expiry date, and renewals are tracked for you." points={["Start from a template for your kind of business", "Reminders 60, 30 and 7 days out", "A checklist of documents each renewal needs"]}>
-              <Button onClick={() => setPicking(true)}>Start from a template</Button>
-              <Button variant="outline" onClick={() => openForm("new")}><Plus /> Add license</Button>
-            </EmptyState>
+            <EmptyState icon={ShieldCheck} title="Track your first license" description="Add a license, permit, insurance policy or certification with its expiry date, and renewals are tracked for you." points={["Start from a template for your kind of business", "Reminders 60, 30 and 7 days out", "A checklist of documents each renewal needs"]} />
           ) : (
             <div className="rounded-2xl border border-dashed bg-card/60 p-10 text-center text-sm text-muted-foreground">
               No licenses match these filters.{" "}
