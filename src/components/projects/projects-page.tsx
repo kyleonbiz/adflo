@@ -32,6 +32,7 @@ import { useAutoSaveToDocuments, useSaveToDocuments } from "@/components/save-to
 import { useSendDocument } from "@/components/send-document";
 import { textToPdf } from "@/lib/forms/pdf";
 import { ProjectFormDialog, type ProjectDraft } from "./project-form-dialog";
+import { downloadText, downloadXlsxFromCsv } from "@/components/import/csv-source";
 import { STATUS_LABEL, TASK_BADGE } from "./status";
 import { TasksView, type TaskFilter } from "./tasks-view";
 import { cn } from "@/lib/utils";
@@ -40,14 +41,15 @@ import { RecordBreadcrumb } from "@/components/records/record-layout";
 
 const rid = (prefix: string) => `${prefix}-${Math.random().toString(36).slice(2, 10)}`;
 
-/** Saves a status report in the chosen format: PDF, plain text or a CSV spreadsheet. */
+/** Saves a status report in the chosen format: PDF, plain text, a CSV or an Excel workbook. */
 function downloadReport(projects: Project[], today: string, format: ReportFormat, name: string, onPdf?: (pdf: Uint8Array, fileName: string) => void) {
   if (format === "pdf") {
     const pdf = textToPdf(projectsReport(projects, today));
     onPdf?.(pdf, `${name}.pdf`);
     downloadFile(`${name}.pdf`, pdf as BlobPart, "application/pdf");
   }
-  else if (format === "csv") downloadFile(`${name}.csv`, projectsReportCsv(projects, today), "text/csv;charset=utf-8");
+  else if (format === "csv") downloadText(projectsReportCsv(projects, today), `${name}.csv`);
+  else if (format === "xlsx") void downloadXlsxFromCsv(projectsReportCsv(projects, today), `${name}.xlsx`);
   else downloadFile(`${name}.txt`, projectsReport(projects, today), "text/plain;charset=utf-8");
 }
 
@@ -310,6 +312,7 @@ function ProjectsView({ today, preview, initialQuery, initialView, startNew, dra
                 <DropdownMenuItem onSelect={() => downloadReport(visible, today, "pdf", `status-report-${today}`, filePdf)}>Download as PDF</DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => downloadReport(visible, today, "txt", `status-report-${today}`)}>Download as TXT</DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => downloadReport(visible, today, "csv", `status-report-${today}`)}>Download as CSV</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => downloadReport(visible, today, "xlsx", `status-report-${today}`)}>Download as Excel / Sheets</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>{sendDialog}</>
           )}

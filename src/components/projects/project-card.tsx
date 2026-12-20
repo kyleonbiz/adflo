@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import { RemindMenu } from "@/components/modules/remind-menu";
-import { CheckCircle2, ChevronDown, Download, Flag, MoreHorizontal, Pencil, Plus, Repeat, Trash2, X } from "lucide-react";
+import { CheckCircle2, ChevronDown, Download, FileSpreadsheet, Flag, MoreHorizontal, Pencil, Plus, Repeat, Trash2, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -18,7 +18,7 @@ import { taskFormSchema, type TaskFormValues } from "@/lib/projects/validation";
 import { cn } from "@/lib/utils";
 import { HEALTH_BADGE, HEALTH_LABEL, STATUS_LABEL, TASK_BADGE } from "./status";
 
-export type ReportFormat = "pdf" | "txt" | "csv";
+export type ReportFormat = "pdf" | "txt" | "csv" | "xlsx";
 
 export interface ProjectActions {
   onEdit: (project: Project) => void;
@@ -232,6 +232,7 @@ export function ProjectCard({ project, today, actions, open, onOpenChange }: {
               <DropdownMenuItem onSelect={() => actions.onReport(project, "pdf")}><Download /> Download report (PDF)</DropdownMenuItem>
               <DropdownMenuItem onSelect={() => actions.onReport(project, "txt")}><Download /> Download report (TXT)</DropdownMenuItem>
               <DropdownMenuItem onSelect={() => actions.onReport(project, "csv")}><Download /> Download report (CSV)</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => actions.onReport(project, "xlsx")}><FileSpreadsheet /> Download report (Excel / Sheets)</DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem destructive onSelect={() => actions.onDelete(project)}><Trash2 /> Delete</DropdownMenuItem>
             </DropdownMenuContent>

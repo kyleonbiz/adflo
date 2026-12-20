@@ -290,9 +290,9 @@ test.describe("projects view", () => {
     await expect(page.getByText("Status report is kept in this browser")).toBeVisible();
   });
 
-  test("offers the status report as PDF, TXT and CSV", async ({ page }) => {
+  test("offers the status report as PDF, TXT, CSV and Excel", async ({ page }) => {
     await page.goto("/app/projects?view=projects");
-    for (const [label, ext] of [["PDF", "pdf"], ["CSV", "csv"]] as const) {
+    for (const [label, ext] of [["PDF", "pdf"], ["CSV", "csv"], ["Excel / Sheets", "xlsx"]] as const) {
       const download = page.waitForEvent("download");
       await page.getByRole("button", { name: "Status report" }).click();
       await page.getByRole("menuitem", { name: `Download as ${label}` }).click();
