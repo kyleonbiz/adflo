@@ -79,7 +79,7 @@ export function SalesPage({ clients, plans, snapshots, today, sample, invoices: 
         </form>
       </section>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         <SummaryTile icon={Banknote} label="Recurring revenue / month" value={formatMoney(s.mrrCents)} tone="text-emerald-600" />
         <SummaryTile icon={Users} label="Paying clients" value={s.activeClients} tone="text-primary" href="/control/clients" />
         <SummaryTile icon={CircleDollarSign} label="Average per client" value={s.pricedClients ? formatMoney(s.avgCents) : "—"} tone="text-primary" />
