@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Receipt, Wrench } from "lucide-react";
+import { Briefcase, Receipt, UserRound, Wrench } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { DmsApi } from "@/lib/dms/client/api";
@@ -11,6 +11,8 @@ import { formatDayShort } from "@/lib/dates";
 import { formatMoney } from "@/lib/invoices/logic";
 import type { Equipment } from "@/lib/equipment/types";
 import type { Expense } from "@/lib/expenses/types";
+import type { Person } from "@/lib/people/types";
+import type { Project } from "@/lib/projects/types";
 import { useStoredRecords } from "@/lib/records/storage";
 import { SectionLabel } from "./document-metadata";
 
@@ -97,6 +99,85 @@ export function WarrantyEquipmentCard({ doc, api }: { doc: DocumentRecord; api: 
             {endsOn && <p className="text-sm text-muted-foreground">Warranty ends, read from the document: <span className="font-medium text-foreground">{formatDayShort(endsOn)}</span></p>}
             <Button asChild size="sm"><Link href={`/app/equipment?${params.toString()}`}>Add to Equipment</Link></Button>
             <p className="text-xs text-muted-foreground">Dates are read automatically, so check them before saving.</p>
+          </>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/** A file name as a plain title: the extension and the words that only say what kind of document it is are dropped. */
+const titleWithout = (doc: DocumentRecord, words: RegExp) =>
+  stem(doc).replace(/[_]+/g, " ").replace(words, " ").replace(/[-–]+\s*$|^\s*[-–]+/g, " ").replace(/\s+/g, " ").trim();
+
+const HR_WORDS = /\b(resume|résumé|cv|offer letter|i-?9|w-?4|employment|employee|handbook|payroll|timesheets?|application|agreement|signed)\b/gi;
+const CONTRACT_WORDS = /\b(contract|agreement|signed|executed|final|nda|sow|lease)\b/gi;
+
+/**
+ * Shown for an HR document (résumé, offer letter, I-9, W-4): it reads the start date and offers to add a person to People, with the
+ * name taken from the file name and the start date filled in. Both are suggestions to check in the form.
+ * When someone with that name is already on the team, it links to them instead.
+ */
+export function HrPersonCard({ doc, api }: { doc: DocumentRecord; api: DmsApi }) {
+  const isHr = doc.category === "hr";
+  const people = useStoredRecords<Person>("people");
+  const read: KeyDatesRead | null | undefined = useRead(isHr, doc, () => api.readKeyDates(doc.id));
+  if (!isHr) return null;
+  const name = titleWithout(doc, HR_WORDS).slice(0, 120);
+  const tracked = name ? (people ?? []).find((p) => p.name.trim().toLowerCase() === name.toLowerCase()) : undefined;
+  const startedOn = read && read.status === "found" ? read.dates.startsOn : null;
+
+  const params = new URLSearchParams({ new: "1" });
+  if (name) params.set("name", name);
+  if (startedOn) params.set("startedOn", startedOn);
+
+  return (
+    <section aria-labelledby="hr-person-heading" data-testid="hr-person-card">
+      <SectionLabel id="hr-person-heading">People</SectionLabel>
+      <div className="space-y-3 rounded-xl border bg-card p-3">
+        <p className="flex items-center gap-2 text-sm font-medium"><UserRound className="size-4 shrink-0 text-primary" aria-hidden /> {tracked ? `${tracked.name} is on your team` : "Not on your team list yet"}</p>
+        {tracked ? (
+          <Button asChild size="sm" variant="outline"><Link href={`/app/people?q=${encodeURIComponent(tracked.name)}`}>Open in People</Link></Button>
+        ) : read === undefined ? <Skeleton className="h-8 w-full" aria-label="Reading the document" /> : (
+          <>
+            {startedOn && <p className="text-sm text-muted-foreground">Start date, read from the document: <span className="font-medium text-foreground">{formatDayShort(startedOn)}</span></p>}
+            <Button asChild size="sm"><Link href={`/app/people?${params.toString()}`}>Add to People</Link></Button>
+            <p className="text-xs text-muted-foreground">The name comes from the file name and dates are read automatically, so check them before saving.</p>
+          </>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/**
+ * Shown for a contract: it reads the end date and offers to add a project to Projects, with the name taken from the file name and the
+ * due date filled in. When a project with that name exists, it links to it instead.
+ */
+export function ContractProjectCard({ doc, api }: { doc: DocumentRecord; api: DmsApi }) {
+  const isContract = doc.category === "contract";
+  const projects = useStoredRecords<Project>("projects");
+  const read: KeyDatesRead | null | undefined = useRead(isContract, doc, () => api.readKeyDates(doc.id));
+  if (!isContract) return null;
+  const name = (titleWithout(doc, CONTRACT_WORDS) || stem(doc)).slice(0, 120);
+  const tracked = (projects ?? []).find((p) => p.name.trim().toLowerCase() === name.toLowerCase());
+  const dueOn = read && read.status === "found" ? read.dates.expiresOn : null;
+
+  const params = new URLSearchParams({ new: "1", name });
+  if (dueOn) params.set("dueOn", dueOn);
+
+  return (
+    <section aria-labelledby="contract-project-heading" data-testid="contract-project-card">
+      <SectionLabel id="contract-project-heading">Projects</SectionLabel>
+      <div className="space-y-3 rounded-xl border bg-card p-3">
+        <p className="flex items-center gap-2 text-sm font-medium"><Briefcase className="size-4 shrink-0 text-primary" aria-hidden /> {tracked ? "Tracked as a project" : "Not tracked as a project yet"}</p>
+        {tracked ? (
+          <Button asChild size="sm" variant="outline"><Link href={`/app/projects?view=projects&q=${encodeURIComponent(tracked.name)}`}>Open in Projects</Link></Button>
+        ) : read === undefined ? <Skeleton className="h-8 w-full" aria-label="Reading the contract" /> : (
+          <>
+            {dueOn && <p className="text-sm text-muted-foreground">Contract ends, read from the document: <span className="font-medium text-foreground">{formatDayShort(dueOn)}</span></p>}
+            <Button asChild size="sm"><Link href={`/app/projects?${params.toString()}`}>Add to Projects</Link></Button>
+            <p className="text-xs text-muted-foreground">The name comes from the file name and dates are read automatically, so check them before saving.</p>
           </>
         )}
       </div>

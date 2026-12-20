@@ -30,15 +30,18 @@ import { cn } from "@/lib/utils";
 import { RecordBreadcrumb } from "@/components/records/record-layout";
 
 const rid = () => `pe-${Math.random().toString(36).slice(2, 10)}`;
+/** Details a document in E-Files can start a person with. */
+export interface PersonDraft { name?: string; startedOn?: string }
+
 const EMPTY: PersonForm = { name: "", role: "", kind: "employee", status: "active", email: "", phone: "", startedOn: "", endedOn: "", notes: "", nextReviewOn: "" };
 const fromPerson = (p: Person): PersonForm => ({ name: p.name, role: p.role, kind: p.kind, status: p.status, email: p.email, phone: p.phone, startedOn: p.startedOn ?? "", endedOn: p.endedOn ?? "", notes: p.notes, nextReviewOn: p.nextReviewOn ?? "" });
 
-function PersonDialog({ open, item, onClose, onSave }: { open: boolean; item: Person | null; onClose: () => void; onSave: (v: PersonForm) => void }) {
+function PersonDialog({ open, item, draft, onClose, onSave }: { open: boolean; item: Person | null; draft?: PersonDraft; onClose: () => void; onSave: (v: PersonForm) => void }) {
   const [form, setForm] = useState<PersonForm>(EMPTY);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [seen, setSeen] = useState<string | null>(null);
   const key = open ? (item?.id ?? "new") : null;
-  if (key !== seen) { setSeen(key); if (key) { setForm(item ? fromPerson(item) : EMPTY); setErrors({}); } }
+  if (key !== seen) { setSeen(key); if (key) { setForm(item ? fromPerson(item) : { ...EMPTY, ...(draft ?? {}) }); setErrors({}); } }
   const set = <K extends keyof PersonForm>(k: K, v: PersonForm[K]) => setForm((f) => ({ ...f, [k]: v }));
   const field = (id: keyof PersonForm, label: string, props: React.ComponentProps<typeof Input> = {}) => (
     <div className="space-y-1.5">
@@ -91,7 +94,7 @@ function PersonDialog({ open, item, onClose, onSave }: { open: boolean; item: Pe
 }
 
 /** The team roster: who works with you, what credentials and training they hold, and what equipment they have. */
-export function PeoplePage({ preview, startNew, initialQuery = "" }: { preview?: string; startNew?: boolean; initialQuery?: string }) {
+export function PeoplePage({ preview, startNew, draft, initialQuery = "" }: { preview?: string; startNew?: boolean; draft?: PersonDraft; initialQuery?: string }) {
   const today = useToday();
   const loading = useRecordsLoading();
   const audit = useAudit();
@@ -268,7 +271,7 @@ export function PeoplePage({ preview, startNew, initialQuery = "" }: { preview?:
       )}
 
       <PersonProfile person={list.find((p) => p.id === viewing) ?? null} licenses={lic} equipment={gear} today={today} onClose={() => setViewing(null)} onEdit={(p) => { setViewing(null); setEditing(p); }} onAddRecord={addRecord} onSaveFile={saveFile} />
-      <PersonDialog open={editing !== null} item={editing && editing !== "new" ? editing : null} onClose={() => setEditing(null)} onSave={save} />
+      <PersonDialog draft={editing === "new" ? draft : undefined} open={editing !== null} item={editing && editing !== "new" ? editing : null} onClose={() => setEditing(null)} onSave={save} />
       <ConfirmDialog
         open={!!deleting} title="Delete this person?" description={<>{deleting?.name} will be removed. Mark them as former instead to keep their record. Credentials linked to them stay in Licenses.</>}
         onCancel={() => setDeleting(null)}

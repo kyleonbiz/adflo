@@ -13,7 +13,7 @@ import { DeleteConfirmationDialog } from "./delete-confirmation-dialog";
 import { BillCard } from "./bill-card";
 import { CertificateCard } from "./certificate-card";
 import { LicenseCard } from "./license-card";
-import { ReceiptExpenseCard, WarrantyEquipmentCard } from "./module-link-cards";
+import { ContractProjectCard, HrPersonCard, ReceiptExpenseCard, WarrantyEquipmentCard } from "./module-link-cards";
 import { DuplicateNote } from "./duplicate-note";
 import { DocumentReminder } from "./document-reminder";
 import { DocumentMetadata, FileDetails, SectionLabel } from "./document-metadata";
@@ -268,6 +268,10 @@ export function DocumentDetailsPanel({
                 {!inTrash && <ReceiptExpenseCard doc={doc} api={api} />}
 
                 {!inTrash && <WarrantyEquipmentCard doc={doc} api={api} />}
+
+                {!inTrash && <HrPersonCard doc={doc} api={api} />}
+
+                {!inTrash && <ContractProjectCard doc={doc} api={api} />}
 
                 {!inTrash && <BillCard doc={doc} api={api} canEdit={canEdit} onRename={async (name) => !!(await manager.update(doc.id, { displayName: name }, "Renamed."))} />}
 
