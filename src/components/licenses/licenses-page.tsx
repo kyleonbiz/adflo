@@ -4,7 +4,8 @@ import { BulkBar, useSelection } from "@/components/ui/bulk-bar";
 import { parseReminderDays } from "@/lib/reminders/days";
 import { licenseSummaryText, licensesToCsv } from "@/lib/licenses/summary";
 import { useSendDocument } from "@/components/send-document";
-import { useSaveToDocuments } from "@/components/save-to-documents";
+import { useIsPreview, useSaveToDocuments } from "@/components/save-to-documents";
+import { createHttpApi } from "@/lib/dms/client/http-api";
 import { textToPdf } from "@/lib/forms/pdf";
 import { printText } from "@/lib/forms/print";
 import { readParam, useUrlFilters } from "@/lib/url-filters";
@@ -57,6 +58,7 @@ export function LicensesPage({ preview, initialQuery = "", startNew, draft }: { 
   const today = useToday();
   const audit = useAudit();
   const saveToDocuments = useSaveToDocuments("Licenses", "/app/licenses");
+  const preview_ = useIsPreview();
   const { send: sendFile, dialog: sendDialog } = useSendDocument("Licenses", "/app/licenses");
   const uploadInput = useRef<HTMLInputElement>(null);
   const loading = useRecordsLoading();
@@ -142,6 +144,19 @@ export function LicensesPage({ preview, initialQuery = "", startNew, draft }: { 
       patch(l.id, (x) => ({ ...x, requiredDocuments: x.requiredDocuments.filter((d) => d.id !== id) })),
   };
 
+  /** Files a new license in E-Files: the photo or scan it was read from, or else a one-page PDF of its details, named after the license so the card's E-Files link finds it. */
+  const fileInEFiles = (l: License, source: File | null) => {
+    if (preview_) return;
+    const base = l.name.replace(/[\\/:*?"<>|]+/g, " ").trim() || "License";
+    const ext = source?.name.match(/\.[A-Za-z0-9]{1,5}$/)?.[0] ?? "";
+    const file = source
+      ? new File([source], `${base}${ext}`, { type: source.type })
+      : new File([textToPdf(licenseSummaryText([l], today)) as BlobPart], `${base}.pdf`, { type: "application/pdf" });
+    void createHttpApi("live").uploadFile({ file, folderId: null, category: "other" })
+      .then(() => audit("saved to E-Files", l.name, "Licenses", "/app/licenses"))
+      .catch(() => {}); // the license is already saved; filing is a convenience
+  };
+
   const saveForm = (values: LicenseFormValues) => {
     const { documents, reviewed, personId, ...rest } = values;
     const fields = { ...rest, personId: personId || null };
@@ -154,7 +169,9 @@ export function LicensesPage({ preview, initialQuery = "", startNew, draft }: { 
     } else {
       const id = newId();
       const requiredDocuments = documents.map((label, i) => ({ id: `${id}-d${i}`, label, received: false }));
-      setEdited([...licenses, { ...fields, category, id, stage: "not_started", requiredDocuments, verifiedOn: today }]);
+      const added: License = { ...fields, category, id, stage: "not_started", requiredDocuments, verifiedOn: today };
+      setEdited([...licenses, added]);
+      fileInEFiles(added, uploadFile);
       audit("added", `${values.name}`, "Licenses", "/app/licenses");
       say(`${values.name} added.`);
     }
