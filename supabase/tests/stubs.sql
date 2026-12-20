@@ -33,3 +33,7 @@ grant select on storage.buckets to authenticated, service_role;
 -- Supabase gives every new table in public all privileges for anon, authenticated and service_role. Mirror that, so
 -- the tests see what a real project sees and a migration that forgets to narrow the grants is caught.
 alter default privileges in schema public grant all on tables to postgres, anon, authenticated, service_role;
+-- The same goes for functions: Supabase lets anon, authenticated and service_role run every new function in public
+-- (on top of the PostgreSQL default that lets everyone run it). Mirror that, so a migration that forgets to revoke
+-- execute from anon or authenticated is caught here instead of only on a real project.
+alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
