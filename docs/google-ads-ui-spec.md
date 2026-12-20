@@ -105,14 +105,20 @@ Without this, the campaign runs on **Website traffic** and you count sign-ups by
 4. Goals > Summary: confirm "Launch list sign-up" is set as a **Primary** action for the account.
 5. Switch the campaign's objective data to use it: Campaign > Settings > **Goals** > use the account-default goals.
 
-**In the code (a separate piece of work, send to the owner for approval first)**
-1. Load the Google tag (`https://www.googletagmanager.com/gtag/js?id=AW-XXXXXXXXXX`) **only on `/launch`**, and only after consent.
-2. In `src/components/marketing/launch-list-form.tsx`, fire `gtag('event', 'conversion', { send_to: 'AW-XXXXXXXXXX/<label>' })` at the point it calls `setStatus("sent")`, i.e. only after the server accepts the sign-up. Send no email, name or other personal data.
-3. Update the content security policy in `next.config.ts`: `script-src` and `connect-src` for `www.googletagmanager.com`, `www.google-analytics.com`, `googleads.g.doubleclick.net` and `www.google.com`; `img-src` for `www.google.com` and `googleads.g.doubleclick.net`.
-4. Add a line to the privacy page (Control center) naming Google Ads conversion measurement and its cookies.
-5. Add a unit or e2e test that the tag is not loaded on any page except `/launch`, and not before consent.
+**In the code: built, switched off**
+- `src/lib/marketing/google-ads.ts`, `src/components/marketing/ads-tag.tsx`, and a one-line call in `launch-list-form.tsx`. Tests: `tests/unit/google-ads.test.ts`.
+- It is **inert until both variables are set in Vercel (Production only), then redeploy**:
+  - `NEXT_PUBLIC_GOOGLE_ADS_ID` = `AW-XXXXXXXXXX`
+  - `NEXT_PUBLIC_GOOGLE_ADS_LAUNCH_LABEL` = the label after the `/` in the conversion's `send_to` value
+  A malformed value also leaves it off.
+- A small banner on `/` and `/launch` asks once. Nothing is loaded from Google and no cookie is set until the visitor clicks yes. No answer or "No thanks" loads nothing. Browsers that send Do Not Track or Global Privacy Control are never asked and never loaded. The choice is stored in the browser (`adflo.ads-consent`).
+- The tag is on `/` as well as `/launch` on purpose: the ad's final URL is `/`, where Google's click id arrives, and it has to be kept until the sign-up on `/launch`. Ad personalisation signals are off. The conversion fires only after the server accepts the sign-up, once, and sends no email, name or other personal data.
+- **No CSP change is needed today.** `/` and `/launch` are static pages that carry only the basic enforced directives (framing, base, forms, objects), with no `script-src` or `connect-src`. If either page is later given the nonce-based policy (`src/lib/security/csp-paths.ts`), add `https://www.googletagmanager.com`, `https://www.google-analytics.com`, `https://googleads.g.doubleclick.net` and `https://www.google.com` to `script-src`, `connect-src` and `img-src` in `src/lib/security/csp.ts` in the same change.
+- **Still to do before setting the variables:** add a line to the privacy page (Control center) naming Google Ads conversion measurement and its cookie, and have the owner approve the banner wording. There is no "change my mind" link yet; visitors can clear site data. Add one before any wider launch.
 
 **Verify**
 - Google Ads > Goals > Conversions shows the action as **Recording conversions** after a test sign-up (can take up to a few hours). Use the Tag Assistant extension to check the event fires once, on success only.
-- A failed or duplicate sign-up must not count. Test with a bad email and a repeat email.
+- With no variables set, `/` and `/launch` show no banner and make no request to Google (check the Network tab).
+- Answer no, then sign up: no request to Google. Answer yes, then sign up: one conversion request.
+- A failed sign-up (bad email) must not count. A repeat email is accepted by the form, so it may count twice; Google's "count: one" setting de-duplicates repeat conversions from the same click.
 

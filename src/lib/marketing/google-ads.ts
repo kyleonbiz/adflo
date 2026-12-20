@@ -1,0 +1,64 @@
+/**
+ * Google Ads conversion measurement for the pre-launch campaign. Off unless NEXT_PUBLIC_GOOGLE_ADS_ID is set.
+ * Nothing is loaded from Google, and no cookie is set, until the visitor says yes. Browsers that send Do Not Track or
+ * Global Privacy Control are never asked and never loaded. See docs/google-ads-ui-spec.md, section 7.
+ */
+export const CONSENT_KEY = "adflo.ads-consent";
+export type AdsConsent = "granted" | "denied";
+
+const ID_PATTERN = /^AW-\d{6,}$/;
+const LABEL_PATTERN = /^[A-Za-z0-9_-]{6,}$/;
+
+/** The tag id and the sign-up conversion label, or null when either is missing or malformed (so a typo switches it off). */
+export function adsConfig(env: { id?: string; label?: string } = { id: process.env.NEXT_PUBLIC_GOOGLE_ADS_ID, label: process.env.NEXT_PUBLIC_GOOGLE_ADS_LAUNCH_LABEL }): { id: string; label: string } | null {
+  const id = env.id?.trim();
+  const label = env.label?.trim();
+  if (!id || !label || !ID_PATTERN.test(id) || !LABEL_PATTERN.test(label)) return null;
+  return { id, label };
+}
+
+type Nav = { doNotTrack?: string | null; globalPrivacyControl?: boolean };
+export function trackingRefused(nav: Nav): boolean {
+  return nav.doNotTrack === "1" || nav.globalPrivacyControl === true;
+}
+
+export function readConsent(storage: Pick<Storage, "getItem">): AdsConsent | null {
+  try {
+    const v = storage.getItem(CONSENT_KEY);
+    return v === "granted" || v === "denied" ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+export function writeConsent(storage: Pick<Storage, "setItem">, value: AdsConsent): void {
+  try { storage.setItem(CONSENT_KEY, value); } catch { /* storage blocked: the choice lasts for this page only */ }
+}
+
+type GtagWindow = Window & { dataLayer?: unknown[]; gtag?: (...args: unknown[]) => void; __adfloAdsLoaded?: boolean };
+
+/** Loads the Google tag once. Call only after the visitor has agreed. */
+export function loadGoogleTag(id: string): void {
+  const w = window as GtagWindow;
+  if (w.__adfloAdsLoaded) return;
+  w.__adfloAdsLoaded = true;
+  w.dataLayer = w.dataLayer || [];
+  // gtag.js only understands the arguments object, not an array, so the rest-parameters rule cannot apply here.
+  // eslint-disable-next-line prefer-rest-params
+  w.gtag = function gtag() { (w.dataLayer as unknown[]).push(arguments); };
+  w.gtag("js", new Date());
+  w.gtag("config", id, { allow_ad_personalization_signals: false });
+  const s = document.createElement("script");
+  s.async = true;
+  s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
+  document.head.appendChild(s);
+}
+
+/** Counts one launch-list sign-up. Does nothing unless the tag is configured and was loaded after consent. Sends no personal data. */
+export function trackLaunchSignup(): void {
+  const cfg = adsConfig();
+  if (!cfg || typeof window === "undefined") return;
+  const w = window as GtagWindow;
+  if (!w.__adfloAdsLoaded || !w.gtag) return;
+  w.gtag("event", "conversion", { send_to: `${cfg.id}/${cfg.label}` });
+}
