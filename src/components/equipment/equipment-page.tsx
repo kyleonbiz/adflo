@@ -290,6 +290,7 @@ export function EquipmentPage({ preview, draft, startNew, initialQuery = "" }: {
 
             <BulkBar count={sel.size} total={visible.length} onSelectAll={() => sel.set(visible.map((e) => e.id))} onClear={sel.clear}>
               <Button size="sm" variant="outline" onClick={() => downloadText(equipmentToCsv(list.filter((e) => sel.has(e.id)), today), `equipment-selected-${today}.csv`, "text/csv")}><Download /> Export</Button>
+              <Button size="sm" variant="outline" onClick={() => void downloadXlsxFromCsv(equipmentToCsv(list.filter((e) => sel.has(e.id)), today), `equipment-selected-${today}.xlsx`)}><FileSpreadsheet /> Export Excel</Button>
               <Button size="sm" variant="destructive" onClick={() => setBulkDelete(true)}>Delete</Button>
             </BulkBar>
 

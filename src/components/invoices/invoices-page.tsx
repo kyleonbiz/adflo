@@ -376,6 +376,7 @@ export function InvoicesView({
           <Button size="sm" variant="outline" disabled={!inDatabase || reminding} title={inDatabase ? undefined : "Reminders are sent once your workspace is connected."} onClick={askReminders}>Send reminders</Button>
           <Button size="sm" variant="outline" onClick={() => bulkPatch(voidInvoice, "voided", (i) => i.status === "draft" || i.status === "sent")}>Void</Button>
           <Button size="sm" variant="outline" onClick={() => downloadCsv(invoicesToCsv(chosen, today), `invoices-selected-${today}.csv`)}><Download /> Export</Button>
+          <Button size="sm" variant="outline" onClick={() => void downloadXlsxFromCsv(invoicesToCsv(chosen, today), `invoices-selected-${today}.xlsx`)}><FileSpreadsheet /> Export Excel</Button>
           <Button size="sm" variant="destructive" onClick={() => setBulkDelete(true)}>Delete</Button>
         </BulkBar>
 

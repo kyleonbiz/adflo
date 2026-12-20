@@ -422,6 +422,7 @@ export function VendorsPage({ preview, startNew, draft }: { preview?: string; st
           <>
           <BulkBar count={sel.size} total={visible.length} onSelectAll={() => sel.set(visible.map((v) => v.id))} onClear={sel.clear}>
             <Button size="sm" variant="outline" onClick={() => downloadCsv(vendorsToCsv(vendors.filter((v) => sel.has(v.id)), today), `vendors-selected-${today}.csv`)}><Download /> Export</Button>
+            <Button size="sm" variant="outline" onClick={() => void downloadXlsxFromCsv(vendorsToCsv(vendors.filter((v) => sel.has(v.id)), today), `vendors-selected-${today}.xlsx`)}><FileSpreadsheet /> Export Excel</Button>
             <Button size="sm" variant="destructive" onClick={() => setBulkDelete(true)}>Delete</Button>
           </BulkBar>
           <ul className="space-y-3">

@@ -10,7 +10,7 @@ import { printText } from "@/lib/forms/print";
 import { readParam, useUrlFilters } from "@/lib/url-filters";
 import { PreviewNote } from "@/components/ui/preview-note";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, BellRing, CalendarClock, CalendarPlus, Download, FileText, FileWarning, Hourglass, Plus, Printer, Save, Search, Send, ShieldCheck, Upload } from "lucide-react";
+import { AlertTriangle, BellRing, CalendarClock, CalendarPlus, Download, FileSpreadsheet, FileText, FileWarning, Hourglass, Plus, Printer, Save, Search, Send, ShieldCheck, Upload } from "lucide-react";
 import { useAudit } from "@/components/audit/use-audit";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -25,7 +25,7 @@ import { useToday } from "@/components/modules/use-today";
 import { formatDayLong } from "@/lib/dates";
 import { toIcs } from "@/lib/ics";
 import { dueLicenseFollowUps, licenseReminderEmail, logLicenseReminder } from "@/lib/licenses/follow-up";
-import { downloadText } from "@/components/import/csv-source";
+import { downloadText, downloadXlsxFromCsv } from "@/components/import/csv-source";
 import { compliance, expiryText, licenseCalendarEvents, renewalSpend, licenseStatus, missingDocuments, needsReview, renewalTasks, renewLicense, summarize, type RenewalInput } from "@/lib/licenses/logic";
 import { TemplateDialog } from "./template-dialog";
 import { draftTemplate, type LicenseDraft, type LicenseTemplate } from "@/lib/licenses/templates";
@@ -404,6 +404,7 @@ export function LicensesPage({ preview, initialQuery = "", startNew, draft }: { 
             {bulkDaysError && <span role="alert" className="text-xs text-destructive">{bulkDaysError}</span>}
             <Button size="sm" variant="outline" onClick={() => { const ids = new Set(sel.ids); commit(licenses.map((l) => (ids.has(l.id) && !l.verifiedOn ? { ...l, verifiedOn: today } : l)), `${sel.size} marked as reviewed.`); audit("marked as reviewed", `${sel.size} licenses`, "Licenses", "/app/licenses"); sel.clear(); }}>Mark reviewed</Button>
             <Button size="sm" variant="outline" onClick={() => downloadText(licensesToCsv(licenses.filter((l) => sel.has(l.id)), today), `licenses-selected-${today}.csv`, "text/csv")}><Download /> Export</Button>
+            <Button size="sm" variant="outline" onClick={() => void downloadXlsxFromCsv(licensesToCsv(licenses.filter((l) => sel.has(l.id)), today), `licenses-selected-${today}.xlsx`)}><FileSpreadsheet /> Export Excel</Button>
             <Button size="sm" variant="destructive" onClick={() => setBulkDelete(true)}>Delete</Button>
           </BulkBar>
           <ul className="space-y-3">
