@@ -15,6 +15,7 @@
  *   node scripts/record-guide-videos.mjs                 # every guide
  *   node scripts/record-guide-videos.mjs invoices team   # only these guide ids
  *
+ * After recording, node scripts/add-music.mjs public/guide/*.mp4 lays the walkthrough music quietly under the narration.
  * Needs ffmpeg on the PATH and Playwright's Chromium (it is used from /opt/pw-browsers when present).
  * The base URL comes from GUIDE_BASE_URL (default http://localhost:3101).
  * GUIDE_SCENES, GUIDE_OUT, GUIDE_W and GUIDE_H point it at another scenes file, output folder and size (scripts/site-videos.json records the homepage videos into public/videos at 1920 x 1080).
