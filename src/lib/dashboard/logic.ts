@@ -315,7 +315,7 @@ export function buildDashboard(src: DashboardSources, today: string, base = "/ap
 }
 
 const INVOICE_STATES: InvoicesPanel["states"][number]["id"][] = ["draft", "upcoming", "due_soon", "due_today", "overdue", "paid"];
-const INVOICE_LABEL: Record<(typeof INVOICE_STATES)[number], string> = { draft: "Draft", upcoming: "Sent, not yet due", due_soon: "Due in the next 7 days", due_today: "Due today", overdue: "Overdue", paid: "Paid" };
+const INVOICE_LABEL: Record<(typeof INVOICE_STATES)[number], string> = { draft: "Draft", upcoming: "Not yet due", due_soon: "Due in 7 days", due_today: "Due today", overdue: "Overdue", paid: "Paid" };
 
 export function invoicesPanel(invoices: Invoice[], today: string): InvoicesPanel {
   const states = INVOICE_STATES.map((id) => ({ id, label: INVOICE_LABEL[id], count: 0, cents: 0 }));

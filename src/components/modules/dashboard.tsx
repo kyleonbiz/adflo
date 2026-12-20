@@ -184,11 +184,11 @@ function InvoicesOverview({ panel }: { panel: InvoicesPanel }) {
               {panel.states.map((s) => <li key={s.id} className="flex items-center gap-1.5"><span className="size-2 rounded-sm" style={{ background: INVOICE_COLOR[s.id] }} aria-hidden />{s.label}</li>)}
             </ul>
           </div>
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="grid gap-2 sm:grid-cols-2 md:grid-cols-1 2xl:grid-cols-2">
             {panel.states.map((s) => (
               <Link key={s.id} href="/app/invoices" className="rounded-lg border border-l-4 bg-card px-4 py-2.5 outline-none transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring" style={{ borderLeftColor: INVOICE_COLOR[s.id] }}>
                 <span className="text-2xl font-medium tabular-nums text-primary">{s.count}</span>
-                <span className="ml-2 text-sm">{s.label}</span>
+                <span className="ml-2 text-sm whitespace-nowrap">{s.label}</span>
                 {s.count > 0 && <span className="block text-xs text-muted-foreground">{formatMoney(s.cents)}</span>}
               </Link>
             ))}
@@ -257,7 +257,7 @@ function MoneyOverview({ panel }: { panel: MoneyPanel }) {
       <p className="mt-1 text-xs text-muted-foreground">Invoices count in the month they were paid and expenses in the month they were spent. For your accountant&apos;s books, use your accounting software.</p>
       <div className="mt-3 grid gap-3 sm:grid-cols-3">
         {tiles.map((t) => (
-          <Link key={t.label} href={t.href} className="block border-l-4 border-sky-500 rounded-lg border bg-card px-4 py-2.5 outline-none transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring">
+          <Link key={t.label} href={t.href} className="block rounded-lg border border-l-4 border-l-sky-500 bg-card px-4 py-2.5 outline-none transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring">
             <span className="block text-2xl font-medium tabular-nums text-primary">{formatMoney(t.value)}</span>
             <span className="block text-sm text-muted-foreground">{t.label}</span>
           </Link>
