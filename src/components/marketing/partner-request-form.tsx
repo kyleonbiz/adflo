@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { PARTNER_TYPES } from "@/lib/marketing/partner-request";
 
 const field = "mt-1.5 w-full rounded-lg border border-input bg-white/80 px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -11,11 +11,14 @@ type Status = "idle" | "sending" | "sent" | "error";
 export function PartnerRequestForm() {
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState("");
+  // When the form appeared, to tell a person from a script that submits at once (see src/lib/marketing/spam-guard.ts).
+  const shownAt = useRef(0);
+  useEffect(() => { shownAt.current = Date.now(); }, []);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
-    const body = Object.fromEntries(new FormData(form).entries());
+    const body = { ...Object.fromEntries(new FormData(form).entries()), elapsedMs: Date.now() - shownAt.current };
     setStatus("sending");
     setError("");
     try {

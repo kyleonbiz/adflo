@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { LAUNCH_ROLES } from "@/lib/marketing/launch-list";
 import { trackLaunchSignup } from "@/lib/marketing/google-ads";
 
@@ -12,12 +12,15 @@ type Status = "idle" | "sending" | "sent" | "error";
 export function LaunchListForm() {
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState("");
+  // When the form appeared, to tell a person from a script that submits at once (see src/lib/marketing/spam-guard.ts).
+  const shownAt = useRef(0);
+  useEffect(() => { shownAt.current = Date.now(); }, []);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
     const data = new FormData(form);
-    const body = { email: data.get("email"), name: data.get("name"), role: data.get("role"), consent: data.get("consent") === "on", website: data.get("website") };
+    const body = { email: data.get("email"), name: data.get("name"), role: data.get("role"), consent: data.get("consent") === "on", website: data.get("website"), elapsedMs: Date.now() - shownAt.current };
     setStatus("sending");
     setError("");
     try {

@@ -2,6 +2,7 @@ import nodemailer from "nodemailer";
 import { NextResponse } from "next/server";
 import { checkRateShared } from "@/lib/dms/server/rate-limit";
 import { readSmallJson, sameOrigin } from "@/lib/dms/server/respond";
+import { TOO_FAST_MESSAGE, filledTooFast } from "@/lib/marketing/spam-guard";
 import { demoRequestText, parseDemoRequest } from "@/lib/marketing/demo-request";
 import { demoRequested } from "@/lib/discord/events";
 import { notifyStaff } from "@/lib/discord/notify";
@@ -23,6 +24,7 @@ export async function POST(req: Request) {
   const raw = await readSmallJson(req);
   // Hidden field a person never fills in; bots do. Pretend it worked.
   if (raw && typeof raw === "object" && (raw as Record<string, unknown>).website) return reply(200, { ok: true });
+  if (filledTooFast(raw)) return reply(429, { ok: false, error: TOO_FAST_MESSAGE });
   const parsed = parseDemoRequest(raw);
   if (!parsed.ok) return reply(400, { ok: false, error: "Check the highlighted fields.", fields: parsed.errors });
 

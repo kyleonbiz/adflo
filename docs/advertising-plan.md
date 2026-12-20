@@ -87,7 +87,7 @@ Review monthly. Cut any channel with no paid workspace after $600 of spend.
 The owner has a free $500 Google Ads credit and wants to use it during the soft launch to build momentum. This is a deliberate exception to section F of `docs/go-live-checklist.md`, which keeps paid ads out until the public launch. It is capped by the credit, so it costs nothing beyond it, but it is still traffic, so the pre-flight checks below must pass first.
 
 **Pre-flight (before the first click):**
-- The soft-launch findings in section F of the checklist are shipped: at least Finding 12 (rate limiter on `/share/*`, `/api/demo-request`, `/api/partner-request` and `/api/assistant`) and Finding 14.
+- The soft-launch findings in section F of the checklist are shipped: at least Finding 14, and Finding 12 either set up (Upstash) or accepted for this test. Decision 2026-12-20: Upstash is **not** set up for the credit test. The launch list, demo and partner forms instead have a hidden-field trap, a minimum fill time, a per-address limit, and (launch list only) an hourly cap read from the database: past 60 sign-ups in an hour nothing is emailed, past 300 new sign-ups are refused (`src/lib/marketing/spam-guard.ts`). Set up Upstash before the public launch.
 - Section C of the checklist passes on the live site: sign up, create a workspace, add a license, submit the demo form, and the `/partners` form arrives in the sales inbox.
 - Analytics is set up (`docs/analytics.md`) so each click, sign-up and trial start is counted.
 - Google Ads billing has a hard monthly cap, and the account is set to stop when the credit is used up. Check the credit's expiry date in the Google Ads billing page and spend it inside that window.

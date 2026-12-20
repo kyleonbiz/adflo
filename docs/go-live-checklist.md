@@ -103,7 +103,7 @@ Every automation is off until a workspace switches it on (Settings > Automations
 Replaces the earlier invite-only pilot. Sign-up is open to the public, so the security fixes marked "before public launch" in `docs/security/open-findings-decisions.md` must ship first.
 
 **Gates before sign-ups open to strangers**
-- [ ] Finding 12: shared rate limiter on `/share/*`, `/api/demo-request`, `/api/partner-request` and `/api/assistant`. Code is in (`checkRateShared`, Upstash Redis when configured). Still to do: set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` in Vercel Production, and check that a forged `X-Forwarded-For` does not change the counted address.
+- [ ] Finding 12 (accepted for the $500 Google Ads test, 2026-12-20; needed before the public launch): shared rate limiter on `/share/*`, `/api/demo-request`, `/api/partner-request` and `/api/assistant`. Code is in (`checkRateShared`, Upstash Redis when configured). Still to do: set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` in Vercel Production, and check that a forged `X-Forwarded-For` does not change the counted address.
 - [x] Finding 14: "Uploaded by" label read from `workspace_members`, and the documents guard refuses edits to it (`20261214130000_uploaded_by_name_guard.sql`). Tests in `supabase/tests/open_items.sql`. Apply the migrations to production first.
 - [x] Finding 16: a removed member's share links are revoked (`dms_remove_member` in `20261112201947_security_open_items.sql`; in-memory store matches). Apply that migration to production first.
 - [ ] Finding 19 (with finding 23): enforce the CSP `script-src` policy after reviewing `[csp-report]` logs.

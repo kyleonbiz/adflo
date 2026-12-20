@@ -4,7 +4,7 @@ Same campaign as `scripts/google-ads/campaign.json` and `docs/advertising-plan.m
 
 ## Before you start (do not enable the campaign until all are done)
 
-- [ ] Finding 12: `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` set in Vercel Production.
+- [x] Finding 12: accepted for this test. The forms have spam protection built in (hidden field, minimum fill time, hourly cap on the launch list). Upstash is for the public launch.
 - [ ] Go-live checklist section C passes on the live site (sign up, demo form, `/partners` form).
 - [ ] Plausible switched on and the privacy page updated (`docs/analytics.md`).
 - [ ] Google Ads > Billing: the $500 promo credit is applied. Write down its **expiry date**; the campaign must finish before it.

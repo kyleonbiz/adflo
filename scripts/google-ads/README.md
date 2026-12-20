@@ -20,7 +20,7 @@ Nothing is ever enabled by the scripts. You enable the campaign in the Google Ad
 
 ## Before enabling (plan pre-flight)
 
-- Finding 12: set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` in Vercel Production.
+- Finding 12: accepted for the test (spam protection is built into the forms; Upstash comes before the public launch).
 - Go-live checklist section C passes on the live site (sign up, demo form, `/partners` form).
 - Plausible analytics switched on and the privacy page updated (`docs/analytics.md`).
 - Account billing has a hard cap; the campaign also ends itself after 20 days.
