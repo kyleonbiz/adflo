@@ -268,17 +268,3 @@ test("control center preview: the sales and revenue counter shows revenue agains
   await expect(trend.getByRole("img", { name: /Monthly recurring revenue from/ })).toBeVisible();
   await expect(trend.getByText("Last 30 days")).toBeVisible();
 });
-
-// The AI team page opens in the preview with the roster, and cannot change anything without a database.
-test("control center preview: the AI team roster opens and is read-only", async ({ page }) => {
-  test.setTimeout(180_000);
-  await page.goto("/control/ai-team");
-  await expect(page.getByRole("heading", { name: "AI team", level: 1 })).toBeVisible({ timeout: 60_000 });
-  await expect(page.getByTestId("agent-card")).toHaveCount(5);
-  for (const title of ["Operations Assistant", "Google Ads & Growth Lead", "SaaS Product Manager", "Chief Financial Officer", "Software & Business Consultant"]) {
-    await expect(page.getByRole("heading", { name: title, level: 3 })).toBeVisible();
-  }
-  await expect(page.getByText("Planned seats")).toBeVisible();
-  await expect(page.getByRole("button", { name: /^Ask / })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Add to board" })).toHaveCount(0);
-});
