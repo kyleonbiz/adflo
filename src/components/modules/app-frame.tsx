@@ -30,7 +30,7 @@ export function AppFrame({ base, topRight, children, variant = "app", navBadges,
         <div className={cn("shrink-0 border-t border-white/10 p-3 pb-12", collapsed && "px-2 pb-12")}>
           {workspaceName && !collapsed && <p className="mb-2 truncate px-2 text-sm font-medium text-white/90">{workspaceName}</p>}
           <button type="button" onClick={() => saveSidebarCollapsed(!collapsed)} aria-expanded={!collapsed} aria-controls="sidebar" aria-label={collapsed ? "Expand menu" : undefined} className={cn("flex h-9 w-full items-center gap-2 rounded-lg px-2 text-sm text-slate-300 outline-none hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-brand-sky", collapsed && "justify-center")}>
-            {collapsed ? <PanelLeftOpen className="size-4" aria-hidden /> : <PanelLeftClose className="size-4" aria-hidden />}{!collapsed && "Minimize menu"}
+            {collapsed ? <PanelLeftOpen className="size-4" aria-hidden /> : <PanelLeftClose className="size-4" aria-hidden />}{!collapsed && "Minimize"}
           </button>
         </div>
       </aside>
@@ -47,13 +47,14 @@ export function AppFrame({ base, topRight, children, variant = "app", navBadges,
                 </DialogPrimitive.Trigger>
                 <DialogPrimitive.Portal>
                   <DialogPrimitive.Overlay className="fixed inset-0 z-50 animate-fade-in bg-slate-950/30 lg:hidden" />
-                  <DialogPrimitive.Content className="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] animate-fade-in overflow-y-auto overflow-x-hidden sidebar-glass shadow-float outline-none lg:hidden">
+                  <DialogPrimitive.Content className="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] animate-fade-in overflow-y-auto overflow-x-hidden sidebar-glass shadow-float outline-none lg:hidden flex flex-col">
                     <DialogPrimitive.Title className="sr-only">Menu</DialogPrimitive.Title>
                     <DialogPrimitive.Description className="sr-only">Choose a service</DialogPrimitive.Description>
                     <DialogPrimitive.Close aria-label="Close menu" className="absolute right-3 top-3 inline-flex size-9 items-center justify-center rounded-full text-slate-300 hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-brand-sky">
                       <X className="size-4" aria-hidden />
                     </DialogPrimitive.Close>
-                    <Nav base={base as "/app"} onNavigate={() => setOpen(false)} badges={navBadges} />
+                    <div className="min-h-0 flex-1"><Nav base={base as "/app"} onNavigate={() => setOpen(false)} badges={navBadges} /></div>
+                    {workspaceName && <p className="shrink-0 truncate border-t border-white/10 p-4 text-sm font-medium text-white/90">{workspaceName}</p>}
                   </DialogPrimitive.Content>
                 </DialogPrimitive.Portal>
               </DialogPrimitive.Root>

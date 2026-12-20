@@ -66,7 +66,7 @@ test.describe("module sidebar on a wide screen", () => {
     const box = await nav(page).getByRole("link", { name: "Dashboard", exact: true }).boundingBox();
     expect(box!.y).toBeGreaterThanOrEqual(0);
     expect(box!.y).toBeLessThan(200);
-    await expect(page.getByRole("button", { name: "Minimize menu" })).toBeInViewport();
+    await expect(page.getByRole("button", { name: "Minimize" })).toBeInViewport();
   });
 
   test("has no menu button on a wide screen", async ({ page }) => {

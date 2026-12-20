@@ -27,7 +27,7 @@ test.describe("dashboard", () => {
     const nav = page.getByRole("navigation", { name: "Services" });
     const home = nav.getByRole("link", { name: "Dashboard", exact: true });
     await expect(home).toHaveText("Dashboard");
-    await page.getByRole("button", { name: "Minimize menu" }).click();
+    await page.getByRole("button", { name: "Minimize" }).click();
     await expect(nav).toBeVisible();
     await expect(home).toHaveText("");
     await expect.poll(async () => (await home.boundingBox())!.width).toBeLessThan(80); // after the width transition
