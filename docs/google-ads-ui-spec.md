@@ -89,3 +89,30 @@ Weekly: Insights > **Search terms**. Add irrelevant queries as negatives.
 - A sign-up fails at any step, until it is fixed.
 
 **At the end:** cost per launch-list sign-up under $5 and the list converting at launch means keep a ~$150/month test. Otherwise stop paid search and use the money for direct outreach.
+
+## 7. Conversion tracking (optional, adds cookies; decide first)
+
+Without this, the campaign runs on **Website traffic** and you count sign-ups by hand (Plausible plus the launch list). That is enough for the $500 test. Add Google conversion tracking only if you want Google to optimise for sign-ups, and only after the points below.
+
+**Decide before building**
+- The Google tag sets cookies and shares visit data with Google. The landing page today is cookie-free (`docs/analytics.md`). Needs: privacy page updated, and a consent banner or Google Consent Mode for visitors in regions that require it. Limiting the campaign to the US reduces, but does not remove, this. Confirm the wording with the owner.
+- At about $25 a day expect roughly 10 to 25 clicks a day. Google's smart bidding needs far more conversions than this test will produce, so tracking mainly gives cleaner reporting, not better bidding. Keep manual CPC.
+
+**In Google Ads (steps)**
+1. Goals > Conversions > **+ New conversion action** > **Website**. Scan `https://www.adflo.pro/launch`, or choose **Add manually**.
+2. Create an event conversion: name `Launch list sign-up`, category **Submit lead form**, value **Don't use a value**, count **One**, attribution window 30 days.
+3. Choose **Use Google tag** / **Install the tag yourself** and copy two values: the Google tag ID (`AW-XXXXXXXXXX`) and the conversion label (`AW-XXXXXXXXXX/abcDEF`).
+4. Goals > Summary: confirm "Launch list sign-up" is set as a **Primary** action for the account.
+5. Switch the campaign's objective data to use it: Campaign > Settings > **Goals** > use the account-default goals.
+
+**In the code (a separate piece of work, send to the owner for approval first)**
+1. Load the Google tag (`https://www.googletagmanager.com/gtag/js?id=AW-XXXXXXXXXX`) **only on `/launch`**, and only after consent.
+2. In `src/components/marketing/launch-list-form.tsx`, fire `gtag('event', 'conversion', { send_to: 'AW-XXXXXXXXXX/<label>' })` at the point it calls `setStatus("sent")`, i.e. only after the server accepts the sign-up. Send no email, name or other personal data.
+3. Update the content security policy in `next.config.ts`: `script-src` and `connect-src` for `www.googletagmanager.com`, `www.google-analytics.com`, `googleads.g.doubleclick.net` and `www.google.com`; `img-src` for `www.google.com` and `googleads.g.doubleclick.net`.
+4. Add a line to the privacy page (Control center) naming Google Ads conversion measurement and its cookies.
+5. Add a unit or e2e test that the tag is not loaded on any page except `/launch`, and not before consent.
+
+**Verify**
+- Google Ads > Goals > Conversions shows the action as **Recording conversions** after a test sign-up (can take up to a few hours). Use the Tag Assistant extension to check the event fires once, on success only.
+- A failed or duplicate sign-up must not count. Test with a bad email and a repeat email.
+
