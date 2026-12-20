@@ -3,11 +3,11 @@
 import { PreviewNote } from "@/components/ui/preview-note";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { Download, History, Search } from "lucide-react";
+import { Download, FileSpreadsheet, History, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toCsv } from "@/lib/csv";
-import { downloadText } from "@/components/import/csv-source";
+import { downloadText, downloadXlsxFromCsv } from "@/components/import/csv-source";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AUDIT_AREAS, formatWhen, type AuditArea } from "@/lib/audit/logic";
 import { useAuditEntries } from "@/lib/audit/storage";
@@ -39,6 +39,7 @@ export function ActivityPage({ preview }: { preview?: string }) {
   const work = useMemo(() => addyWork(entries, monthNow()), [entries]);
   const shown = matching.slice(0, limit);
   const filtered = matching.length !== entries.length;
+  const activityCsv = () => toCsv([["When", "Who", "Action", "What", "Area"], ...matching.map((e) => [e.at, e.by, e.verb, e.what, areaLabel(e.area)])]);
 
   return (
     <div className="space-y-5">
@@ -48,12 +49,14 @@ export function ActivityPage({ preview }: { preview?: string }) {
           <h1 className="text-2xl font-semibold tracking-tight">Activity</h1>
           <p className="text-sm text-muted-foreground">Who did what, and when.</p>
         </div>
-        <Button
-          variant="outline" disabled={matching.length === 0}
-          onClick={() => downloadText(toCsv([["When", "Who", "Action", "What", "Area"], ...matching.map((e) => [e.at, e.by, e.verb, e.what, areaLabel(e.area)])]), "activity.csv", "text/csv")}
-        >
-          <Download /> Export CSV
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" disabled={matching.length === 0} onClick={() => downloadText(activityCsv(), "activity.csv", "text/csv")}>
+            <Download /> Export CSV
+          </Button>
+          <Button variant="outline" disabled={matching.length === 0} onClick={() => void downloadXlsxFromCsv(activityCsv(), "activity.xlsx")}>
+            <FileSpreadsheet /> Export Excel / Sheets
+          </Button>
+        </div>
       </div>
 
       {work.total > 0 && (

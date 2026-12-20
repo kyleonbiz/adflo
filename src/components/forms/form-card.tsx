@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, ChevronDown, Download, FileText, Inbox, Pencil, Play, Printer, Save, Send, Trash2, Undo2 } from "lucide-react";
+import { CheckCircle2, ChevronDown, Download, FileSpreadsheet, FileText, Inbox, Pencil, Play, Printer, Save, Send, Trash2, Undo2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SelectBox } from "@/components/ui/bulk-bar";
@@ -25,6 +25,7 @@ export interface FormActions {
   onPdf: (form: FormTemplate, s: Submission) => void;
   onPrint: (form: FormTemplate, s: Submission) => void;
   onExport: (form: FormTemplate, subs: Submission[]) => void;
+  onExportXlsx: (form: FormTemplate, subs: Submission[]) => void;
   onDeleteSubmission: (form: FormTemplate, s: Submission) => void;
 }
 
@@ -99,6 +100,7 @@ export function FormCard({ form, submissions, actions, selected, onSelect }: { f
             <div className="flex flex-wrap justify-end gap-2">
               <Button size="sm" variant="outline" aria-label={`Add responses to ${form.name}`} onClick={() => actions.onAddResponses(form)}><Inbox /> Add responses</Button>
               {submissions.length > 0 && <Button size="sm" variant="outline" onClick={() => actions.onExport(form, submissions)}><Download /> Export CSV</Button>}
+              {submissions.length > 0 && <Button size="sm" variant="outline" onClick={() => actions.onExportXlsx(form, submissions)}><FileSpreadsheet /> Export Excel / Sheets</Button>}
             </div>
             {submissions.length === 0 ? (
               <p className="text-sm text-muted-foreground">No responses yet. Send the form, then add the answers people email back.</p>

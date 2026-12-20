@@ -41,7 +41,7 @@ test.describe("dialogs and lists", () => {
     await bar.getByRole("checkbox").check();
     await expect(bar).toContainText("Selected");
     await bar.getByRole("button", { name: "Bulk actions" }).click();
-    for (const name of ["Mark sent", "Mark paid today", "Void", "Export", "Delete"]) await expect(bar.getByRole("button", { name })).toBeVisible();
+    for (const name of ["Mark sent", "Mark paid today", "Void", "Export", "Delete"]) await expect(bar.getByRole("button", { name, exact: true })).toBeVisible();
     await bar.getByRole("checkbox").uncheck();
     await expect(bar).toContainText("0 Selected");
 

@@ -37,6 +37,7 @@ import { FormCard, type FormActions } from "./form-card";
 import { SendFormDialog } from "./send-form-dialog";
 import { Packets } from "./packets";
 import { Signatures } from "./signatures";
+import { downloadXlsxFromCsv } from "@/components/import/csv-source";
 import { useAutoSaveToDocuments, useSaveToDocuments } from "@/components/save-to-documents";
 import { useSendDocument } from "@/components/send-document";
 import { DocumentReadyDialog } from "./document-ready-dialog";
@@ -127,6 +128,7 @@ export function FormsPage({ preview, initialQuery = "", initialFill }: { preview
     onPdf: (f, s) => { const pdf = docToPdf(formDocument(f, s, docBusiness())); autoSave(`${f.name}, ${s.submittedBy}`, pdf, fileName(f, s, "pdf")); download(pdf, fileName(f, s, "pdf"), "application/pdf"); },
     onPrint: (f, s) => printDoc(formDocument(f, s, docBusiness())),
     onExport: (f, list) => download(submissionsToCsv(f, list), `${slug(f.name)}-submissions-${today}.csv`, "text/csv"),
+    onExportXlsx: (f, list) => void downloadXlsxFromCsv(submissionsToCsv(f, list), `${slug(f.name)}-submissions-${today}.xlsx`),
     onDeleteSubmission: (_f, s) => {
       audit("deleted a response to", _f.name, "Forms", "/app/forms");
       setEditedSubs(subs.filter((x) => x.id !== s.id));
