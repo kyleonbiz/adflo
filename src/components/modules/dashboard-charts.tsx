@@ -88,3 +88,54 @@ export function UpcomingChart({ days }: { days: UpcomingDay[] }) {
   );
 }
 
+
+/** A donut of slices, with the total in the middle. Slices with none are skipped. */
+export function DonutChart({ slices, total, label }: { slices: { label: string; value: number; color: string }[]; total: number; label: string }) {
+  const r = 78, c = 2 * Math.PI * r;
+  const sum = slices.reduce((n, s) => n + s.value, 0);
+  let offset = 0;
+  return (
+    <svg viewBox="0 0 200 200" role="img" aria-label={`${label}. ${slices.map((s) => `${s.label}: ${s.value}`).join(", ")}`} className="size-44 shrink-0">
+      <circle cx="100" cy="100" r={r} fill="none" strokeWidth="30" className="stroke-border" />
+      {sum > 0 && slices.filter((s) => s.value > 0).map((s) => {
+        const len = (s.value / sum) * c;
+        const el = <circle key={s.label} cx="100" cy="100" r={r} fill="none" strokeWidth="30" stroke={s.color} strokeDasharray={`${Math.max(0, len - 1.5)} ${c}`} strokeDashoffset={-offset} transform="rotate(-90 100 100)" />;
+        offset += len;
+        return el;
+      })}
+      <text x="100" y="104" textAnchor="middle" className="fill-foreground text-[40px] font-semibold tabular-nums">{total}</text>
+      <text x="100" y="128" textAnchor="middle" className="fill-muted-foreground text-[14px]">TOTAL</text>
+    </svg>
+  );
+}
+
+const dollars = (cents: number) => `$${Math.round(cents / 100).toLocaleString("en-US")}`;
+
+/** Income and expense side by side for each month. */
+export function MoneyChart({ months }: { months: { label: string; incomeCents: number; expenseCents: number }[] }) {
+  const W = 640, H = 240, L = 64, R = 8, T = 12, B = 34;
+  const top = niceMax(Math.max(0, ...months.flatMap((m) => [m.incomeCents, m.expenseCents])) / 100);
+  const plotH = H - T - B, step = (W - L - R) / months.length, barW = 22;
+  const y = (dollarsValue: number) => T + plotH - (dollarsValue / top) * plotH;
+  const summary = months.map((m) => `${m.label}: income ${dollars(m.incomeCents)}, expense ${dollars(m.expenseCents)}`).join("; ");
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Income and expense by month. ${summary}`} className="h-auto w-full">
+      {[0, 0.25, 0.5, 0.75, 1].map((f) => (
+        <g key={f}>
+          <line x1={L} x2={W - R} y1={y(top * f)} y2={y(top * f)} className="stroke-border" strokeDasharray={f === 0 ? undefined : "2 4"} />
+          <text x={L - 8} y={y(top * f) + 4} textAnchor="end" className="fill-muted-foreground text-[13px]">{`$${(top * f).toLocaleString("en-US")}`}</text>
+        </g>
+      ))}
+      {months.map((m, i) => {
+        const cx = L + step * i + step / 2;
+        return (
+          <g key={m.label}>
+            {m.incomeCents > 0 && <rect x={cx - barW - 2} y={y(m.incomeCents / 100)} width={barW} height={y(0) - y(m.incomeCents / 100)} rx={3} className="fill-sky-500" />}
+            {m.expenseCents > 0 && <rect x={cx + 2} y={y(m.expenseCents / 100)} width={barW} height={y(0) - y(m.expenseCents / 100)} rx={3} className="fill-red-600" />}
+            <text x={cx} y={H - 10} textAnchor="middle" className="fill-muted-foreground text-[14px]">{m.label}</text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
