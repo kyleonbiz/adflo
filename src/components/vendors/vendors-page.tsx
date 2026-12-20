@@ -313,8 +313,8 @@ export function VendorsPage({ preview, startNew, draft }: { preview?: string; st
         </section>
       )}
 
-      <div className="grid gap-3 lg:grid-cols-2">
-        <section aria-labelledby="vendor-attention" className="rounded-2xl border bg-card p-4 shadow-panel">
+      <div className="grid min-w-0 gap-3 lg:grid-cols-2">
+        <section aria-labelledby="vendor-attention" className="min-w-0 rounded-2xl border bg-card p-4 shadow-panel">
           <h2 id="vendor-attention" className="flex items-center gap-2 text-base font-semibold"><AlertTriangle className="size-4 text-amber-600" aria-hidden /> Needs attention</h2>
           {attention.length === 0 ? (
             <p className="mt-2 text-sm text-muted-foreground">No expired or expiring documents.</p>
@@ -339,7 +339,7 @@ export function VendorsPage({ preview, startNew, draft }: { preview?: string; st
             </ul>
           )}
         </section>
-        <section id="vendor-duplicates" aria-labelledby="vendor-duplicates-title" className="scroll-mt-4 rounded-2xl border bg-card p-4 shadow-panel">
+        <section id="vendor-duplicates" aria-labelledby="vendor-duplicates-title" className="min-w-0 scroll-mt-4 rounded-2xl border bg-card p-4 shadow-panel">
           <h2 id="vendor-duplicates-title" className="flex items-center gap-2 text-base font-semibold"><Copy className="size-4 text-sky-600" aria-hidden /> Possible duplicates</h2>
           {pairs.length === 0 ? (
             <p className="mt-2 text-sm text-muted-foreground">No matching vendors found.</p>
