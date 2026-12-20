@@ -7,6 +7,16 @@ import { THEME_INIT_SCRIPT } from "@/lib/theme-script";
  * unchanged. Once a few weeks of reports are quiet, send the same value as `Content-Security-Policy` instead.
  */
 export const CSP_REPORT_ONLY_HEADER = "Content-Security-Policy-Report-Only";
+export const CSP_ENFORCED_HEADER = "Content-Security-Policy";
+
+/**
+ * Which header carries the policy to the browser. Set `CSP_MODE=enforce` in the host's environment to block what the policy
+ * disallows; anything else (including unset) keeps report-only. Rolling back is setting it back and redeploying. The
+ * policy is the same either way, and violations are reported to /api/csp-report in both modes.
+ */
+export function cspResponseHeader(mode: string | undefined = process.env.CSP_MODE): string {
+  return mode?.trim().toLowerCase() === "enforce" ? CSP_ENFORCED_HEADER : CSP_REPORT_ONLY_HEADER;
+}
 export const CSP_REPORT_PATH = "/api/csp-report";
 export const CSP_ENDPOINT_NAME = "csp-endpoint";
 

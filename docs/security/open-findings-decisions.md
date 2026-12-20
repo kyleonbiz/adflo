@@ -63,4 +63,5 @@ A finding is closed when it is accepted or fixed.
 **Decision: fix before public launch (same work as finding 23).**
 - Today the full nonce-based policy is only sent as `Content-Security-Policy-Report-Only`; the enforced header is `frame-ancestors`, `base-uri`, `form-action` and `object-src` only.
 - Steps: review the `[csp-report]` lines in Vercel logs after using every module on production, then enforce the policy, then run the e2e suite.
+- **Switch:** the code is ready. Set `CSP_MODE=enforce` in Vercel Production and redeploy to send the policy as `Content-Security-Policy` (blocking). Unset it or set anything else, then redeploy, to go back to report-only. Environment changes reach only new deployments, so rollback means redeploying the last good one. Do it after the log review above, and watch `[csp-report]` and the app for a day.
 - `/invoice/[token]` uses `dangerouslySetInnerHTML` (finding 23), so this is the backstop for that page.

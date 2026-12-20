@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { canonicalControlUrl } from "@/lib/canonical-host";
-import { CSP_ENDPOINT_NAME, CSP_REPORT_ONLY_HEADER, CSP_REPORT_PATH, contentSecurityPolicy, wantsCsp } from "@/lib/security/csp";
+import { CSP_ENDPOINT_NAME, CSP_REPORT_PATH, contentSecurityPolicy, cspResponseHeader, wantsCsp } from "@/lib/security/csp";
 import { updateSession } from "@/lib/supabase/proxy";
 
 /** Pages and APIs that need the signed-in session looked at (refreshed, and gated) on every request. */
@@ -14,7 +14,7 @@ export async function proxy(request: NextRequest) {
   const canonical = canonicalControlUrl(request.nextUrl);
   if (canonical) return NextResponse.redirect(canonical, 308);
 
-  // The Content-Security-Policy, in report-only mode: a fresh nonce for this request goes on the request (Next reads it from
+  // The Content-Security-Policy, report-only unless CSP_MODE=enforce: a fresh nonce for this request goes on the request (Next reads it from
   // there and puts it on its own scripts) and the policy goes on the response (the browser reports what it would block).
   // The request header uses the plain "Content-Security-Policy" name Next documents for this: it only travels from here to
   // Next and is never sent to the browser, which gets the report-only header below. (Vercel did not pass the nonce through
@@ -27,7 +27,7 @@ export async function proxy(request: NextRequest) {
   }
   const response = needsSession(path) ? await updateSession(request) : NextResponse.next({ request });
   if (csp) {
-    response.headers.set(CSP_REPORT_ONLY_HEADER, csp.value);
+    response.headers.set(cspResponseHeader(), csp.value);
     response.headers.set("Reporting-Endpoints", `${CSP_ENDPOINT_NAME}="${CSP_REPORT_PATH}"`);
   }
   return response;

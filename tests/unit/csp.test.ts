@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { getScriptNonceFromHeader } from "next/dist/server/app-render/get-script-nonce-from-header";
-import { buildCsp, contentSecurityPolicy, newNonce, supabaseSources, wantsCsp } from "@/lib/security/csp";
+import { buildCsp, contentSecurityPolicy, cspResponseHeader, newNonce, supabaseSources, wantsCsp } from "@/lib/security/csp";
 import { ENFORCED_CSP, ENFORCED_CSP_META, UNCOVERED_PATTERN, UNCOVERED_SOURCE } from "@/lib/security/csp-paths";
 import { THEME_INIT_SCRIPT } from "@/lib/theme-script";
 
@@ -108,5 +108,14 @@ describe("which pages get the enforced CSP header", () => {
     expect(ENFORCED_CSP).toBe("frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'");
     expect(ENFORCED_CSP_META).toBe(ENFORCED_CSP.replace("frame-ancestors 'none'; ", ""));
     expect(ENFORCED_CSP_META).not.toContain("frame-ancestors");
+  });
+});
+
+describe("cspResponseHeader", () => {
+  it("stays report-only unless CSP_MODE is enforce", () => {
+    for (const m of [undefined, "", "report-only", "off", "true"]) expect(cspResponseHeader(m), String(m)).toBe("Content-Security-Policy-Report-Only");
+  });
+  it("enforces for CSP_MODE=enforce, ignoring case and spaces", () => {
+    for (const m of ["enforce", " Enforce ", "ENFORCE"]) expect(cspResponseHeader(m), m).toBe("Content-Security-Policy");
   });
 });
