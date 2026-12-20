@@ -26,22 +26,38 @@
         {
           "path": "/app/overview",
           "caption": "Start each day knowing what needs attention.",
-          "seconds": 6
+          "seconds": 6,
+          "cursor": [
+            0.42,
+            0.56
+          ]
         },
         {
           "path": "/app/invoices",
           "caption": "What you are owed, and what is overdue.",
-          "seconds": 6
+          "seconds": 6,
+          "cursor": [
+            0.69,
+            0.49
+          ]
         },
         {
           "path": "/app/people",
           "caption": "Who works for you, and their credentials.",
-          "seconds": 6
+          "seconds": 6,
+          "cursor": [
+            0.42,
+            0.415
+          ]
         },
         {
           "path": "/app/calendar",
           "caption": "Every deadline, in one calendar.",
-          "seconds": 6
+          "seconds": 6,
+          "cursor": [
+            0.72,
+            0.37
+          ]
         }
       ]
     }

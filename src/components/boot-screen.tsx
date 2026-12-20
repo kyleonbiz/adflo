@@ -40,7 +40,8 @@ export function BootScreen() {
       className={`boot-screen fixed inset-0 z-[100] flex flex-col items-center justify-center bg-white px-6 ${phase === "leaving" ? "boot-leave" : ""}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/logo-wordmark.png" alt="AdFlo" width={360} height={102} className="boot-mark h-auto w-[min(22rem,80vw)]" />
-      <div className="boot-bar mt-10 h-1 w-56 overflow-hidden rounded-full bg-slate-200" aria-hidden="true">
+      <p className="boot-word mt-4 text-xl font-medium tracking-wide text-slate-600 sm:text-2xl">Administrative Operations Platform</p>
+      <div className="boot-bar mt-8 h-1 w-56 overflow-hidden rounded-full bg-slate-200" aria-hidden="true">
         <div className="boot-fill h-full rounded-full bg-[#287cff]" style={{ animationDuration: `${HOLD_MS - 400}ms` }} />
       </div>
     </div>

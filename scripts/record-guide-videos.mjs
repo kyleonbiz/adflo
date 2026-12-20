@@ -2,6 +2,7 @@
 /**
  * Records the captioned setup-guide videos shown on Help & Training.
  *
+ * A scene may carry "cursor": [x, y] (fractions of the window); a pointer glides to that point while its caption is up.
  * Source: src/lib/help/guide.json (each guide's "scenes": an optional path to open, an optional click, optional fill fields, optional selectors to hide, then a caption held for some seconds).
  * Output, per guide, in public/guide/:
  *   <id>.mp4   H.264 video, 1440 x 900, with the caption burned in at the bottom and a spoken narration of it (AAC)
@@ -81,6 +82,22 @@ const SET_CAPTION = (text) => {
   el.style.display = text ? "block" : "none";
 };
 
+/** A mouse pointer drawn into the page (the screencast does not capture the real one). It glides from where it was to the point, given as fractions of the window, so the viewer's eye follows it to what the caption is about. */
+const MOVE_CURSOR = ({ from, to }) => {
+  let el = document.getElementById("guide-cursor");
+  const at = (p) => `translate(${p[0] * innerWidth}px, ${p[1] * innerHeight}px)`;
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "guide-cursor";
+    el.innerHTML = '<svg width="28" height="28" viewBox="0 0 24 24"><path d="M5 3l14 8-6.2 1.6L9.6 19z" fill="#fff" stroke="#0b1030" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+    Object.assign(el.style, { position: "fixed", left: "0", top: "0", zIndex: "2147483646", pointerEvents: "none", transform: at(from), filter: "drop-shadow(0 1px 2px rgba(0,0,0,.35))" });
+    document.body.appendChild(el);
+  }
+  el.getBoundingClientRect(); // commit the start position before the glide
+  el.style.transition = "transform 1.1s cubic-bezier(0.4, 0, 0.2, 1)";
+  el.style.transform = at(to);
+};
+
 async function waitForPage(page) {
   // Development compiles a route the first time it is visited, so allow a long wait for the first heading.
   await page.locator("h1").first().waitFor({ state: "visible", timeout: 180_000 });
@@ -154,6 +171,11 @@ async function recordGuide(browser, g, tmp) {
     }
   }
   const context = await browser.newContext({ viewport: { width: WIDTH, height: HEIGHT }, reducedMotion: "reduce" });
+  // The dev-server badge is hidden from the first paint of every page, not only after it has loaded.
+  await context.addInitScript(() => {
+    const hide = () => { const st = document.createElement("style"); st.textContent = "nextjs-portal { display: none !important; }"; document.documentElement.appendChild(st); };
+    if (document.documentElement) hide(); else document.addEventListener("DOMContentLoaded", hide);
+  });
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);
 
@@ -172,6 +194,7 @@ async function recordGuide(browser, g, tmp) {
 
   const cues = [];
   let poster = null;
+  let cursorAt = [0.9, 0.12]; // where the pointer rests between scenes
   for (const [index, scene] of g.scenes.entries()) {
     // A scene with no path carries on from the page the last scene left open (for example to save a form it filled in).
     if (scene.path) {
@@ -198,6 +221,11 @@ async function recordGuide(browser, g, tmp) {
     }
     const start = Date.now() / 1000;
     await page.evaluate(SET_CAPTION, scene.caption);
+    // "cursor": [x, y] as fractions of the window. The pointer glides there while the caption is up.
+    if (scene.cursor) {
+      await page.evaluate(MOVE_CURSOR, { from: cursorAt, to: scene.cursor });
+      cursorAt = scene.cursor;
+    }
     if (!poster) poster = await page.screenshot({ type: "jpeg", quality: 82 });
     const hold = NARRATE ? Math.max(scene.seconds, voice[index].seconds + SPEECH_LEAD + SPEECH_PAD) : scene.seconds;
     await sleep(hold * 1000);
