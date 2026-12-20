@@ -2,7 +2,8 @@
 /**
  * Records the captioned setup-guide videos shown on Help & Training.
  *
- * A scene may carry "cursor": [x, y] (fractions of the window); a pointer glides to that point while its caption is up.
+ * A scene may carry "nav" (a menu link the pointer clicks to arrive, with "path" as the page it lands on) and "actions": [{"move": target}, {"click": target}, {"scroll": pixels}, {"wait": seconds}], run while its caption is up.
+ * GUIDE_SCALE renders a window of GUIDE_W x GUIDE_H at that scale (1760 x 990 at 1.0909 gives 1920 x 1080; the whole menu then clears the footer button).
  * Source: src/lib/help/guide.json (each guide's "scenes": an optional path to open, an optional click, optional fill fields, optional selectors to hide, then a caption held for some seconds).
  * Output, per guide, in public/guide/:
  *   <id>.mp4   H.264 video, 1440 x 900, with the caption burned in at the bottom and a spoken narration of it (AAC)
@@ -38,6 +39,7 @@ const BASE = process.env.GUIDE_BASE_URL ?? "http://localhost:3101";
 const CHROMIUM = "/opt/pw-browsers/chromium";
 const WIDTH = Number(process.env.GUIDE_W ?? 1440);
 const HEIGHT = Number(process.env.GUIDE_H ?? 900);
+const SCALE = Number(process.env.GUIDE_SCALE ?? 1); // window is WIDTH x HEIGHT; frames are SCALE times larger
 const LEAD_IN = 0.4; // seconds of the recording kept before the first caption
 const TTS_PYTHON = process.env.GUIDE_TTS_PYTHON;
 const TTS_VOICE = process.env.GUIDE_TTS_VOICE;
@@ -82,21 +84,81 @@ const SET_CAPTION = (text) => {
   el.style.display = text ? "block" : "none";
 };
 
-/** A mouse pointer drawn into the page (the screencast does not capture the real one). It glides from where it was to the point, given as fractions of the window, so the viewer's eye follows it to what the caption is about. */
-const MOVE_CURSOR = ({ from, to }) => {
-  let el = document.getElementById("guide-cursor");
-  const at = (p) => `translate(${p[0] * innerWidth}px, ${p[1] * innerHeight}px)`;
-  if (!el) {
-    el = document.createElement("div");
+/** Drawn into every page: the screencast does not capture the real pointer, so a copy follows the mouse events Playwright sends. Its place survives a full page load. */
+const POINTER_SCRIPT = () => {
+  const boot = () => {
+    if (document.getElementById("guide-cursor")) return;
+    const st = document.createElement("style");
+    st.textContent = "nextjs-portal, [data-testid=addy-launcher] { display: none !important; }";
+    document.documentElement.appendChild(st);
+    const el = document.createElement("div");
     el.id = "guide-cursor";
     el.innerHTML = '<svg width="28" height="28" viewBox="0 0 24 24"><path d="M5 3l14 8-6.2 1.6L9.6 19z" fill="#fff" stroke="#0b1030" stroke-width="1.5" stroke-linejoin="round"/></svg>';
-    Object.assign(el.style, { position: "fixed", left: "0", top: "0", zIndex: "2147483646", pointerEvents: "none", transform: at(from), filter: "drop-shadow(0 1px 2px rgba(0,0,0,.35))" });
-    document.body.appendChild(el);
-  }
-  el.getBoundingClientRect(); // commit the start position before the glide
-  el.style.transition = "transform 1.1s cubic-bezier(0.4, 0, 0.2, 1)";
-  el.style.transform = at(to);
+    let at = [innerWidth * 0.92, innerHeight * 0.14];
+    try { const saved = sessionStorage.getItem("guide-cursor"); if (saved) at = JSON.parse(saved); } catch { /* no storage */ }
+    Object.assign(el.style, { position: "fixed", left: "-5px", top: "-3px", zIndex: "2147483646", pointerEvents: "none", transform: `translate(${at[0]}px, ${at[1]}px)`, filter: "drop-shadow(0 1px 2px rgba(0,0,0,.35))" });
+    document.documentElement.appendChild(el);
+    addEventListener("mousemove", (e) => {
+      el.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+      try { sessionStorage.setItem("guide-cursor", JSON.stringify([e.clientX, e.clientY])); } catch { /* no storage */ }
+    }, true);
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 };
+
+const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+
+/** Where a target sits in the window. A spec is [x, y] as fractions of the window, "link:Name", "tab:Name", "button:Name" or "text:words". */
+async function pointOf(page, spec) {
+  if (Array.isArray(spec)) {
+    const v = page.viewportSize();
+    return { x: spec[0] * v.width, y: spec[1] * v.height };
+  }
+  const m = /^(tab|button|link|text):(.*)$/.exec(spec);
+  const kind = m ? m[1] : "text";
+  const name = m ? m[2] : spec;
+  const loc = (kind === "text" ? page.getByText(name) : page.getByRole(kind, { name, exact: true })).locator("visible=true").first();
+  if (kind === "link") await loc.scrollIntoViewIfNeeded().catch(() => {}); // a menu link below the fold
+  const box = await loc.boundingBox();
+  if (!box) throw new Error(`"${spec}" is not on the page`);
+  return { x: box.x + Math.min(box.width * 0.5, 110), y: box.y + box.height / 2 };
+}
+
+/** Moves the real mouse in small steps (so hover states play), easing in and out. */
+async function glide(page, ptr, to, ms = 900) {
+  const n = Math.max(12, Math.round(ms / 20));
+  const from = { ...ptr };
+  for (let i = 1; i <= n; i++) {
+    const e = ease(i / n);
+    await page.mouse.move(from.x + (to.x - from.x) * e, from.y + (to.y - from.y) * e);
+    await sleep(ms / n);
+  }
+  ptr.x = to.x;
+  ptr.y = to.y;
+}
+
+/** One step of a scene's "actions": move, click, scroll or wait. */
+async function act(page, ptr, a) {
+  try {
+    if (a.move) await glide(page, ptr, await pointOf(page, a.move), a.ms ?? 750);
+    else if (a.click) {
+      await glide(page, ptr, await pointOf(page, a.click), a.ms ?? 750);
+      await sleep(250);
+      await page.mouse.down();
+      await sleep(80);
+      await page.mouse.up();
+      await sleep(350);
+    } else if (a.scroll) {
+      const n = 24;
+      for (let i = 0; i < n; i++) {
+        await page.mouse.wheel(0, a.scroll / n);
+        await sleep((a.ms ?? 1400) / n);
+      }
+    } else if (a.wait) await sleep(a.wait * 1000);
+  } catch (e) {
+    console.warn(`  could not do ${JSON.stringify(a)}: ${e.message.split("\n")[0]}`);
+  }
+}
 
 async function waitForPage(page) {
   // Development compiles a route the first time it is visited, so allow a long wait for the first heading.
@@ -170,12 +232,8 @@ async function recordGuide(browser, g, tmp) {
       voice.push({ file, seconds: await speak(scene.caption, file) });
     }
   }
-  const context = await browser.newContext({ viewport: { width: WIDTH, height: HEIGHT }, reducedMotion: "reduce" });
-  // The dev-server badge is hidden from the first paint of every page, not only after it has loaded.
-  await context.addInitScript(() => {
-    const hide = () => { const st = document.createElement("style"); st.textContent = "nextjs-portal { display: none !important; }"; document.documentElement.appendChild(st); };
-    if (document.documentElement) hide(); else document.addEventListener("DOMContentLoaded", hide);
-  });
+  const context = await browser.newContext({ viewport: { width: WIDTH, height: HEIGHT }, deviceScaleFactor: SCALE, reducedMotion: "reduce" });
+  await context.addInitScript(POINTER_SCRIPT);
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);
 
@@ -190,16 +248,25 @@ async function recordGuide(browser, g, tmp) {
     writes = writes.then(() => writeFile(file, Buffer.from(data, "base64")));
     cdp.send("Page.screencastFrameAck", { sessionId }).catch(() => {});
   });
-  await cdp.send("Page.startScreencast", { format: "jpeg", quality: 88, maxWidth: WIDTH, maxHeight: HEIGHT, everyNthFrame: 1 });
+  await cdp.send("Page.startScreencast", { format: "jpeg", quality: 88, maxWidth: Math.round(WIDTH * SCALE), maxHeight: Math.round(HEIGHT * SCALE), everyNthFrame: 1 });
 
   const cues = [];
   let poster = null;
-  let cursorAt = [0.9, 0.12]; // where the pointer rests between scenes
+  const ptr = { x: WIDTH * 0.92, y: HEIGHT * 0.14 }; // where the mouse rests between scenes
   for (const [index, scene] of g.scenes.entries()) {
     // A scene with no path carries on from the page the last scene left open (for example to save a form it filled in).
-    if (scene.path) {
+    if (scene.nav) {
+      // The pointer glides to a link in the menu and clicks it, as a person would, instead of the page being opened for them.
+      await page.evaluate(SET_CAPTION, "");
+      await act(page, ptr, { click: scene.nav, ms: 850 });
+      await page.waitForURL(`**${scene.path}`, { timeout: 60_000 });
+      await waitForPage(page);
+      await page.mouse.wheel(0, -4000); // the new page opens at its top, not where the last one was scrolled to
+      await sleep(300);
+    } else if (scene.path) {
       await page.goto(BASE + scene.path, { waitUntil: "domcontentloaded", timeout: 180_000 });
       await waitForPage(page);
+      await page.mouse.move(ptr.x, ptr.y);
     }
     // "hide" removes page furniture that only shows in preview mode (for example the demo-mode note on the sign-in form).
     await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" }); // the dev-server badge
@@ -221,14 +288,12 @@ async function recordGuide(browser, g, tmp) {
     }
     const start = Date.now() / 1000;
     await page.evaluate(SET_CAPTION, scene.caption);
-    // "cursor": [x, y] as fractions of the window. The pointer glides there while the caption is up.
-    if (scene.cursor) {
-      await page.evaluate(MOVE_CURSOR, { from: cursorAt, to: scene.cursor });
-      cursorAt = scene.cursor;
-    }
     if (!poster) poster = await page.screenshot({ type: "jpeg", quality: 82 });
     const hold = NARRATE ? Math.max(scene.seconds, voice[index].seconds + SPEECH_LEAD + SPEECH_PAD) : scene.seconds;
-    await sleep(hold * 1000);
+    // "actions" run while the caption is up: the pointer moves over what it talks about, scrolls, or clicks.
+    const began = Date.now();
+    for (const a of scene.actions ?? []) await act(page, ptr, a);
+    await sleep(Math.max(0, hold * 1000 - (Date.now() - began)));
     const end = Date.now() / 1000;
     await page.evaluate(SET_CAPTION, "");
     cues.push({ start, end, text: scene.caption, voice: voice[index]?.file });
