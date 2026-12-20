@@ -3,7 +3,7 @@
 import { BulkBar, useSelection } from "@/components/ui/bulk-bar";
 import { vendorSummaryText } from "@/lib/vendors/summary";
 import { useSendDocument } from "@/components/send-document";
-import { useSaveToDocuments } from "@/components/save-to-documents";
+import { useFileAttachmentInEFiles, useSaveToDocuments } from "@/components/save-to-documents";
 import { textToPdf } from "@/lib/forms/pdf";
 import { printText } from "@/lib/forms/print";
 import { PreviewNote } from "@/components/ui/preview-note";
@@ -78,6 +78,7 @@ export function VendorsPage({ preview, startNew, draft }: { preview?: string; st
   const loading = useRecordsLoading(); // saved vendors are still arriving from the database
   const audit = useAudit();
   const saveToDocuments = useSaveToDocuments("Vendors", "/app/vendors");
+  const fileInEFiles = useFileAttachmentInEFiles("Vendors", "/app/vendors");
   const { send: sendFile, dialog: sendDialog } = useSendDocument("Vendors", "/app/vendors");
   const me = useCurrentUserName();
   const [edited, setEdited] = useRecordsState<Vendor>("vendors");
@@ -184,6 +185,7 @@ export function VendorsPage({ preview, startNew, draft }: { preview?: string; st
         documents: x.documents.map((y) => (y.id === d.id ? { ...y, file: { name: file.name, size: file.size, url }, receivedOn: y.receivedOn ?? today } : y)),
       }));
       audit("uploaded", `${file.name} for ${v.name}`, "Vendors", "/app/vendors");
+      fileInEFiles(file, `${v.name} - ${d.type}`, /insurance/i.test(d.type) ? "insurance" : /licen[sc]e/i.test(d.type) ? "license" : /\bw-?9\b|tax/i.test(d.type) ? "tax" : /contract|agreement/i.test(d.type) ? "contract" : "other");
       say(`${file.name} attached to ${d.type}${d.receivedOn ? "" : ", marked received today"}.`);
       // Photos, scans and PDFs are read for an expiry date, which fills in only when none is set yet.
       if (!d.expiresOn && /\.(pdf|docx|png|jpe?g)$/i.test(file.name)) {

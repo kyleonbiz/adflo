@@ -5,6 +5,8 @@ import { useAudit } from "@/components/audit/use-audit";
 import type { AuditArea } from "@/lib/audit/logic";
 import { toDmsError } from "@/lib/dms/errors";
 import { savePdfToDocuments, type SaveResult } from "@/lib/forms/save-document";
+import { createHttpApi } from "@/lib/dms/client/http-api";
+import type { Category } from "@/lib/dms/types";
 
 const PreviewContext = createContext(false);
 
@@ -50,4 +52,23 @@ export function useAutoSaveToDocuments(area: AuditArea, href: string) {
     filedAutomatically.add(fileName);
     void save(title, pdf, fileName).then((r) => { if (!r.ok) filedAutomatically.delete(fileName); });
   }, [preview, save]);
+}
+
+/**
+ * Returns `file(file, displayName, category)`: files a document a person attached to a record in the workspace's E-Files, so every
+ * attached document is there to search, share and track. Quiet on purpose: the attachment already worked, so a failure is not reported.
+ * Does nothing in the preview.
+ */
+export function useFileAttachmentInEFiles(area: AuditArea, href: string) {
+  const preview = useContext(PreviewContext);
+  const audit = useAudit();
+  return useCallback((source: File, displayName: string, category: Category = "other"): void => {
+    if (preview) return;
+    const ext = source.name.match(/\.[A-Za-z0-9]{1,5}$/)?.[0] ?? "";
+    const base = displayName.replace(/[\\/:*?"<>|]+/g, " ").trim() || source.name.replace(/\.[A-Za-z0-9]{1,5}$/, "");
+    const file = new File([source], `${base}${ext}`, { type: source.type });
+    void createHttpApi("live").uploadFile({ file, folderId: null, category })
+      .then(() => audit("saved to E-Files", file.name, area, href))
+      .catch(() => {});
+  }, [preview, audit, area, href]);
 }
