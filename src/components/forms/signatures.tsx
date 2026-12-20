@@ -12,6 +12,7 @@ import { formatDayLong } from "@/lib/dates";
 import { textToPdf } from "@/lib/forms/pdf";
 import { MAX_SIGNERS, logSignerReminder, parseSigners, signerDueReminder, signerReminderEmail, sha256Hex, sign, signedCopyText, status, type SigningRequest } from "@/lib/signing/logic";
 import { saveRequests, useSigningRequests } from "@/lib/signing/storage";
+import { useFileAttachmentInEFiles } from "@/components/save-to-documents";
 
 const textarea = "flex w-full rounded-lg border border-input bg-card px-3 py-2 text-sm shadow-xs focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30";
 const rid = () => `sg-${Math.random().toString(36).slice(2, 10)}`;
@@ -29,8 +30,12 @@ function download(data: Uint8Array, name: string) {
   URL.revokeObjectURL(url);
 }
 
+/** The E-Files folder every document sent for signature, and every signed copy, is filed in. */
+export const SIGNED_FOLDER = "Files Signed";
+
 function RequestDialog({ open, onOpenChange, submissions, today, by }: { open: boolean; onOpenChange: (o: boolean) => void; submissions: SignableSubmission[]; today: string; by: string }) {
   const list = useSigningRequests();
+  const fileInEFiles = useFileAttachmentInEFiles("Forms", "/app/forms", SIGNED_FOLDER);
   const [source, setSource] = useState<"text" | "submission" | "file">("text");
   const [title, setTitle] = useState("");
   const [text, setText] = useState("");
@@ -71,6 +76,7 @@ function RequestDialog({ open, onOpenChange, submissions, today, by }: { open: b
     } finally { setBusy(false); }
     const request: SigningRequest = { id: rid(), title: name, source, text: body, fileName, hash, signers: parsed.signers, createdOn: today, createdBy: by };
     saveRequests([request, ...list]);
+    if (source === "file" && file) fileInEFiles(file, name, "contract");
     reset();
     onOpenChange(false);
   };
@@ -115,7 +121,7 @@ function RequestDialog({ open, onOpenChange, submissions, today, by }: { open: b
             <div className="space-y-1.5">
               <Label htmlFor="sign-file">File</Label>
               <Input id="sign-file" type="file" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
-              <p className="text-xs text-muted-foreground">The file itself stays on your computer. Only its name and fingerprint are kept.</p>
+              <p className="text-xs text-muted-foreground">The file is filed in E-Files, in the Files Signed folder, and the request keeps its name and fingerprint.</p>
             </div>
           )}
           <div className="space-y-1.5">

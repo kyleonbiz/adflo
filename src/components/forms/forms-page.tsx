@@ -36,7 +36,7 @@ import { FormBuilderDialog } from "./form-builder-dialog";
 import { FormCard, type FormActions } from "./form-card";
 import { SendFormDialog } from "./send-form-dialog";
 import { Packets } from "./packets";
-import { Signatures } from "./signatures";
+import { SIGNED_FOLDER, Signatures } from "./signatures";
 import { downloadXlsxFromCsv } from "@/components/import/csv-source";
 import { useAutoSaveToDocuments, useSaveToDocuments } from "@/components/save-to-documents";
 import { useSendDocument } from "@/components/send-document";
@@ -66,6 +66,8 @@ export function FormsPage({ preview, initialQuery = "", initialFill }: { preview
   const audit = useAudit();
   const saveToDocuments = useSaveToDocuments("Forms", "/app/forms");
   const autoSave = useAutoSaveToDocuments("Forms", "/app/forms");
+  const saveSigned = useSaveToDocuments("Forms", "/app/forms", SIGNED_FOLDER);
+  const autoSaveSigned = useAutoSaveToDocuments("Forms", "/app/forms", SIGNED_FOLDER);
   const { send: sendFile, dialog: sendDialog } = useSendDocument("Forms", "/app/forms");
   // Saved like the other services (in this browser, or the workspace database once signed in), so a deleted form stays deleted.
   const loading = useRecordsLoading();
@@ -239,8 +241,8 @@ export function FormsPage({ preview, initialQuery = "", initialFill }: { preview
 
       <Signatures
         today={today}
-        onSave={(t, pdf, n) => void saveAndTell(t, pdf, n)}
-        onAutoSave={autoSave}
+        onSave={async (t, pdf, n) => setNotice((await saveSigned(t, pdf, n)).message)}
+        onAutoSave={autoSaveSigned}
         by="You"
         submissions={subs.flatMap((s) => {
           const f = forms.find((x) => x.id === s.formId);

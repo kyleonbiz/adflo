@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext } from "react";
 import { useAudit } from "@/components/audit/use-audit";
 import type { AuditArea } from "@/lib/audit/logic";
 import { toDmsError } from "@/lib/dms/errors";
-import { savePdfToDocuments, type SaveResult } from "@/lib/forms/save-document";
+import { folderIdByName, savePdfToDocuments, type SaveResult } from "@/lib/forms/save-document";
 import { createHttpApi } from "@/lib/dms/client/http-api";
 import type { Category } from "@/lib/dms/types";
 
@@ -22,19 +22,19 @@ export const useIsPreview = () => useContext(PreviewContext);
  * Returns `save(title, pdf, fileName)`: files the PDF in the workspace's E-Files and records it in the activity log.
  * The preview has no shared E-Files, so there it says the record stays in this browser instead.
  */
-export function useSaveToDocuments(area: AuditArea, href: string) {
+export function useSaveToDocuments(area: AuditArea, href: string, folderName?: string) {
   const preview = useContext(PreviewContext);
   const audit = useAudit();
   return useCallback(async (title: string, pdf: Uint8Array, fileName: string): Promise<SaveResult> => {
     if (preview) return { ok: true, message: `${title} is kept in this browser. Connect a workspace to file PDFs in E-Files.` };
     try {
-      await savePdfToDocuments(pdf, fileName);
+      await savePdfToDocuments(pdf, fileName, folderName);
       audit("saved to E-Files", title, area, href);
       return { ok: true, message: `${title} saved to E-Files.` };
     } catch (e) {
       return { ok: false, message: `Could not save ${title}: ${toDmsError(e).message}` };
     }
-  }, [preview, audit, area, href]);
+  }, [preview, audit, area, href, folderName]);
 }
 
 /** File names already filed automatically in this visit, so downloading the same document twice does not file it twice. */
@@ -44,9 +44,9 @@ const filedAutomatically = new Set<string>();
  * Returns `autoSave(title, pdf, fileName)`: files a document that was just made in the workspace's E-Files without being asked,
  * once per file name per visit. It does nothing in the preview, and a failure is quiet (the document was still made and downloaded).
  */
-export function useAutoSaveToDocuments(area: AuditArea, href: string) {
+export function useAutoSaveToDocuments(area: AuditArea, href: string, folderName?: string) {
   const preview = useContext(PreviewContext);
-  const save = useSaveToDocuments(area, href);
+  const save = useSaveToDocuments(area, href, folderName);
   return useCallback((title: string, pdf: Uint8Array, fileName: string): void => {
     if (preview || filedAutomatically.has(fileName)) return;
     filedAutomatically.add(fileName);
@@ -59,7 +59,7 @@ export function useAutoSaveToDocuments(area: AuditArea, href: string) {
  * attached document is there to search, share and track. Quiet on purpose: the attachment already worked, so a failure is not reported.
  * Does nothing in the preview.
  */
-export function useFileAttachmentInEFiles(area: AuditArea, href: string) {
+export function useFileAttachmentInEFiles(area: AuditArea, href: string, folderName?: string) {
   const preview = useContext(PreviewContext);
   const audit = useAudit();
   return useCallback((source: File, displayName: string, category: Category = "other"): void => {
@@ -67,8 +67,9 @@ export function useFileAttachmentInEFiles(area: AuditArea, href: string) {
     const ext = source.name.match(/\.[A-Za-z0-9]{1,5}$/)?.[0] ?? "";
     const base = displayName.replace(/[\\/:*?"<>|]+/g, " ").trim() || source.name.replace(/\.[A-Za-z0-9]{1,5}$/, "");
     const file = new File([source], `${base}${ext}`, { type: source.type });
-    void createHttpApi("live").uploadFile({ file, folderId: null, category })
+    void folderIdByName(folderName)
+      .then((folderId) => createHttpApi("live").uploadFile({ file, folderId, category }))
       .then(() => audit("saved to E-Files", file.name, area, href))
       .catch(() => {});
-  }, [preview, audit, area, href]);
+  }, [preview, audit, area, href, folderName]);
 }
