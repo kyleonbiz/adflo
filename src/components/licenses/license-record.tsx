@@ -51,7 +51,7 @@ export function LicenseRecord({ license, today, people, actions, onBack }: {
         badges={
           <>
             <Badge variant={STATUS_BADGE[status]}>{STATUS_LABEL[status]}</Badge>
-            {alerts.map((a) => <Badge key={a.message} variant={SEVERITY_BADGE[a.severity]}>{a.message}</Badge>)}
+            {alerts.map((a) => <Badge key={a.message} variant={SEVERITY_BADGE[a.severity]} className="whitespace-normal">{a.message}</Badge>)}
           </>
         }
         actions={
