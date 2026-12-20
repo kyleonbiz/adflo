@@ -5,7 +5,7 @@ import { Menu } from "lucide-react";
 import { Brand } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import { FunnelBeacon } from "@/components/funnel-beacon";
-import { AdsTag } from "@/components/marketing/ads-tag";
+import { AdsChoiceLink, AdsTag } from "@/components/marketing/ads-tag";
 import { Hero } from "@/components/marketing/hero";
 import { HeroCarousel } from "@/components/marketing/hero-carousel";
 import { LandingSections } from "@/components/marketing/sections";
@@ -103,6 +103,7 @@ export default function HomePage() {
           <Link href="/security" className="inline-block px-1.5 py-2.5 underline underline-offset-2 hover:text-foreground">Security</Link> ·{" "}
           <Link href="/terms" className="inline-block px-1.5 py-2.5 underline underline-offset-2 hover:text-foreground">Terms</Link> ·{" "}
           <Link href="/privacy" className="inline-block px-1.5 py-2.5 underline underline-offset-2 hover:text-foreground">Privacy</Link>
+          <AdsChoiceLink className="inline-block px-1.5 py-2.5 underline underline-offset-2 hover:text-foreground" />
         </footer>
       </div>
     </div>

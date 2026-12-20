@@ -50,7 +50,7 @@ export default function LaunchPage() {
           {POINTS.map((p) => <li key={p} className="flex gap-2.5"><Check className="mt-1 size-4 shrink-0 text-primary" aria-hidden="true" />{p}</li>)}
         </ul>
       </main>
-      <PublicFooter />
+      <PublicFooter adsChoice />
     </div>
   );
 }

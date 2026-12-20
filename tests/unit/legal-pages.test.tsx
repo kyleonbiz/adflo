@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 
 vi.mock("server-only", () => ({}));
 const h = vi.hoisted(() => ({ rows: [] as Record<string, unknown>[], asked: [] as string[], noDb: false, fail: false }));
@@ -63,6 +63,19 @@ describe("the privacy page", () => {
     expect(screen.getByText(/Version 3 · Effective November 30, 2026/)).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "1. What we collect" })).toBeInTheDocument();
     expect(screen.getByRole("navigation", { name: "Legal documents" })).not.toHaveTextContent("Privacy Policy");
+  });
+
+  it("built-in policy mentions Google ad measurement only when the ad tag is configured", async () => {
+    render(await PrivacyPage());
+    expect(screen.queryByText(/Advertising measurement/)).toBeNull();
+    expect(screen.getByText(/does not use advertising cookies/)).toBeInTheDocument();
+    cleanup();
+    vi.stubEnv("NEXT_PUBLIC_GOOGLE_ADS_ID", "AW-1234567890");
+    vi.stubEnv("NEXT_PUBLIC_GOOGLE_ADS_LAUNCH_LABEL", "abcDEF123");
+    render(await PrivacyPage());
+    expect(screen.getByText(/Advertising measurement/)).toBeInTheDocument();
+    expect(screen.getByText(/Ad cookie choices/)).toBeInTheDocument();
+    vi.unstubAllEnvs();
   });
 
   it("falls back to the policy built into the app when nothing real is published (no database, none, or a placeholder)", async () => {

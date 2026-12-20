@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { adsConfig, loadGoogleTag, readConsent, trackingRefused, writeConsent } from "@/lib/marketing/google-ads";
+import { adsConfig, forgetGoogleCookies, loadGoogleTag, readConsent, REOPEN_EVENT, trackingRefused, writeConsent } from "@/lib/marketing/google-ads";
 
 /**
  * Asks once, then loads the Google tag only if the visitor agrees. Mounted on the landing page and /launch only, so the click id
@@ -21,10 +21,18 @@ export function AdsTag() {
     else if (choice === null) setAsk(true);
   }, [cfg]);
 
+  useEffect(() => {
+    if (!cfg) return;
+    const reopen = () => setAsk(true);
+    window.addEventListener(REOPEN_EVENT, reopen);
+    return () => window.removeEventListener(REOPEN_EVENT, reopen);
+  }, [cfg]);
+
   if (!cfg || !ask) return null;
   const choose = (value: "granted" | "denied") => {
     writeConsent(localStorage, value);
     if (value === "granted") loadGoogleTag(cfg.id);
+    else forgetGoogleCookies();
     setAsk(false);
   };
   return (
@@ -39,4 +47,10 @@ export function AdsTag() {
       </div>
     </div>
   );
+}
+
+/** Footer link that reopens the question, so a visitor can change their answer. Shows only where the tag is configured and the page has <AdsTag />. */
+export function AdsChoiceLink({ className }: { className?: string }) {
+  if (!adsConfig()) return null;
+  return <button type="button" onClick={() => window.dispatchEvent(new Event(REOPEN_EVENT))} className={className}>Ad cookie choices</button>;
 }

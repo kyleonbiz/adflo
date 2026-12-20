@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { adsConfig, CONSENT_KEY, loadGoogleTag, readConsent, trackingRefused, trackLaunchSignup, writeConsent } from "@/lib/marketing/google-ads";
+import { adsConfig, CONSENT_KEY, forgetGoogleCookies, loadGoogleTag, readConsent, trackingRefused, trackLaunchSignup, writeConsent } from "@/lib/marketing/google-ads";
 
 type W = Window & { dataLayer?: unknown[]; gtag?: unknown; __adfloAdsLoaded?: boolean };
 afterEach(() => {
@@ -54,10 +54,29 @@ describe("tag", () => {
   it("sends one conversion with no personal data once loaded", () => {
     vi.stubEnv("NEXT_PUBLIC_GOOGLE_ADS_ID", "AW-1234567890");
     vi.stubEnv("NEXT_PUBLIC_GOOGLE_ADS_LAUNCH_LABEL", "abcDEF123");
+    writeConsent(localStorage, "granted");
     loadGoogleTag("AW-1234567890");
     const before = (window as W).dataLayer!.length;
     trackLaunchSignup();
     const added = (window as W).dataLayer!.slice(before).map((a) => Array.from(a as ArrayLike<unknown>));
     expect(added).toEqual([["event", "conversion", { send_to: "AW-1234567890/abcDEF123" }]]);
+  });
+});
+
+describe("changing your mind", () => {
+  it("removes Google's cookies and keeps ours", () => {
+    const jar: Record<string, string> = { _gcl_aw: "1", _ga: "2", session: "keep" };
+    const doc = { get cookie() { return Object.entries(jar).map(([k, v]) => `${k}=${v}`).join("; "); }, set cookie(v: string) { const [n] = v.split("="); if (/expires=Thu, 01 Jan 1970/.test(v)) delete jar[n]; } };
+    forgetGoogleCookies(doc, "www.adflo.pro");
+    expect(jar).toEqual({ session: "keep" });
+  });
+  it("sends no conversion after the visitor has said no on the same page", () => {
+    vi.stubEnv("NEXT_PUBLIC_GOOGLE_ADS_ID", "AW-1234567890");
+    vi.stubEnv("NEXT_PUBLIC_GOOGLE_ADS_LAUNCH_LABEL", "abcDEF123");
+    loadGoogleTag("AW-1234567890");
+    writeConsent(localStorage, "denied");
+    const before = (window as W).dataLayer!.length;
+    trackLaunchSignup();
+    expect((window as W).dataLayer!.length).toBe(before);
   });
 });

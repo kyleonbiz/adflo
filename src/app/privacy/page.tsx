@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Brand } from "@/components/brand";
 import { LegalPage } from "@/components/legal/legal-page";
 import { loadLegalDocument } from "@/lib/legal/load";
+import { adsConfig } from "@/lib/marketing/google-ads";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
@@ -87,12 +88,30 @@ function BuiltInPrivacy() {
           (like a reply-to address or invoice sender details). This information stays in your browser and isn&rsquo;t used to track you.
           You can clear it at any time through your browser settings.
         </p>
-        <p className={P}>
-          <strong>What we don&rsquo;t use.</strong> AdFlo does not use advertising cookies, third-party analytics or tracking cookies,
-          or social media pixels. We do keep simple anonymous daily counts of how many people visit the website, open the demo and view
-          the sign-up page. They set no cookie and store no address or identifier, and we skip them if your browser sends Do Not Track
-          or Global Privacy Control. We don&rsquo;t sell or share your personal information for cross-context behavioral advertising.
-        </p>
+        {adsConfig() ? (
+          <>
+            <p className={P}>
+              <strong>Advertising measurement.</strong> Our ads run on Google. On our home page and launch-list page, and only if you say
+              yes to the question shown there, Google&rsquo;s tag sets a cookie that lets us see whether a click on one of our ads led to a
+              launch-list sign-up. We send Google the fact that a sign-up happened, not your email address or name, and we turn off
+              ad personalization for it. If you say no, or your browser sends Do Not Track or Global Privacy Control, nothing is loaded
+              from Google. You can change your answer at any time with &ldquo;Ad cookie choices&rdquo; in the footer of those pages.
+            </p>
+            <p className={P}>
+              <strong>What we don&rsquo;t use.</strong> Apart from that, AdFlo does not use advertising cookies, third-party analytics or
+              tracking cookies, or social media pixels. We keep simple anonymous daily counts of how many people visit the website, open
+              the demo and view the sign-up page. They set no cookie and store no address or identifier, and we skip them if your browser
+              sends Do Not Track or Global Privacy Control. We don&rsquo;t sell your personal information.
+            </p>
+          </>
+        ) : (
+          <p className={P}>
+            <strong>What we don&rsquo;t use.</strong> AdFlo does not use advertising cookies, third-party analytics or tracking cookies,
+            or social media pixels. We do keep simple anonymous daily counts of how many people visit the website, open the demo and view
+            the sign-up page. They set no cookie and store no address or identifier, and we skip them if your browser sends Do Not Track
+            or Global Privacy Control. We don&rsquo;t sell or share your personal information for cross-context behavioral advertising.
+          </p>
+        )}
         <p className={P}>
           If we add analytics or other non-essential cookies in the future, we&rsquo;ll update this policy and ask for your consent
           where the law requires it.

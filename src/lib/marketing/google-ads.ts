@@ -35,6 +35,17 @@ export function writeConsent(storage: Pick<Storage, "setItem">, value: AdsConsen
   try { storage.setItem(CONSENT_KEY, value); } catch { /* storage blocked: the choice lasts for this page only */ }
 }
 
+/** Event the footer link sends to reopen the question. */
+export const REOPEN_EVENT = "adflo:ads-choice";
+
+/** Removes the cookies Google's tag sets for ad measurement (on this address and its parent domain). Our own cookies are untouched. */
+export function forgetGoogleCookies(doc: Pick<Document, "cookie"> = document, host = location.hostname): void {
+  const names = doc.cookie.split(";").map((c) => c.split("=")[0].trim()).filter((n) => /^(_gcl_|_gac_|_ga|IDE$|test_cookie$)/.test(n));
+  const parts = host.split(".");
+  const domains = ["", host, ...(parts.length > 2 ? [`.${parts.slice(-2).join(".")}`] : [`.${host}`])];
+  for (const n of names) for (const d of domains) doc.cookie = `${n}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/${d ? `; domain=${d}` : ""}`;
+}
+
 type GtagWindow = Window & { dataLayer?: unknown[]; gtag?: (...args: unknown[]) => void; __adfloAdsLoaded?: boolean };
 
 /** Loads the Google tag once. Call only after the visitor has agreed. */
@@ -60,5 +71,7 @@ export function trackLaunchSignup(): void {
   if (!cfg || typeof window === "undefined") return;
   const w = window as GtagWindow;
   if (!w.__adfloAdsLoaded || !w.gtag) return;
+  // The visitor may have changed their mind on this page after the tag loaded.
+  try { if (readConsent(localStorage) !== "granted") return; } catch { return; }
   w.gtag("event", "conversion", { send_to: `${cfg.id}/${cfg.label}` });
 }
