@@ -14,8 +14,8 @@ Use that boundary in every ad. Do not describe AdFlo as only a compliance tool, 
 
 ## Offer
 
-- Free 3-day trial, then $99 a month per workspace plus $10 a seat (`docs/unit-economics.md`).
-- The pilot terms in `docs/pilot-terms.md` apply to early customers. Keep any promotional offer to what those terms say.
+- Free 14-day trial, then $99 a month per workspace plus $10 a seat (`docs/unit-economics.md`). The trial length is `TRIAL_DAYS` in `src/lib/billing/trial.ts`; if it changes, change it here and check the ad copy.
+- The pilot terms in `docs/pilot-terms.md` apply to early customers. Keep any promotional offer to what those terms say. Note: they still describe a 3-day trial, which no longer matches the 14-day trial above; settle which applies to pilot customers before advertising to them.
 
 ## Audiences
 
@@ -97,7 +97,7 @@ The owner has a free $500 Google Ads credit and wants to use it during the soft 
 - Daily budget $25, running for about 20 days, so the total stays under $500.
 - Keywords (phrase or exact match): "contractor license renewal reminder", "track business licenses and insurance", "keep track of contractor insurance certificates", "track equipment warranties for business", "small business compliance tracking".
 - Negative keywords: free, template, jobs, salary, course, exam, download, and any term about accounting, payroll or project software, since those are the boundary AdFlo does not claim.
-- Ad copy uses the positioning in this doc: "Licenses, insurance, equipment and paperwork in one place, with reminders before anything expires. Works alongside your accounting and project software. Free 3-day trial."
+- Ad copy uses the positioning in this doc: "Licenses, insurance, equipment and paperwork in one place, with reminders before anything expires. Works alongside your accounting and project software. Join the list for a free trial." The ad does not state a trial length: the launch list promises a free trial at launch (January 15, 2027), and the length is set when the trial opens. The wording in `scripts/google-ads/campaign.json` is the live copy.
 - Ad destination (final URL): the main page `/`. The visitor reads what AdFlo does first. The launch list comes second: the sign-up buttons on the main page lead to `/launch` (the button reads "Get my free trial at launch"), so the ask follows interest rather than opening the ad. Visitors give an email and consent, and no account is created, so the ad does not depend on the sign-up flow.
 - Track the click-through from `/` to `/launch` separately, so a weak step is visible (clicks, then launch-list visits, then sign-ups).
 
