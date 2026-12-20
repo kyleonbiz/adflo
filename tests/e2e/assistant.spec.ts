@@ -5,7 +5,7 @@ test.beforeEach(async ({ context }) => {
   await context.addInitScript(() => { try { window.localStorage.setItem("adflo.sample-opt-out.v1", "1"); } catch { /* storage blocked */ } });
 });
 
-test("Addy is a chat in the bottom-left corner, not a menu item, and leaves setup to Settings", async ({ page }) => {
+test("Addy is a chat in the bottom-right corner, not a menu item, and leaves setup to Settings", async ({ page }) => {
   await page.goto("/app/overview");
   const links = page.getByRole("navigation", { name: "Services" }).getByRole("link");
   await expect(links.nth(0)).toHaveText("Dashboard");

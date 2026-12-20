@@ -7,7 +7,7 @@ import type { Notice } from "./use-document-manager";
 export function Toaster({ notices, onDismiss }: { notices: Notice[]; onDismiss: (id: number) => void }) {
   return (
     <div
-      className="pointer-events-none fixed inset-x-0 bottom-4 z-[70] flex flex-col items-center gap-2 px-4 sm:items-end sm:px-6"
+      className="pointer-events-none fixed inset-x-0 bottom-20 z-[70] flex flex-col items-center gap-2 px-4 sm:items-end sm:px-6"
       role="region"
       aria-label="Notifications"
       // An open dialog hides everything outside it from screen readers, except elements with an aria-live attribute. "off"

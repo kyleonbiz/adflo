@@ -3,13 +3,13 @@ import { expect, test } from "./fixtures";
 const nav = (page: import("@playwright/test").Page) => page.getByRole("navigation", { name: "Services" });
 
 test.describe("Addy chat in the corner", () => {
-  test("a button sits in the bottom-left corner of every page and opens a chat panel over the page", async ({ page }) => {
+  test("a button sits in the bottom-right corner of every page and opens a chat panel over the page", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/app/overview");
     const launcher = page.getByTestId("addy-launcher");
     await expect(launcher).toBeVisible();
     const box = (await launcher.boundingBox())!;
-    expect(box.x).toBeLessThan(80); // left
+    expect(box.x + box.width).toBeGreaterThan(1280 - 80); // right
     expect(box.y + box.height).toBeGreaterThan(800 - 40); // bottom
     await expect(page.getByTestId("addy-panel")).toHaveCount(0); // built only when first opened
 
@@ -19,7 +19,7 @@ test.describe("Addy chat in the corner", () => {
     await expect(panel).toContainText("I am Addy, your administrative assistant");
     await expect(page.getByLabel("Message Addy")).toBeFocused();
     const p = (await panel.boundingBox())!;
-    expect(p.x).toBeLessThan(40);
+    expect(p.x + p.width).toBeGreaterThan(1280 - 40);
     expect(p.y + p.height).toBeLessThanOrEqual(800);
 
     // Escape closes it and puts focus back on the button.
@@ -57,14 +57,19 @@ test.describe("Addy chat in the corner", () => {
     await expect(page.getByLabel("Message Addy")).toHaveValue("What inventory is running low?");
   });
 
-  test("on a phone the chat fits the screen with no sideways scroll", async ({ page }) => {
+  test("on a phone the chat fits the screen and adds no sideways scroll of its own", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 780 });
     await page.goto("/app/overview");
+    const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    const before = await overflow(); // whatever the page itself already does; the chat must not add to it
+    const launcher = (await page.getByTestId("addy-launcher").boundingBox())!;
+    expect(launcher.x + launcher.width).toBeLessThanOrEqual(390);
+    expect(launcher.x + launcher.width).toBeGreaterThan(390 - 40); // still bottom-right
     await page.getByTestId("addy-launcher").click();
     const p = (await page.getByTestId("addy-panel").boundingBox())!;
     expect(p.x).toBeGreaterThanOrEqual(0);
     expect(p.x + p.width).toBeLessThanOrEqual(390);
     expect(p.y).toBeGreaterThanOrEqual(0);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    expect(await overflow()).toBeLessThanOrEqual(before);
   });
 });

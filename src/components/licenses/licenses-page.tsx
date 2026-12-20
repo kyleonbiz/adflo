@@ -242,7 +242,7 @@ export function LicensesPage({ preview, initialQuery = "", startNew, draft }: { 
       <div
         role="status"
         aria-live="polite"
-        className={notice ? "fixed inset-x-4 bottom-4 z-40 flex items-center justify-between gap-3 rounded-xl border bg-card px-4 py-3 text-sm shadow-float sm:left-auto sm:max-w-md" : "sr-only"}
+        className={notice ? "fixed inset-x-4 bottom-20 z-40 flex items-center justify-between gap-3 rounded-xl border bg-card px-4 py-3 text-sm shadow-float sm:left-auto sm:max-w-md" : "sr-only"}
       >
         {notice && (
           <>
