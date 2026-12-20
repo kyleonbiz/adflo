@@ -8,6 +8,7 @@ import { FunnelBeacon } from "@/components/funnel-beacon";
 import { AdsChoiceLink, AdsTag } from "@/components/marketing/ads-tag";
 import { Hero } from "@/components/marketing/hero";
 import { HeroCarousel } from "@/components/marketing/hero-carousel";
+import { HeroAudienceProvider } from "@/components/marketing/hero-audience";
 import { LandingSections } from "@/components/marketing/sections";
 import { CANONICAL_ORIGIN } from "@/lib/site-url";
 
@@ -85,11 +86,13 @@ export default function HomePage() {
           </div>
         </nav>
         <main>
+          <HeroAudienceProvider>
           <Hero>
             <div className="glass-frame rounded-xl p-2.5 sm:p-5">
               <HeroCarousel />
             </div>
           </Hero>
+          </HeroAudienceProvider>
         </main>
       </div>
       {/* Below the demo the page switches to the app's own look: a quiet grey page with flat white cards. */}

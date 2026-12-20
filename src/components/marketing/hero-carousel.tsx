@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useHeroAudience } from "./hero-audience";
 
 /** The app's strongest screens, made from the sample data (scripts/capture-screenshots.js, the "hero" set; SET=property for the property manager one). The demo film plays behind the hero instead. */
 const CONTRACTOR_SLIDES = [
@@ -33,7 +34,7 @@ const EVERY_MS = 9000;
 /** The front-screen showcase: screenshots that rotate by themselves, with left and right arrows and dots. */
 export function HeroCarousel() {
   const [i, setI] = useState(0);
-  const [audience, setAudience] = useState<(typeof AUDIENCES)[number]["id"]>("contractors");
+  const { audience, setAudience } = useHeroAudience();
   const SLIDES = AUDIENCES.find((a) => a.id === audience)!.slides;
   const [auto, setAuto] = useState(true);
   const [paused, setPaused] = useState(false);

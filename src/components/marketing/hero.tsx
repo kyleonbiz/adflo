@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { HeroPicture } from "./hero-audience";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { TRIAL_DAYS } from "@/lib/billing/trial";
@@ -10,7 +10,7 @@ export function Hero({ children }: { children?: React.ReactNode }) {
     <section className="relative text-white" aria-labelledby="hero-title">
       <div className="relative mx-auto grid max-w-[88rem] items-center 2xl:max-w-[100rem] gap-8 px-4 pb-12 pt-6 sm:px-6 sm:pt-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,5fr)] lg:gap-10 lg:pb-14">
       <div className="relative mx-auto max-w-3xl text-center lg:mx-0 lg:max-w-none lg:text-left">
-        <Image src="/platform/contractors.png" alt="A smiling contractor standing beside a work van, next to a Contractors panel" width={817} height={304} priority sizes="(min-width: 1024px) 40vw, 100vw" className="mx-auto mb-6 h-auto w-full max-w-xl rounded-2xl border border-white/15 lg:mx-0" />
+        <HeroPicture />
         <p className="text-sm font-medium text-white/70">For contractors and skilled trades, tailored to your trade</p>
         <h1 id="hero-title" className="mt-3 text-balance text-3xl font-semibold tracking-tight sm:text-4xl lg:text-4xl xl:text-5xl">
           The Administrative Operations Platform
