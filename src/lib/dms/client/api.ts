@@ -1,7 +1,7 @@
 import type {
   Bootstrap,
   Category,
-  BillRead, CertificateRead,
+  BillRead, CertificateRead, KeyDatesRead,
   DocumentDetail,
   DocumentPage,
   DocumentQuery,
@@ -46,6 +46,8 @@ export interface DmsApi {
   readCertificate(id: string): Promise<CertificateRead>;
   /** Reads an invoice or receipt (who it is from, number, dates, total). */
   readBill(id: string): Promise<BillRead>;
+  /** Reads the dates a permit, license or similar document states. */
+  readKeyDates(id: string): Promise<KeyDatesRead>;
   /** Other documents that look like the same file (same size and name). */
   findDuplicates(id: string): Promise<DocumentRecord[]>;
   uploadFile(args: UploadArgs): Promise<DocumentRecord>;

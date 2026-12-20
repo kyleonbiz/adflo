@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { DeleteConfirmationDialog } from "./delete-confirmation-dialog";
 import { BillCard } from "./bill-card";
 import { CertificateCard } from "./certificate-card";
+import { LicenseCard } from "./license-card";
 import { DuplicateNote } from "./duplicate-note";
 import { DocumentReminder } from "./document-reminder";
 import { DocumentMetadata, FileDetails, SectionLabel } from "./document-metadata";
@@ -260,6 +261,8 @@ export function DocumentDetailsPanel({
                 {!inTrash && <DuplicateNote doc={doc} api={api} onOpen={(id) => manager.openDocument(id)} />}
 
                 {!inTrash && <CertificateCard doc={doc} api={api} />}
+
+                {!inTrash && <LicenseCard doc={doc} api={api} />}
 
                 {!inTrash && <BillCard doc={doc} api={api} canEdit={canEdit} onRename={async (name) => !!(await manager.update(doc.id, { displayName: name }, "Renamed."))} />}
 

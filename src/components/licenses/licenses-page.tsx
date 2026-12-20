@@ -152,7 +152,7 @@ export function LicensesPage({ preview, initialQuery = "", startNew, draft }: { 
     const file = source
       ? new File([source], `${base}${ext}`, { type: source.type })
       : new File([textToPdf(licenseSummaryText([l], today)) as BlobPart], `${base}.pdf`, { type: "application/pdf" });
-    void createHttpApi("live").uploadFile({ file, folderId: null, category: "other" })
+    void createHttpApi("live").uploadFile({ file, folderId: null, category: "license" })
       .then(() => audit("saved to E-Files", l.name, "Licenses", "/app/licenses"))
       .catch(() => {}); // the license is already saved; filing is a convenience
   };

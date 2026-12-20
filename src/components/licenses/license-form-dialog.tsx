@@ -34,7 +34,7 @@ function defaults(license: License | undefined, today: string, template?: Licens
   if (template) {
     return {
       name: template.name, category: template.category, issuer: template.issuer, number: "", holder: "", personId: "", issuedOn: today,
-      expiresOn: addMonths(today, template.termMonths), renewalTermMonths: String(template.termMonths), renewalCost: "", warrantyEndsOn: "",
+      expiresOn: template.expiresOn ?? addMonths(today, template.termMonths), renewalTermMonths: String(template.termMonths), renewalCost: "", warrantyEndsOn: "",
       reminderDays: template.reminderDays.join(", "), notes: template.notes, documents: template.documents.join("\n"), reviewed: false,
     };
   }
@@ -85,9 +85,9 @@ export function LicenseFormDialog({
   // Adding: until the user types their own expiry, keep it one renewal term after the issue date.
   useEffect(() => {
     const months = Number(term);
-    if (!open || license || dirtyFields.expiresOn || !isDay(issuedOn) || !Number.isInteger(months) || months < 1 || months > 120) return;
+    if (!open || license || template?.expiresOn || dirtyFields.expiresOn || !isDay(issuedOn) || !Number.isInteger(months) || months < 1 || months > 120) return;
     setValue("expiresOn", addMonths(issuedOn, months));
-  }, [open, license, issuedOn, term, dirtyFields.expiresOn, setValue]);
+  }, [open, license, template, issuedOn, term, dirtyFields.expiresOn, setValue]);
 
   // Adding: suggest the documents this kind of license usually needs, until the user edits the list.
   useEffect(() => {

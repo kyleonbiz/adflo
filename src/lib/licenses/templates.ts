@@ -28,6 +28,8 @@ export interface LicenseTemplate {
   reminderDays: number[];
   documents: string[];
   notes: string;
+  /** Set only when a draft carries an expiry read from a real document; templates leave it out. */
+  expiresOn?: string;
 }
 
 const t = (
@@ -132,5 +134,6 @@ export function draftTemplate(d: LicenseDraft): LicenseTemplate {
   return {
     id: "draft", businessType: "general", name: d.name ?? "", category, issuer: d.issuer ?? "", termMonths: 12,
     reminderDays: [60, 30, 7], documents: DEFAULT_DOCUMENTS[category], notes: "",
+    ...(d.expiresOn ? { expiresOn: d.expiresOn } : {}),
   };
 }

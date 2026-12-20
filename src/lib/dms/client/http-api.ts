@@ -2,7 +2,7 @@ import { DmsError, type DmsErrorCode } from "../errors";
 import type { ApiMode, DmsApi, DocumentChanges, UploadArgs } from "./api";
 import type {
   Bootstrap,
-  BillRead, CertificateRead,
+  BillRead, CertificateRead, KeyDatesRead,
   DocumentDetail,
   DocumentPage,
   DocumentQuery,
@@ -110,6 +110,7 @@ export function createHttpApi(mode: Exclude<ApiMode, "demo">): DmsApi {
     getDocument: (id) => call<DocumentDetail>(`/documents/${id}`),
     readCertificate: (id) => call<CertificateRead>(`/documents/${id}/certificate`),
     readBill: (id) => call<BillRead>(`/documents/${id}/bill`),
+    readKeyDates: (id) => call<KeyDatesRead>(`/documents/${id}/key-dates`),
     findDuplicates: (id) => call<DocumentRecord[]>(`/documents/${id}/duplicates`),
     updateDocument: (id, changes: DocumentChanges) =>
       call<DocumentRecord>(`/documents/${id}`, { method: "PATCH", json: changes }),
