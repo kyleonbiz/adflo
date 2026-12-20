@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { fail, staffRoute } from "@/lib/control/api";
 import { BRIEF_MAX, PRIORITIES, STATUSES, TITLE_MAX } from "@/lib/control/ai-team";
-import { ASSIGNMENT_COLUMNS, toAssignment } from "@/lib/control/ai-team-server";
+import { ASSIGNMENT_COLUMNS, dbProblem, toAssignment } from "@/lib/control/ai-team-server";
 
 export const dynamic = "force-dynamic";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -26,7 +26,7 @@ export function PATCH(req: Request, { params }: { params: Promise<{ id: string }
     if (b.outcome !== undefined) { const t = String(b.outcome).trim(); if (t.length > BRIEF_MAX) return fail(400, "invalid", `Keep the outcome under ${BRIEF_MAX} characters.`); patch.outcome = t; }
     if (!Object.keys(patch).length) return fail(400, "invalid", "Nothing to change.");
     const { data, error } = await supabase.from("ai_team_assignments").update(patch).eq("id", id).select(ASSIGNMENT_COLUMNS).maybeSingle();
-    if (error) throw error;
+    if (error) return fail(500, "db_error", `Could not save (${dbProblem(error)}).`);
     if (!data) return fail(404, "not_found", "That assignment does not exist.");
     return NextResponse.json({ ok: true, data: toAssignment(data) });
   }, "owner");
@@ -38,7 +38,7 @@ export function DELETE(req: Request, { params }: { params: Promise<{ id: string 
     const { id } = await params;
     if (!UUID.test(id)) return fail(404, "not_found", "That assignment does not exist.");
     const { error } = await supabase.from("ai_team_assignments").delete().eq("id", id);
-    if (error) throw error;
+    if (error) return fail(500, "db_error", `Could not save (${dbProblem(error)}).`);
     return NextResponse.json({ ok: true });
   }, "owner");
 }

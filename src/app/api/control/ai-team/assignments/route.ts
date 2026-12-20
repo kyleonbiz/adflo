@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { fail, staffRoute } from "@/lib/control/api";
 import { validateAssignment } from "@/lib/control/ai-team";
-import { ASSIGNMENT_COLUMNS, toAssignment } from "@/lib/control/ai-team-server";
+import { ASSIGNMENT_COLUMNS, dbProblem, toAssignment } from "@/lib/control/ai-team-server";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +15,7 @@ export function POST(req: Request) {
     const { data, error } = await supabase.from("ai_team_assignments")
       .insert({ agent: v.agent, title: v.title, brief: v.brief, due_on: v.dueOn, priority: v.priority, requested_by: v.from, created_by: staff.userId })
       .select(ASSIGNMENT_COLUMNS).single();
-    if (error) throw error;
+    if (error) return fail(500, "db_error", `Could not save (${dbProblem(error)}).`);
     return NextResponse.json({ ok: true, data: toAssignment(data) });
   }, "owner");
 }

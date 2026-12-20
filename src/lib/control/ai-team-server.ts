@@ -46,3 +46,6 @@ function snapshotOf(s: ReturnType<typeof summarizeSales>, asOf: string, live: bo
     collectedThisMonthCents: s.collectedThisMonthCents, outstandingCents: s.outstandingCents,
   };
 }
+
+/** A database error as one short line for the Owner: Postgres's code and message. These routes are Owner-only and the text names no data. */
+export const dbProblem = (e: { code?: string; message?: string }): string => `${e.code ?? "unknown"}: ${e.message ?? ""}`.slice(0, 200);
