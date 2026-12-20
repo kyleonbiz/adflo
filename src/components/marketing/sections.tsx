@@ -22,9 +22,9 @@ const primaryBtn = "bg-primary text-white shadow-sm transition-colors hover:bg-[
 const h2 = "mt-3 text-center text-3xl font-semibold leading-tight tracking-normal text-foreground sm:text-5xl sm:leading-tight";
 const h2Left = h2.replace("text-center", "text-left");
 
-const USE_CASES = [
-  { title: "Contractors", tag: "Our focus", items: ["Contractor license and renewal tracking", "Insurance certificates and expiry alerts", "Subcontractor and vendor files", "Tools, vehicles and equipment records", "Receipts, expenses and supplies on hand", "Invoices and project tasks"] },
-  { title: "Property managers", tag: "Now open", items: ["Vendor contracts and renewals", "Appliance, HVAC and key tracking", "Move-in inspections, notices and forms", "Inspection and maintenance reminders", "Expenses, receipts and supplies", "Invoices, tasks and reporting"] },
+const USE_CASES: { title: string; tag: string; items: string[]; photo: { src: string; alt: string; w: number; h: number; pos: string } }[] = [
+  { title: "Contractors", tag: "Our focus", items: ["Contractor license and renewal tracking", "Insurance certificates and expiry alerts", "Subcontractor and vendor files", "Tools, vehicles and equipment records", "Receipts, expenses and supplies on hand", "Invoices and project tasks"], photo: { src: "/platform/contractors.png", alt: "A smiling contractor beside a work van and a Contractors panel", w: 817, h: 304, pos: "35% top" } },
+  { title: "Property managers", tag: "Now open", items: ["Vendor contracts and renewals", "Appliance, HVAC and key tracking", "Move-in inspections, notices and forms", "Inspection and maintenance reminders", "Expenses, receipts and supplies", "Invoices, tasks and reporting"], photo: { src: "/platform/property-manager.png", alt: "A property manager in front of an apartment building beside a Property Manager panel", w: 841, h: 304, pos: "50% top" } },
 ];
 
 const CORE_AREAS = [
@@ -43,7 +43,7 @@ const PROBLEMS = [
 ];
 
 /** Capabilities with a `photo` lead the grid as image cards; the rest follow as compact cards. `pos` keeps each photo's label in view when it is cropped to the card. */
-const CAPABILITIES: { icon: typeof Layers; name: string; best: string; time: string; photo?: { src: string; alt: string; w: number; h: number; pos: string } }[] = [
+const CAPABILITIES: { icon: typeof Layers; name: string; best: string; time: string; photo?: { src: string; alt: string; w: number; h: number; pos: string; wide?: boolean } }[] = [
   { icon: Layers, name: "E-Files & records", best: "Finding any contract, certificate or file in seconds.",
     time: "Search instead of digging through folders and inboxes.",
     photo: { src: "/platform/e-files.png", alt: "A contractor reviewing paperwork beside an E-Files panel listing contracts, permits and records", w: 540, h: 467, pos: "center top" } },
@@ -53,28 +53,32 @@ const CAPABILITIES: { icon: typeof Layers; name: string; best: string; time: str
   { icon: Receipt, name: "Invoices", best: "Organizing the invoices you send and receive, with their due dates.",
     time: "Administrative tracking only. It is not bookkeeping or accounting software.",
     photo: { src: "/platform/invoices.png", alt: "Three colleagues reviewing an invoice on a laptop", w: 846, h: 458, pos: "70% top" } },
-  { icon: Store, name: "Vendors", best: "Keeping suppliers, terms and contracts under control.",
-    time: "Payment terms and tax-form checks in one profile." },
   { icon: BadgeCheck, name: "Licenses & Renewals", best: "Keeping licenses, permits and insurance records with their renewal dates.",
     time: "Expiry dates kept in one place, with reminders. You remain responsible for completing renewals.",
     photo: { src: "/platform/compliance.png", alt: "A contractor at a laptop beside a panel listing licenses, renewals and deadlines", w: 812, h: 458, pos: "100% top" } },
+  { icon: BarChart3, name: "Reporting", best: "Answering “how are we doing?” without building a report.",
+    time: "A report for every service, including equipment, expenses and supplies, plus scheduled reports.",
+    photo: { src: "/platform/reporting.png", alt: "A team member reviewing charts on a monitor under a Reporting label", w: 564, h: 467, pos: "100% top" } },
+  { icon: Store, name: "Vendors", best: "Keeping suppliers, terms and contracts under control.",
+    time: "Payment terms and tax-form checks in one profile.",
+    photo: { src: "/platform/vendors.png", alt: "Three colleagues reviewing a supplier contract beside a Vendors panel", w: 817, h: 267, pos: "100% top", wide: true } },
   { icon: Wrench, name: "Equipment & assets", best: "Knowing who has which tool, truck or key, and when each is due for service.",
-    time: "Service, inspection and warranty dates with reminders, and a history for every item." },
+    time: "Service, inspection and warranty dates with reminders, and a history for every item.",
+    photo: { src: "/platform/equipment.png", alt: "A contractor handing truck keys to a colleague beside an Equipment panel", w: 817, h: 330, pos: "100% top", wide: true } },
   { icon: ReceiptText, name: "Expenses", best: "Keeping every receipt with the expense it belongs to.",
-    time: "See missing receipts and money still owed to staff. Administrative tracking only, not bookkeeping or accounting software." },
+    time: "See missing receipts and money still owed to staff. Administrative tracking only, not bookkeeping or accounting software.",
+    photo: { src: "/platform/expenses.png", alt: "A crew member photographing a receipt beside an Expenses panel", w: 841, h: 330, pos: "55% top", wide: true } },
   { icon: Package, name: "Inventory", best: "Knowing what is running low before a job stops.",
     time: "A reorder list grouped by supplier, kept apart from the individual tools and vehicles in Equipment." },
   { icon: FolderKanban, name: "Projects & tasks", best: "Keeping administrative to-dos with clear owners and deadlines.",
     time: "Recurring tasks and Remind me on every task." },
   { icon: FileSignature, name: "Forms & signing", best: "Collecting paperwork and signatures without the back-and-forth.",
-    time: "Ready-made forms replace printing, scanning and emailing." },
+    time: "Ready-made forms replace printing, scanning and emailing.",
+    photo: { src: "/platform/forms.png", alt: "A customer signing a form on a tablet beside a Forms panel", w: 841, h: 269, pos: "100% top", wide: true } },
   { icon: Users, name: "Contacts", best: "Having every person and vendor one click away.",
     time: "Drop a contact straight into any form." },
   { icon: CalendarDays, name: "Calendar", best: "Seeing what is coming up before it is urgent.",
     time: "Due dates, expiries and reminders on one month grid." },
-  { icon: BarChart3, name: "Reporting", best: "Answering “how are we doing?” without building a report.",
-    time: "A report for every service, including equipment, expenses and supplies, plus scheduled reports.",
-    photo: { src: "/platform/reporting.png", alt: "A team member reviewing charts on a monitor under a Reporting label", w: 564, h: 467, pos: "100% top" } },
 ];
 
 const ADDY_DOES = [
@@ -204,7 +208,7 @@ export function LandingSections() {
         <ul tabIndex={0} aria-label="Platform capabilities with photos, swipe to see more" className={`mt-8 ${swipe} sm:grid-cols-2 lg:grid-cols-6`}>
           {CAPABILITIES.filter((c) => c.photo).map(({ icon: Icon, name, best, time, photo }, k) => (
             <li key={name} className={`${card} ${swipeItem} flex flex-col overflow-hidden !p-0 ${k < 3 ? "lg:col-span-2" : "lg:col-span-3"}`}>
-              {photo && <Image src={photo.src} alt={photo.alt} width={photo.w} height={photo.h} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 78vw" className="aspect-[16/10] w-full object-cover" style={{ objectPosition: photo.pos }} />}
+              {photo && <Image src={photo.src} alt={photo.alt} width={photo.w} height={photo.h} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 78vw" className={`w-full object-cover ${photo.wide ? "aspect-[11/5]" : "aspect-[16/10]"}`} style={{ objectPosition: photo.pos }} />}
               <div className="p-6">
                 <span className="flex size-10 items-center justify-center text-primary"><Icon className="size-5" aria-hidden="true" /></span>
                 <h3 className="mt-3 font-semibold">{name}</h3>
@@ -281,7 +285,8 @@ export function LandingSections() {
         <p className="mx-auto mt-3 max-w-2xl text-center text-muted-foreground">Start from what is already built for your line of work, then make it yours. AdFlo is not limited to one trade or industry.</p>
         <div className="mt-8 grid gap-4 md:grid-cols-2">
           {USE_CASES.map((u) => (
-            <div key={u.title} className={card}>
+            <div key={u.title} className={`${card} overflow-hidden`}>
+              <Image src={u.photo.src} alt={u.photo.alt} width={u.photo.w} height={u.photo.h} sizes="(min-width: 768px) 50vw, 100vw" className="-mx-6 -mt-6 mb-5 aspect-[2.7/1] w-[calc(100%+3rem)] max-w-none object-cover" />
               <div className="flex items-center justify-between gap-3">
                 <h3 className="text-lg font-semibold">{u.title}</h3>
                 <span className="rounded-md border px-2 py-0.5 text-xs font-medium text-muted-foreground">{u.tag}</span>
