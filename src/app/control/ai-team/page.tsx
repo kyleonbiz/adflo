@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { AiTeamPage } from "@/components/control/ai-team-page";
-import { loadAssignments } from "@/lib/control/ai-team-server";
+import { loadBoard } from "@/lib/control/ai-team-server";
 import { renderControlShell } from "@/lib/control/shell";
 
 export const metadata: Metadata = { title: "AI team · Control center" };
@@ -18,6 +18,7 @@ export default function AiTeamRoute() {
         </div>
       );
     }
-    return <AiTeamPage assignments={await loadAssignments(ctx.supabase)} today={today} canEdit configured={!!process.env.ANTHROPIC_API_KEY} />;
+    const board = await loadBoard(ctx.supabase);
+    return <AiTeamPage assignments={board.items} today={today} canEdit configured={!!process.env.ANTHROPIC_API_KEY} problem={board.problem} />;
   });
 }

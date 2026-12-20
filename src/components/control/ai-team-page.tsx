@@ -19,7 +19,7 @@ const titleOf = (id: string) => (id === "kyle" ? "Kyle" : agentById(id)?.title ?
 interface Turn { role: "user" | "assistant"; content: string; proposals?: AssignmentInput[] }
 
 /** The AI operations team: the roster, the assignment board and a conversation with each seat. Owner only. */
-export function AiTeamPage({ assignments, today, canEdit, sample, configured }: { assignments: Assignment[]; today: string; canEdit: boolean; sample?: boolean; configured: boolean }) {
+export function AiTeamPage({ assignments, today, canEdit, sample, configured, problem }: { assignments: Assignment[]; today: string; canEdit: boolean; sample?: boolean; configured: boolean; problem?: string | null }) {
   const router = useRouter();
   const [open, setOpen] = useState<AgentId | null>(null);
   const [message, setMessage] = useState("");
@@ -53,6 +53,7 @@ export function AiTeamPage({ assignments, today, canEdit, sample, configured }: 
       </div>
       {sample && <PreviewNote>Preview with sample figures. With the database connected, the Owner can ask the team questions and keep the board here.</PreviewNote>}
       {!sample && !configured && <PreviewNote>Set ANTHROPIC_API_KEY on the server to let the seats answer. The board works without it.</PreviewNote>}
+      {problem && <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">The assignment board could not be read ({problem}). The seats still answer, but nothing can be saved until this is fixed.</p>}
       {message && <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">{message}</p>}
 
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label="Board summary">

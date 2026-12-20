@@ -18,10 +18,15 @@ export const toAssignment = (r: Row): Assignment => ({
   outcome: r.outcome, createdAt: r.created_at, updatedAt: r.updated_at,
 });
 
-export async function loadAssignments(supabase: SupabaseClient): Promise<Assignment[]> {
+/** The board, or why it could not be read. The code is Postgres's own (for example 42P01 when the table is missing), safe to show the Owner. */
+export async function loadBoard(supabase: SupabaseClient): Promise<{ items: Assignment[]; problem: string | null }> {
   const { data, error } = await supabase.from("ai_team_assignments").select(ASSIGNMENT_COLUMNS).order("created_at", { ascending: false }).limit(500);
-  if (error) throw new Error("Could not load the assignment board.");
-  return (data as Row[]).map(toAssignment);
+  if (error) return { items: [], problem: `${error.code ?? "unknown"}: ${error.message}`.slice(0, 200) };
+  return { items: (data as Row[]).map(toAssignment), problem: null };
+}
+
+export async function loadAssignments(supabase: SupabaseClient): Promise<Assignment[]> {
+  return (await loadBoard(supabase)).items;
 }
 
 /** The figures the agents see: counts and dollars from the same calculation as Sales & revenue. No client names or contact details. */
