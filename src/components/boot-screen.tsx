@@ -3,7 +3,7 @@
 import { useLayoutEffect, useState } from "react";
 
 const FLAG = "adflo-boot";
-const HOLD_MS = 2400;
+const HOLD_MS = 3600;
 
 /** Called by the sign-in screens just before they open the app, so the next screen plays the welcome. */
 export function markBootScreen() {
