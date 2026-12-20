@@ -16,7 +16,7 @@ AdFlo is an Administrative Operations Platform for contractors: records, complia
 
 ## The offer
 
-- Free 3-day trial, then a **pilot rate**: $99 a month plus $10 a seat. There is no onboarding fee.
+- Free 14-day trial, then a **pilot rate**: $99 a month plus $10 a seat. There is no onboarding fee.
 - In return: a 20-minute call each week for 4 weeks, honest feedback, and a short testimonial if they are happy.
 - Pilot terms in writing (length 6 weeks, price, what happens at the end, cancel any time, data export on request).
 

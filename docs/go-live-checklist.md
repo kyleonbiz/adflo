@@ -55,7 +55,7 @@ Every automation is off until a workspace switches it on (Settings > Automations
 - [ ] Rename the Stripe product "AdFlo Core +" to "AdFlo" (customers see it on invoices and the portal).
 - [ ] Tax: Stripe added sales tax to a test invoice while tax location is "Not registered". Confirm with your accountant whether to collect tax and set up Stripe Tax accordingly.
 - [x] Live purchase and refund: a real $0.50 charge through checkout (coupon taking $98.50 off the $99 price), then cancelled and refunded. The webhook set the Stripe customer, subscription and status, and the cancellation reached the client record. Note: stripe test cards are declined on live, so test with a real card and a coupon.
-- [x] Confirm the 3-day trial ends as intended (pause, then pay to continue). An expired trial is stopped at "Your free trial has ended", and paying creates the workspace and clears the trial date.
+- [x] Confirm the 14-day trial ends as intended (pause, then pay to continue). An expired trial is stopped at "Your free trial has ended", and paying creates the workspace and clears the trial date.
 
 **Email**
 - [x] Set `SMTP_USER` and `SMTP_PASSWORD` (Google app password) so demo requests, partner inquiries and onboarding emails send. (Both are set in Vercel. The send-yourself test below still confirms they work.)
