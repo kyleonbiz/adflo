@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { safeNext } from "@/lib/safe-redirect";
+import { markBootScreen } from "@/components/boot-screen";
 import { signInSchema } from "@/lib/dms/validation";
 import { publicOrigin } from "@/lib/public-origin";
 import { Turnstile, TURNSTILE_SITE_KEY } from "@/components/auth/turnstile";
@@ -46,6 +47,7 @@ export function AuthForm({ mode, next, demo = false, invitedEmail }: { mode: "lo
     setInfo("");
     setUnconfirmed("");
     if (demo) {
+      markBootScreen();
       router.replace(safeNext(next));
       return;
     }
@@ -90,6 +92,7 @@ export function AuthForm({ mode, next, demo = false, invitedEmail }: { mode: "lo
         return setFormError("Incorrect email or password.");
       }
     }
+    markBootScreen();
     router.replace(safeNext(next));
     router.refresh();
   });

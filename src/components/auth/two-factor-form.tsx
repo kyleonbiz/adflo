@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { safeNext } from "@/lib/safe-redirect";
+import { markBootScreen } from "@/components/boot-screen";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
 
 /** A 6-digit code box, shared by sign-in and by turning two-factor on. */
@@ -36,6 +37,7 @@ export function TwoFactorForm({ next }: { next: string }) {
     if (!factor) { router.replace("/app/overview"); return; }
     const { error: err } = await supabase.auth.mfa.challengeAndVerify({ factorId: factor.id, code });
     if (err) { setError("That code did not work. Check the code and try again."); setBusy(false); return; }
+    markBootScreen();
     const target = safeNext(next, "/app/overview");
     router.replace(target === "/app" || target.startsWith("/app/") ? target : "/app/overview");
     router.refresh();
