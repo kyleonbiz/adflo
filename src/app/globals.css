@@ -285,10 +285,8 @@ input[type="radio"] {
   .auth-panel { background: #fff; }
 }
 
-/* Welcome screen after sign-in (the website video's closing card): the logo settles in, the line rises under it, then it fades into the app. */
+/* Welcome screen after sign-in (the website video's closing card): the logo settles in, then it fades into the app. */
 @keyframes boot-mark { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
-@keyframes boot-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes boot-leave { to { opacity: 0; } }
 .boot-mark { animation: boot-mark .7s cubic-bezier(.2,.8,.2,1) both; }
-.boot-word { animation: boot-rise .6s ease-out .45s both; }
 .boot-leave { animation: boot-leave .5s ease-in both; pointer-events: none; }

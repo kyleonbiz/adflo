@@ -12,7 +12,7 @@ export function markBootScreen() {
   try { sessionStorage.setItem(FLAG, "1"); } catch { /* private mode: the app just opens without it */ }
 }
 
-/** The closing card of the website video (white, the AdFlo logo, one line under it) shown once after signing in. The app loads behind it. */
+/** The closing card of the website video (white, the AdFlo logo) shown once after signing in. The app loads behind it. */
 export function BootScreen() {
   const [phase, setPhase] = useState<"off" | "on" | "leaving">("off");
 
@@ -36,7 +36,6 @@ export function BootScreen() {
       className={`boot-screen fixed inset-0 z-[100] flex flex-col items-center justify-center bg-white px-6 ${phase === "leaving" ? "boot-leave" : ""}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/logo-wordmark.png" alt="AdFlo" width={360} height={102} className="boot-mark h-auto w-[min(22rem,80vw)]" />
-      <p className="boot-word mt-4 text-xl font-medium tracking-wide text-slate-600 sm:text-2xl">Welcome to AdFlo</p>
     </div>
   );
 }
