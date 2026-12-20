@@ -298,7 +298,7 @@ function ProjectsView({ today, preview, initialQuery, initialView, startNew, dra
           <h1 className="text-2xl font-semibold tracking-tight">Tasks</h1>
           <p className="text-sm text-muted-foreground">Everything on your plate, including repeating chores. Group work into projects when it needs steps and a deadline.</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {view === "projects" && (
             <><DropdownMenu>
               <DropdownMenuTrigger asChild>
