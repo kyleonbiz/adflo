@@ -352,10 +352,10 @@ export function LandingSections() {
               <p className="mt-2 text-5xl font-semibold tracking-tight text-foreground">${STANDARD_PRICE_CENTS / 100} <span className="text-lg font-normal text-muted-foreground">a month</span></p>
               <p className="mt-2 text-sm font-medium text-foreground">Includes your seat. Add teammates for ${SEAT_CENTS / 100} a month each.</p>
               <p className="mt-1 text-sm text-foreground/80">Or ${TIERS[1].limits.annualCents / 100} a year, two months free. A team of 5 pays ${(STANDARD_PRICE_CENTS + 4 * SEAT_CENTS) / 100} a month.</p>
-              <ul className="mt-4 space-y-2 text-sm text-foreground/85" aria-label="What AdFlo Standard includes">
+              <ul className="mb-6 mt-4 space-y-2 text-sm text-foreground/85" aria-label="What AdFlo Standard includes">
                 {STANDARD_INCLUDES.map((v) => <li key={v} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />{v}</li>)}
               </ul>
-              <Link href="/launch" className={`mt-6 block rounded-[10px] px-6 py-3 text-center ${primaryBtn}`}>Start your free {TRIAL_DAYS}-day trial</Link>
+              <Link href="/launch" className={`mt-auto block rounded-[10px] px-6 py-3 text-center ${primaryBtn}`}>Start your free {TRIAL_DAYS}-day trial</Link>
             </div>
             <div className={`${card} relative flex flex-col`}>
               <span className="absolute right-5 top-5 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">Recommended</span>
@@ -363,10 +363,10 @@ export function LandingSections() {
               <p className="mt-2 text-5xl font-semibold tracking-tight text-foreground">${PRICE_CENTS / 100} <span className="text-lg font-normal text-muted-foreground">a month</span></p>
               <p className="mt-2 text-sm font-medium text-foreground">Includes your seat. Add teammates for ${SEAT_CENTS / 100} a month each.</p>
               <p className="mt-1 text-sm text-foreground/80">Or ${TIERS[0].limits.annualCents / 100} a year, two months free. A team of 5 pays ${(PRICE_CENTS + 4 * SEAT_CENTS) / 100} a month.</p>
-              <ul className="mt-4 space-y-2 text-sm text-foreground/85" aria-label="What AdFlo AI includes">
+              <ul className="mb-6 mt-4 space-y-2 text-sm text-foreground/85" aria-label="What AdFlo AI includes">
                 {AI_INCLUDES.map((v) => <li key={v} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />{v}</li>)}
               </ul>
-              <Link href="/launch" className={`mt-6 block rounded-[10px] px-6 py-3 text-center ${primaryBtn}`}>Start your free {TRIAL_DAYS}-day trial</Link>
+              <Link href="/launch" className={`mt-auto block rounded-[10px] px-6 py-3 text-center ${primaryBtn}`}>Start your free {TRIAL_DAYS}-day trial</Link>
             </div>
           </div>
           <p className="mt-4 text-center text-sm text-muted-foreground">The 14-day free trial is AdFlo Standard, so it does not include Addy. Subscribe to AdFlo AI to add Addy.</p>
