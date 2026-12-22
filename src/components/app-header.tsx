@@ -4,6 +4,7 @@ import { ControlBell } from "@/components/control/control-bell";
 import { NotificationBell } from "@/components/notification-bell";
 import type { ControlAlert } from "@/lib/control/alerts";
 import type { AttentionItem } from "@/lib/dashboard/logic";
+import { UiSizePicker } from "@/components/ui-size-picker";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
@@ -37,6 +38,8 @@ export function AppTopBar({ workspaceName, userLabel, badge, notifications, cont
           {notifications && <DropdownMenuItem asChild className="sm:hidden"><Link href="/app/help"><CircleHelp /> Help</Link></DropdownMenuItem>}
           <DropdownMenuItem asChild><Link href="/app/setup"><Settings /> My Settings</Link></DropdownMenuItem>
           <DropdownMenuItem asChild><Link href="/app/billing"><CreditCard /> Billing</Link></DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <UiSizePicker />
           {userLabel && (
             <>
               <DropdownMenuSeparator />
