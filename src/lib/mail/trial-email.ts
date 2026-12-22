@@ -22,7 +22,7 @@ export function trialWelcomeEmail(d: { name: string; company: string; endsOn: st
     headline: "Your free trial has started",
     intro: [`Hi ${first},`, `Welcome to AdFlo, the Administrative Operations Platform. Your ${d.days}-day free trial for ${company} runs until ${d.endsOn}. Your workspace is ready, with a few example records to look at.`],
     panel: [["Company", company], ["Trial ends", d.endsOn]],
-    steps: ["Open AdFlo and look at the example records, then add your own.", "Try Addy, your assistant, and the Dashboard.", "To keep going, subscribe to AdFlo Standard ($69 a month) or AdFlo AI ($99 a month). Your records stay exactly as they are."],
+    steps: ["Open AdFlo and look at the example records, then add your own.", "Try the Dashboard, invoices, licenses and equipment.", "To keep going, subscribe to AdFlo Standard ($69 a month) or AdFlo AI ($99 a month). Your records stay exactly as they are."],
     buttons: [{ label: "Open AdFlo", url: d.appUrl }],
     fine: ["Questions? Just reply to this email."],
   });

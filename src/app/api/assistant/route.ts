@@ -35,7 +35,7 @@ export async function POST(req: Request) {
   // Without a key the page keeps using its built-in rules, so say so plainly instead of failing.
   if (!assistantConfigured()) return json({ ok: false, error: { code: "not_configured", message: "The AI model is not connected." } }, 501);
   // Core uses the built-in rules (the page treats 501 as "no AI model"); a plan with the Claude assistant is answered by Claude.
-  if (!(await planIncludes("assistant_ai"))) return json({ ok: false, error: { code: "not_in_plan", message: "The Claude assistant is not included in this plan." } }, 501);
+  if (!(await planIncludes("assistant_ai"))) return json({ ok: false, error: { code: "not_in_plan", message: "Addy comes with AdFlo AI. Your current plan, including the free trial, does not include it." } }, 501);
   try {
     const dms = await getDms();
     const rate = await checkRateShared(dms.userId, { name: "assistant", max: 20, windowMs: 60_000 });

@@ -10,12 +10,12 @@ import { PlanLimitsTable } from "@/components/plan-limits";
 
 /** Plans and what they cost. Only the Owner can change them; everyone else sees the list. */
 /** Plan names are stored as lowercase keys; show the product name properly. */
-const planLabel = (name: string) => (name.toLowerCase() === "adflo" ? "AdFlo" : name.charAt(0).toUpperCase() + name.slice(1));
+const planLabel = (name: string) => (name.toLowerCase() === "adflo" ? "AdFlo AI" : name.toLowerCase() === "adflo-standard" ? "AdFlo Standard" : name.charAt(0).toUpperCase() + name.slice(1));
 
 export function PlansPage({ plans, canEdit, sample }: { plans: Plan[]; canEdit: boolean; sample?: boolean }) {
   const router = useRouter();
-  const current = plans.filter((p) => p.name.toLowerCase() === "adflo");
-  const older = plans.filter((p) => p.name.toLowerCase() !== "adflo");
+  const current = plans.filter((p) => ["adflo", "adflo-standard"].includes(p.name.toLowerCase()));
+  const older = plans.filter((p) => !["adflo", "adflo-standard"].includes(p.name.toLowerCase()));
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 

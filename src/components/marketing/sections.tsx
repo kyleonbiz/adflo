@@ -115,7 +115,7 @@ const AI_INCLUDES = [
 const ADDY_NEVER = ["Delete anything", "Approve or pay", "Send or sign for you", "Finalize anything without your say-so"];
 
 const HOW = [
-  { n: "1", title: "Start your free trial", text: `Create an account and add your own records to a workspace of your own for ${TRIAL_DAYS} days. No credit card needed. Setup takes a few minutes.` },
+  { n: "1", title: "Start your free trial", text: `Create an account and add your own records to a workspace of your own for ${TRIAL_DAYS} days. No credit card needed. The trial is AdFlo Standard, so it does not include Addy. Setup takes a few minutes.` },
   { n: "2", title: "Subscribe when you are ready", text: "When the trial ends your records stay readable but cannot be changed until you subscribe. Subscribing keeps everything you added. Or close the account instead." },
   { n: "3", title: "Choose your industry", text: "Guided setup asks what you do and which services you use, then sets up templates and reminders." },
   { n: "4", title: "Add your records", text: "Upload documents and photos of licenses and certificates, or add vendors, invoices, equipment and employee credentials. Start with as much or as little as you like and build it up over time." },
@@ -149,7 +149,7 @@ const FAQS = [
   { q: "Does it work for property managers?", a: "Yes. Choose Real estate in setup and AdFlo loads templates for your property management license, rental registrations, fire and elevator inspections, liability and fidelity insurance, maintenance requests and unit inspections. Track vendor insurance certificates, keys and equipment, and run unit turnovers and annual inspections as projects. It does not collect rent or manage leases or tenants; keep using your property management software for that." },
   { q: "What does it help me organize?", a: "Licenses, permits and insurance with their renewal dates; equipment and assets such as tools, vehicles and keys; employee records and credentials; and business documents and records. It also covers vendors, forms and signing, invoices, expenses and receipts, and the supplies you keep on hand." },
   { q: "Does it replace my accounting or project software?", a: "No. AdFlo is the administrative layer alongside your accounting, payroll and construction or property management software. Invoices and expenses are organized for administration, not bookkeeping." },
-  { q: "How does the trial lead to a subscription?", a: `Sign up and add your records to your own workspace for ${TRIAL_DAYS} days, with no credit card. When the trial ends the records are read-only until you subscribe, and subscribing keeps them. You can also close the account.` },
+  { q: "How does the trial lead to a subscription?", a: `Sign up and add your records to your own workspace for ${TRIAL_DAYS} days, with no credit card. The trial is AdFlo Standard and does not include Addy. When the trial ends the records are read-only until you subscribe, and subscribing keeps them. You can also close the account.` },
   { q: "What does it cost?", a: `AdFlo Standard is $${STANDARD_PRICE_CENTS / 100} a month and AdFlo AI is $${PRICE_CENTS / 100} a month, or $${TIERS[1].limits.annualCents / 100} and $${TIERS[0].limits.annualCents / 100} a year. Your seat is included; each additional teammate is $${SEAT_CENTS / 100} a month on either edition. Standard is the complete platform without Addy; AI adds Addy and AI-assisted workflows.` },
   { q: "How do I bring in my existing records?", a: "Upload documents and photos of licenses and certificates, or add vendors, invoices, expenses, supplies and equipment directly. Guided setup picks templates and reminders for your industry." },
   { q: "Can I keep several properties or clients separate?", a: "Yes. Put the property's name in each record, such as a license, inspection, key or project, and search finds everything for that building. There is no per-property fee." },
@@ -249,7 +249,7 @@ export function LandingSections() {
       <section id="addy" className={`${container} scroll-mt-4 pb-14 sm:pb-20`} aria-labelledby="addy-title">
         <p className={eyebrow}>Optional assistant</p>
         <h2 id="addy-title" className={`${h2} mx-auto max-w-3xl`}>Meet Addy, the optional built-in assistant.</h2>
-        <p className="mx-auto mt-3 max-w-2xl text-center text-muted-foreground">AdFlo organizes your business administration. Addy helps cut down the work of managing it: ask in plain language, and every important step stays in your hands.</p>
+        <p className="mx-auto mt-3 max-w-2xl text-center text-muted-foreground">AdFlo organizes your business administration. Addy helps cut down the work of managing it: ask in plain language, and every important step stays in your hands. Addy comes with AdFlo AI and is not part of the free trial.</p>
         <AddyDemo />
         <ul tabIndex={0} aria-label="What Addy does, swipe to see more" className={`mt-8 ${swipe} sm:grid-cols-2 lg:grid-cols-3`}>
           {ADDY_DOES.map(({ icon: Icon, title, text }) => (
@@ -368,7 +368,7 @@ export function LandingSections() {
               <Link href="/launch" className={`mt-6 block rounded-[10px] px-6 py-3 text-center ${primaryBtn}`}>Start your free {TRIAL_DAYS}-day trial</Link>
             </div>
           </div>
-          <p className="mt-4 text-center text-sm text-muted-foreground">Your free trial includes everything in AdFlo AI. Choose an edition when you subscribe.</p>
+          <p className="mt-4 text-center text-sm text-muted-foreground">The 14-day free trial is AdFlo Standard, so it does not include Addy. Subscribe to AdFlo AI to add Addy.</p>
           <div id="custom-package" className={`${card} mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between`}>
             <div>
               <h3 className="text-lg font-semibold">Custom package</h3>
