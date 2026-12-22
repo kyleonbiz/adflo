@@ -89,7 +89,7 @@ export function HeroCarousel() {
           ))}
         </div>
         {/* Phones: the app's own phone layout. */}
-        <div className="relative mx-auto aspect-[780/1520] w-full max-w-[280px] overflow-hidden rounded-lg md:hidden">
+        <div className="relative mx-auto aspect-[780/1520] w-full max-w-[17.5rem] overflow-hidden rounded-lg md:hidden">
           {SLIDES.map((s, k) => (
             <div key={s.file} role="group" aria-roledescription="slide" aria-label={`${k + 1} of ${n}`} aria-hidden={k !== i} className={layer(k)}>
               <Image src={`/screenshots/hero-${s.file}-phone.png`} alt={`${s.alt} (phone layout)`} fill priority={false} sizes="280px" className="object-cover object-top" />

@@ -23,7 +23,7 @@ export function DashboardHeader({
   return (
     <header className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
       <div className="min-w-0">
-        <Heading className="text-2xl font-semibold tracking-tight sm:text-[28px]">E-Files</Heading>
+        <Heading className="text-2xl font-semibold tracking-tight sm:text-[1.75rem]">E-Files</Heading>
         <p className="mt-1 text-sm text-muted-foreground">
           Organize, store, and manage your business documents securely.
         </p>

@@ -95,7 +95,7 @@ function Body({
         <ol aria-label="Progress" className="mt-3 flex items-center gap-2 text-xs">
           {STEPS.map((x, i) => (
             <li key={x.id} aria-current={i === stepIndex ? "step" : undefined} className={`flex items-center gap-1.5 ${i === stepIndex ? "font-medium text-foreground" : "text-muted-foreground"}`}>
-              <span className={`flex size-5 items-center justify-center rounded-full border text-[11px] ${i < stepIndex ? "border-primary bg-primary text-primary-foreground" : i === stepIndex ? "border-primary text-primary" : ""}`}>
+              <span className={`flex size-5 items-center justify-center rounded-full border text-[0.6875rem] ${i < stepIndex ? "border-primary bg-primary text-primary-foreground" : i === stepIndex ? "border-primary text-primary" : ""}`}>
                 {i < stepIndex ? <Check className="size-3" aria-hidden /> : i + 1}
               </span>
               <span className="hidden sm:inline">{x.label}</span>

@@ -26,7 +26,7 @@ export function ControlBell({ items }: { items: ControlAlert[] }) {
         <button type="button" aria-label={label} className="relative inline-flex size-10 shrink-0 items-center justify-center rounded-lg border bg-card outline-none hover:bg-primary/10 hover:ring-1 hover:ring-primary/40 focus-visible:ring-2 focus-visible:ring-ring">
           <Bell className="size-5" aria-hidden />
           {items.length > 0 && (
-            <span data-testid="control-bell-count" aria-hidden className={cn("absolute -right-1.5 -top-1.5 min-w-5 rounded-full px-1 text-center text-[11px] font-semibold leading-5 text-white", urgent > 0 ? "bg-red-600" : needAction > 0 ? "bg-amber-600" : "bg-sky-600")}>
+            <span data-testid="control-bell-count" aria-hidden className={cn("absolute -right-1.5 -top-1.5 min-w-5 rounded-full px-1 text-center text-[0.6875rem] font-semibold leading-5 text-white", urgent > 0 ? "bg-red-600" : needAction > 0 ? "bg-amber-600" : "bg-sky-600")}>
               {items.length > 99 ? "99+" : items.length}
             </span>
           )}

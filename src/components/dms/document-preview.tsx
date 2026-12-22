@@ -57,7 +57,7 @@ export function DocumentPreview({
     };
   }, [api, doc.id, version, previewable]);
 
-  const frame = "flex min-h-[260px] w-full flex-1 items-center justify-center overflow-hidden rounded-xl border bg-muted/40";
+  const frame = "flex min-h-[16.25rem] w-full flex-1 items-center justify-center overflow-hidden rounded-xl border bg-muted/40";
 
   if (!previewable) {
     return (
@@ -105,11 +105,11 @@ export function DocumentPreview({
   }
   if (previewable === "pdf") {
     return (
-      <div className={cn(frame, "min-h-[360px]")}>
+      <div className={cn(frame, "min-h-[22.5rem]")}>
         <iframe
           src={state.url}
           title={`Preview of ${doc.displayName}`}
-          className="h-full min-h-[360px] w-full bg-white"
+          className="h-full min-h-[22.5rem] w-full bg-white"
         />
       </div>
     );

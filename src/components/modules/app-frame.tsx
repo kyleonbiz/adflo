@@ -66,7 +66,7 @@ export function AppFrame({ base, topRight, children, variant = "app", navBadges,
           {!control && <div className="px-4 pb-3 sm:hidden"><GlobalSearch /></div>}
         </header>
         {/* The menu and header keep their place; only this page content crossfades and rises into the next page. */}
-        <ViewTransition name="app-main"><main id="main-content" tabIndex={-1} className={cn("page-rise mx-auto max-w-[1152px] px-3 pt-6 outline-none sm:px-6", control ? "pb-6" : "pb-24")}>{children}</main></ViewTransition>
+        <ViewTransition name="app-main"><main id="main-content" tabIndex={-1} className={cn("page-rise mx-auto max-w-[72rem] px-3 pt-6 outline-none sm:px-6", control ? "pb-6" : "pb-24")}>{children}</main></ViewTransition>
       </div>
     </div>
   );

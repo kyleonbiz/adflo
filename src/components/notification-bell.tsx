@@ -45,7 +45,7 @@ export function NotificationBell({ items: given, extra = [], serverToday, overvi
         <button type="button" aria-label={label} className="relative inline-flex size-10 shrink-0 items-center justify-center rounded-lg border bg-card outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring">
           <Bell className="size-5" aria-hidden />
           {live.length > 0 && (
-            <span data-testid="notification-count" aria-hidden className={cn("absolute -right-1.5 -top-1.5 min-w-5 rounded-full px-1 text-center text-[11px] font-semibold leading-5 text-white", urgent > 0 ? "bg-red-600" : "bg-amber-600", fresh.size > 0 && "bell-pulse")}>
+            <span data-testid="notification-count" aria-hidden className={cn("absolute -right-1.5 -top-1.5 min-w-5 rounded-full px-1 text-center text-[0.6875rem] font-semibold leading-5 text-white", urgent > 0 ? "bg-red-600" : "bg-amber-600", fresh.size > 0 && "bell-pulse")}>
               {live.length > 99 ? "99+" : live.length}
             </span>
           )}

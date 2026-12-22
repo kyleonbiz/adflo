@@ -76,5 +76,5 @@ export function Turnstile({ onToken, resetKey = 0 }: { onToken: (token: string) 
   }, [resetKey]);
 
   if (!TURNSTILE_SITE_KEY) return null;
-  return <div ref={box} data-testid="turnstile" className="min-h-[65px]" />;
+  return <div ref={box} data-testid="turnstile" className="min-h-[4.0625rem]" />;
 }

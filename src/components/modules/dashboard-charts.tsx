@@ -21,7 +21,7 @@ export function WorkloadChart({ rows }: { rows: WorkloadRow[] }) {
       {[0, top / 2, top].map((v) => (
         <g key={v}>
           <line x1={L} x2={W - R + 8} y1={y(v)} y2={y(v)} className="stroke-border" strokeDasharray={v === 0 ? undefined : "2 4"} />
-          {!empty && <text x={W - R + 16} y={y(v) + 4} className="fill-muted-foreground text-[14px]">{Math.round(v)}</text>}
+          {!empty && <text x={W - R + 16} y={y(v) + 4} className="fill-muted-foreground text-[0.875rem]">{Math.round(v)}</text>}
         </g>
       ))}
       {rows.map((r, i) => {
@@ -33,11 +33,11 @@ export function WorkloadChart({ rows }: { rows: WorkloadRow[] }) {
           <g key={r.label}>
             {bar(r.open, cx - barW - 2, "fill-muted-foreground/30")}
             {bar(r.attention, cx + 2, "fill-primary")}
-            <text x={cx} y={H - 10} textAnchor="middle" className="fill-muted-foreground text-[15px]">{r.label}</text>
+            <text x={cx} y={H - 10} textAnchor="middle" className="fill-muted-foreground text-[0.9375rem]">{r.label}</text>
           </g>
         );
       })}
-      {empty && <text x={(W - R) / 2} y={T + plotH / 2} textAnchor="middle" className="fill-muted-foreground text-[14px]">Nothing open yet. Bars appear as you add invoices and tasks.</text>}
+      {empty && <text x={(W - R) / 2} y={T + plotH / 2} textAnchor="middle" className="fill-muted-foreground text-[0.875rem]">Nothing open yet. Bars appear as you add invoices and tasks.</text>}
     </svg>
   );
 }
@@ -49,7 +49,7 @@ export function ProgressRing({ percent, label }: { percent: number; label: strin
     <svg viewBox="0 0 200 200" role="img" aria-label={`${label}: ${pct}%`} className="size-36 shrink-0">
       <circle cx="100" cy="100" r={r} fill="none" strokeWidth="12" className="stroke-border" />
       {pct > 0 && <circle cx="100" cy="100" r={r} fill="none" strokeWidth="12" strokeLinecap="butt" className="stroke-primary" strokeDasharray={`${(pct / 100) * c} ${c}`} transform="rotate(-90 100 100)" />}
-      <text x="100" y="112" textAnchor="middle" className="fill-foreground text-[44px] font-semibold tabular-nums">{pct}%</text>
+      <text x="100" y="112" textAnchor="middle" className="fill-foreground text-[2.75rem] font-semibold tabular-nums">{pct}%</text>
     </svg>
   );
 }
@@ -79,11 +79,11 @@ export function UpcomingChart({ days }: { days: UpcomingDay[] }) {
         <g>
           <line x1={pts[peak][0]} x2={pts[peak][0]} y1={pts[peak][1]} y2={y(0)} className="stroke-border" />
           <circle cx={pts[peak][0]} cy={pts[peak][1]} r="5" strokeWidth="2" className="fill-card stroke-primary" />
-          <text x={pts[peak][0]} y={pts[peak][1] - 14} textAnchor="middle" className="fill-primary font-mono text-[14px] font-medium tabular-nums">{days[peak].count}</text>
+          <text x={pts[peak][0]} y={pts[peak][1] - 14} textAnchor="middle" className="fill-primary font-mono text-[0.875rem] font-medium tabular-nums">{days[peak].count}</text>
         </g>
       )}
-      {days.map((d, i) => <text key={d.day} x={x(i)} y={H - 10} textAnchor="middle" className="fill-muted-foreground text-[15px]">{d.label}</text>)}
-      {total === 0 && <text x={W / 2} y={T + 28} textAnchor="middle" className="fill-muted-foreground text-[15px]">Nothing due in the next 7 days.</text>}
+      {days.map((d, i) => <text key={d.day} x={x(i)} y={H - 10} textAnchor="middle" className="fill-muted-foreground text-[0.9375rem]">{d.label}</text>)}
+      {total === 0 && <text x={W / 2} y={T + 28} textAnchor="middle" className="fill-muted-foreground text-[0.9375rem]">Nothing due in the next 7 days.</text>}
     </svg>
   );
 }
@@ -103,8 +103,8 @@ export function DonutChart({ slices, total, label }: { slices: { label: string; 
         offset += len;
         return el;
       })}
-      <text x="100" y="104" textAnchor="middle" className="fill-foreground text-[40px] font-semibold tabular-nums">{total}</text>
-      <text x="100" y="128" textAnchor="middle" className="fill-muted-foreground text-[14px]">TOTAL</text>
+      <text x="100" y="104" textAnchor="middle" className="fill-foreground text-[2.5rem] font-semibold tabular-nums">{total}</text>
+      <text x="100" y="128" textAnchor="middle" className="fill-muted-foreground text-[0.875rem]">TOTAL</text>
     </svg>
   );
 }
@@ -123,7 +123,7 @@ export function MoneyChart({ months }: { months: { label: string; incomeCents: n
       {[0, 0.25, 0.5, 0.75, 1].map((f) => (
         <g key={f}>
           <line x1={L} x2={W - R} y1={y(top * f)} y2={y(top * f)} className="stroke-border" strokeDasharray={f === 0 ? undefined : "2 4"} />
-          <text x={L - 8} y={y(top * f) + 4} textAnchor="end" className="fill-muted-foreground text-[13px]">{`$${(top * f).toLocaleString("en-US")}`}</text>
+          <text x={L - 8} y={y(top * f) + 4} textAnchor="end" className="fill-muted-foreground text-[0.8125rem]">{`$${(top * f).toLocaleString("en-US")}`}</text>
         </g>
       ))}
       {months.map((m, i) => {
@@ -132,7 +132,7 @@ export function MoneyChart({ months }: { months: { label: string; incomeCents: n
           <g key={m.label}>
             {m.incomeCents > 0 && <rect x={cx - barW - 2} y={y(m.incomeCents / 100)} width={barW} height={y(0) - y(m.incomeCents / 100)} rx={3} className="fill-sky-500" />}
             {m.expenseCents > 0 && <rect x={cx + 2} y={y(m.expenseCents / 100)} width={barW} height={y(0) - y(m.expenseCents / 100)} rx={3} className="fill-red-600" />}
-            <text x={cx} y={H - 10} textAnchor="middle" className="fill-muted-foreground text-[14px]">{m.label}</text>
+            <text x={cx} y={H - 10} textAnchor="middle" className="fill-muted-foreground text-[0.875rem]">{m.label}</text>
           </g>
         );
       })}

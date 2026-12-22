@@ -92,7 +92,7 @@ export function DocumentCard({
               </Badge>
             ))}
             {extra > 0 && (
-              <Badge variant="muted" className="text-[10px] font-semibold">
+              <Badge variant="muted" className="text-[0.625rem] font-semibold">
                 +{extra}
               </Badge>
             )}
@@ -104,7 +104,7 @@ export function DocumentCard({
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button type="button" aria-label={`Quick actions for ${doc.displayName}`} className="absolute left-2.5 top-2.5 flex size-9 items-center justify-center rounded-full text-muted-foreground/60 outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring">
-              <MoreHorizontal className="size-[18px]" aria-hidden />
+              <MoreHorizontal className="size-[1.125rem]" aria-hidden />
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start">
@@ -131,7 +131,7 @@ export function DocumentCard({
           aria-label={doc.starred ? `Unstar ${doc.displayName}` : `Star ${doc.displayName}`}
           className="absolute right-2.5 top-2.5 flex size-9 items-center justify-center rounded-full text-muted-foreground/60 transition-colors hover:bg-muted disabled:pointer-events-none"
         >
-          <Star className={cn("size-[18px]", doc.starred && "fill-amber-400 text-amber-500")} aria-hidden />
+          <Star className={cn("size-[1.125rem]", doc.starred && "fill-amber-400 text-amber-500")} aria-hidden />
         </button>
       )}
     </article>
