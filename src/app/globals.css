@@ -112,6 +112,8 @@
   html {
     -webkit-text-size-adjust: 100%;
   }
+  /* Signed-in screens render slightly smaller than the browser default so more fits on screen; every rem size scales with it. Public pages keep the base size. */
+  html:has(.app-scale) { font-size: 92%; }
   body {
     @apply bg-background text-foreground antialiased;
     font-family: var(--font-sans);
