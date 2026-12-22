@@ -112,8 +112,6 @@
   html {
     -webkit-text-size-adjust: 100%;
   }
-  /* Signed-in screens read larger: every rem size (text, spacing, widths) grows 15%, so the work area fills a big monitor better. Public pages keep the base size. */
-  html:has(.app-scale) { font-size: 115%; }
   body {
     @apply bg-background text-foreground antialiased;
     font-family: var(--font-sans);
