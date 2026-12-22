@@ -4,6 +4,10 @@
   ],
   "crons": [
     {
+      "path": "/api/maintenance/launch-invitation",
+      "schedule": "0 15 * * *"
+    },
+    {
       "path": "/api/maintenance/cleanup-uploads",
       "schedule": "17 3 * * *"
     },

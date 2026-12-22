@@ -11,6 +11,18 @@ The `/launch` page collects people who want to hear when AdFlo opens (January 15
 
 A failed email or sheet update does not lose the sign-up. The table is the source of truth.
 
+## The January 15 invitation
+
+`/api/maintenance/launch-invitation` runs daily (15:00 UTC, about 10am Eastern). From January 15, 2027 to the end of that month it emails everyone on the list once, with a link to `/signup`. It skips people who unsubscribed or already have an account. Before the 15th it sends nothing and reports how many are waiting.
+
+It will not send unless all of these are true, and Control center > Monitoring ("Launch list invitation") says which is missing:
+
+- `MARKETING_POSTAL_ADDRESS` is set to AdFlo's business mailing address (a street address or PO box).
+- `MARKETING_UNSUBSCRIBE_SECRET`, `SMTP_USER` and `SMTP_PASSWORD` are set.
+- Sign-up is open.
+
+To see the email first, use Control center > Monitoring > Test emails.
+
 ## Environment variables
 
 | Variable | Needed for |
@@ -18,10 +30,11 @@ A failed email or sheet update does not lose the sign-up. The table is the sourc
 | `SUPABASE_SERVICE_ROLE_KEY` | Saving sign-ups. Without it, the page says the list is not switched on yet. |
 | `SMTP_USER`, `SMTP_PASSWORD` | Confirmation and sales emails. |
 | `MARKETING_UNSUBSCRIBE_SECRET` | Signed unsubscribe links in the confirmation email. |
+| `MARKETING_POSTAL_ADDRESS` | The mailing address at the foot of the January 15 invitation. |
 | `LAUNCH_LIST_SHEET_URL` | Copying sign-ups to the Google Sheet (see below). |
 | `LAUNCH_LIST_TO` | Optional. Where the sales notice goes. |
 
-The migration is `supabase/migrations/20261220100000_launch_list.sql`. Apply it to the production project before launch.
+The migration is `supabase/migrations/20261220100000_launch_list.sql`. Apply it, and `20261225100000_launch_invitation.sql`, to the production project before launch.
 
 ## Setting up the Google Sheet (about five minutes)
 

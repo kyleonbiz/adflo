@@ -98,6 +98,8 @@ Every automation is off until a workspace switches it on (Settings > Automations
 - [ ] Decide who watches the Monitoring page and error log daily during the pilot.
 - [ ] Status page at `/status` loads and reflects real health.
 
+- [ ] Set `MARKETING_POSTAL_ADDRESS` in Vercel Production for the January 15 launch list invitation (`docs/launch-list.md`), and send yourself the test copy from Monitoring.
+
 ## F. Soft launch (open sign-up, quiet promotion)
 
 Replaces the earlier invite-only pilot. Sign-up is open to the public, so the security fixes marked "before public launch" in `docs/security/open-findings-decisions.md` must ship first.

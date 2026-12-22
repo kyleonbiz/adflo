@@ -39,7 +39,7 @@ export function MonitoringPage({ checks, errors, problems, canEdit, sample }: { 
     try {
       const res = await fetch("/api/control/test-emails", { method: "POST" });
       const body = await res.json().catch(() => null);
-      setTestNote(res.ok ? `Sent 2 test emails to ${body?.sentTo ?? "you"}. Check your inbox.` : body?.error?.message ?? "Could not send. Try again.");
+      setTestNote(res.ok ? `Sent 3 test emails to ${body?.sentTo ?? "you"}. Check your inbox.` : body?.error?.message ?? "Could not send. Try again.");
     } catch { setTestNote("Could not reach the server. Try again."); } finally { setTesting(false); }
   }
 
@@ -58,9 +58,9 @@ export function MonitoringPage({ checks, errors, problems, canEdit, sample }: { 
       </section>
 
       {!sample && (
-        <section className="rounded-2xl border bg-card p-5 shadow-panel" aria-label="Payment emails">
-          <h2 className="font-semibold">Payment emails</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Clients get a warning after 24 hours overdue and a notice when service is paused at 72 hours. Send yourself a copy of both, with sample details.</p>
+        <section className="rounded-2xl border bg-card p-5 shadow-panel" aria-label="Test emails">
+          <h2 className="font-semibold">Test emails</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Clients get a warning after 24 hours overdue and a notice when service is paused at 72 hours. Send yourself a copy of both, and of the January 15 launch list invitation, with sample details.</p>
           <Button className="mt-3" size="sm" variant="outline" disabled={testing} onClick={sendTest}>{testing ? "Sending…" : "Send me a test copy"}</Button>
           {testNote && <p role="status" className="mt-2 text-sm text-muted-foreground">{testNote}</p>}
         </section>
