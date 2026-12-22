@@ -357,7 +357,8 @@ export function LandingSections() {
               </ul>
               <Link href="/launch" className={`mt-6 block rounded-[10px] px-6 py-3 text-center ${primaryBtn}`}>Start your free {TRIAL_DAYS}-day trial</Link>
             </div>
-            <div className={`${card} flex flex-col`}>
+            <div className={`${card} relative flex flex-col`}>
+              <span className="absolute right-5 top-5 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">Recommended</span>
               <p className="text-sm font-medium text-muted-foreground">AdFlo AI</p>
               <p className="mt-2 text-5xl font-semibold tracking-tight text-foreground">${PRICE_CENTS / 100} <span className="text-lg font-normal text-muted-foreground">a month</span></p>
               <p className="mt-2 text-sm font-medium text-foreground">Includes your seat. Add teammates for ${SEAT_CENTS / 100} a month each.</p>
