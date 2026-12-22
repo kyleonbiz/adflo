@@ -1,3 +1,5 @@
+import { brandedEmail } from "@/lib/mail/layout";
+
 export const LAUNCH_ROLES = ["Contractor", "Property manager", "Other"] as const;
 
 export type LaunchListSignup = { email: string; name: string; role: string };
@@ -39,6 +41,25 @@ export function launchListConfirmationText(unsubscribeLink: string | null): stri
     "",
     "AdFlo",
   ].join("\n");
+}
+
+/** The confirmation in AdFlo's branded layout, like the trial emails, with the plain-text version for mail apps that want it. */
+export function launchListConfirmationEmail(unsubscribeLink: string | null): { subject: string; text: string; html: string } {
+  const leave = unsubscribeLink ? `To stop hearing from us, unsubscribe here: ${unsubscribeLink}` : "To stop hearing from us, reply to this email and ask us to remove you.";
+  return {
+    subject: "You're on the AdFlo launch list",
+    text: launchListConfirmationText(unsubscribeLink),
+    html: brandedEmail({
+      preheader: "AdFlo opens on January 15, 2027. Your free trial invitation arrives that day.",
+      headline: "You're on the launch list",
+      intro: [
+        "Thanks for joining the AdFlo launch list.",
+        "AdFlo is the Administrative Operations Platform for contractors and property managers. It keeps the paperwork and administration of your business in one place, alongside your accounting, payroll and project software.",
+      ],
+      panel: [["AdFlo opens", "January 15, 2027"], ["Your invitation", "Sent to this email that day"]],
+      fine: [leave],
+    }),
+  };
 }
 
 export function launchListText(s: LaunchListSignup): string {

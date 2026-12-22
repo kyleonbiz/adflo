@@ -5,7 +5,7 @@ import { readSmallJson, sameOrigin } from "@/lib/dms/server/respond";
 import { CANONICAL_ORIGIN } from "@/lib/site-url";
 import { createServiceSupabase } from "@/lib/supabase/server";
 import { UNSUBSCRIBE_SECRET_ENV, unsubscribeUrl } from "@/lib/marketing/unsubscribe";
-import { launchListConfirmationText, launchListText, parseLaunchList, type LaunchListSignup } from "@/lib/marketing/launch-list";
+import { launchListConfirmationEmail, launchListText, parseLaunchList, type LaunchListSignup } from "@/lib/marketing/launch-list";
 import { TOO_FAST_MESSAGE, filledTooFast, floodLevel } from "@/lib/marketing/spam-guard";
 import { launchListSignup } from "@/lib/discord/events";
 import { notifyStaff } from "@/lib/discord/notify";
@@ -31,8 +31,7 @@ async function afterSave(s: LaunchListSignup) {
     await smtp.mail.sendMail({
       from,
       to: s.email,
-      subject: "You're on the AdFlo launch list",
-      text: launchListConfirmationText(unsubscribe),
+      ...launchListConfirmationEmail(unsubscribe),
     }).catch((err) => console.error("launch-list confirmation email failed", err));
     await smtp.mail.sendMail({
       from,
