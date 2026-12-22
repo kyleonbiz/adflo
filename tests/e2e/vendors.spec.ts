@@ -226,6 +226,7 @@ test.describe("vendors module", () => {
     expect(file.suggestedFilename()).toMatch(/^vendors-\d{4}-\d{2}-\d{2}\.csv$/);
     let text = "";
     for await (const chunk of await file.createReadStream()) text += chunk;
+    text = text.replace(/^\uFEFF/, ""); // exports start with a byte-order mark so Excel reads accents correctly
     expect(text.split("\r\n")[0]).toBe("Name,Category,Status,Contact,Email,Phone,Tax ID,Required docs in,Required docs total,Document issues,Notes,Risk tier,Payment terms,Contract ends,Annual spend,Rating");
     expect(text).toContain("Onboarding");
     expect(text).toContain("Certificate of insurance (expired)");

@@ -34,7 +34,7 @@ test.describe("reporting module", () => {
     const row = (name: string) => rows.filter({ has: page.getByRole("rowheader", { name, exact: true }) });
     await expect(rows).toHaveCount(10);
     await expect(row("Expenses")).toBeVisible();
-    await expect(row("Supplies")).toBeVisible();
+    await expect(row("Inventory")).toBeVisible();
     await expect(row("Invoices")).toContainText("Outstanding");
     await expect(row("Contacts")).toContainText("Contacts");
     await expect(row("E-Files")).toContainText("No records yet"); // documents are not seeded
@@ -69,7 +69,7 @@ test.describe("reporting module", () => {
     await page.getByRole("menuitem", { name: "CSV" }).click();
     let file = await download;
     expect(file.suggestedFilename()).toMatch(/^vendors-report-\d{4}-\d{2}-\d{2}\.csv$/);
-    const lines = (await readDownload(file)).toString("utf8").trimEnd().split("\r\n");
+    const lines = (await readDownload(file)).toString("utf8").replace(/^\uFEFF/, "").trimEnd().split("\r\n");
     expect(lines[0]).toBe("Name,Category,Status,Contact,Email,Required documents received,Required documents");
     expect(lines.length).toBeGreaterThan(1);
     download = page.waitForEvent("download");
@@ -179,7 +179,7 @@ test.describe("reporting module", () => {
 
     const download = page.waitForEvent("download");
     await page.getByRole("button", { name: "Download rows to fix" }).click();
-    const lines = (await readDownload(await download)).toString("utf8").trimEnd().split("\r\n");
+    const lines = (await readDownload(await download)).toString("utf8").replace(/^\uFEFF/, "").trimEnd().split("\r\n");
     expect(lines[0]).toBe("Line,Problems,Date,Vendor,Category,Amount,Notes");
     expect(lines).toHaveLength(3);
   });
@@ -191,7 +191,7 @@ test.describe("reporting module", () => {
     await page.getByRole("button", { name: "Export CSV" }).click();
     let file = await download;
     expect(file.suggestedFilename()).toMatch(/^q3-expenses-\d{4}-\d{2}-\d{2}\.csv$/);
-    const csv = (await readDownload(file)).toString("utf8").trimEnd().split("\r\n");
+    const csv = (await readDownload(file)).toString("utf8").replace(/^\uFEFF/, "").trimEnd().split("\r\n");
     expect(csv[0]).toBe("Date,Vendor,Category,Amount,Notes");
     expect(csv).toHaveLength(9);
     expect(csv[1]).toBe("2026-07-03,Acme Office Supply,Supplies,1240.5,Printer paper");
@@ -211,7 +211,7 @@ test.describe("reporting module", () => {
     download = page.waitForEvent("download");
     await page.getByRole("button", { name: "Download report" }).click();
     file = await download;
-    expect((await readDownload(file)).toString("utf8").split("\r\n")[0]).toBe("Vendor,Rows,Total Amount");
+    expect((await readDownload(file)).toString("utf8").replace(/^\uFEFF/, "").split("\r\n")[0]).toBe("Vendor,Rows,Total Amount");
   });
 
   test("scheduled summary: next date, recipient validation and preview", async ({ page }) => {

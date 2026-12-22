@@ -247,6 +247,7 @@ test.describe("Contacts module", () => {
     expect(tpl.suggestedFilename()).toBe("contacts-template.csv");
     let text = "";
     for await (const chunk of await tpl.createReadStream()) text += chunk;
+    text = text.replace(/^\uFEFF/, ""); // exports start with a byte-order mark so Excel reads accents correctly
     expect(text).toBe("Name,Email,Phone,Company,Category,Notes,Last contacted\r\n");
 
     await dialog.getByLabel("Choose a CSV file").setInputFiles({ name: "people.csv", mimeType: "text/csv", buffer: Buffer.from("Name,Email\nCy Young,cy@x.co\n") });
@@ -292,6 +293,7 @@ test.describe("Contacts module", () => {
     expect(file.suggestedFilename()).toMatch(/^contacts-\d{4}-\d{2}-\d{2}\.csv$/);
     let text = "";
     for await (const chunk of await file.createReadStream()) text += chunk;
+    text = text.replace(/^\uFEFF/, ""); // exports start with a byte-order mark so Excel reads accents correctly
     const lines = text.trimEnd().split("\r\n");
     expect(lines[0]).toBe("Name,Email,Phone,Company,Category,Notes,Last contacted");
     expect(lines).toHaveLength(3);

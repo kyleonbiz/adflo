@@ -166,6 +166,7 @@ test.describe("invoices module", () => {
     const stream = await file.createReadStream();
     let text = "";
     for await (const chunk of stream) text += chunk;
+    text = text.replace(/^\uFEFF/, ""); // exports start with a byte-order mark so Excel reads accents correctly
     expect(text.split("\r\n")[0]).toBe("Number,Client,Description,Amount,Issued,Due,Status,Days overdue,Paid on,Recurrence");
     expect(text).toContain("INV-0041,Northwind Traders");
   });

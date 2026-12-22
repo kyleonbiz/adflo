@@ -6,7 +6,7 @@ import { sampleFiles } from "../support/files-sample-data";
 import { expect, test } from "./fixtures";
 import type { Download, Page } from "@playwright/test";
 
-const text = async (d: Download) => { let s = ""; for await (const c of await d.createReadStream()) s += c; return s; };
+const text = async (d: Download) => { let s = ""; for await (const c of await d.createReadStream()) s += c; return s.replace(/^\uFEFF/, ""); };
 /**
  * A real folder on disk laid out like the messy sample: files with the same `hash` have identical
  * contents, every other file differs, and sizes and dates match. Contents are a short key padded
