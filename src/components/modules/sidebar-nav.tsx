@@ -34,7 +34,7 @@ export function NavLink({ item, active, onNavigate, collapsed, badge }: { item: 
       )}
     >
       <span className="relative inline-flex shrink-0">
-        <Icon className="size-[18px]" strokeWidth={1.5} aria-hidden />
+        <Icon className="size-[1.125rem]" strokeWidth={1.5} aria-hidden />
         {collapsed && !!badge && <span aria-hidden className="absolute -right-1 -top-1 size-2 rounded-full bg-amber-400 ring-2 ring-[#0b1030]" />}
       </span>
       {!collapsed && <span className="truncate">{item.label}</span>}
