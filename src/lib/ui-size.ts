@@ -7,12 +7,12 @@ import { useSyncExternalStore } from "react";
  */
 export const UI_SIZE_KEY = "adflo.ui-size";
 export const UI_SIZE_EVENT = "adflo-ui-size-change";
-export const DEFAULT_UI_SIZE = "88";
+export const DEFAULT_UI_SIZE = "77";
 export const UI_SIZES = [
   { value: "66", label: "Smallest" },
-  { value: "77", label: "Small" },
-  { value: "88", label: "Default" },
-  { value: "100", label: "Large" },
+  { value: "77", label: "Default" },
+  { value: "88", label: "Large" },
+  { value: "100", label: "Larger" },
   { value: "115", label: "Largest" },
 ] as const;
 

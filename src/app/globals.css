@@ -113,7 +113,7 @@
     -webkit-text-size-adjust: 100%;
   }
   /* Signed-in screens render slightly smaller than the browser default so more fits on screen; every rem size scales with it. Public pages keep the base size. */
-  html:has(.app-scale) { font-size: 88%; }
+  html:has(.app-scale) { font-size: 77%; }
   html[data-ui-size="66"]:has(.app-scale) { font-size: 66%; }
   html[data-ui-size="77"]:has(.app-scale) { font-size: 77%; }
   html[data-ui-size="88"]:has(.app-scale) { font-size: 88%; }
