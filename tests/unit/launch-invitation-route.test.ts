@@ -59,7 +59,7 @@ describe("launch invitation job", () => {
     expect(h.sent).toEqual([]);
   });
 
-  it("sends each waiting person one invitation, with the signup link, unsubscribe link and address", async () => {
+  it("sends each waiting person one invitation, with the signup link, unsubscribe link and address when set", async () => {
     await call();
     await call();
     expect(h.sent.map((m) => m.to)).toEqual(["new@example.test"]);
@@ -73,20 +73,23 @@ describe("launch invitation job", () => {
     expect(h.sent).toEqual([]);
   });
 
-  it("sends nothing without a mailing address, an unsubscribe secret or open sign-up, and says which", async () => {
-    vi.stubEnv("MARKETING_POSTAL_ADDRESS", "");
-    await call();
-    vi.stubEnv("MARKETING_POSTAL_ADDRESS", "PO Box 1");
+  it("sends nothing without an unsubscribe secret or open sign-up, and says which", async () => {
     vi.stubEnv("MARKETING_UNSUBSCRIBE_SECRET", "");
     await call();
     vi.stubEnv("MARKETING_UNSUBSCRIBE_SECRET", "u".repeat(40));
     h.open = false;
     await call();
     expect(h.sent).toEqual([]);
-    expect(h.runs.map((r) => r.ok)).toEqual([false, false, false]);
-    expect(h.runs[0].detail).toContain("MARKETING_POSTAL_ADDRESS");
-    expect(h.runs[1].detail).toContain("MARKETING_UNSUBSCRIBE_SECRET");
-    expect(h.runs[2].detail).toContain("open sign-up");
+    expect(h.runs.map((r) => r.ok)).toEqual([false, false]);
+    expect(h.runs[0].detail).toContain("MARKETING_UNSUBSCRIBE_SECRET");
+    expect(h.runs[1].detail).toContain("open sign-up");
+  });
+
+  it("still sends when no mailing address is set", async () => {
+    vi.stubEnv("MARKETING_POSTAL_ADDRESS", "");
+    await call();
+    expect(h.sent.map((m) => m.to)).toEqual(["new@example.test"]);
+    expect(h.sent[0].text.endsWith("\nAdFlo")).toBe(true);
   });
 
   it("releases the claim when sending fails, so the next run tries again", async () => {

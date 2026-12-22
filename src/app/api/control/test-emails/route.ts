@@ -22,7 +22,7 @@ export function POST(req: Request) {
         await sendOnboardingEmail({ to: staff.email, subject: `[Test] ${m.subject}`, text: m.text, html: m.html });
       }
       const origin = siteOrigin(req.url);
-      const invite = launchInvitationEmail({ signupUrl: `${origin}/signup`, unsubscribeLink: `${origin}/unsubscribe`, postalAddress: process.env[POSTAL_ADDRESS_ENV]?.trim() || "[mailing address not set yet]" });
+      const invite = launchInvitationEmail({ signupUrl: `${origin}/signup`, unsubscribeLink: `${origin}/unsubscribe`, postalAddress: process.env[POSTAL_ADDRESS_ENV]?.trim() });
       await sendOnboardingEmail({ to: staff.email, ...invite, subject: `[Test] ${invite.subject}` });
     } catch {
       return fail(502, "send_failed", "The email could not be sent. Check the mailbox settings.");

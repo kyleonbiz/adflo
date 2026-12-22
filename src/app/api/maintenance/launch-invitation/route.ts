@@ -19,7 +19,7 @@ const MAX_PER_RUN = 500;
 /**
  * Daily job (Vercel Cron): from January 15, 2027 it emails each person on the launch list their free trial invitation, once.
  * Before that day it only reports how many are waiting and whether anything is missing, so Monitoring shows a gap early.
- * It sends nothing unless the mailbox, the unsubscribe secret and the mailing address are set and sign-up is open (a closed
+ * It sends nothing unless the mailbox, and the unsubscribe secret are set and sign-up is open (a closed
  * sign-up would make the invitation's link refuse people). Each row is claimed before sending, so a rerun never sends twice.
  * People who unsubscribed or already have an account are skipped. Protected by CRON_SECRET. `?dry=1` only counts.
  */
@@ -50,7 +50,6 @@ async function run(req: Request) {
   const missing = [
     !(process.env.SMTP_USER && process.env.SMTP_PASSWORD) && "SMTP_USER and SMTP_PASSWORD",
     !unsubscribeUrl("check@example.com", unsubscribeSecret, CANONICAL_ORIGIN) && UNSUBSCRIBE_SECRET_ENV,
-    !postalAddress && POSTAL_ADDRESS_ENV,
     open !== true && "open sign-up",
   ].filter(Boolean).join(", ");
 

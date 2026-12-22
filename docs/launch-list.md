@@ -17,9 +17,10 @@ A failed email or sheet update does not lose the sign-up. The table is the sourc
 
 It will not send unless all of these are true, and Control center > Monitoring ("Launch list invitation") says which is missing:
 
-- `MARKETING_POSTAL_ADDRESS` is set to AdFlo's business mailing address (a street address or PO box).
 - `MARKETING_UNSUBSCRIBE_SECRET`, `SMTP_USER` and `SMTP_PASSWORD` are set.
 - Sign-up is open.
+
+`MARKETING_POSTAL_ADDRESS` is optional: when set, it is shown at the foot of the email. US law (CAN-SPAM) expects a street address or PO box in promotional email.
 
 To see the email first, use Control center > Monitoring > Test emails.
 
