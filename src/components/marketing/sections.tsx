@@ -355,9 +355,9 @@ export function LandingSections() {
               <ul className="mt-4 space-y-2 text-sm text-foreground/85" aria-label="What AdFlo Standard includes">
                 {STANDARD_INCLUDES.map((v) => <li key={v} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />{v}</li>)}
               </ul>
-              <Link href="/launch" className="mt-6 block rounded-[10px] border border-foreground/20 px-6 py-3 text-center font-medium text-foreground transition hover:bg-foreground/5">Start your free {TRIAL_DAYS}-day trial</Link>
+              <Link href="/launch" className={`mt-6 block rounded-[10px] px-6 py-3 text-center ${primaryBtn}`}>Start your free {TRIAL_DAYS}-day trial</Link>
             </div>
-            <div className={`${card} relative flex flex-col ring-2 ring-primary`}>
+            <div className={`${card} flex flex-col`}>
               <p className="text-sm font-medium text-muted-foreground">AdFlo AI</p>
               <p className="mt-2 text-5xl font-semibold tracking-tight text-foreground">${PRICE_CENTS / 100} <span className="text-lg font-normal text-muted-foreground">a month</span></p>
               <p className="mt-2 text-sm font-medium text-foreground">Includes your seat. Add teammates for ${SEAT_CENTS / 100} a month each.</p>
