@@ -9,7 +9,9 @@ import { AdsChoiceLink, AdsTag } from "@/components/marketing/ads-tag";
 import { Hero } from "@/components/marketing/hero";
 import { HeroCarousel } from "@/components/marketing/hero-carousel";
 import { HeroAudienceProvider } from "@/components/marketing/hero-audience";
+import { StickyCta } from "@/components/marketing/sticky-cta";
 import { LandingSections } from "@/components/marketing/sections";
+import { CTA_HREF } from "@/lib/marketing/launch";
 import { CANONICAL_ORIGIN } from "@/lib/site-url";
 
 const DESCRIPTION =
@@ -67,10 +69,12 @@ export default function HomePage() {
           <div className="flex items-center gap-2">
           <a href="#platform" className="hidden rounded-md px-3 py-1.5 text-sm font-medium text-white/90 hover:text-white sm:block">Platform</a>
           <a href="#solutions" className="hidden rounded-md px-3 py-1.5 text-sm font-medium text-white/90 hover:text-white sm:block">Solutions</a>
+          <a href="#pricing" className="hidden rounded-md px-3 py-1.5 text-sm font-medium text-white/90 hover:text-white sm:block">Pricing</a>
           <a href="#faq" className="hidden rounded-md px-3 py-1.5 text-sm font-medium text-white/90 hover:text-white sm:block">FAQ</a>
+          <a href="#demo-form" className="hidden rounded-md px-3 py-1.5 text-sm font-medium text-white/90 hover:text-white md:block">Talk to sales</a>
           <Link href="/login" className="px-2 py-1.5 text-sm font-medium text-white/90 hover:text-white">Sign in</Link>
           <Button asChild size="sm" className="px-4">
-            <Link href="/launch">Get started</Link>
+            <Link href={CTA_HREF}>Reserve your trial</Link>
           </Button>
           <details className="relative sm:hidden">
             <summary aria-label="Menu" className="flex size-9 cursor-pointer list-none items-center justify-center rounded-md text-white/90 hover:text-white [&::-webkit-details-marker]:hidden">
@@ -81,6 +85,7 @@ export default function HomePage() {
               <a href="#solutions" className="block rounded-md px-3 py-2.5 text-sm font-medium text-white/90 hover:bg-white/10">Solutions</a>
               <a href="#faq" className="block rounded-md px-3 py-2.5 text-sm font-medium text-white/90 hover:bg-white/10">FAQ</a>
               <a href="#pricing" className="block rounded-md px-3 py-2.5 text-sm font-medium text-white/90 hover:bg-white/10">Pricing</a>
+              <a href="#demo-form" className="block rounded-md px-3 py-2.5 text-sm font-medium text-white/90 hover:bg-white/10">Talk to sales</a>
             </div>
           </details>
           </div>
@@ -98,7 +103,7 @@ export default function HomePage() {
       {/* Below the demo the page switches to the app's own look: a quiet grey page with flat white cards. */}
       <div className="landing-light relative -mt-6 flex-1 rounded-t-3xl text-foreground">
         <LandingSections />
-        <footer className="border-t bg-white py-4 text-center text-sm text-muted-foreground">
+        <footer className="border-t bg-white py-4 text-center text-sm text-muted-foreground max-sm:pb-24">
           © {new Date().getFullYear()} AdFlo · The Administrative Operations Platform ·{" "}
           <a href="#pricing" className="inline-block px-1.5 py-2.5 underline underline-offset-2 hover:text-foreground">Pricing</a> ·{" "}
           <Link href="/administrative-software-for-contractors" className="inline-block px-1.5 py-2.5 underline underline-offset-2 hover:text-foreground">For contractors</Link> ·{" "}
@@ -109,6 +114,7 @@ export default function HomePage() {
           <AdsChoiceLink className="inline-block px-1.5 py-2.5 underline underline-offset-2 hover:text-foreground" />
         </footer>
       </div>
+      <StickyCta />
     </div>
   );
 }

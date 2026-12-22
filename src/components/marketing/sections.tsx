@@ -8,6 +8,9 @@ import { AdminFlow } from "@/components/marketing/admin-flow";
 import { LiveDemo } from "@/components/marketing/live-demo";
 import { AddyDemo } from "@/components/marketing/addy-demo";
 import { UseCaseStories } from "@/components/marketing/use-case-stories";
+import { CtaBand } from "@/components/marketing/cta-band";
+import { EditionCompare } from "@/components/marketing/edition-compare";
+import { CTA_HREF, CTA_LABEL, LAUNCH_DATE_LABEL } from "@/lib/marketing/launch";
 import { ProductTour } from "@/components/marketing/product-tour";
 import { DemoRequestForm } from "@/components/marketing/demo-request-form";
 import { PRICE_CENTS, SEAT_CENTS, STANDARD_PRICE_CENTS, TIERS } from "@/lib/control/tiers";
@@ -162,7 +165,14 @@ const FAQS = [
 export function LandingSections() {
   return (
     <div className="text-foreground">
-      <section id="platform" className={`${container} scroll-mt-4 pb-14 pt-12 sm:pb-20 sm:pt-16`} aria-labelledby="problem-title">
+      <ul className={`${container} grid gap-x-6 gap-y-3 pt-8 text-sm text-foreground/80 sm:grid-cols-2 lg:grid-cols-4`} aria-label="Built with control and security in mind">
+        {[[Lock, "A separate workspace for every business"], [UserCog, "Roles and permissions for your team"], [History, "An activity log nobody can edit"], [Download, "Export your records any time"]].map(([Icon, label]) => {
+          const I = Icon as typeof Lock;
+          return <li key={label as string} className="flex items-center justify-center gap-2 sm:justify-start"><I className="size-4 shrink-0 text-primary" aria-hidden="true" />{label as string}</li>;
+        })}
+      </ul>
+
+      <section id="platform" className={`${container} scroll-mt-4 pb-14 pt-10 sm:pb-20 sm:pt-12`} aria-labelledby="problem-title">
         <div className="grid gap-10 lg:grid-cols-2 lg:items-start">
           <div>
             <p className={eyebrowLeft}>The problem</p>
@@ -197,6 +207,12 @@ export function LandingSections() {
           ))}
         </ul>
       </section>
+
+      <CtaBand
+        title="Every renewal in one place, before it is due."
+        text="Licenses, insurance, equipment and documents, with reminders that arrive ahead of the deadline."
+        secondary={{ label: "Watch the 30-second demo", href: "#live-demo" }}
+      />
 
       <AdminFlow />
 
@@ -270,6 +286,12 @@ export function LandingSections() {
         </ul>
       </section>
 
+      <CtaBand
+        title="Ask Addy. Approve in one click."
+        text="Addy prepares the invoice or the record. You review it and decide. Addy is part of AdFlo AI."
+        secondary={{ label: "Compare editions", href: "#pricing" }}
+      />
+
       <section id="how-it-works" className={`${container} scroll-mt-4 pb-14 sm:pb-20`} aria-labelledby="how-title">
         <p className={eyebrow}>How it works</p>
         <h2 id="how-title" className={h2}>From sign-up to organized: what to expect</h2>
@@ -341,6 +363,14 @@ export function LandingSections() {
         <p className="mt-6 text-center text-sm"><Link href="/security" className="font-medium text-primary underline-offset-2 hover:underline">Read how AdFlo protects your records</Link></p>
       </section>
 
+      <CtaBand
+        title="Running several crews, locations or a large portfolio?"
+        text="Talk to our team about a package built around how you operate."
+        primary={{ label: "Talk to sales", href: "#demo-form" }}
+        secondary={{ label: CTA_LABEL, href: CTA_HREF }}
+        note={null}
+      />
+
       <section id="pricing" className="scroll-mt-4 border-y border-brand-blue/10 bg-white/40" aria-labelledby="pricing-title">
         <div className={`${container} py-14 sm:py-20`}>
           <p className={eyebrow}>Pricing</p>
@@ -355,7 +385,7 @@ export function LandingSections() {
               <ul className="mb-6 mt-4 space-y-2 text-sm text-foreground/85" aria-label="What AdFlo Standard includes">
                 {STANDARD_INCLUDES.map((v) => <li key={v} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />{v}</li>)}
               </ul>
-              <Link href="/launch" className={`mt-auto block rounded-[10px] px-6 py-3 text-center ${primaryBtn}`}>Start your free {TRIAL_DAYS}-day trial</Link>
+              <div className="mt-auto"><Link href={CTA_HREF} className={`block rounded-[10px] px-6 py-3 text-center ${primaryBtn}`}>{CTA_LABEL}</Link><p className="mt-2 text-center text-xs text-muted-foreground">Free for {TRIAL_DAYS} days. Opens {LAUNCH_DATE_LABEL}.</p></div>
             </div>
             <div className={`${card} relative flex flex-col`}>
               <span className="absolute right-5 top-5 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">Recommended</span>
@@ -366,9 +396,10 @@ export function LandingSections() {
               <ul className="mb-6 mt-4 space-y-2 text-sm text-foreground/85" aria-label="What AdFlo AI includes">
                 {AI_INCLUDES.map((v) => <li key={v} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />{v}</li>)}
               </ul>
-              <Link href="/launch" className={`mt-auto block rounded-[10px] px-6 py-3 text-center ${primaryBtn}`}>Start your free {TRIAL_DAYS}-day trial</Link>
+              <div className="mt-auto"><Link href={CTA_HREF} className={`block rounded-[10px] px-6 py-3 text-center ${primaryBtn}`}>{CTA_LABEL}</Link><p className="mt-2 text-center text-xs text-muted-foreground">Free for {TRIAL_DAYS} days. Opens {LAUNCH_DATE_LABEL}.</p></div>
             </div>
           </div>
+          <EditionCompare />
           <p className="mt-4 text-center text-sm text-muted-foreground">The 14-day free trial is AdFlo Standard, so it does not include Addy. Subscribe to AdFlo AI to add Addy.</p>
           <div id="custom-package" className={`${card} mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between`}>
             <div>
@@ -405,7 +436,7 @@ export function LandingSections() {
             </p>
             <p className="mt-3 text-sm text-muted-foreground">A personal walkthrough is optional. It is there for larger teams, multiple locations, partners and organizations with a formal purchasing process.</p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/launch" className={`rounded-[10px] px-6 py-3 ${primaryBtn}`}>Get started</Link>
+              <Link href={CTA_HREF} className={`rounded-[10px] px-6 py-3 ${primaryBtn}`}>{CTA_LABEL}</Link>
               <a href="#demo-form" className="rounded-lg border border-brand-blue/30 bg-white/70 px-5 py-3 font-medium text-foreground transition hover:bg-white">Talk to us about a larger team</a>
             </div>
           </div>

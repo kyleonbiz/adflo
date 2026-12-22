@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import { CTA_LABEL } from "@/lib/marketing/launch";
 
 const CONTRACTOR_STEPS = [
   { file: "licenses", title: "Stay ahead of renewals", text: "Licenses, insurance and certificates are listed with expiry dates. Reminders and renewal tasks are created for you." },
@@ -69,7 +70,7 @@ export function ProductTour() {
               <ArrowLeft className="size-4" aria-hidden="true" />Back
             </button>
             {last ? (
-              <Link href="/launch" className="inline-flex flex-1 items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#1757c2]">Start your free trial</Link>
+              <Link href="/launch" className="inline-flex flex-1 items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#1757c2]">{CTA_LABEL}</Link>
             ) : (
               <button type="button" onClick={() => setI(i + 1)} className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#1757c2]">
                 Next<ArrowRight className="size-4" aria-hidden="true" />

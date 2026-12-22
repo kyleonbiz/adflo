@@ -2,6 +2,7 @@ import { HeroEyebrow, HeroPicture } from "./hero-audience";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { TRIAL_DAYS } from "@/lib/billing/trial";
+import { CTA_HREF, CTA_LABEL, LAUNCH_DATE_LABEL } from "@/lib/marketing/launch";
 
 
 /** Text on the left and the showcase (children) on the right from large screens up; stacked and centred below that. */
@@ -19,21 +20,21 @@ export function Hero({ children }: { children?: React.ReactNode }) {
         <p className="mx-auto mt-4 hidden max-w-2xl text-lg text-white/90 lg:mx-0 lg:block">
           AdFlo brings together business documents, licenses, permits, equipment records, expenses and supplies, workforce credentials and administrative information. It works alongside your accounting and payroll software; it does not replace them.
         </p>
-        <div className="mt-5 flex items-center justify-center gap-2.5 sm:mt-7 sm:gap-3 lg:justify-start">
+        <div className="mt-5 flex flex-col items-stretch gap-2.5 sm:mt-7 sm:flex-row sm:items-center sm:justify-center sm:gap-3 lg:justify-start">
           <Link
-            href="/launch"
-            className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-white px-4 py-3 text-sm font-medium text-[#0b1530] transition-colors hover:bg-white/90 sm:px-6 sm:text-base"
+            href={CTA_HREF}
+            className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-white px-4 py-3 text-sm font-medium text-[#0b1530] transition-colors hover:bg-white/90 sm:px-6 sm:text-base"
           >
-            Get started <ArrowRight className="size-4" aria-hidden="true" />
+            {CTA_LABEL} <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
           <a
-            href="#platform"
-            className="whitespace-nowrap rounded-lg border border-white/30 px-4 py-3 text-sm font-medium transition-colors hover:bg-white/10 sm:px-6 sm:text-base"
+            href="#live-demo"
+            className="whitespace-nowrap rounded-lg border border-white/30 px-4 py-3 text-center text-sm font-medium transition-colors hover:bg-white/10 sm:px-6 sm:text-base"
           >
-            Explore the platform
+            Watch the demo
           </a>
         </div>
-        <p className="mt-3 hidden text-sm text-white/80 lg:block">Try AdFlo free for {TRIAL_DAYS} days. No credit card needed.</p>
+        <p className="mt-3 hidden text-sm text-white/80 lg:block">Free for {TRIAL_DAYS} days. No credit card needed. AdFlo opens {LAUNCH_DATE_LABEL}.</p>
       </div>
       {children ? <div className="mx-auto w-full max-w-5xl lg:max-w-none">{children}</div> : null}
       {/* Below large screens the explanation sits under the screenshots, so the screenshots start higher on a phone. */}
@@ -41,7 +42,7 @@ export function Hero({ children }: { children?: React.ReactNode }) {
         <p className="text-base text-white/90 sm:text-lg">
           AdFlo brings together business documents, licenses, permits, equipment records, expenses and supplies, workforce credentials and administrative information. It works alongside your accounting and payroll software; it does not replace them.
         </p>
-        <p className="mt-3 text-sm text-white/80">Try AdFlo free for {TRIAL_DAYS} days. No credit card needed.</p>
+        <p className="mt-3 text-sm text-white/80">Free for {TRIAL_DAYS} days. No credit card needed. AdFlo opens {LAUNCH_DATE_LABEL}.</p>
       </div>
       </div>
     </section>
