@@ -36,11 +36,12 @@ describe("workspace trial phase", () => {
 });
 
 describe("trial emails", () => {
-  it("welcomes the person with the end date, the app link and the $99 price", () => {
+  it("welcomes the person with the end date, the app link and the two edition prices", () => {
     const m = trialWelcomeEmail({ name: "Nina New", company: "Newco", endsOn: "November 27, 2026", appUrl: "https://www.adflo.pro/app/overview", days: 3 });
     expect(m.subject).toMatch(/free trial/i);
     expect(m.text).toContain("Hi Nina,");
     expect(m.text).toContain("November 27, 2026");
+    expect(m.text).toContain("$69 a month");
     expect(m.text).toContain("$99 a month");
     expect(m.html).toContain("https://www.adflo.pro/app/overview");
   });

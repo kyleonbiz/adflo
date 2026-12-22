@@ -10,7 +10,7 @@ import { AddyDemo } from "@/components/marketing/addy-demo";
 import { UseCaseStories } from "@/components/marketing/use-case-stories";
 import { ProductTour } from "@/components/marketing/product-tour";
 import { DemoRequestForm } from "@/components/marketing/demo-request-form";
-import { PRICE_CENTS, SEAT_CENTS, TIERS } from "@/lib/control/tiers";
+import { PRICE_CENTS, SEAT_CENTS, STANDARD_PRICE_CENTS, TIERS } from "@/lib/control/tiers";
 import { TRIAL_DAYS } from "@/lib/billing/trial";
 
 /** On a phone a row of cards you swipe through, one card peeking at the edge; from `sm` up, the usual grid. */
@@ -92,12 +92,24 @@ const ADDY_DOES = [
   { icon: Store, title: "Finds things in your records and files", text: "“What expires this month?” “Who owes us money?” “Who has the Ford truck?” “Find the insurance document for this vehicle.” Addy looks it up, and can read an insurance certificate or an invoice for you to review. She reads names, dates, statuses and amounts, never contact details or notes. She organizes what needs attention; she does not decide that you are compliant." },
 ];
 
-const PLAN_INCLUDES = [
-  "Every module: documents, licenses and insurance, vendors, forms and signing, invoices, expenses, supplies, equipment, projects, calendar and reporting",
-  "Addy, the built-in assistant, and OCR for photos and scans of licenses and certificates",
-  "Renewal and deadline emails, so an expiring license reaches your inbox instead of waiting in the app",
-  "Your whole team: every extra seat is the same $10 a month, with no tiers to climb",
-  "Priority support, and guided setup that gets your first records loaded",
+const STANDARD_INCLUDES = [
+  "Compliance tracking and renewal reminders",
+  "Invoices and expense administration",
+  "E-Files and document organization",
+  "Inbox and administrative records",
+  "Equipment and asset tracking",
+  "Vendors, contacts and forms",
+  "Administrative workflows and tasks",
+  "Reporting, dashboards and activity history",
+];
+
+const AI_INCLUDES = [
+  "Everything in AdFlo Standard",
+  "Addy, the built-in assistant",
+  "Supported AI-assisted document processing, including OCR of photos and scans",
+  "AI-assisted administrative task support",
+  "AI-assisted reporting and natural-language interaction",
+  "Priority support",
 ];
 
 const ADDY_NEVER = ["Delete anything", "Approve or pay", "Send or sign for you", "Finalize anything without your say-so"];
@@ -138,7 +150,7 @@ const FAQS = [
   { q: "What does it help me organize?", a: "Licenses, permits and insurance with their renewal dates; equipment and assets such as tools, vehicles and keys; employee records and credentials; and business documents and records. It also covers vendors, forms and signing, invoices, expenses and receipts, and the supplies you keep on hand." },
   { q: "Does it replace my accounting or project software?", a: "No. AdFlo is the administrative layer alongside your accounting, payroll and construction or property management software. Invoices and expenses are organized for administration, not bookkeeping." },
   { q: "How does the trial lead to a subscription?", a: `Sign up and add your records to your own workspace for ${TRIAL_DAYS} days, with no credit card. When the trial ends the records are read-only until you subscribe, and subscribing keeps them. You can also close the account.` },
-  { q: "What does it cost?", a: `One plan at $${PRICE_CENTS / 100} a month, or $${TIERS[0].limits.annualCents / 100} a year, with everything included. Your seat is included; each additional teammate is $${SEAT_CENTS / 100} a month.` },
+  { q: "What does it cost?", a: `AdFlo Standard is $${STANDARD_PRICE_CENTS / 100} a month and AdFlo AI is $${PRICE_CENTS / 100} a month, or $${TIERS[1].limits.annualCents / 100} and $${TIERS[0].limits.annualCents / 100} a year. Your seat is included; each additional teammate is $${SEAT_CENTS / 100} a month on either edition. Standard is the complete platform without Addy; AI adds Addy and AI-assisted workflows.` },
   { q: "How do I bring in my existing records?", a: "Upload documents and photos of licenses and certificates, or add vendors, invoices, expenses, supplies and equipment directly. Guided setup picks templates and reminders for your industry." },
   { q: "Can I keep several properties or clients separate?", a: "Yes. Put the property's name in each record, such as a license, inspection, key or project, and search finds everything for that building. There is no per-property fee." },
   { q: "Can my team use it?", a: "Yes. Invite teammates by email and give each a role: Read-only, Employee, Administrator or Owner." },
@@ -332,31 +344,31 @@ export function LandingSections() {
       <section id="pricing" className="scroll-mt-4 border-y border-brand-blue/10 bg-white/40" aria-labelledby="pricing-title">
         <div className={`${container} py-14 sm:py-20`}>
           <p className={eyebrow}>Pricing</p>
-          <h2 id="pricing-title" className={h2}>One plan. Everything included.</h2>
-          <p className="mx-auto mt-3 max-w-3xl text-center text-foreground/80">The same plan for contractors and property managers. You pay for seats, not for jobs, properties or units, so adding a building or a client does not change the price.</p>
+          <h2 id="pricing-title" className={h2}>Two editions. One platform.</h2>
+          <p className="mx-auto mt-3 max-w-3xl text-center text-foreground/80">AdFlo Standard is the complete administrative platform. AdFlo AI adds Addy, the built-in assistant. You pay for seats, not for jobs, properties or units, so adding a building or a client does not change the price.</p>
           <div className="mt-8 grid gap-6 lg:grid-cols-2">
-            <div className={`${card} relative flex flex-col ring-2 ring-primary`}>
-              <p className="text-sm font-medium text-muted-foreground">AdFlo yearly</p>
-              <p className="mt-2 text-5xl font-semibold tracking-tight text-foreground">${TIERS[0].limits.annualCents / 100} <span className="text-lg font-normal text-muted-foreground">a year</span></p>
-              <p className="mt-2 text-sm font-medium text-foreground">About ${(TIERS[0].limits.annualCents / 1200).toFixed(2)} a month when paid yearly.</p>
-              <p className="mt-1 text-sm text-foreground/80">Includes your seat. Extra seats are ${TIERS[0].limits.seatAnnualCents / 100} a year each.</p>
-              <Link href="/launch" className={`mt-6 block rounded-[10px] px-6 py-3 text-center ${primaryBtn}`}>Start your free {TRIAL_DAYS}-day trial</Link>
-            </div>
             <div className={`${card} flex flex-col`}>
-              <p className="text-sm font-medium text-muted-foreground">AdFlo monthly</p>
+              <p className="text-sm font-medium text-muted-foreground">AdFlo Standard</p>
+              <p className="mt-2 text-5xl font-semibold tracking-tight text-foreground">${STANDARD_PRICE_CENTS / 100} <span className="text-lg font-normal text-muted-foreground">a month</span></p>
+              <p className="mt-2 text-sm font-medium text-foreground">Includes your seat. Add teammates for ${SEAT_CENTS / 100} a month each.</p>
+              <p className="mt-1 text-sm text-foreground/80">Or ${TIERS[1].limits.annualCents / 100} a year, two months free. A team of 5 pays ${(STANDARD_PRICE_CENTS + 4 * SEAT_CENTS) / 100} a month.</p>
+              <ul className="mt-4 space-y-2 text-sm text-foreground/85" aria-label="What AdFlo Standard includes">
+                {STANDARD_INCLUDES.map((v) => <li key={v} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />{v}</li>)}
+              </ul>
+              <Link href="/launch" className="mt-6 block rounded-[10px] border border-foreground/20 px-6 py-3 text-center font-medium text-foreground transition hover:bg-foreground/5">Start your free {TRIAL_DAYS}-day trial</Link>
+            </div>
+            <div className={`${card} relative flex flex-col ring-2 ring-primary`}>
+              <p className="text-sm font-medium text-muted-foreground">AdFlo AI</p>
               <p className="mt-2 text-5xl font-semibold tracking-tight text-foreground">${PRICE_CENTS / 100} <span className="text-lg font-normal text-muted-foreground">a month</span></p>
               <p className="mt-2 text-sm font-medium text-foreground">Includes your seat. Add teammates for ${SEAT_CENTS / 100} a month each.</p>
-              <p className="mt-1 text-sm text-foreground/80">A team of 5 pays ${(PRICE_CENTS + 4 * SEAT_CENTS) / 100} a month.</p>
-              <Link href="/launch" className="mt-6 block rounded-[10px] border border-foreground/20 px-6 py-3 text-center font-medium text-foreground transition hover:bg-foreground/5">Start on monthly billing</Link>
+              <p className="mt-1 text-sm text-foreground/80">Or ${TIERS[0].limits.annualCents / 100} a year, two months free. A team of 5 pays ${(PRICE_CENTS + 4 * SEAT_CENTS) / 100} a month.</p>
+              <ul className="mt-4 space-y-2 text-sm text-foreground/85" aria-label="What AdFlo AI includes">
+                {AI_INCLUDES.map((v) => <li key={v} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />{v}</li>)}
+              </ul>
+              <Link href="/launch" className={`mt-6 block rounded-[10px] px-6 py-3 text-center ${primaryBtn}`}>Start your free {TRIAL_DAYS}-day trial</Link>
             </div>
           </div>
-          <ul className="mt-6 grid gap-3 sm:grid-cols-2" aria-label="What the plan includes">
-            {PLAN_INCLUDES.map((v) => (
-              <li key={v} className="flex gap-3 rounded-xl border border-white/80 bg-white/70 p-4 text-foreground/85 shadow-sm">
-                <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />{v}
-              </li>
-            ))}
-          </ul>
+          <p className="mt-4 text-center text-sm text-muted-foreground">Your free trial includes everything in AdFlo AI. Choose an edition when you subscribe.</p>
           <div id="custom-package" className={`${card} mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between`}>
             <div>
               <h3 className="text-lg font-semibold">Custom package</h3>

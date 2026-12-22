@@ -132,3 +132,13 @@ Replaces the earlier invite-only pilot. Sign-up is open to the public, so the se
 
 - **Running e2e in a slow container:** the dev server compiles each page on first visit, which can take ~30 seconds and time tests out. Request each route once before running the suite.
 - **Copy rules:** use "Administrative Operations Platform". Say plainly that AdFlo is not a CRM, not an ERP, and not accounting, bookkeeping or payroll software. Make no guarantees about compliance or savings.
+
+## Two editions (AdFlo Standard $69, AdFlo AI $99)
+
+Code is in place; before it can sell, in Stripe and the database (billing change, so staging first once there is a paying customer):
+
+- [ ] Create two Stripe prices on one product each: Standard `$69/month` and `$690/year`. The extra seat stays `$10/month` and is shared by both editions.
+- [ ] Set `STRIPE_PRICE_STANDARD_MONTHLY` and `STRIPE_PRICE_STANDARD_ANNUAL` (Vercel, and the staging project with test-mode ids). Until they are set, the Standard checkout answers "not available yet" and AI checkout is unchanged.
+- [ ] Apply `supabase/migrations/20261224100000_standard_edition.sql` (adds the `adflo-standard` plan and its storage rule). Existing clients stay on `adflo` (AdFlo AI).
+- [ ] In the Stripe customer portal, allow switching between the AI and Standard prices so customers can change edition; the webhook moves the workspace's plan from the price.
+- [ ] Per the proposal, validate the economics (hosting, support, payment fees, storage and AI usage) before publishing the prices. Pilot customers already quoted $99 are unaffected.

@@ -1,5 +1,8 @@
 import { TIERS } from "@/lib/control/tiers";
 
+const AI_PLAN = TIERS[0];
+const STANDARD_PLAN = TIERS[1];
+
 /** The parts of a Stripe subscription we read. Stripe moved `current_period_end` onto the items in newer API versions, so both are accepted. */
 export interface SubLike {
   id: string;
@@ -11,10 +14,13 @@ export interface SubLike {
 }
 
 /** Stripe price ids, read from the environment. Only the plan prices are required. */
-export interface PriceConfig { monthly?: string; annual?: string; extraSeat?: string }
+/** `monthly` and `annual` are the AdFlo AI prices; `standardMonthly` and `standardAnnual` are AdFlo Standard. One extra-seat price serves both. */
+export interface PriceConfig { monthly?: string; annual?: string; standardMonthly?: string; standardAnnual?: string; extraSeat?: string }
 export const priceConfig = (env: Record<string, string | undefined> = process.env): PriceConfig => ({
   monthly: env.STRIPE_PRICE_MONTHLY || env.STRIPE_PRICE_CORE_PLUS_MONTHLY || undefined,
   annual: env.STRIPE_PRICE_ANNUAL || env.STRIPE_PRICE_CORE_PLUS_ANNUAL || undefined,
+  standardMonthly: env.STRIPE_PRICE_STANDARD_MONTHLY || undefined,
+  standardAnnual: env.STRIPE_PRICE_STANDARD_ANNUAL || undefined,
   extraSeat: env.STRIPE_PRICE_EXTRA_SEAT || undefined,
 });
 
@@ -32,10 +38,12 @@ export type ClientPatch = Partial<{
  */
 export function patchFromSubscription(sub: SubLike, cfg: PriceConfig): ClientPatch {
   const items = sub.items?.data ?? [];
-  const planItem = items.find((i) => i.price.id === cfg.monthly || i.price.id === cfg.annual);
+  const isStandard = (id: string) => !!id && (id === cfg.standardMonthly || id === cfg.standardAnnual);
+  const planItem = items.find((i) => i.price.id === cfg.monthly || i.price.id === cfg.annual || isStandard(i.price.id));
+  const edition = planItem && isStandard(planItem.price.id) ? STANDARD_PLAN : AI_PLAN;
   const extra = cfg.extraSeat ? items.filter((i) => i.price.id === cfg.extraSeat).reduce((n, i) => n + (i.quantity ?? 0), 0) : 0;
   const end = sub.current_period_end ?? planItem?.current_period_end ?? items[0]?.current_period_end;
-  const interval = planItem ? (planItem.price.id === cfg.annual ? "year" : "month") : null;
+  const interval = planItem ? (planItem.price.id === cfg.annual || planItem.price.id === cfg.standardAnnual ? "year" : "month") : null;
   const patch: ClientPatch = {
     stripe_customer_id: typeof sub.customer === "string" ? sub.customer : sub.customer.id,
     stripe_subscription_id: sub.id,
@@ -44,7 +52,7 @@ export function patchFromSubscription(sub: SubLike, cfg: PriceConfig): ClientPat
     current_period_end: end ? new Date(end * 1000).toISOString() : null,
     cancel_at_period_end: !!sub.cancel_at_period_end,
   };
-  if (planItem) { patch.plan = TIERS[0].name; patch.seats_limit = TIERS[0].seatsIncluded + extra; }
+  if (planItem) { patch.plan = edition.name; patch.seats_limit = edition.seatsIncluded + extra; }
   if (["active", "trialing", "past_due"].includes(sub.status)) patch.status = "active";
   else if (["canceled", "incomplete_expired"].includes(sub.status)) patch.status = "cancelled";
   return patch;

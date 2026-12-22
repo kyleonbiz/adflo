@@ -4,8 +4,8 @@ import { parsePlanInput } from "@/lib/control/validation";
 
 describe("tiers", () => {
   const all = TIERS[0].features;
-  it("offers one plan, adflo", () => {
-    expect(TIERS.map((t) => t.name)).toEqual(["adflo"]);
+  it("offers two editions: adflo (AI) and adflo-standard", () => {
+    expect(TIERS.map((t) => t.name)).toEqual(["adflo", "adflo-standard"]);
     expect(limitsFor("AdFlo")).not.toBeNull();
     expect(limitsFor("core +")).toBeNull();
     expect(limitsFor("enterprise")).toBeNull();
@@ -15,6 +15,16 @@ describe("tiers", () => {
     expect(SEAT_CENTS).toBe(1000);
     expect(TIERS[0].seatsIncluded).toBe(1);
     expect(limitsFor("adflo")).toMatchObject({ priceCents: 9900, seatCents: 1000, seats: 1, storageGb: 20, maxFileMb: 50, aiActions: 300, aiPerDay: 60, ocrPerMonth: 200, tokenBackstop: 3_600_000 });
+  });
+  it("prices Standard at $69 with the same $10 seats, and leaves out Addy, OCR and priority support", () => {
+    expect(limitsFor("adflo-standard")).toMatchObject({ priceCents: 6900, seatCents: 1000, seats: 1, annualCents: 69000, aiActions: 0, ocrPerMonth: 0 });
+    const std = TIERS[1].features;
+    for (const k of ["assistant_ai", "ocr", "priority_support"] as const) expect(hasFeature(std, k)).toBe(false);
+    for (const k of ["invoices", "vendors", "forms", "licenses", "activity", "reporting", "assistant_rules"] as const) expect(hasFeature(std, k)).toBe(true);
+  });
+  it("matches the proposal's team-size table on both editions", () => {
+    expect([1, 3, 5, 10, 20].map((n) => monthlyCents(n, 6900) / 100)).toEqual([69, 89, 109, 159, 259]);
+    expect([1, 3, 5, 10, 20].map((n) => monthlyCents(n) / 100)).toEqual([99, 119, 139, 189, 289]);
   });
   it("charges the platform price for one seat and $10 for each seat after", () => {
     expect(monthlyCents(1)).toBe(9900);

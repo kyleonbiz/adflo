@@ -62,18 +62,22 @@ test.describe("Landing page and the app", () => {
     await expect(tour.getByRole("link", { name: "Start your free trial" })).toHaveAttribute("href", "/launch");
   });
 
-  test("the landing page shows the one plan and its price", async ({ page }) => {
+  test("the landing page shows both editions and their prices", async ({ page }) => {
     await page.goto("/");
     const pricing = page.locator("#pricing");
-    await expect(pricing.getByRole("heading", { name: "One plan. Everything included." })).toBeVisible();
+    await expect(pricing.getByRole("heading", { name: "Two editions. One platform." })).toBeVisible();
+    await expect(pricing).toContainText("$69");
     await expect(pricing).toContainText("$99");
     await expect(pricing).toContainText("$10 a month each");
     await expect(pricing).toContainText("$990 a year");
+    await expect(pricing).toContainText("$690 a year");
     await expect(pricing).toContainText("$139 a month");
+    await expect(pricing).toContainText("$109 a month");
     await expect(pricing).not.toContainText("one-time fee");
     await expect(pricing.getByRole("heading", { name: "Custom package" })).toBeVisible();
     await expect(pricing.getByRole("link", { name: "Request a custom quote" })).toBeVisible();
-    await expect(pricing.getByRole("link", { name: "Start your free 14-day trial" })).toHaveAttribute("href", "/launch");
+    for (const link of await pricing.getByRole("link", { name: "Start your free 14-day trial" }).all()) await expect(link).toHaveAttribute("href", "/launch");
+    await expect(pricing.getByRole("link", { name: "Start your free 14-day trial" })).toHaveCount(2);
   });
 
   test("the demo request form sends to the server and confirms on the page", async ({ page }) => {

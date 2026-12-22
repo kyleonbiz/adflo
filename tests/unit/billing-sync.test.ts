@@ -12,6 +12,11 @@ describe("patchFromSubscription", () => {
       stripe_customer_id: "cus_1", stripe_subscription_id: "sub_1", cancel_at_period_end: false,
     });
   });
+  it("puts a Standard subscription on adflo-standard, monthly or yearly, with extra seats", () => {
+    const std = { ...cfg, standardMonthly: "price_sm", standardAnnual: "price_sy" };
+    expect(patchFromSubscription(sub({}, [{ price: { id: "price_sm" }, quantity: 1 }]), std)).toMatchObject({ plan: "adflo-standard", seats_limit: 1, billing_interval: "month" });
+    expect(patchFromSubscription(sub({}, [{ price: { id: "price_sy" }, quantity: 1 }, { price: { id: "price_seat" }, quantity: 2 }]), std)).toMatchObject({ plan: "adflo-standard", seats_limit: 3, billing_interval: "year" });
+  });
   it("knows the annual price and adds extra seats on top of the included ones", () => {
     const p = patchFromSubscription(sub({}, [{ price: { id: "price_y" }, quantity: 1 }, { price: { id: "price_seat" }, quantity: 4 }]), cfg);
     expect(p).toMatchObject({ billing_interval: "year", seats_limit: 5 });
@@ -42,7 +47,7 @@ describe("applyStatusRule and priceConfig", () => {
     expect(applyStatusRule(p, "trial")).toHaveProperty("status", "active");
   });
   it("reads price ids from the environment and ignores blanks", () => {
-    expect(priceConfig({ STRIPE_PRICE_MONTHLY: "price_m", STRIPE_PRICE_ANNUAL: "" })).toEqual({ monthly: "price_m", annual: undefined, extraSeat: undefined });
+    expect(priceConfig({ STRIPE_PRICE_MONTHLY: "price_m", STRIPE_PRICE_ANNUAL: "" })).toMatchObject({ monthly: "price_m", annual: undefined, extraSeat: undefined, standardMonthly: undefined });
   });
 });
 

@@ -14,7 +14,7 @@ export function trialWelcomeEmail(d: { name: string; company: string; endsOn: st
     `Welcome to AdFlo, the Administrative Operations Platform. Your ${d.days}-day free trial for ${company} is under way and runs until ${d.endsOn}.`, "",
     "Your workspace is yours from the start, with a few example records to look at. Add your own licenses, insurance, equipment and documents as you go. If you subscribe, everything you add is kept.", "",
     `Open AdFlo: ${d.appUrl}`, "",
-    "To keep going after the trial, subscribe for $99 a month. We then set up your own workspace and you carry on.", "",
+    "To keep going after the trial, subscribe to AdFlo Standard ($69 a month) or AdFlo AI ($99 a month, with Addy). We then set up your own workspace and you carry on.", "",
     "Questions? Just reply to this email.", "", "The AdFlo team",
   ].join("\n");
   const html = brandedEmail({
@@ -22,7 +22,7 @@ export function trialWelcomeEmail(d: { name: string; company: string; endsOn: st
     headline: "Your free trial has started",
     intro: [`Hi ${first},`, `Welcome to AdFlo, the Administrative Operations Platform. Your ${d.days}-day free trial for ${company} runs until ${d.endsOn}. Your workspace is ready, with a few example records to look at.`],
     panel: [["Company", company], ["Trial ends", d.endsOn]],
-    steps: ["Open AdFlo and look at the example records, then add your own.", "Try Addy, your assistant, and the Dashboard.", "To keep going, subscribe for $99 a month. Your records stay exactly as they are."],
+    steps: ["Open AdFlo and look at the example records, then add your own.", "Try Addy, your assistant, and the Dashboard.", "To keep going, subscribe to AdFlo Standard ($69 a month) or AdFlo AI ($99 a month). Your records stay exactly as they are."],
     buttons: [{ label: "Open AdFlo", url: d.appUrl }],
     fine: ["Questions? Just reply to this email."],
   });

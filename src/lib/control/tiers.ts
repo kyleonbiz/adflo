@@ -62,23 +62,31 @@ export const ADD_ONS = [
   { label: "Extra 250 Claude actions", priceCents: 1500, per: "250 actions" },
 ] as const;
 
-/** The one plan: $99 a month with the owner's seat, plus $10 a month for each additional seat. Everything is included. */
+/** Two editions of one platform. AdFlo AI is $99 a month with the owner's seat and includes everything, Addy too. AdFlo Standard is $69 and leaves out Addy (the Claude assistant), OCR and priority support. Each additional seat is $10 a month on either. */
 export const PRICE_CENTS = 9900;
+export const STANDARD_PRICE_CENTS = 6900;
 export const SEAT_CENTS = 1000;
 /** What each seat beyond the plan's included seats costs per month, in cents (the name the billing code uses). */
 export const SEAT_PRICE_CENTS: number = SEAT_CENTS;
 export const TIERS: readonly { name: string; label: string; audience: string; blurb: string; seatsIncluded: number; features: readonly FeatureKey[]; limits: PlanLimits; support: string }[] = [
   {
-    name: "adflo", label: "AdFlo", seatsIncluded: 1, features: AI,
+    name: "adflo", label: "AdFlo AI", seatsIncluded: 1, features: AI,
     audience: "Contractors and property managers, from a one-person shop to a multi-crew team",
-    blurb: "The whole Administrative Operations Platform for one price: every module, the Claude-backed assistant, OCR and priority support.",
+    blurb: "The whole Administrative Operations Platform plus Addy, the Claude-backed assistant, OCR of photos and priority support.",
     support: "Priority support",
     limits: { priceCents: PRICE_CENTS, seatCents: SEAT_CENTS, annualCents: PRICE_CENTS * 10, seatAnnualCents: SEAT_CENTS * 10, seats: 1, storageGb: 20, maxFileMb: 50, aiActions: 300, aiPerDay: 60, ocrPerMonth: 200, tokenBackstop: 3_600_000 },
   },
+  {
+    name: "adflo-standard", label: "AdFlo Standard", seatsIncluded: 1, features: CORE,
+    audience: "Businesses that want organized operations without AI assistance",
+    blurb: "The complete administrative platform without Addy: compliance, invoices, E-Files, equipment, vendors, forms, workflows and reporting.",
+    support: "Standard support",
+    limits: { priceCents: STANDARD_PRICE_CENTS, seatCents: SEAT_CENTS, annualCents: STANDARD_PRICE_CENTS * 10, seatAnnualCents: SEAT_CENTS * 10, seats: 1, storageGb: 20, maxFileMb: 50, aiActions: 0, aiPerDay: 0, ocrPerMonth: 0, tokenBackstop: null },
+  },
 ];
 
-/** What a team of this size pays each month: the platform price plus each seat after the first. */
-export const monthlyCents = (seats: number): number => PRICE_CENTS + Math.max(0, Math.floor(seats) - 1) * SEAT_CENTS;
+/** What a team of this size pays each month: the edition's price (AdFlo AI unless told otherwise) plus each seat after the first. */
+export const monthlyCents = (seats: number, basePriceCents: number = PRICE_CENTS): number => basePriceCents + Math.max(0, Math.floor(seats) - 1) * SEAT_CENTS;
 
 /** The limits for a plan name (case-insensitive), or null for a retired or legacy plan. */
 export const limitsFor = (plan: string): PlanLimits | null => TIERS.find((t) => t.name === plan.trim().toLowerCase())?.limits ?? null;
