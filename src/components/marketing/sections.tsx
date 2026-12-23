@@ -2,11 +2,12 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   BadgeCheck, BarChart3, CalendarDays, Check, FileSignature, FolderKanban, Receipt, Store, Users, Layers, Eye, MessageCircle,
-  AlertTriangle, Inbox, HardHat, Briefcase, Package, ReceiptText, Wrench, History, Download, Lock, ShieldCheck, UserCog,
+  AlertTriangle, Inbox, Package, ReceiptText, Wrench, History, Download, Lock, ShieldCheck, UserCog,
 } from "lucide-react";
 import { AdminFlow } from "@/components/marketing/admin-flow";
 import { LiveDemo } from "@/components/marketing/live-demo";
 import { AddyDemo } from "@/components/marketing/addy-demo";
+import { OfficeProfessionals } from "@/components/marketing/office-professionals";
 import { UseCaseStories } from "@/components/marketing/use-case-stories";
 import { TrackedLink } from "@/components/marketing/tracked-link";
 import { QuoteStrip } from "@/components/marketing/quote-strip";
@@ -127,10 +128,8 @@ const HOW = [
   { n: "5", title: "Bring in your team", text: "Invite teammates by email and give each a role. Everyone works from the same records, and renewal dates appear on the Dashboard, the calendar and in reminder emails." },
 ];
 
-/** Two kinds of people, one product. Office professionals are an added audience, not a separate edition; list only what ships today. */
-const AUDIENCE_GROUPS = [
-  { icon: HardHat, name: "Field and trade professionals", who: "Contractors, skilled trades, property managers and service businesses.", items: ["Licenses, permits and insurance with renewal reminders", "Who has which tool, vehicle or key", "Photograph a receipt and keep it with its expense", "A reorder list for supplies running low"] },
-  { icon: Briefcase, name: "Office professionals", who: "Office managers, administrative professionals, operations coordinators and business support teams.", items: ["File emailed documents from the Inbox into records", "Recurring tasks and reminders with clear owners", "Ready-made forms and signatures without printing", "Scheduled reports, vendors and contacts in one place"] },
+const AUDIENCE = [
+  "Business owners", "Office managers and administrators", "Operations managers", "Small and growing teams",
 ];
 
 const TRUST = [
@@ -326,24 +325,13 @@ export function LandingSections() {
         </ul>
       </section>
 
+      <OfficeProfessionals />
+
       <section id="solutions" className={`${container} scroll-mt-4 pb-14 sm:pb-20`} aria-labelledby="who-title">
         <p className={eyebrow}>Who it’s for</p>
-        <h2 id="who-title" className={`${h2} mx-auto max-w-3xl`}>Built for the people who keep business moving.</h2>
-        <p className="mx-auto mt-3 max-w-2xl text-center text-muted-foreground">For the people managing work in the field and in the office. Contractors and skilled trades are our main focus, and AdFlo is not limited to one trade or industry.</p>
-        <ul className="mt-8 grid gap-4 md:grid-cols-2" aria-label="Who AdFlo is for">
-          {AUDIENCE_GROUPS.map(({ icon: Icon, name, who, items }) => (
-            <li key={name} className={card}>
-              <span className="flex size-10 items-center justify-center text-primary"><Icon className="size-5" aria-hidden="true" /></span>
-              <h3 className="mt-3 text-lg font-semibold">{name}</h3>
-              <p className="mt-1 text-sm text-muted-foreground">{who}</p>
-              <ul className="mt-4 grid gap-2 text-sm text-foreground/85">
-                {items.map((i) => <li key={i} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />{i}</li>)}
-              </ul>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-10 text-center font-semibold">Ready-made starting points by line of work</p>
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
+        <h2 id="who-title" className={`${h2} mx-auto max-w-3xl`}>Built for contractors and skilled trades. Useful for any business with paperwork to keep on top of.</h2>
+        <p className="mx-auto mt-3 max-w-2xl text-center text-muted-foreground">Start from what is already built for your line of work, then make it yours. AdFlo is not limited to one trade or industry.</p>
+        <div className="mt-8 grid gap-4 md:grid-cols-2">
           {USE_CASES.map((u) => (
             <div key={u.title} className={`${card} overflow-hidden`}>
               <Image src={u.photo.src} alt={u.photo.alt} width={u.photo.w} height={u.photo.h} sizes="(min-width: 768px) 50vw, 100vw" className="-mx-6 -mt-6 mb-5 aspect-[2.7/1] w-[calc(100%+3rem)] max-w-none object-cover" />
@@ -357,6 +345,11 @@ export function LandingSections() {
             </div>
           ))}
         </div>
+        <ul className="mt-5 flex flex-wrap gap-2.5" aria-label="Who AdFlo is for">
+          {AUDIENCE.map((a) => (
+            <li key={a} className="rounded-md border bg-white px-3 py-1.5 text-sm text-foreground">{a}</li>
+          ))}
+        </ul>
       </section>
 
       <QuoteStrip />
