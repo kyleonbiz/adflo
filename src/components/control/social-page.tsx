@@ -15,7 +15,7 @@ export function SocialPage({ posts, canEdit, isOwner = false, connected, sample 
   const [message, setMessage] = useState("");
   const [edits, setEdits] = useState<Record<string, string>>({});
 
-  async function send(id: string, change: { status?: PostStatus; body?: string }) {
+  async function send(id: string, change: { status?: PostStatus; body?: string; picture?: boolean }) {
     setBusy(id); setMessage("");
     try {
       const res = await fetch("/api/control/social", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ id, ...change }) });
@@ -74,11 +74,20 @@ export function SocialPage({ posts, canEdit, isOwner = false, connected, sample 
                   <span className="font-medium">{p.slot ? `${new Date(`${p.slot}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" })} · ` : ""}{p.topic}</span>
                   <span className="text-muted-foreground">{p.status === "published" && p.published_at && new Date(p.published_at) > new Date() ? `Scheduled · ${new Date(p.published_at).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}` : `${LABEL[p.status]}${p.published_at ? ` · ${new Date(p.published_at).toLocaleDateString("en-US")}` : ""}`}</span>
                 </div>
-                {p.card?.shot && SHOTS[p.card.shot] && (
-                  <a href={SHOTS[p.card.shot]} target="_blank" rel="noopener noreferrer" aria-label="Open the picture full size in a new tab" className="block w-full max-w-xs cursor-zoom-in">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={SHOTS[p.card.shot]} alt={`Screenshot for: ${p.topic}`} loading="lazy" className="aspect-[4/5] w-full rounded-xl border bg-muted/30 object-cover" />
-                  </a>
+                {p.card?.shot && SHOTS[p.card.shot] && !p.card.none && (
+                  <div className="space-y-2">
+                    <a href={SHOTS[p.card.shot]} target="_blank" rel="noopener noreferrer" aria-label="Open the picture full size in a new tab" className="block w-full max-w-xs cursor-zoom-in">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={SHOTS[p.card.shot]} alt={`Screenshot for: ${p.topic}`} loading="lazy" className="aspect-[4/5] w-full rounded-xl border bg-muted/30 object-cover" />
+                    </a>
+                    {canEdit && p.status !== "published" && <Button size="sm" variant="outline" disabled={disabled} onClick={() => send(p.id, { picture: false })}>Remove picture</Button>}
+                  </div>
+                )}
+                {p.card?.none && (
+                  <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+                    <span>No picture. This post goes out as text only.</span>
+                    {canEdit && p.status !== "published" && <Button size="sm" variant="outline" disabled={disabled} onClick={() => send(p.id, { picture: true })}>Add picture back</Button>}
+                  </div>
                 )}
                 {editable ? (
                   <textarea aria-label={`Post text: ${p.topic}`} value={text} rows={7} onChange={(e) => setEdits((x) => ({ ...x, [p.id]: e.target.value }))} className="w-full rounded-xl border bg-background px-3 py-2 text-sm" />

@@ -17,10 +17,13 @@ export async function publishPost(db: SupabaseClient, id: string, now = new Date
   const { data: claimed } = await db.from("facebook_posts").update({ status: "published", updated_at: now.toISOString() }).eq("id", id).eq("status", "approved").select("body, card");
   if (!claimed?.length) return { ok: false, error: "That post is not approved, or was already published." };
   const body = claimed[0].body as string;
-  // Every post goes out with its picture. If it cannot be made, the post fails and can be retried; it never goes out as text alone.
-  const shot = (claimed[0].card as { shot?: string } | null)?.shot ?? "";
-  let built: { png: Uint8Array; visual: string } | null = null;
-  try { built = { png: await shotImage(shot), visual: shot }; } catch { built = null; }
+  // A post goes out with its picture. If the picture cannot be loaded the post fails and can be retried; it never drops to text on its own.
+  // It is text only only when staff removed the picture from this post.
+  const card = claimed[0].card as { shot?: string; none?: boolean } | null;
+  const shot = card?.shot ?? "";
+  let built: { png: Uint8Array | null; visual: string } | null = null;
+  if (card?.none) built = { png: null, visual: "none" };
+  else { try { built = { png: await shotImage(shot), visual: shot }; } catch { built = null; } }
   const goLive = publishAt && publishAt.getTime() - now.getTime() >= 11 * 60_000 ? publishAt : undefined;
   const result = built ? await publishToPage(body, built.png, fetch, goLive) : { ok: false as const, error: "Could not load the post screenshot." };
   if (result.ok) {

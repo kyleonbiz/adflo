@@ -69,6 +69,17 @@ describe("publishing to the Page", () => {
     expect(f).not.toHaveBeenCalled();
   });
 
+  it("posts text only to the feed when the picture was removed on purpose, and still refuses an empty image file", async () => {
+    vi.stubEnv("FACEBOOK_PAGE_ID", "123");
+    vi.stubEnv("FACEBOOK_PAGE_TOKEN", "tok-secret");
+    const { publishToPage } = await import("@/lib/facebook/graph");
+    const f = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ id: "123_9" }) });
+    expect(await publishToPage("Hello", null, f as unknown as typeof fetch)).toEqual({ ok: true, id: "123_9" });
+    expect(f.mock.calls[0][0]).toContain("/123/feed");
+    expect((f.mock.calls[0][1].body as FormData).get("source")).toBeNull();
+    expect((f.mock.calls[0][1].body as FormData).get("message")).toBe("Hello");
+  });
+
   it("keeps Facebook's message but never the token, and reports a missing connection", async () => {
     const { publishToPage } = await import("@/lib/facebook/graph");
     expect(await publishToPage("Hello", PNG)).toEqual({ ok: false, error: "Facebook is not connected." });

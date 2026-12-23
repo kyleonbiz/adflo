@@ -14,7 +14,7 @@ export interface FacebookPost {
   created_at: string;
   published_at: string | null;
   slot: string | null;
-  card: { shot?: string } | null;
+  card: { shot?: string; none?: boolean } | null;
 }
 
 export const MAX_POST_LENGTH = 1500;

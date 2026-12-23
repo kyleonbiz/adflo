@@ -8,11 +8,11 @@ export const dynamic = "force-dynamic";
 /** Owner or Support: approve, reject or send back one post, and optionally fix its wording or pick its time. Publishing is the daily job's, never this route's. */
 export function PUT(req: Request) {
   return staffRoute(req, async ({ supabase, staff }) => {
-    const b = (await req.json().catch(() => null)) as { id?: unknown; status?: unknown; body?: unknown; scheduled_for?: unknown } | null;
+    const b = (await req.json().catch(() => null)) as { id?: unknown; status?: unknown; body?: unknown; scheduled_for?: unknown; picture?: unknown } | null;
     if (!b || typeof b.id !== "string" || !/^[0-9a-f-]{36}$/.test(b.id)) return fail(400, "invalid", "Send the post to change.");
     const to = b.status === undefined ? undefined : POST_STATUSES.find((s) => s === b.status);
     if (b.status !== undefined && !to) return fail(400, "invalid", "That status does not exist.");
-    const { data: row } = await supabase.from("facebook_posts").select("status").eq("id", b.id).maybeSingle();
+    const { data: row } = await supabase.from("facebook_posts").select("status, card").eq("id", b.id).maybeSingle();
     if (!row) return fail(404, "not_found", "That post was not found.");
     const from = row.status as PostStatus;
     const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };
@@ -22,6 +22,13 @@ export function PUT(req: Request) {
       const problems = postProblems(b.body);
       if (problems.length) return fail(422, "invalid", `The post ${problems.join(" and ")}.`);
       patch.body = b.body.trim().slice(0, MAX_POST_LENGTH);
+    }
+    if (b.picture !== undefined) {
+      if (typeof b.picture !== "boolean") return fail(400, "invalid", "Send true to keep the picture or false to remove it.");
+      if (from === "published") return fail(409, "not_allowed", "A published post cannot be changed.");
+      const { none: _none, ...rest } = (row.card ?? {}) as { shot?: string; none?: boolean };
+      void _none;
+      patch.card = b.picture ? rest : { ...rest, none: true };
     }
     if (b.scheduled_for !== undefined) {
       const t = b.scheduled_for === null ? null : typeof b.scheduled_for === "string" ? new Date(b.scheduled_for) : undefined;
