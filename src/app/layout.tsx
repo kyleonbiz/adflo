@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     template: "%s · AdFlo",
   },
   description:
-    "The Administrative Operations Platform for contractors and property managers: licenses, records, equipment and reminders, beside your accounting software.",
+    "The Administrative Operations Platform for contractors and property managers. Records, paperwork, deadlines and equipment, beside your accounting software.",
   robots: { index: true, follow: true },
 };
 

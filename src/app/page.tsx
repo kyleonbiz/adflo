@@ -17,7 +17,7 @@ import { CTA_HREF } from "@/lib/marketing/launch";
 import { CANONICAL_ORIGIN } from "@/lib/site-url";
 
 const DESCRIPTION =
-  "The Administrative Operations Platform for contractors and property managers: licenses, records, equipment and reminders, beside your accounting software.";
+  "The Administrative Operations Platform for contractors and property managers. Records, paperwork, deadlines and equipment, beside your accounting software.";
 
 export const metadata: Metadata = {
   description: DESCRIPTION,
