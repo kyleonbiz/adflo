@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { adsConfig, forgetGoogleCookies, loadGoogleTag, readConsent, REOPEN_EVENT, trackingRefused, writeConsent } from "@/lib/marketing/google-ads";
+import { adsConfig, forgetGoogleCookies, gtmId, loadGoogleTag, loadTagManager, readConsent, REOPEN_EVENT, trackingRefused, writeConsent } from "@/lib/marketing/google-ads";
 
 /**
  * Asks once, then loads the Google tag only if the visitor agrees. Mounted on the landing page and /launch only, so the click id
@@ -9,29 +9,33 @@ import { adsConfig, forgetGoogleCookies, loadGoogleTag, readConsent, REOPEN_EVEN
  */
 export function AdsTag() {
   const cfg = adsConfig();
+  const gtm = gtmId();
+  const on = Boolean(cfg || gtm);
+  const load = () => { if (cfg) loadGoogleTag(cfg.id); if (gtm) loadTagManager(gtm); };
   const [ask, setAsk] = useState(false);
 
   useEffect(() => {
-    if (!cfg) return;
+    if (!on) return;
     if (trackingRefused(navigator as Navigator & { globalPrivacyControl?: boolean })) return;
     const choice = readConsent(localStorage);
-    if (choice === "granted") loadGoogleTag(cfg.id);
+    if (choice === "granted") load();
     // The choice lives in browser storage, which the server cannot read, so it can only be known after mount.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     else if (choice === null) setAsk(true);
-  }, [cfg]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [on]);
 
   useEffect(() => {
-    if (!cfg) return;
+    if (!on) return;
     const reopen = () => setAsk(true);
     window.addEventListener(REOPEN_EVENT, reopen);
     return () => window.removeEventListener(REOPEN_EVENT, reopen);
-  }, [cfg]);
+  }, [on]);
 
-  if (!cfg || !ask) return null;
+  if (!on || !ask) return null;
   const choose = (value: "granted" | "denied") => {
     writeConsent(localStorage, value);
-    if (value === "granted") loadGoogleTag(cfg.id);
+    if (value === "granted") load();
     else forgetGoogleCookies();
     setAsk(false);
   };
@@ -51,6 +55,6 @@ export function AdsTag() {
 
 /** Footer link that reopens the question, so a visitor can change their answer. Shows only where the tag is configured and the page has <AdsTag />. */
 export function AdsChoiceLink({ className }: { className?: string }) {
-  if (!adsConfig()) return null;
+  if (!adsConfig() && !gtmId()) return null;
   return <button type="button" onClick={() => window.dispatchEvent(new Event(REOPEN_EVENT))} className={className}>Ad cookie choices</button>;
 }

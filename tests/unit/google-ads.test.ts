@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { adsConfig, CONSENT_KEY, forgetGoogleCookies, loadGoogleTag, readConsent, trackingRefused, trackLaunchSignup, writeConsent } from "@/lib/marketing/google-ads";
+import { adsConfig, CONSENT_KEY, forgetGoogleCookies, gtmId, loadGoogleTag, loadTagManager, readConsent, trackingRefused, trackLaunchSignup, writeConsent } from "@/lib/marketing/google-ads";
 
 type W = Window & { dataLayer?: unknown[]; gtag?: unknown; __adfloAdsLoaded?: boolean };
 afterEach(() => {
@@ -78,5 +78,22 @@ describe("changing your mind", () => {
     const before = (window as W).dataLayer!.length;
     trackLaunchSignup();
     expect((window as W).dataLayer!.length).toBe(before);
+  });
+});
+
+describe("tag manager", () => {
+  it("accepts only a well formed container id", () => {
+    expect(gtmId("GTM-KFCJ5P8V")).toBe("GTM-KFCJ5P8V");
+    expect(gtmId("G-ABC")).toBeNull();
+    expect(gtmId("")).toBeNull();
+  });
+  it("loads the container once, only when asked", () => {
+    expect(document.querySelectorAll("script")).toHaveLength(0);
+    loadTagManager("GTM-KFCJ5P8V");
+    loadTagManager("GTM-KFCJ5P8V");
+    const scripts = document.querySelectorAll("script");
+    expect(scripts).toHaveLength(1);
+    expect(scripts[0].src).toBe("https://www.googletagmanager.com/gtm.js?id=GTM-KFCJ5P8V");
+    delete (window as unknown as { __adfloGtmLoaded?: boolean }).__adfloGtmLoaded;
   });
 });

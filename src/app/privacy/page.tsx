@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Brand } from "@/components/brand";
 import { LegalPage } from "@/components/legal/legal-page";
 import { loadLegalDocument } from "@/lib/legal/load";
-import { adsConfig } from "@/lib/marketing/google-ads";
+import { adsConfig, gtmId } from "@/lib/marketing/google-ads";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
@@ -88,7 +88,7 @@ function BuiltInPrivacy() {
           (like a reply-to address or invoice sender details). This information stays in your browser and isn&rsquo;t used to track you.
           You can clear it at any time through your browser settings.
         </p>
-        {adsConfig() ? (
+        {adsConfig() || gtmId() ? (
           <>
             <p className={P}>
               <strong>Advertising measurement.</strong> Our ads run on Google. On our home page and launch-list page, and only if you say

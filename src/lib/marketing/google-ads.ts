@@ -17,6 +17,13 @@ export function adsConfig(env: { id?: string; label?: string } = { id: process.e
   return { id, label };
 }
 
+const GTM_PATTERN = /^GTM-[A-Z0-9]{4,}$/;
+/** The Google Tag Manager container id (NEXT_PUBLIC_GTM_ID overrides the default), or null when malformed. */
+export function gtmId(value: string | undefined = process.env.NEXT_PUBLIC_GTM_ID ?? "GTM-KFCJ5P8V"): string | null {
+  const v = value?.trim();
+  return v && GTM_PATTERN.test(v) ? v : null;
+}
+
 type Nav = { doNotTrack?: string | null; globalPrivacyControl?: boolean };
 export function trackingRefused(nav: Nav): boolean {
   return nav.doNotTrack === "1" || nav.globalPrivacyControl === true;
@@ -62,6 +69,19 @@ export function loadGoogleTag(id: string): void {
   const s = document.createElement("script");
   s.async = true;
   s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
+  document.head.appendChild(s);
+}
+
+/** Loads the Tag Manager container once. Call only after the visitor has agreed. */
+export function loadTagManager(id: string): void {
+  const w = window as GtagWindow & { __adfloGtmLoaded?: boolean };
+  if (w.__adfloGtmLoaded) return;
+  w.__adfloGtmLoaded = true;
+  w.dataLayer = w.dataLayer || [];
+  w.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
+  const s = document.createElement("script");
+  s.async = true;
+  s.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(id)}`;
   document.head.appendChild(s);
 }
 
