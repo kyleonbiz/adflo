@@ -8,7 +8,7 @@ import { canReview, postProblems, type FacebookPost, type PostStatus } from "@/l
 const LABEL: Record<PostStatus, string> = { draft: "Needs review", approved: "Approved", published: "Published", rejected: "Rejected", failed: "Failed" };
 
 /** The queue for AdFlo's Facebook Page: the daily job drafts posts, staff approve, edit or reject them, and approved ones go out on the next run. */
-export function SocialPage({ posts, canEdit, connected, sample }: { posts: FacebookPost[]; canEdit: boolean; connected: boolean; sample?: boolean }) {
+export function SocialPage({ posts, canEdit, isOwner = false, connected, sample }: { posts: FacebookPost[]; canEdit: boolean; isOwner?: boolean; connected: boolean; sample?: boolean }) {
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState("");
@@ -24,6 +24,16 @@ export function SocialPage({ posts, canEdit, connected, sample }: { posts: Faceb
     } catch { setMessage("Could not reach the server. Try again."); } finally { setBusy(null); }
   }
 
+  async function run(body: { action: "draft" } | { action: "publish"; id: string }, key: string) {
+    setBusy(key); setMessage("");
+    try {
+      const res = await fetch("/api/control/social/now", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+      const json = await res.json().catch(() => null);
+      if (res.ok) router.refresh();
+      else setMessage(json?.error?.message ?? "That did not work. Try again.");
+    } catch { setMessage("Could not reach the server. Try again."); } finally { setBusy(null); }
+  }
+
   return (
     <div className="space-y-5">
       <div>
@@ -31,6 +41,7 @@ export function SocialPage({ posts, canEdit, connected, sample }: { posts: Faceb
         <p className="text-sm text-muted-foreground">
           Once a day the agent writes a practical post for AdFlo&apos;s Facebook Page. Nothing is published until you approve it; an approved post goes out on the next daily run.
         </p>
+        {canEdit && <Button className="mt-3" size="sm" variant="outline" disabled={busy !== null} onClick={() => run({ action: "draft" }, "draft")}>{busy === "draft" ? "Drafting…" : "Draft a post now"}</Button>}
       </div>
       {sample && <p role="note" className="rounded-xl border bg-muted/40 px-4 py-3 text-sm text-muted-foreground">Sample view: with a database connected, drafts appear here.</p>}
       {!connected && !sample && <p role="note" className="rounded-xl border bg-muted/40 px-4 py-3 text-sm text-muted-foreground">Facebook is not connected. Drafts still appear here, but nothing is published until FACEBOOK_PAGE_ID and FACEBOOK_PAGE_TOKEN are set in Vercel.</p>}
@@ -62,6 +73,7 @@ export function SocialPage({ posts, canEdit, connected, sample }: { posts: Faceb
                   <div className="flex flex-wrap gap-2">
                     {editable && dirty && <Button size="sm" variant="outline" disabled={disabled || problems.length > 0} onClick={() => send(p.id, { body: text })}>Save changes</Button>}
                     {canReview(p.status, "approved") && <Button size="sm" disabled={disabled || dirty || problems.length > 0} onClick={() => send(p.id, { status: "approved" })}>{p.status === "failed" ? "Approve and retry" : "Approve"}</Button>}
+                    {isOwner && connected && p.status === "approved" && <Button size="sm" disabled={disabled} onClick={() => { if (window.confirm("Post this to the AdFlo Facebook Page now? It goes live immediately.")) run({ action: "publish", id: p.id }, p.id); }}>Post now</Button>}
                     {canReview(p.status, "draft") && <Button size="sm" variant="outline" disabled={disabled} onClick={() => send(p.id, { status: "draft" })}>Back to draft</Button>}
                     {canReview(p.status, "rejected") && <Button size="sm" variant="outline" disabled={disabled} onClick={() => send(p.id, { status: "rejected" })}>Reject</Button>}
                   </div>

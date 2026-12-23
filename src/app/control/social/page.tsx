@@ -17,6 +17,6 @@ export default function SocialRoute() {
   return renderControlShell("/control/social", async (ctx) => {
     if (ctx.mode === "preview") return <SocialPage posts={SAMPLE} canEdit={false} connected={false} sample />;
     const { data } = await ctx.supabase.from("facebook_posts").select("id, topic, body, status, scheduled_for, facebook_post_id, error, created_at, published_at").order("created_at", { ascending: false }).limit(50);
-    return <SocialPage posts={(data ?? []) as FacebookPost[]} canEdit={canEditClients(ctx.staff.role)} connected={facebookConfigured()} />;
+    return <SocialPage posts={(data ?? []) as FacebookPost[]} canEdit={canEditClients(ctx.staff.role)} isOwner={ctx.staff.role === "owner"} connected={facebookConfigured()} />;
   });
 }

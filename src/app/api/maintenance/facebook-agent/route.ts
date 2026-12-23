@@ -1,8 +1,8 @@
 import { secretMatches } from "@/app/api/maintenance/cleanup-uploads/route";
 import { recordJobRun } from "@/lib/control/job-runs";
-import { draftPost } from "@/lib/facebook/draft";
-import { facebookConfigured, publishToPage } from "@/lib/facebook/graph";
-import { nextTopic, QUEUE_TARGET } from "@/lib/facebook/posts";
+import { facebookConfigured } from "@/lib/facebook/graph";
+import { createDraft, publishPost } from "@/lib/facebook/queue";
+import { QUEUE_TARGET } from "@/lib/facebook/posts";
 import { assistantConfigured } from "@/lib/assistant/llm";
 import { createServiceSupabase } from "@/lib/supabase/server";
 
@@ -37,18 +37,9 @@ async function run(req: Request) {
     const { data: due } = await db.from("facebook_posts").select("id, body").eq("status", "approved").or(`scheduled_for.is.null,scheduled_for.lte.${now.toISOString()}`).order("scheduled_for", { ascending: true, nullsFirst: true }).limit(1);
     const post = due?.[0];
     if (post) {
-      const { data: claimed } = await db.from("facebook_posts").update({ status: "published", updated_at: now.toISOString() }).eq("id", post.id).eq("status", "approved").select("id");
-      if (claimed?.length) {
-        const result = await publishToPage(post.body as string);
-        if (result.ok) {
-          await db.from("facebook_posts").update({ facebook_post_id: result.id, published_at: now.toISOString(), error: null }).eq("id", post.id);
-          notes.push("1 published");
-        } else {
-          failed = true;
-          await db.from("facebook_posts").update({ status: "failed", error: result.error, updated_at: now.toISOString() }).eq("id", post.id);
-          notes.push("publish failed");
-        }
-      }
+      const result = await publishPost(db, post.id as string, now);
+      if (result.ok) notes.push("1 published");
+      else { failed = true; notes.push("publish failed"); }
     }
   } else notes.push("Facebook not connected");
 
@@ -57,14 +48,10 @@ async function run(req: Request) {
   if ((waiting ?? 0) < QUEUE_TARGET) {
     if (!assistantConfigured()) notes.push("no Anthropic key, no draft");
     else {
-      const { data: past } = await db.from("facebook_posts").select("topic").order("created_at", { ascending: true }).limit(200);
-      const topic = nextTopic((past ?? []).map((r) => r.topic as string));
       try {
-        const drafted = await draftPost(topic);
-        if (drafted.ok) {
-          const { error } = await db.from("facebook_posts").insert({ topic, body: drafted.body, ...(autoApprove ? { status: "approved" } : {}) });
-          if (error) { failed = true; notes.push("could not save the draft"); } else notes.push(autoApprove ? "1 drafted and auto-approved" : "1 drafted");
-        } else notes.push(`draft skipped: ${drafted.reason}`);
+        const made = await createDraft(db, autoApprove ? "approved" : "draft");
+        if (made.ok) notes.push(autoApprove ? "1 drafted and auto-approved" : "1 drafted");
+        else { if (made.error.startsWith("Could not")) failed = true; notes.push(made.error.replace(/\.$/, "").toLowerCase()); }
       } catch {
         failed = true;
         notes.push("drafting failed");
