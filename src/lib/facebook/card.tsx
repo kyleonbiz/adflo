@@ -15,14 +15,14 @@ export const hookFontSize = (hook: string): number => (hook.length <= 40 ? 84 : 
 
 interface Palette { bg: string; text: string; muted: string; accent: string; soft: string; strong: string; onAccent: string }
 
-/** Six warm, plain combinations: charcoal, cream, forest green, safety yellow, concrete grey and off-white with brick red. No gradients, no blue or purple. */
+/** Six flat combinations made only from AdFlo's own brand colors (docs/adflo-brand-colors.pdf): its navy and light surfaces, with indigo, sky and deep blue as the accent. No gradients and no violet. */
 const PALETTES: Palette[] = [
-  { bg: "#1d2125", text: "#ffffff", muted: "#b9bfc6", accent: "#ff7a1a", soft: "rgba(255,255,255,0.07)", strong: "rgba(255,122,26,0.16)", onAccent: "#1d2125" },
-  { bg: "#f6efe2", text: "#1d2125", muted: "#6b6458", accent: "#e8590c", soft: "rgba(29,33,37,0.06)", strong: "#ffffff", onAccent: "#ffffff" },
-  { bg: "#123228", text: "#f6efe2", muted: "#a9c4b8", accent: "#f2b134", soft: "rgba(255,255,255,0.08)", strong: "rgba(242,177,52,0.18)", onAccent: "#123228" },
-  { bg: "#ffc83d", text: "#16181b", muted: "#4a4128", accent: "#16181b", soft: "rgba(0,0,0,0.08)", strong: "rgba(255,255,255,0.55)", onAccent: "#ffc83d" },
-  { bg: "#e6e7e9", text: "#1d2125", muted: "#5b6168", accent: "#2f7d4f", soft: "rgba(29,33,37,0.06)", strong: "#ffffff", onAccent: "#ffffff" },
-  { bg: "#fbfaf7", text: "#1d2125", muted: "#6a655c", accent: "#c8452c", soft: "rgba(29,33,37,0.05)", strong: "#ffffff", onAccent: "#ffffff" },
+  { bg: "#080D20", text: "#E8ECFA", muted: "#9AA3C0", accent: "#31A8FF", soft: "#131C36", strong: "#1A2442", onAccent: "#05091A" },
+  { bg: "#F6F7FB", text: "#0D1330", muted: "#565B70", accent: "#1B66E0", soft: "#EDF1FB", strong: "#FFFFFF", onAccent: "#FFFFFF" },
+  { bg: "#FFFFFF", text: "#0D1330", muted: "#565B70", accent: "#134AA6", soft: "#EDF1FB", strong: "#F6F7FB", onAccent: "#FFFFFF" },
+  { bg: "#131C36", text: "#E8ECFA", muted: "#9AA3C0", accent: "#287CFF", soft: "#1A2442", strong: "#0A1020", onAccent: "#FFFFFF" },
+  { bg: "#EDF1FB", text: "#0D1330", muted: "#565B70", accent: "#1B66E0", soft: "#FFFFFF", strong: "#FFFFFF", onAccent: "#FFFFFF" },
+  { bg: "#05091A", text: "#FFFFFF", muted: "#9AA3C0", accent: "#31A8FF", soft: "#0A1020", strong: "#131C36", onAccent: "#05091A" },
 ];
 
 const shotCache = new Map<string, string>();
