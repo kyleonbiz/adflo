@@ -19,29 +19,47 @@ Voice, so it does not read as machine-written:
 
 Format, exactly:
 - Line 1 is the hook: one short sentence of at most 60 characters that makes someone stop scrolling. It is printed large on the post's image, so make it work alone. No quotation marks and no ending period.
-- A blank line, then the post: 2 to 4 short paragraphs of one to three sentences each, with a blank line between them. A short list of two to four lines starting with "• " is fine when it helps.
-- Then a closing question that invites a reply, on its own line.
-- Then, on the last line, exactly: See how AdFlo works: https://www.adflo.pro
-- 70 to 140 words in total. At most one emoji, and only if it fits. At most two hashtags, on the line before the link, or none. No all-caps, no "AI" talk.
+- A blank line, then the post, 2 to 4 short paragraphs of one to three sentences each with a blank line between them (unless the requested shape says otherwise).
+- 60 to 140 words in total. At most one emoji, and only if it fits. No hashtags unless one reads naturally. No all-caps, no "AI" talk.
+- Follow the shape and the ending given in the request. Every post should feel different from the last: different opening, different rhythm, different angle.
 - Never use the phrases "administrative management platform" or "Business Administrative Services". Do not leave placeholders.
 
 Reply with the post text only.`;
 
 export type DraftResult = { ok: true; body: string } | { ok: false; reason: string };
 
-/** Asks Claude for one post on a topic. A reply that breaks the wording rules is retried once with the reasons, then given up on. */
-export async function draftPost(topic: string, client: Pick<Anthropic, "messages"> = new Anthropic()): Promise<DraftResult> {
+export interface DraftOptions {
+  /** The shape of the post (one of FORMATS). */
+  format?: string;
+  /** How the post ends (one of ENDINGS). */
+  ending?: string;
+  /** Opening lines already used, so the model steers clear of them. */
+  avoidHooks?: readonly string[];
+  /** Returns a reason when the text is too close to something already posted. */
+  duplicate?: (body: string) => string | null;
+}
+
+/** Asks Claude for one post on a topic. A reply that breaks the wording rules or repeats an earlier post is retried once with the reasons, then given up on. */
+export async function draftPost(topic: string, opts: DraftOptions = {}, client: Pick<Anthropic, "messages"> = new Anthropic()): Promise<DraftResult> {
+  const brief = [
+    `Topic: ${topic}`,
+    opts.format ? `Shape of this post: ${opts.format}.` : "",
+    opts.ending ? `Ending: ${opts.ending}` : "",
+    opts.avoidHooks?.length ? `Opening lines already used on the Page (do not reuse, echo or lightly reword any of them, and pick a different angle from them):\n${opts.avoidHooks.map((h) => `- ${h}`).join("\n")}` : "",
+  ].filter(Boolean).join("\n\n");
   let feedback = "";
   for (let attempt = 0; attempt < 2; attempt++) {
     const res = await client.messages.create({
       model: MODEL,
       max_tokens: 800,
       system: SYSTEM,
-      messages: [{ role: "user", content: `Topic: ${topic}${feedback}` }],
+      messages: [{ role: "user", content: `${brief}${feedback}` }],
     });
     if (res.stop_reason === "refusal") return { ok: false, reason: "the model declined" };
     const body = res.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("\n").trim().slice(0, MAX_POST_LENGTH + 200);
     const problems = postProblems(body);
+    const dup = problems.length ? null : opts.duplicate?.(body) ?? null;
+    if (dup) problems.push(dup);
     if (!problems.length) return { ok: true, body };
     feedback = `\n\nYour last attempt ${problems.join(" and ")}. Write it again and fix that.`;
   }

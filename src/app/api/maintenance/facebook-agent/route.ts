@@ -3,6 +3,7 @@ import { recordJobRun } from "@/lib/control/job-runs";
 import { facebookConfigured } from "@/lib/facebook/graph";
 import { createDraft, publishPost } from "@/lib/facebook/queue";
 import { QUEUE_TARGET } from "@/lib/facebook/posts";
+import { postDelayMinutes, shouldPostToday } from "@/lib/facebook/variety";
 import { assistantConfigured } from "@/lib/assistant/llm";
 import { createServiceSupabase } from "@/lib/supabase/server";
 
@@ -36,8 +37,12 @@ async function run(req: Request) {
   if (facebookConfigured()) {
     const { data: due } = await db.from("facebook_posts").select("id, body").eq("status", "approved").or(`scheduled_for.is.null,scheduled_for.lte.${now.toISOString()}`).order("scheduled_for", { ascending: true, nullsFirst: true }).limit(1);
     const post = due?.[0];
-    if (post) {
-      const result = await publishPost(db, post.id as string, now);
+    const { data: latest } = await db.from("facebook_posts").select("published_at").eq("status", "published").order("published_at", { ascending: false }).limit(1);
+    const last = latest?.[0]?.published_at ? new Date(latest[0].published_at as string) : null;
+    if (post && !shouldPostToday(now, last, Math.random())) notes.push("holding the post today");
+    else if (post) {
+      // Not at a fixed hour: Facebook is told to publish it some time in the next few hours.
+      const result = await publishPost(db, post.id as string, now, new Date(now.getTime() + postDelayMinutes(Math.random()) * 60_000));
       if (result.ok) notes.push("1 published");
       else { failed = true; notes.push("publish failed"); }
     }

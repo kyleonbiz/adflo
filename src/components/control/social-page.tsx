@@ -60,7 +60,7 @@ export function SocialPage({ posts, canEdit, isOwner = false, connected, sample 
               <li key={p.id} className="space-y-3 rounded-2xl border bg-card p-4 shadow-panel" data-testid="social-row">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
                   <span className="font-medium">{p.topic}</span>
-                  <span className="text-muted-foreground">{LABEL[p.status]}{p.published_at ? ` · ${new Date(p.published_at).toLocaleDateString("en-US")}` : ""}</span>
+                  <span className="text-muted-foreground">{p.status === "published" && p.published_at && new Date(p.published_at) > new Date() ? `Scheduled · ${new Date(p.published_at).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}` : `${LABEL[p.status]}${p.published_at ? ` · ${new Date(p.published_at).toLocaleDateString("en-US")}` : ""}`}</span>
                 </div>
                 {editable ? (
                   <textarea aria-label={`Post text: ${p.topic}`} value={text} rows={7} onChange={(e) => setEdits((x) => ({ ...x, [p.id]: e.target.value }))} className="w-full rounded-xl border bg-background px-3 py-2 text-sm" />
