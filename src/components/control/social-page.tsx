@@ -1,0 +1,76 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { canReview, postProblems, type FacebookPost, type PostStatus } from "@/lib/facebook/posts";
+
+const LABEL: Record<PostStatus, string> = { draft: "Needs review", approved: "Approved", published: "Published", rejected: "Rejected", failed: "Failed" };
+
+/** The queue for AdFlo's Facebook Page: the daily job drafts posts, staff approve, edit or reject them, and approved ones go out on the next run. */
+export function SocialPage({ posts, canEdit, connected, sample }: { posts: FacebookPost[]; canEdit: boolean; connected: boolean; sample?: boolean }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState<string | null>(null);
+  const [message, setMessage] = useState("");
+  const [edits, setEdits] = useState<Record<string, string>>({});
+
+  async function send(id: string, change: { status?: PostStatus; body?: string }) {
+    setBusy(id); setMessage("");
+    try {
+      const res = await fetch("/api/control/social", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ id, ...change }) });
+      const json = await res.json().catch(() => null);
+      if (res.ok) { setEdits((e) => { const n = { ...e }; delete n[id]; return n; }); router.refresh(); }
+      else setMessage(json?.error?.message ?? "Could not save. Try again.");
+    } catch { setMessage("Could not reach the server. Try again."); } finally { setBusy(null); }
+  }
+
+  return (
+    <div className="space-y-5">
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight">Social posts</h1>
+        <p className="text-sm text-muted-foreground">
+          Once a day the agent writes a practical post for AdFlo&apos;s Facebook Page. Nothing is published until you approve it; an approved post goes out on the next daily run.
+        </p>
+      </div>
+      {sample && <p role="note" className="rounded-xl border bg-muted/40 px-4 py-3 text-sm text-muted-foreground">Sample view: with a database connected, drafts appear here.</p>}
+      {!connected && !sample && <p role="note" className="rounded-xl border bg-muted/40 px-4 py-3 text-sm text-muted-foreground">Facebook is not connected. Drafts still appear here, but nothing is published until FACEBOOK_PAGE_ID and FACEBOOK_PAGE_TOKEN are set in Vercel.</p>}
+      {message && <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">{message}</p>}
+      {posts.length === 0 ? (
+        <p className="rounded-2xl border bg-card px-4 py-6 text-sm text-muted-foreground shadow-panel">No posts yet. The first draft appears after the next daily run.</p>
+      ) : (
+        <ul className="space-y-3" aria-label="Facebook posts" data-testid="social-list">
+          {posts.map((p) => {
+            const editable = canEdit && (p.status === "draft" || p.status === "failed");
+            const text = edits[p.id] ?? p.body;
+            const problems = postProblems(text);
+            const dirty = text !== p.body;
+            const disabled = busy !== null;
+            return (
+              <li key={p.id} className="space-y-3 rounded-2xl border bg-card p-4 shadow-panel" data-testid="social-row">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                  <span className="font-medium">{p.topic}</span>
+                  <span className="text-muted-foreground">{LABEL[p.status]}{p.published_at ? ` · ${new Date(p.published_at).toLocaleDateString("en-US")}` : ""}</span>
+                </div>
+                {editable ? (
+                  <textarea aria-label={`Post text: ${p.topic}`} value={text} rows={7} onChange={(e) => setEdits((x) => ({ ...x, [p.id]: e.target.value }))} className="w-full rounded-xl border bg-background px-3 py-2 text-sm" />
+                ) : (
+                  <p className="whitespace-pre-wrap text-sm">{p.body}</p>
+                )}
+                {editable && problems.length > 0 && <p className="text-sm text-destructive">This post {problems.join(" and ")}.</p>}
+                {p.error && <p className="text-sm text-destructive">Facebook said: {p.error}</p>}
+                {canEdit && (
+                  <div className="flex flex-wrap gap-2">
+                    {editable && dirty && <Button size="sm" variant="outline" disabled={disabled || problems.length > 0} onClick={() => send(p.id, { body: text })}>Save changes</Button>}
+                    {canReview(p.status, "approved") && <Button size="sm" disabled={disabled || dirty || problems.length > 0} onClick={() => send(p.id, { status: "approved" })}>{p.status === "failed" ? "Approve and retry" : "Approve"}</Button>}
+                    {canReview(p.status, "draft") && <Button size="sm" variant="outline" disabled={disabled} onClick={() => send(p.id, { status: "draft" })}>Back to draft</Button>}
+                    {canReview(p.status, "rejected") && <Button size="sm" variant="outline" disabled={disabled} onClick={() => send(p.id, { status: "rejected" })}>Reject</Button>}
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}

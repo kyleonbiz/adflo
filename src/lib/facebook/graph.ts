@@ -1,0 +1,30 @@
+import "server-only";
+
+const GRAPH = "https://graph.facebook.com/v23.0";
+
+export const facebookConfigured = () => !!(process.env.FACEBOOK_PAGE_ID?.trim() && process.env.FACEBOOK_PAGE_TOKEN?.trim());
+
+export type PublishResult = { ok: true; id: string } | { ok: false; error: string };
+
+/**
+ * Publishes a text post to AdFlo's Page with a Page access token. The token goes in the Authorization header, never in the URL, and the
+ * error kept for staff is Facebook's own short message with nothing of ours in it.
+ */
+export async function publishToPage(message: string, doFetch: typeof fetch = fetch): Promise<PublishResult> {
+  const pageId = process.env.FACEBOOK_PAGE_ID?.trim();
+  const token = process.env.FACEBOOK_PAGE_TOKEN?.trim();
+  if (!pageId || !token) return { ok: false, error: "Facebook is not connected." };
+  try {
+    const res = await doFetch(`${GRAPH}/${encodeURIComponent(pageId)}/feed`, {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
+      body: JSON.stringify({ message }),
+      signal: AbortSignal.timeout(15_000),
+    });
+    const json = (await res.json().catch(() => null)) as { id?: string; error?: { message?: string } } | null;
+    if (res.ok && json?.id) return { ok: true, id: json.id };
+    return { ok: false, error: (json?.error?.message ?? `Facebook returned ${res.status}.`).replaceAll(token, "[token]").slice(0, 280) };
+  } catch {
+    return { ok: false, error: "Could not reach Facebook." };
+  }
+}

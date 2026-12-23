@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Activity, Building2, Factory, ClipboardCheck, FileSignature, Home, LifeBuoy, Receipt, TrendingUp, ScrollText, Tag, UsersRound } from "lucide-react";
+import { Activity, Building2, Factory, ClipboardCheck, FileSignature, Home, LifeBuoy, Receipt, TrendingUp, ScrollText, Share2, Tag, UsersRound } from "lucide-react";
 import { AdFloMark, Brand } from "@/components/brand";
 import { NavLink, isActive, type NavItem } from "@/components/modules/sidebar-nav";
 import { cn } from "@/lib/utils";
@@ -18,6 +18,7 @@ const ITEMS: NavItem[] = [
   { id: "billing", label: "Billing", href: "/control/billing", icon: Receipt },
   { id: "plans", label: "Plans & pricing", href: "/control/plans", icon: Tag },
   { id: "industries", label: "Industries", href: "/control/industries", icon: Factory },
+  { id: "social", label: "Social posts", href: "/control/social", icon: Share2 },
   { id: "team", label: "Team", href: "/control/team", icon: UsersRound },
   { id: "monitoring", label: "Monitoring", href: "/control/monitoring", icon: Activity },
   { id: "audit", label: "Audit log", href: "/control/audit", icon: ScrollText },

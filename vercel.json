@@ -84,6 +84,10 @@
       "schedule": "23 14 * * *"
     },
     {
+      "path": "/api/maintenance/facebook-agent",
+      "schedule": "41 14 * * *"
+    },
+    {
       "path": "/api/maintenance/inbox-sync",
       "schedule": "43 5 * * *"
     }
