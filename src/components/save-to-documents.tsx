@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext } from "react";
 import { useAudit } from "@/components/audit/use-audit";
 import type { AuditArea } from "@/lib/audit/logic";
 import { toDmsError } from "@/lib/dms/errors";
+import { backfillIntoEFiles, backfillMessage, type BackfillItem } from "@/lib/dms/backfill";
 import { folderIdByName, savePdfToDocuments, type SaveResult } from "@/lib/forms/save-document";
 import { createHttpApi } from "@/lib/dms/client/http-api";
 import type { Category } from "@/lib/dms/types";
@@ -72,4 +73,24 @@ export function useFileAttachmentInEFiles(area: AuditArea, href: string, folderN
       .then(() => audit("saved to E-Files", file.name, area, href))
       .catch(() => {});
   }, [preview, audit, area, href, folderName]);
+}
+
+/**
+ * Returns `backfill(items, noun)`: files the documents of records added before E-Files filing existed, leaving anything already there
+ * alone, and says what happened. Run by a person from a menu, never on its own.
+ */
+export function useBackfillToEFiles(area: AuditArea, href: string) {
+  const preview = useContext(PreviewContext);
+  const audit = useAudit();
+  return useCallback(async (items: BackfillItem[], noun: string): Promise<string> => {
+    if (preview) return `Connect a workspace to file ${noun} in E-Files. The preview has no shared E-Files.`;
+    if (items.length === 0) return `There are no ${noun} to file.`;
+    try {
+      const result = await backfillIntoEFiles(items);
+      if (result.filed > 0) audit("saved to E-Files", `${result.filed} existing ${noun}`, area, href);
+      return backfillMessage(result, noun);
+    } catch (e) {
+      return `Could not file ${noun}: ${toDmsError(e).message}`;
+    }
+  }, [preview, audit, area, href]);
 }

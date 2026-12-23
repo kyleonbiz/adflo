@@ -4,14 +4,15 @@ import { BulkBar, useSelection } from "@/components/ui/bulk-bar";
 import { parseReminderDays } from "@/lib/reminders/days";
 import { licenseSummaryText, licensesToCsv } from "@/lib/licenses/summary";
 import { useSendDocument } from "@/components/send-document";
-import { useIsPreview, useSaveToDocuments } from "@/components/save-to-documents";
+import { safeFileBase } from "@/lib/dms/backfill";
+import { useBackfillToEFiles, useIsPreview, useSaveToDocuments } from "@/components/save-to-documents";
 import { createHttpApi } from "@/lib/dms/client/http-api";
 import { textToPdf } from "@/lib/forms/pdf";
 import { printText } from "@/lib/forms/print";
 import { readParam, useUrlFilters } from "@/lib/url-filters";
 import { PreviewNote } from "@/components/ui/preview-note";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, BellRing, CalendarClock, CalendarPlus, Download, FileSpreadsheet, FileText, FileWarning, Hourglass, Plus, Printer, Save, Search, Send, ShieldCheck, Upload } from "lucide-react";
+import { AlertTriangle, BellRing, CalendarClock, CalendarPlus, Download, FileSpreadsheet, FileInput, FileText, FileWarning, Hourglass, Plus, Printer, Save, Search, Send, ShieldCheck, Upload } from "lucide-react";
 import { useAudit } from "@/components/audit/use-audit";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -59,6 +60,7 @@ export function LicensesPage({ preview, initialQuery = "", startNew, draft }: { 
   const audit = useAudit();
   const saveToDocuments = useSaveToDocuments("Licenses", "/app/licenses");
   const preview_ = useIsPreview();
+  const backfill = useBackfillToEFiles("Licenses", "/app/licenses");
   const { send: sendFile, dialog: sendDialog } = useSendDocument("Licenses", "/app/licenses");
   const uploadInput = useRef<HTMLInputElement>(null);
   const loading = useRecordsLoading();
@@ -222,6 +224,8 @@ export function LicensesPage({ preview, initialQuery = "", startNew, draft }: { 
         <div className="flex flex-wrap gap-2">
           <ActionsMenu actions={[
             { label: "Save summary", icon: <Save />, disabled: licenses.length === 0, onSelect: async () => say((await saveToDocuments("Licenses and renewals summary", textToPdf(licenseSummaryText(licenses, today)), `licenses-and-renewals-summary-${today}.pdf`)).message) },
+            { label: "File all in E-Files", icon: <FileInput />, disabled: licenses.length === 0, onSelect: async () => say(await backfill(
+              licenses.map((l) => ({ name: l.name, category: "license" as const, file: async () => new File([textToPdf(licenseSummaryText([l], today)) as BlobPart], `${safeFileBase(l.name, "License")}.pdf`, { type: "application/pdf" }) })), "licenses")) },
             { label: "Send summary", icon: <Send />, disabled: licenses.length === 0, onSelect: () => sendFile({ title: "Licenses and renewals summary", fileName: `licenses-and-renewals-summary-${today}.pdf`, data: textToPdf(licenseSummaryText(licenses, today)) }) },
             { label: "Print summary", icon: <Printer />, disabled: licenses.length === 0, onSelect: () => printText("Licenses and renewals summary", licenseSummaryText(licenses, today)) },
             { label: "Add to calendar", icon: <CalendarPlus />, disabled: licenses.length === 0, onSelect: () => downloadText(toIcs(licenseCalendarEvents(licenses, today), today), `renewals-${today}.ics`, "text/calendar") },

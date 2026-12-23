@@ -3,13 +3,14 @@
 import { BulkBar, useSelection } from "@/components/ui/bulk-bar";
 import { vendorSummaryText } from "@/lib/vendors/summary";
 import { useSendDocument } from "@/components/send-document";
-import { useFileAttachmentInEFiles, useSaveToDocuments } from "@/components/save-to-documents";
+import { safeFileBase } from "@/lib/dms/backfill";
+import { useBackfillToEFiles, useFileAttachmentInEFiles, useSaveToDocuments } from "@/components/save-to-documents";
 import { textToPdf } from "@/lib/forms/pdf";
 import { printText } from "@/lib/forms/print";
 import { PreviewNote } from "@/components/ui/preview-note";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { downloadText, downloadXlsxFromCsv } from "@/components/import/csv-source";
-import { AlertTriangle, BellRing, CheckCircle2, Copy, Download, FileSpreadsheet, FileWarning, Merge, Plus, Printer, Save, Search, Send, Store, X } from "lucide-react";
+import { AlertTriangle, BellRing, CheckCircle2, Copy, Download, FileInput, FileSpreadsheet, FileWarning, Merge, Plus, Printer, Save, Search, Send, Store, X } from "lucide-react";
 import { useAudit } from "@/components/audit/use-audit";
 import { useCurrentUserName } from "@/components/current-user";
 import { Badge } from "@/components/ui/badge";
@@ -24,7 +25,7 @@ import { EmptyState } from "@/components/modules/empty-state";
 import { SummaryTile } from "@/components/modules/summary-tile";
 import { useToday } from "@/components/modules/use-today";
 import {
-  activate, defaultRequirements, duplicatePairs, fileProblem, hasDocumentIssues, mergeVendors, needsAttention, pairKey,
+  activate, defaultRequirements, documentCategory, duplicatePairs, fileProblem, hasDocumentIssues, mergeVendors, needsAttention, pairKey,
   setActive, summarize, vendorsToCsv,
 } from "@/lib/vendors/logic";
 import { e2eSeed } from "@/lib/e2e-seed";
@@ -79,6 +80,7 @@ export function VendorsPage({ preview, startNew, draft }: { preview?: string; st
   const audit = useAudit();
   const saveToDocuments = useSaveToDocuments("Vendors", "/app/vendors");
   const fileInEFiles = useFileAttachmentInEFiles("Vendors", "/app/vendors");
+  const backfill = useBackfillToEFiles("Vendors", "/app/vendors");
   const { send: sendFile, dialog: sendDialog } = useSendDocument("Vendors", "/app/vendors");
   const me = useCurrentUserName();
   const [edited, setEdited] = useRecordsState<Vendor>("vendors");
@@ -185,7 +187,7 @@ export function VendorsPage({ preview, startNew, draft }: { preview?: string; st
         documents: x.documents.map((y) => (y.id === d.id ? { ...y, file: { name: file.name, size: file.size, url }, receivedOn: y.receivedOn ?? today } : y)),
       }));
       audit("uploaded", `${file.name} for ${v.name}`, "Vendors", "/app/vendors");
-      fileInEFiles(file, `${v.name} - ${d.type}`, /insurance/i.test(d.type) ? "insurance" : /licen[sc]e/i.test(d.type) ? "license" : /\bw-?9\b|tax/i.test(d.type) ? "tax" : /contract|agreement/i.test(d.type) ? "contract" : "other");
+      fileInEFiles(file, `${v.name} - ${d.type}`, documentCategory(d.type));
       say(`${file.name} attached to ${d.type}${d.receivedOn ? "" : ", marked received today"}.`);
       // Photos, scans and PDFs are read for an expiry date, which fills in only when none is set yet.
       if (!d.expiresOn && /\.(pdf|docx|png|jpe?g)$/i.test(file.name)) {
@@ -260,6 +262,12 @@ export function VendorsPage({ preview, startNew, draft }: { preview?: string; st
             { label: "Save summary", icon: <Save />, disabled: vendors.length === 0, onSelect: async () => say((await saveToDocuments("Vendor compliance summary", textToPdf(vendorSummaryText(vendors, today)), `vendor-compliance-summary-${today}.pdf`)).message) },
             { label: "Send summary", icon: <Send />, disabled: vendors.length === 0, onSelect: () => sendFile({ title: "Vendor compliance summary", fileName: `vendor-compliance-summary-${today}.pdf`, data: textToPdf(vendorSummaryText(vendors, today)) }) },
             { label: "Print summary", icon: <Printer />, disabled: vendors.length === 0, onSelect: () => printText("Vendor compliance summary", vendorSummaryText(vendors, today)) },
+            { label: "File documents in E-Files", icon: <FileInput />, disabled: vendors.every((v) => v.documents.every((d) => !d.file)), onSelect: async () => say(await backfill(
+              vendors.flatMap((v) => v.documents.filter((d) => d.file).map((d) => ({
+                name: `${v.name} - ${d.type}`, category: documentCategory(d.type),
+                // The attached copy lives only in the browser that attached it, so one from an earlier visit is gone.
+                file: async () => { try { const blob = await (await fetch(d.file!.url)).blob(); return new File([blob], `${safeFileBase(`${v.name} - ${d.type}`, "Vendor document")}${d.file!.name.match(/\.[A-Za-z0-9]{1,5}$/)?.[0] ?? ""}`, { type: blob.type }); } catch { return null; } },
+              }))), "vendor documents")) },
             { label: "Export CSV", icon: <Download />, disabled: visible.length === 0, onSelect: () => downloadCsv(vendorsToCsv(visible, today), `vendors-${today}.csv`) },
             { label: "Export Excel / Sheets", icon: <FileSpreadsheet />, disabled: visible.length === 0, onSelect: () => void downloadXlsxFromCsv(vendorsToCsv(visible, today), `vendors-${today}.xlsx`) },
           ]} />

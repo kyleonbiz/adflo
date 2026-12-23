@@ -272,3 +272,12 @@ export function vendorsToCsv(vendors: Vendor[], today: string): string {
     }),
   ]);
 }
+
+/** The E-Files category a vendor document belongs in, from its type ("Certificate of insurance", "W-9", "Master services agreement"...). */
+export function documentCategory(type: string): "insurance" | "license" | "tax" | "contract" | "other" {
+  if (/insurance/i.test(type)) return "insurance";
+  if (/licen[sc]e/i.test(type)) return "license";
+  if (/\bw-?9\b|tax/i.test(type)) return "tax";
+  if (/contract|agreement/i.test(type)) return "contract";
+  return "other";
+}
