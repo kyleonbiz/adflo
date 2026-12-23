@@ -1,4 +1,4 @@
-/** Shared rules for AdFlo's Facebook posts: the topic rotation, what a post may say, and the queue's states. No server code here, so the Control center page can import it. */
+/** Shared rules for AdFlo's Facebook posts: what a post may say and the queue's states. No server code here, so the Control center page can import it. */
 
 export const POST_STATUSES = ["draft", "approved", "published", "rejected", "failed"] as const;
 export type PostStatus = (typeof POST_STATUSES)[number];
@@ -13,6 +13,8 @@ export interface FacebookPost {
   error: string | null;
   created_at: string;
   published_at: string | null;
+  slot: string | null;
+  card: { kind: string } | null;
 }
 
 export const MAX_POST_LENGTH = 1500;
@@ -20,32 +22,6 @@ export const MAX_POST_LENGTH = 1500;
 export const MAX_HOOK_LENGTH = 80;
 /** The job keeps this many posts waiting (draft or approved) and no more, so the queue never piles up. */
 export const QUEUE_TARGET = 3;
-
-/**
- * Practical topics for contractors and property managers, in rotation. Each is the kind of post that docs/advertising-plan.md says
- * converts better than ads. Topics describe a problem the owner has; the post may mention what AdFlo ships today, never more.
- */
-export const TOPICS: readonly string[] = [
-  "How to keep one list of expiring licenses and insurance certificates",
-  "What paperwork to gather before a license renewal, and when to start",
-  "Tracking who has which tool, vehicle or key",
-  "Stop chasing subcontractors for their insurance certificates",
-  "A simple weekly office routine for a small contracting business",
-  "Where to keep warranties and manuals for appliances and HVAC units",
-  "Why a deadline you track in your head eventually gets missed",
-  "Keeping tenant and vendor paperwork in one place for a small property manager",
-  "Invoices that go out on time: a short checklist for the office",
-  "What to do when the one person who knows the paperwork is out sick",
-  "Setting a reminder trail for a renewal: 90, 60, 30 days",
-  "Organizing job documents so they can be found in a minute",
-];
-
-/** The next topic: the one that was used longest ago, or never. `used` is oldest first. */
-export function nextTopic(used: readonly string[]): string {
-  const last = new Map<string, number>();
-  used.forEach((t, i) => last.set(t, i));
-  return [...TOPICS].sort((a, b) => (last.get(a) ?? -1) - (last.get(b) ?? -1))[0];
-}
 
 const BANNED: { re: RegExp; why: string }[] = [
   { re: /administrative management platform/i, why: "uses the retired product name" },

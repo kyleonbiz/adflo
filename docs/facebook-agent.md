@@ -1,25 +1,26 @@
 # Facebook posting agent
 
-Drafts practical posts for AdFlo's own Facebook Page, lets staff approve them, then publishes them. Nothing is published without an approval.
+Drafts, schedules and publishes posts for AdFlo's own Facebook Page, following the 90-day plan in `docs/facebook-content-strategy.pdf`. Nothing is published without an approval (unless `FACEBOOK_AUTO_APPROVE=on`).
 
 ## How it works
 
-1. The daily job `/api/maintenance/facebook-agent` (14:41 UTC) publishes at most one approved post that is due, then, if fewer than 3 posts are waiting, asks Claude for one new draft.
-2. Topics rotate through `TOPICS` in `src/lib/facebook/posts.ts` (practical problems for contractors and property managers). The prompt in `src/lib/facebook/draft.ts` carries the product positioning: AdFlo sits alongside accounting and payroll, never replaces them, and only claims what ships today.
-3. A draft that breaks the wording rules (`postProblems`: retired names, replacement or guarantee claims, placeholders, length) is retried once, then dropped.
-4. Staff review drafts in **Control center > Social posts**: edit, approve, reject or retry a failed one. Owner and Support can change posts; Billing can only read.
-5. The next run publishes approved posts. The row is claimed before posting, so a retry never posts twice.
-
-`FACEBOOK_AUTO_APPROVE=on` skips step 4: drafts that pass the wording checks are approved automatically and go out on the next run. Off by default.
+1. **The calendar** (`src/lib/facebook/calendar.ts`) holds the plan's 48 posts: four a week, Monday, Tuesday, Thursday and Friday, from `CAMPAIGN_START` (Mon Jan 4, 2027). Each has an assigned subject, objective and visual direction. After week 12 it does not restart: it keeps the same rhythm and rotates through `AFTER_TOPICS` (plan section 10).
+2. **The daily job** `/api/maintenance/facebook-agent` (14:41 UTC) does two things:
+   - If a post is approved for today, it hands it to Facebook to publish at that weekday's planned time in Pacific time (Mon 9:00, Tue 11:30, Thu 9:30, Fri 12:00), moved by up to 40 minutes so it is never on the dot.
+   - If fewer than 3 posts are waiting, it drafts one for the next calendar day that has none.
+3. **Drafting** (`draft.ts`) sends Claude the assigned subject, the week's theme and objective, the post's job (problem, demo, tips, brand, conversion), the approved product facts (`adfloGuide()` plus the trial offer), the ending to use, and the openings already used. It never invents features, integrations, testimonials or statistics.
+4. **Hashtags** are three from the approved list (`hashtags.ts`), chosen by the code, with the audience tag on contractor and property manager weeks and `#AdFlo` on product, brand and conversion posts.
+5. **Pictures** (`card.tsx`): every post has one, and a post without one fails rather than going out as text. The calendar asks for one of four kinds: a headline card (H), a numbered list (L), two panels (S) or a real AdFlo screenshot (P, from `/screenshots`). Cards rotate through 24 looks and never reuse one within 10 posts. Photos, Addy art and video are not generated: those posts get a branded card.
+6. **Never repeating**: every draft is compared with every earlier post (wording and opening line) and rejected if too close; wording rules reject machine-written phrasing, long dashes, stock marketing words and unverifiable claims.
+7. **Review**: staff approve, edit or reject drafts in **Control center > Social posts**, each shown with its picture. A post flagged for a person's check (the free-trial offer) is never auto-approved. The "Draft a post now" and "Post now" buttons run the agent by hand.
 
 ## Setup
 
-- Apply `supabase/migrations/20261226100000_facebook_posts.sql`.
-- `ANTHROPIC_API_KEY` (already used by Addy) drafts the posts. `FACEBOOK_AGENT_MODEL` overrides the model.
-- Create a Meta app, add the **Pages** use case, and get a long-lived **Page access token** with `pages_manage_posts` and `pages_read_engagement` for the AdFlo Page. For your own Page, with you as admin of the app, no app review is needed.
-- In Vercel set `FACEBOOK_PAGE_ID` and `FACEBOOK_PAGE_TOKEN`. Without them the agent still drafts and the page says Facebook is not connected.
+- Apply `supabase/migrations/20261226100000_facebook_posts.sql` and `20261227100000_facebook_calendar.sql`.
+- `ANTHROPIC_API_KEY` drafts the posts (`FACEBOOK_AGENT_MODEL` overrides the model).
+- `FACEBOOK_PAGE_ID` (the Graph API Page ID, not the profile ID) and `FACEBOOK_PAGE_TOKEN` (a Page access token with `pages_manage_posts`). The token expires: renew it before then.
 - The Monitoring page shows the job's last run.
 
-## Not included
+## Not built yet
 
-Images, comments, replies, analytics, and posting for clients' own Pages.
+Multi-slide carousels, short videos and Stories, and the monthly performance report (reach, engagement, clicks, trial registrations). Stock photography and Addy illustrations need files supplied.

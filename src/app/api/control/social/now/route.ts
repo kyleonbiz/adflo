@@ -20,7 +20,7 @@ export function POST(req: Request) {
     if (!db) return fail(503, "not_configured", "The service key is not set.");
     if (b?.action === "draft") {
       if (!assistantConfigured()) return fail(503, "not_configured", "ANTHROPIC_API_KEY is not set, so nothing can be drafted.");
-      const made = await createDraft(db);
+      const made = await createDraft(db, new Date());
       return made.ok ? NextResponse.json({ ok: true }) : fail(502, "draft_failed", made.error);
     }
     if (b?.action === "publish") {

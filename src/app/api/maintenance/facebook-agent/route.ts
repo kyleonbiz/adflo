@@ -1,10 +1,10 @@
 import { secretMatches } from "@/app/api/maintenance/cleanup-uploads/route";
+import { assistantConfigured } from "@/lib/assistant/llm";
+import { dateKeyInTz } from "@/lib/facebook/calendar";
 import { recordJobRun } from "@/lib/control/job-runs";
 import { facebookConfigured } from "@/lib/facebook/graph";
-import { createDraft, publishPost } from "@/lib/facebook/queue";
 import { QUEUE_TARGET } from "@/lib/facebook/posts";
-import { postDelayMinutes, shouldPostToday } from "@/lib/facebook/variety";
-import { assistantConfigured } from "@/lib/assistant/llm";
+import { createDraft, publishToday } from "@/lib/facebook/queue";
 import { createServiceSupabase } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -13,10 +13,10 @@ export const maxDuration = 60;
 const reply = (body: unknown, status: number) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 
 /**
- * Daily job (Vercel Cron) for AdFlo's own Facebook Page. Two steps:
- *  1. Publish at most one approved post whose time has come. The row is claimed first, so a retry never posts it twice.
- *  2. If fewer than QUEUE_TARGET posts are waiting, ask Claude for one new draft on the next topic. A draft is not published
- *     until staff approve it in Control center > Social posts, unless FACEBOOK_AUTO_APPROVE=on.
+ * Daily job (Vercel Cron) for AdFlo's own Facebook Page, following the 90-day calendar (Monday, Tuesday, Thursday and Friday). Two steps:
+ *  1. If a post is approved for today, hand it to Facebook to publish at that weekday's planned time, moved a little so it is never on the dot.
+ *  2. If fewer than QUEUE_TARGET posts are waiting, draft one for the next calendar day that has none. A draft is not published until staff
+ *     approve it in Control center > Social posts, unless FACEBOOK_AUTO_APPROVE=on (a post flagged for a person's check, such as the trial offer, is never auto-approved).
  * Protected by CRON_SECRET. Needs SUPABASE_SERVICE_ROLE_KEY; ANTHROPIC_API_KEY for drafting; FACEBOOK_PAGE_ID and FACEBOOK_PAGE_TOKEN for publishing.
  */
 async function run(req: Request) {
@@ -29,32 +29,25 @@ async function run(req: Request) {
 
   const now = new Date();
   const notes: string[] = [];
-  // Off unless FACEBOOK_AUTO_APPROVE=on: then a draft that passed the wording checks is approved without a person, and goes out on the next run.
   const autoApprove = process.env.FACEBOOK_AUTO_APPROVE?.trim().toLowerCase() === "on";
   let failed = false;
 
-  // 1. Publish.
+  // 1. Publish today's post.
   if (facebookConfigured()) {
-    const { data: due } = await db.from("facebook_posts").select("id, body").eq("status", "approved").or(`scheduled_for.is.null,scheduled_for.lte.${now.toISOString()}`).order("scheduled_for", { ascending: true, nullsFirst: true }).limit(1);
-    const post = due?.[0];
-    const { data: latest } = await db.from("facebook_posts").select("published_at").eq("status", "published").order("published_at", { ascending: false }).limit(1);
-    const last = latest?.[0]?.published_at ? new Date(latest[0].published_at as string) : null;
-    if (post && !shouldPostToday(now, last, Math.random())) notes.push("holding the post today");
-    else if (post) {
-      // Not at a fixed hour: Facebook is told to publish it some time in the next few hours.
-      const result = await publishPost(db, post.id as string, now, new Date(now.getTime() + postDelayMinutes(Math.random()) * 60_000));
-      if (result.ok) notes.push("1 published");
-      else { failed = true; notes.push("publish failed"); }
-    }
+    const done = await publishToday(db, now, Math.random());
+    notes.push(done.note);
+    if (done.failed) failed = true;
   } else notes.push("Facebook not connected");
+  const { count: missed } = await db.from("facebook_posts").select("id", { count: "exact", head: true }).eq("status", "approved").lt("slot", dateKeyInTz(now));
+  if (missed) notes.push(`${missed} approved post(s) missed their day`);
 
-  // 2. Draft.
+  // 2. Draft ahead.
   const { count: waiting } = await db.from("facebook_posts").select("id", { count: "exact", head: true }).in("status", ["draft", "approved"]);
   if ((waiting ?? 0) < QUEUE_TARGET) {
     if (!assistantConfigured()) notes.push("no Anthropic key, no draft");
     else {
       try {
-        const made = await createDraft(db, autoApprove ? "approved" : "draft");
+        const made = await createDraft(db, now, autoApprove ? "approved" : "draft");
         if (made.ok) notes.push(autoApprove ? "1 drafted and auto-approved" : "1 drafted");
         else { if (made.error.startsWith("Could not")) failed = true; notes.push(made.error.replace(/\.$/, "").toLowerCase()); }
       } catch {

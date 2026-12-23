@@ -39,7 +39,7 @@ export function SocialPage({ posts, canEdit, isOwner = false, connected, sample 
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Social posts</h1>
         <p className="text-sm text-muted-foreground">
-          Once a day the agent writes a practical post for AdFlo&apos;s Facebook Page. Nothing is published until you approve it; an approved post goes out on the next daily run.
+          The agent follows the 90-day calendar: four posts a week (Monday, Tuesday, Thursday, Friday), each drafted ahead with its picture. Nothing is published until you approve it. An approved post goes out on its own day, at about that day&apos;s planned time.
         </p>
         {canEdit && <Button className="mt-3" size="sm" variant="outline" disabled={busy !== null} onClick={() => run({ action: "draft" }, "draft")}>{busy === "draft" ? "Drafting…" : "Draft a post now"}</Button>}
       </div>
@@ -59,9 +59,13 @@ export function SocialPage({ posts, canEdit, isOwner = false, connected, sample 
             return (
               <li key={p.id} className="space-y-3 rounded-2xl border bg-card p-4 shadow-panel" data-testid="social-row">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                  <span className="font-medium">{p.topic}</span>
+                  <span className="font-medium">{p.slot ? `${new Date(`${p.slot}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" })} · ` : ""}{p.topic}</span>
                   <span className="text-muted-foreground">{p.status === "published" && p.published_at && new Date(p.published_at) > new Date() ? `Scheduled · ${new Date(p.published_at).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}` : `${LABEL[p.status]}${p.published_at ? ` · ${new Date(p.published_at).toLocaleDateString("en-US")}` : ""}`}</span>
                 </div>
+                {!sample && p.status !== "rejected" && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={`/api/control/social/card?id=${p.id}&v=${encodeURIComponent(text.split("\n")[0])}`} alt={`Picture for: ${p.topic}`} loading="lazy" className="aspect-[1200/630] w-full max-w-md rounded-xl border bg-muted/30" />
+                )}
                 {editable ? (
                   <textarea aria-label={`Post text: ${p.topic}`} value={text} rows={7} onChange={(e) => setEdits((x) => ({ ...x, [p.id]: e.target.value }))} className="w-full rounded-xl border bg-background px-3 py-2 text-sm" />
                 ) : (
