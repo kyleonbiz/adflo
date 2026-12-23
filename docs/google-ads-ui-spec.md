@@ -42,19 +42,14 @@ Leave display path blank.
 
 Headlines (max 30 characters each):
 
-1. Contractor Admin, One Place
-2. Licenses & Insurance Tracked
-3. Reminders Before Expiry
-4. Track Trucks, Tools & Gear
-5. Less Paperwork, More Jobs
-6. Join the AdFlo Launch List
-7. Free Trial Opens Jan 15
-8. Works With Your Accounting
+1. Administrative Operations
+2. Back-Office Admin, Simplified
+3. Paperwork, Records, Deadlines
 
-Descriptions (max 90 characters each):
+Descriptions (max 64 characters each, the limit in the Smart campaign wizard; 90 in a standard search ad):
 
-1. Licenses, insurance, equipment and paperwork in one place, with expiry reminders.
-2. Works alongside your accounting and project software. Join the list for a free trial.
+1. Records, paperwork, deadlines and equipment in one place.
+2. Less admin for your office. Join the list for a free trial.
 
 Do not pin headlines. Do not accept suggested assets that add claims (certified, guaranteed, legally compliant).
 

@@ -19,18 +19,13 @@
     "accounting", "payroll", "quickbooks", "project management", "estimating"
   ],
   "headlines": [
-    "Contractor Admin, One Place",
-    "Licenses & Insurance Tracked",
-    "Reminders Before Expiry",
-    "Track Trucks, Tools & Gear",
-    "Less Paperwork, More Jobs",
-    "Join the AdFlo Launch List",
-    "Free Trial Opens Jan 15",
-    "Works With Your Accounting"
+    "Administrative Operations",
+    "Back-Office Admin, Simplified",
+    "Paperwork, Records, Deadlines"
   ],
   "descriptions": [
-    "Licenses, insurance, equipment and paperwork in one place, with expiry reminders.",
-    "Works alongside your accounting and project software. Join the list for a free trial."
+    "Records, paperwork, deadlines and equipment in one place.",
+    "Less admin for your office. Join the list for a free trial."
   ],
   "stopRules": { "spendWithNoSignupsUsd": 150 }
 }
