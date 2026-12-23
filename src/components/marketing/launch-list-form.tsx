@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { LAUNCH_ROLES } from "@/lib/marketing/launch-list";
-import { trackLaunchListLead, trackLaunchSignup } from "@/lib/marketing/google-ads";
+import { trackLaunchSignup } from "@/lib/marketing/google-ads";
 
 const field = "mt-1.5 w-full rounded-lg border border-input bg-white/80 px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
@@ -26,7 +26,7 @@ export function LaunchListForm() {
     try {
       const res = await fetch("/api/launch-list", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
       const json = await res.json().catch(() => null);
-      if (res.ok && json?.ok) { setStatus("sent"); form.reset(); trackLaunchSignup(); trackLaunchListLead(); return; }
+      if (res.ok && json?.ok) { setStatus("sent"); form.reset(); trackLaunchSignup(); return; }
       setError(json?.error ?? "Something went wrong. Please try again.");
     } catch {
       setError("Something went wrong. Please check your connection and try again.");

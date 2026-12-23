@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { adsConfig, CONSENT_KEY, forgetGoogleCookies, gtmId, loadGoogleTag, loadTagManager, trackAccountSignup, trackLaunchListLead, readConsent, trackingRefused, trackLaunchSignup, writeConsent } from "@/lib/marketing/google-ads";
+import { adsConfig, CONSENT_KEY, forgetGoogleCookies, gtmId, loadGoogleTag, loadTagManager, trackAccountSignup, readConsent, trackingRefused, trackLaunchSignup, writeConsent } from "@/lib/marketing/google-ads";
 
 type W = Window & { dataLayer?: unknown[]; gtag?: unknown; __adfloAdsLoaded?: boolean };
 afterEach(() => {
@@ -115,19 +115,6 @@ describe("account sign-up event", () => {
     const before = (window as W).dataLayer!.length;
     trackAccountSignup();
     expect((window as W).dataLayer!.length).toBe(before);
-    delete (window as unknown as { __adfloGtmLoaded?: boolean }).__adfloGtmLoaded;
-  });
-});
-
-describe("launch-list lead event", () => {
-  it("is sent once consent is given and the container loaded, with no personal data", () => {
-    trackLaunchListLead();
-    expect((window as W).dataLayer).toBeUndefined();
-    writeConsent(localStorage, "granted");
-    loadTagManager("GTM-KFCJ5P8V");
-    const before = (window as W).dataLayer!.length;
-    trackLaunchListLead();
-    expect((window as W).dataLayer!.slice(before)).toEqual([{ event: "generate_lead", lead_source: "launch_list" }]);
     delete (window as unknown as { __adfloGtmLoaded?: boolean }).__adfloGtmLoaded;
   });
 });

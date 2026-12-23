@@ -96,21 +96,14 @@ export function trackLaunchSignup(): void {
   w.gtag("event", "conversion", { send_to: `${cfg.id}/${cfg.label}` });
 }
 
-/** Pushes one event to Tag Manager's data layer. Does nothing unless the container was loaded after consent. Callers send no personal data. */
-function pushTagManagerEvent(event: Record<string, string>): void {
+/**
+ * Tells Tag Manager an account was created, as Google Analytics' standard "sign_up" event. Does nothing unless the container was
+ * loaded after consent. Sends the method only: no email, name or account id.
+ */
+export function trackAccountSignup(): void {
   if (typeof window === "undefined") return;
   const w = window as GtagWindow & { __adfloGtmLoaded?: boolean };
   if (!w.__adfloGtmLoaded || !w.dataLayer) return;
   try { if (readConsent(localStorage) !== "granted") return; } catch { return; }
-  w.dataLayer.push(event);
-}
-
-/** Google Analytics' standard "sign_up" event: an account was created. Sends the method only: no email, name or account id. */
-export function trackAccountSignup(): void {
-  pushTagManagerEvent({ event: "sign_up", method: "email" });
-}
-
-/** Google Analytics' standard "generate_lead" event: someone joined the launch list. Sends the source only: no email or name. */
-export function trackLaunchListLead(): void {
-  pushTagManagerEvent({ event: "generate_lead", lead_source: "launch_list" });
+  w.dataLayer.push({ event: "sign_up", method: "email" });
 }
