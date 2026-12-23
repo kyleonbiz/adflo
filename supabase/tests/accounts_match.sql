@@ -73,7 +73,7 @@ select t.as_user('ac000000-0000-4000-8000-0000000000a1');
 select * from public.start_trial('Newco Builders', 'Nina New');
 reset role;
 select t.ok('a trial starts: a self-serve trial client for 14 days, with its own workspace',
-  (select c.status || '|' || c.plan || '|' || c.self_serve || '|' || (c.workspace_id is not null) || '|' || (c.trial_ends_at between now() + interval '13 days 23 hours' and now() + interval '14 days 1 hour') from public.clients c where c.name = 'Newco Builders') = 'trial|adflo|true|true|true');
+  (select c.status || '|' || c.plan || '|' || c.self_serve || '|' || (c.workspace_id is not null) || '|' || (c.trial_ends_at between now() + interval '13 days 23 hours' and now() + interval '14 days 1 hour') from public.clients c where c.name = 'Newco Builders') = 'trial|adflo-standard|true|true|true');
 select t.as_user('ac000000-0000-4000-8000-0000000000a1');
 select t.ok('asking again returns the same trial', (select count(*) from public.start_trial('Another Name', 'Nina')) = 1);
 select t.ok('the trial owner sees their own trial, not paid, with its workspace', (select not paid and has_workspace and company = 'Newco Builders' from public.my_trial()));
