@@ -15,7 +15,7 @@ Tick items as you finish them. The technical setup is detailed in the README ([G
 - [ ] Turn on database backups and confirm you know how to restore one.
 - [x] **Upgrade the Supabase project to the Pro plan** (done 2026-12-23) (leaked password protection below needs it; backups are better on it too). *Decided 2026-11-29: do this first.*
 - [x] Authentication > Sign In / Providers > Email: switch on (done 2026-12-23) **Prevent use of leaked passwords** (checks new passwords against HaveIBeenPwned; it does not force existing users to change theirs).
-- [ ] Same screen: confirm **Confirm email** is on, and set a minimum password length of 10 or more.
+- [x] Same screen: confirm **Confirm email** is on, and set a minimum password length of 10 or more. (Done 2026-12-23.)
 - [ ] After turning on leaked-password protection, try a known-breached password (for example `Password123!`) on `/signup` and on the password-reset form. Both should say the password is not allowed, in words a customer can follow. If the form shows a generic error, fix the wording (see `src/components/auth/auth-form.tsx` and `src/components/control/reset-password-form.tsx`).
 - [x] Re-run the security advisor: the "Leaked Password Protection Disabled" warning is gone (checked 2026-12-23).
 
