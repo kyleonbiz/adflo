@@ -54,6 +54,12 @@ const BANNED: { re: RegExp; why: string }[] = [
   { re: /\b(guarantee[sd]?|100% compliant|fully compliant|never miss)\b/i, why: "makes a guarantee or compliance claim" },
   { re: /\b(legal|tax) advice\b/i, why: "gives or implies legal or tax advice" },
   { re: /\bAI[- ]powered\b/i, why: "uses an AI marketing label" },
+  { re: /[\u2013\u2014]/, why: "uses a long dash" },
+  { re: /!/, why: "uses an exclamation mark" },
+  { re: /\b(streamlin\w*|seamless\w*|leverag\w*|unlock\w*|elevate\w*|empower\w*|game[- ]chang\w*|supercharg\w*|robust|cutting[- ]edge|revolutioniz\w*|effortless\w*|delve\w*|tapestry|ecosystem|navigat\w*|landscape|peace of mind)\b/i, why: "uses stock marketing words" },
+  { re: /\b(in today'?s|let'?s dive|here'?s the thing|picture this|imagine (this|a|that)|whether you'?re|at the end of the day|take it to the next level)\b/i, why: "opens or closes with a stock phrase" },
+  { re: /\b(it'?s|this is|that'?s) not (just |only |about )?[^.\n]{1,60}[,;] (it'?s|this is|that'?s) /i, why: "uses an \"it's not X, it's Y\" line" },
+  { re: /\bnot (just|only|merely) [^.\n]{1,60}\bbut (also )?/i, why: "uses a \"not just X but Y\" line" },
 ];
 
 /** What is wrong with a post's wording, as short reasons. Empty means it can go to a human for review. */

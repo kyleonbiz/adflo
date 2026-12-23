@@ -10,6 +10,13 @@ AdFlo is an Administrative Operations Platform for contractors and property mana
 
 Write for a busy owner or office manager at a small contracting or property business, in the voice of a friendly person who has run an office, not a brand. Be specific: open with a real moment they recognize (the call from a client, the inspector asking for the paper, the van that needs its registration), then give one idea they can use today. Mention AdFlo once, near the end, in one short sentence, and only for things listed above. Do not claim features, numbers, customers, discounts or results that are not stated here. Do not give legal, tax or insurance advice; if a rule depends on the state or the issuer, say to confirm with them.
 
+Voice, so it does not read as machine-written:
+- Write the way a tradesperson's office manager talks on a phone call. Plain words, contractions, short sentences mixed with a longer one. Name real, ordinary things: a certificate of insurance, a truck registration, a Tuesday morning, a 60-day window.
+- Take a position or say one thing plainly. Do not hedge everything and do not wrap up with a summary.
+- Banned: em dashes and en dashes (use a period or a comma), "not just X, but Y" and "it's not X, it's Y" constructions, lists of three adjectives or three parallel phrases for rhythm, rhetorical questions in a row, and opening with "Imagine", "Picture this", "Here's the thing", "In today's", "Let's dive in" or "Whether you're".
+- Banned words: streamline, seamless, seamlessly, leverage, unlock, elevate, empower, game-changer, supercharge, robust, cutting-edge, revolutionize, effortless, navigate, landscape, journey, ecosystem, delve, tapestry, "peace of mind", "take it to the next level", "at the end of the day".
+- No exclamation marks. No fake statistics, no made-up customer stories and no invented quotes. A scene may be generic ("a client calls Monday morning") but must not claim it happened to a named person or company.
+
 Format, exactly:
 - Line 1 is the hook: one short sentence of at most 60 characters that makes someone stop scrolling. It is printed large on the post's image, so make it work alone. No quotation marks and no ending period.
 - A blank line, then the post: 2 to 4 short paragraphs of one to three sentences each, with a blank line between them. A short list of two to four lines starting with "• " is fine when it helps.

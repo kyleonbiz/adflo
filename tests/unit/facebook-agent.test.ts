@@ -20,6 +20,13 @@ describe("facebook post rules", () => {
     expect(postProblems("  ")).toEqual(["is empty"]);
   });
 
+  it("rejects the usual machine-written tells", () => {
+    for (const bad of ["Keep it simple \u2014 one list.", "It's a game-changer.", "Streamline your office.", "Let's dive in.", "It's not about paperwork, it's about peace of mind.", "Not just a list, but a system.", "Start today!"]) {
+      expect(postProblems(`${GOOD}\n${bad}`).length, bad).toBeGreaterThan(0);
+    }
+    expect(postProblems(`${GOOD}\nCall the issuer, ask what they need, and write the date down.`)).toEqual([]);
+  });
+
   it("needs a short hook line (it is printed on the image) and a body", () => {
     expect(postProblems(`${"x".repeat(MAX_HOOK_LENGTH + 1)}\n\nBody.\n\nQuestion?`)).toHaveLength(1);
     expect(postProblems("One line only.")).toHaveLength(1);
