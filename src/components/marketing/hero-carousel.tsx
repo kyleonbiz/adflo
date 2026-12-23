@@ -29,7 +29,7 @@ const AUDIENCES = [
   { id: "property", label: "Property managers", slides: PROPERTY_SLIDES },
 ] as const;
 
-const EVERY_MS = 9000;
+const EVERY_MS = 5000;
 
 /** The front-screen showcase: screenshots that rotate by themselves, with left and right arrows and dots. */
 export function HeroCarousel() {
