@@ -10,7 +10,7 @@ export const AUDIENCE_TZ = "America/Los_Angeles";
 
 export type PostKind = "problem" | "demo" | "tips" | "brand" | "conversion";
 
-export interface CalendarEntry { week: number; day: 1 | 2 | 4 | 5; subject: string; visual: string; kind?: PostKind; addy?: boolean; review?: boolean; trial?: boolean }
+export interface CalendarEntry { week: number; day: 1 | 2 | 4 | 5; subject: string; visual: string; kind?: PostKind; addy?: boolean; review?: boolean; trial?: boolean; picture?: string }
 
 const MON = 1, TUE = 2, THU = 4, FRI = 5;
 const e = (week: number, day: 1 | 2 | 4 | 5, subject: string, visual: string, more: Partial<CalendarEntry> = {}): CalendarEntry => ({ week, day, subject, visual, ...more });
@@ -35,7 +35,7 @@ export const ENTRIES: readonly CalendarEntry[] = [
   e(2, MON, "What happens when business information lives in five different places?", "Split-screen illustration: scattered documents versus organized records."),
   e(2, TUE, "Take a closer look at AdFlo.", "Short screen-recording walkthrough."),
   e(2, THU, "Why keeping organized records matters.", "Professional office photography with three practical tips."),
-  e(2, FRI, "AdFlo launches today, January 15. Say it plainly: it is live, who it is for, and where to look. Do not claim anything about launch offers, pricing or numbers.", "The dashboard screen, or the hand-made launch picture.", { kind: "conversion", review: true }),
+  e(2, FRI, "AdFlo launches today, January 15. Say it plainly: it is live, who it is for, and where to look. Do not claim anything about launch offers, pricing or numbers.", "The hand-made launch picture.", { kind: "conversion", review: true, picture: "launch" }),
   e(3, MON, "Running jobs is one thing. Keeping up with the paperwork is another.", "Contractor at a desk reviewing job paperwork."),
   e(3, TUE, "How organized administrative records help contractors.", "Product screenshot with relevant records functionality highlighted."),
   e(3, THU, "4 administrative habits every contractor should develop.", "Educational carousel."),
@@ -113,6 +113,8 @@ export interface Slot {
   review: boolean;
   /** The post says there is a free trial. Only the posts planned for it do. */
   trial: boolean;
+  /** A hand-made picture (see HAND_MADE) this post always goes out with, instead of one the drafter picks. */
+  picture: string | null;
   /** True once the first 90 days are over and the subject is an open topic area. */
   open: boolean;
 }
@@ -130,13 +132,13 @@ export function slotAt(index: number): Slot {
   const entry = ENTRIES[index];
   if (entry) {
     const month = MONTHS[Math.ceil(week / 4)];
-    return { key, index, week, day, subject: entry.subject, theme: WEEK_THEMES[week], objective: month.objective, visual: entry.visual, kind: entry.kind ?? KIND_BY_DAY[day], addy: !!entry.addy, review: !!entry.review, trial: !!entry.trial, open: false };
+    return { key, index, week, day, subject: entry.subject, theme: WEEK_THEMES[week], objective: month.objective, visual: entry.visual, kind: entry.kind ?? KIND_BY_DAY[day], addy: !!entry.addy, review: !!entry.review, trial: !!entry.trial, picture: entry.picture ?? null, open: false };
   }
   const n = index - ENTRIES.length;
   return {
     key, index, week, day, subject: AFTER_TOPICS[(n * 5) % AFTER_TOPICS.length], theme: "Beyond the first 90 days",
     objective: "Keep building recognition and leads with new topics, chosen from results and from what customers ask.",
-    visual: "A fresh visual that fits the subject.", kind: KIND_BY_DAY[day], addy: AFTER_TOPICS[(n * 5) % AFTER_TOPICS.length] === "Addy use cases", review: false, trial: false, open: true,
+    visual: "A fresh visual that fits the subject.", kind: KIND_BY_DAY[day], addy: AFTER_TOPICS[(n * 5) % AFTER_TOPICS.length] === "Addy use cases", review: false, trial: false, picture: null, open: true,
   };
 }
 

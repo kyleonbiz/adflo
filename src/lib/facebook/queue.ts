@@ -59,6 +59,6 @@ export async function createDraft(db: SupabaseClient, now = new Date(), status: 
   if (!drafted.ok) return { ok: false, error: `Draft skipped: ${drafted.reason}.` };
   const tags = pickHashtags(slot.key, audienceTag(slot.week, slot.day), slot.kind);
   const body = `${drafted.body}\n\n${tags.join(" ")}`;
-  const { error } = await db.from("facebook_posts").insert({ topic: slot.subject.slice(0, 120), body, slot: slot.key, card: { shot: chooseShot(drafted.card.shot, recentShots) }, status: slot.review ? "draft" : status });
+  const { error } = await db.from("facebook_posts").insert({ topic: slot.subject.slice(0, 120), body, slot: slot.key, card: { shot: slot.picture ?? chooseShot(drafted.card.shot, recentShots) }, status: slot.review ? "draft" : status });
   return error ? { ok: false, error: "Could not save the draft." } : { ok: true };
 }

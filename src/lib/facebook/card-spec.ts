@@ -18,8 +18,8 @@ export const SHOTS: Record<string, string> = {
   "pm-addy": "/screenshots/social/hero-pm-addy.png",
 };
 
-/** Pictures made for one post by hand (the introduction). They are shown and published like any other, but the drafter never picks them for a calendar post. */
-export const HAND_MADE: Record<string, string> = { intro: "/screenshots/social/intro.png" };
+/** Pictures made for one post by hand (the introduction and the January 15 launch). They are shown and published like any other, but the drafter never picks them for a calendar post. */
+export const HAND_MADE: Record<string, string> = { intro: "/screenshots/social/intro.png", launch: "/screenshots/social/launch.png" };
 
 /** Where a post's picture file is, whether it is a screenshot or a hand-made picture. */
 export const pictureUrl = (key: string | undefined): string | null => (key ? SHOTS[key] ?? HAND_MADE[key] ?? null : null);

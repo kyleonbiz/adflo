@@ -96,6 +96,7 @@ describe("the post image", () => {
   it("knows the hand-made intro picture, but the drafter and rotation never pick it", async () => {
     const { pictureUrl, parseShot, SHOTS } = await import("@/lib/facebook/card-spec");
     expect(pictureUrl("intro")).toBe("/screenshots/social/intro.png");
+    expect(pictureUrl("launch")).toBe("/screenshots/social/launch.png");
     expect(pictureUrl("licenses")).toBe(SHOTS.licenses);
     expect(pictureUrl("nope")).toBeNull();
     expect(typeof parseShot({ shot: "intro" })).toBe("string");
@@ -215,6 +216,8 @@ describe("the 90-day calendar", () => {
     // January 15 is the launch: a Friday, always held for a person, and it makes no trial claim.
     expect(slotAt(7)).toMatchObject({ key: "2027-01-15", day: 5, kind: "conversion", review: true, trial: false });
     expect(slotAt(7).subject).toContain("launches today");
+    expect(slotAt(7).picture).toBe("launch");
+    expect(slotAt(6).picture).toBeNull();
     expect(slotAt(43).trial).toBe(true);
   });
 
