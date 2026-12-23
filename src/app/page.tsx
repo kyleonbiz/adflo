@@ -65,8 +65,9 @@ export default function HomePage() {
         <Script src="/stats/js/script.js" data-domain={process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN} data-api="/stats/api/event" strategy="afterInteractive" />
       )}
       <div className="hero-gradient relative isolate overflow-hidden pb-10">
-        <nav className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6" aria-label="Main">
+        <nav className="relative mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6" aria-label="Main">
           <Brand wordmark light className="w-28 py-2 sm:w-32" />
+          <OfficeNotice />
           <div className="flex items-center gap-2">
           <a href="#platform" className="hidden rounded-md px-3 py-1.5 text-sm font-medium text-white/90 hover:text-white sm:block">Platform</a>
           <a href="#solutions" className="hidden rounded-md px-3 py-1.5 text-sm font-medium text-white/90 hover:text-white sm:block">Solutions</a>
@@ -116,7 +117,6 @@ export default function HomePage() {
         </footer>
       </div>
       <StickyCta />
-      <OfficeNotice />
     </div>
   );
 }

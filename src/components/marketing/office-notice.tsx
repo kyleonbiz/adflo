@@ -7,7 +7,7 @@ const SEEN = "adflo:office-notice";
 const APPEAR_MS = 1500;
 const STAY_MS = 5000;
 
-/** A brief pointer to the office professionals section. Shows once per visit, then leaves on its own; hovering or focusing it holds it open. */
+/** A brief drop-down, beside the logo on wide screens, pointing to the office professionals section. Shows once per visit, then leaves on its own; hovering or focusing it holds it open. */
 export function OfficeNotice() {
   const [open, setOpen] = useState(false);
   const [held, setHeld] = useState(false);
@@ -29,12 +29,12 @@ export function OfficeNotice() {
 
   // The status region is always present, so screen readers announce the message when it arrives.
   return (
-    <div role="status" className="fixed right-4 top-20 z-30 max-w-[calc(100vw-2rem)]">
+    <div role="status" className="absolute left-1/2 top-full z-30 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 xl:left-48 xl:top-0 xl:translate-x-0">
       {open && (
         <div
           onMouseEnter={() => setHeld(true)} onMouseLeave={() => setHeld(false)}
           onFocus={() => setHeld(true)} onBlur={() => setHeld(false)}
-          className="flex items-center gap-1 rounded-xl border border-black/5 bg-white py-1.5 pl-3 pr-1.5 text-[#0b1530] shadow-xl motion-safe:animate-fade-in"
+          className="flex items-center gap-1 rounded-b-xl rounded-t-xl bg-white py-1.5 pl-3 pr-1.5 text-[#0b1530] shadow-xl motion-safe:animate-drop-down xl:min-h-[4.5rem] xl:rounded-t-none"
         >
           <a href="#office-professionals" onClick={() => setOpen(false)} className="flex items-center gap-2.5 rounded-md py-1.5 text-sm font-medium">
             <Briefcase className="size-4 shrink-0 text-primary" aria-hidden="true" />
