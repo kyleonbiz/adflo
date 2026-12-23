@@ -15,6 +15,7 @@ import { starterForms } from "@/lib/forms/starter-forms";
 import { useDashboardSources } from "@/lib/records/sources";
 import { useStoredRecords } from "@/lib/records/storage";
 import type { Person } from "@/lib/people/types";
+import type { PaperworkDoc } from "@/lib/paperwork/types";
 import { emptySources } from "@/lib/reporting/logic";
 import { datasetToXlsx } from "@/lib/datasets/xlsx";
 import { toCsv } from "@/lib/csv";
@@ -54,6 +55,7 @@ export function AddyChat({ today, prefill, compact = false }: { today: string; p
   const audit = useAudit();
   const live = useDashboardSources(today);
   const people = useStoredRecords<Person>("people");
+  const paperwork = useStoredRecords<PaperworkDoc>("paperwork");
   /** Undo for the actions Addy took itself, by turn number; `undone` marks the ones already used. */
   const [undoers, setUndoers] = useState<Record<number, () => void>>({});
   const [undone, setUndone] = useState<Set<number>>(new Set());
@@ -254,7 +256,7 @@ export function AddyChat({ today, prefill, compact = false }: { today: string; p
       const res = await fetch("/api/assistant", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ messages: next.map((t) => ({ role: t.role, content: t.text })), config: stored ?? emptyConfig(), today, snapshot: loadingRecords ? null : buildSnapshot({ ...live, contacts: contacts ?? live.contacts, people: people ?? [] }, today) }),
+        body: JSON.stringify({ messages: next.map((t) => ({ role: t.role, content: t.text })), config: stored ?? emptyConfig(), today, snapshot: loadingRecords ? null : buildSnapshot({ ...live, contacts: contacts ?? live.contacts, people: people ?? [], paperwork: paperwork ?? [] }, today) }),
       });
       if (res.status === 501) {
         // Not switched on for this server or plan: use the rules from now on.

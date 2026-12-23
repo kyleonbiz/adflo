@@ -35,6 +35,7 @@ import { FillFormDialog } from "./fill-form-dialog";
 import { FormBuilderDialog } from "./form-builder-dialog";
 import { FormCard, type FormActions } from "./form-card";
 import { SendFormDialog } from "./send-form-dialog";
+import { PaperworkSection } from "@/components/paperwork/paperwork-section";
 import { Packets } from "./packets";
 import { SIGNED_FOLDER, Signatures } from "./signatures";
 import { downloadXlsxFromCsv } from "@/components/import/csv-source";
@@ -61,7 +62,7 @@ function download(text: string | Uint8Array, name: string, type: string) {
  * Forms & Paperwork. Forms and submissions live in this component's state (starting empty)
  * until the database is connected, so nothing here is saved between visits and no notifications are sent.
  */
-export function FormsPage({ preview, initialQuery = "", initialFill }: { preview?: string; initialQuery?: string; initialFill?: { formId: string; person: Partial<Person> } }) {
+export function FormsPage({ preview, initialQuery = "", initialFill, startScan }: { preview?: string; startScan?: boolean; initialQuery?: string; initialFill?: { formId: string; person: Partial<Person> } }) {
   const today = useToday();
   const audit = useAudit();
   const saveToDocuments = useSaveToDocuments("Forms", "/app/forms");
@@ -226,6 +227,8 @@ export function FormsPage({ preview, initialQuery = "", initialFill }: { preview
           </>
         )}
       </section>
+
+      <PaperworkSection startScan={startScan} />
 
       <Packets
         today={today}

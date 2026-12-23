@@ -19,6 +19,8 @@ export function adfloGuide(): string {
     "- Activity (/app/activity): a log of what was done, by whom, including what you did for the owner.",
     "- Settings (/app/setup): the owner sets up their account, business details, services and options here. You never do this for them.",
     "",
+    "Scan to Template (/app/forms?scan=1, on Forms & Paperwork): the owner photographs or uploads a paper form or PDF they already use; AdFlo keeps its look, finds the blanks, lays fillable fields over them for the owner to check and approve, then each use is filled in, signed and saved as a PDF. When they ask to turn a paper form digital, point them there. Scanned paperwork in their records is kind \"paperwork\" (draft, awaiting_signature or completed).",
+    "",
     "Invoices and email: the owner sends an invoice from the Invoices page, which opens their own email app with the message filled in. You do not send or write email.",
   ].join("\n");
 }
