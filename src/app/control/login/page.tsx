@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 
 /** Sign-in for AdFlo's own staff, separate from the client login. */
 export default async function StaffLoginPage({ searchParams }: PageProps<"/control/login">) {
-  const { next, reason } = await searchParams;
+  const { next, reason, link } = await searchParams;
   const target = staffNext(typeof next === "string" ? next : undefined);
 
   // No database (the demo or a development preview): there is nobody to sign in, so open the Control center.
@@ -40,6 +40,7 @@ export default async function StaffLoginPage({ searchParams }: PageProps<"/contr
 
   return (
     <AuthCard title="Staff sign-in" subtitle="AdFlo Control center. For AdFlo staff only.">
+      {link === "expired" && <p role="alert" className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">That sign-in link has expired or was already used. Request a new one below. Open it in the same browser you asked from.</p>}
       {reason === "idle" && <p role="status" className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">{IDLE_NOTICE}</p>}
       <StaffLoginForm next={target} />
     </AuthCard>

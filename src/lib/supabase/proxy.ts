@@ -33,7 +33,7 @@ export async function updateSession(request: NextRequest) {
   const isApi = path.startsWith("/api/dms") || path.startsWith("/api/control");
   // With a database configured the staff screens always need sign-in. CONTROL_DEMO is deliberately not consulted here:
   // it only applies when no database is connected, and this code does not run then.
-  const isStaffLogin = path === "/control/login";
+  const isStaffLogin = path === "/control/login" || path === "/control/auth/callback";
   const isControl = (path === "/control" || path.startsWith("/control/")) && !isStaffLogin;
   const isPrivate = path === "/two-factor" || path === "/app" || path.startsWith("/app/") || isControl || isApi;
 
