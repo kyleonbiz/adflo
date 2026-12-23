@@ -145,7 +145,7 @@ export function SidebarNav({ base, onNavigate, collapsed = false }: { base: "/ap
         <ul className="-mx-1 min-h-0 overflow-y-auto overflow-x-hidden px-1">
           {sections.map((g, i) => (
             <li key={g.label ?? `group-${i}`} className={cn(i > 0 && (collapsed ? "mt-2 border-t border-white/10 pt-2" : "mt-6"))}>
-              {g.label && !collapsed && <p id={`nav-group-${g.label}`} className="px-3 pb-2 text-xs font-medium text-slate-500">{g.label}</p>}
+              {g.label && !collapsed && <p id={`nav-group-${g.label}`} className="px-3 pb-2 text-xs font-medium text-slate-400">{g.label}</p>}
               <ul aria-labelledby={g.label && !collapsed ? `nav-group-${g.label}` : undefined} className="space-y-0.5">
                 {g.items.map((item) => (
                   <li key={item.id}><NavGroup item={item} base={base} active={isActive(pathname, item.href, base) || (item.id === "crm" && isActive(pathname, `${base}/vendors`, base))} onNavigate={onNavigate} collapsed={collapsed} /></li>

@@ -107,11 +107,11 @@ export function DocumentDetailsPanel({
 
         {doc && kind && (
           <>
-            <div className="flex items-start gap-3 border-b py-4 pl-5 pr-16 sm:pl-6">
+            <div className="flex flex-wrap items-start gap-x-3 gap-y-2 border-b py-4 pl-5 pr-16 sm:flex-nowrap sm:pl-6">
               <span className={cn("flex size-11 shrink-0 items-center justify-center rounded-xl", kind.tile)}>
                 <kind.Icon className="size-5" aria-hidden />
               </span>
-              <div className="min-w-0 flex-1">
+              <div className="min-w-[9rem] flex-1 sm:min-w-0">
                 {renaming ? (
                   <form
                     className="flex items-center gap-2"
@@ -155,7 +155,7 @@ export function DocumentDetailsPanel({
                 </p>
               </div>
               {!inTrash && (
-                <div className="flex shrink-0 items-center gap-0.5">
+                <div className="ml-auto flex shrink-0 items-center gap-0.5">
                   <Button variant="ghost" size="icon-sm" aria-label="Download" onClick={() => manager.download(doc)}>
                     <Download />
                   </Button>

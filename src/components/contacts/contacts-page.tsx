@@ -370,7 +370,7 @@ export function ContactsPage({ preview, initialQuery = "", initialAdd }: { previ
                       <span aria-hidden className="hidden size-9 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-semibold text-accent-foreground sm:flex">{initials(c.name)}</span>
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                          <p className="truncate font-medium"><Link href={`/app/contacts/${c.id}`} className={linkClass}>{c.name}</Link></p>
+                          <p className="truncate font-medium"><Link href={`/app/contacts/${c.id}`} className={`${linkClass} max-w-full truncate align-bottom`}>{c.name}</Link></p>
                           <Badge variant={CATEGORY_BADGE[c.category]}>{c.category}</Badge>
                         </div>
                         {c.notes && <p className="truncate text-xs text-muted-foreground" title={c.notes}>{c.notes}</p>}
