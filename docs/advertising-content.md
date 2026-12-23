@@ -184,7 +184,7 @@ Headline and subhead pairs for tests on the main page. Keep the live hero unless
 
 ## 7. Short video (15 to 30 seconds)
 
-Screen recording, no voiceover music bed, captions on. The full walkthrough script is `docs/walkthrough-video-script.md`.
+Screen recording with captions only. No voiceover, no spoken voices; sound is optional and limited to quiet interface sounds. The full walkthrough script is `docs/walkthrough-video-script.md`.
 
 | Time | On screen | Caption |
 |---|---|---|
