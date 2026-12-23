@@ -40,6 +40,13 @@ renewals, vendors, contacts, projects and tasks, forms and signing, the calendar
 top. It is built to remove administrative busywork: reminders, duplicate checks and expiry tracking happen for you, and the
 Dashboard, the notification bell and Reporting all read the same records.
 
+**Scan to Template.** On Forms & Paperwork, a business photographs or uploads a form it already uses. The page keeps its own
+look; fillable fields are laid over it, a person checks and approves them, and each use is filled in, signed and saved as a
+PDF. Code: `src/lib/paperwork/`, `src/components/paperwork/`. Addy reads the blanks through `/api/paperwork/detect`
+(one Addy action per page; model set by `PAPERWORK_MODEL`, default in `src/lib/assistant/form-detect.ts`); without it the
+browser finds lines and boxes itself. Needs the `scan_to_template` database migration. Not built yet: links for people
+outside the workspace to complete a scanned form.
+
 **Choices made on purpose (please do not treat these as gaps).**
 
 * **No money handling.** No payments, banking details, bank-detail locks, quotes or three-way matching.
