@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { SHOTS } from "@/lib/facebook/card-spec";
 import { canReview, postProblems, type FacebookPost, type PostStatus } from "@/lib/facebook/posts";
 
 const LABEL: Record<PostStatus, string> = { draft: "Needs review", approved: "Approved", published: "Published", rejected: "Rejected", failed: "Failed" };
@@ -62,9 +63,9 @@ export function SocialPage({ posts, canEdit, isOwner = false, connected, sample 
                   <span className="font-medium">{p.slot ? `${new Date(`${p.slot}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" })} · ` : ""}{p.topic}</span>
                   <span className="text-muted-foreground">{p.status === "published" && p.published_at && new Date(p.published_at) > new Date() ? `Scheduled · ${new Date(p.published_at).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}` : `${LABEL[p.status]}${p.published_at ? ` · ${new Date(p.published_at).toLocaleDateString("en-US")}` : ""}`}</span>
                 </div>
-                {!sample && p.status !== "rejected" && (
+                {p.card?.shot && SHOTS[p.card.shot] && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={`/api/control/social/card?id=${p.id}&v=${encodeURIComponent(text.split("\n")[0])}`} alt={`Picture for: ${p.topic}`} loading="lazy" className="aspect-[1200/630] w-full max-w-md rounded-xl border bg-muted/30" />
+                  <img src={SHOTS[p.card.shot]} alt={`Screenshot for: ${p.topic}`} loading="lazy" className="aspect-[16/10] w-full max-w-sm rounded-xl border bg-muted/30 object-cover object-left-top" />
                 )}
                 {editable ? (
                   <textarea aria-label={`Post text: ${p.topic}`} value={text} rows={7} onChange={(e) => setEdits((x) => ({ ...x, [p.id]: e.target.value }))} className="w-full rounded-xl border bg-background px-3 py-2 text-sm" />

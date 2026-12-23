@@ -82,28 +82,22 @@ describe("publishing to the Page", () => {
 });
 
 describe("the post image", () => {
-  it("takes the first line as the hook and shrinks long hooks", async () => {
-    const { hookOf, hookFontSize } = await import("@/lib/facebook/card");
+  it("is the real screenshot file from the website, and a missing one fails the post", async () => {
+    const { shotImage, hookOf } = await import("@/lib/facebook/shot");
     expect(hookOf("  The hook\n\nBody")).toBe("The hook");
-    expect(hookFontSize("short")).toBeGreaterThan(hookFontSize("x".repeat(70)));
-  });
-
-  it("renders a PNG", async () => {
-    const { renderCard } = await import("@/lib/facebook/card");
-    const png = await renderCard("The inspector asked for the paper. Where is it?");
-    expect(Array.from(png.slice(0, 4))).toEqual([137, 80, 78, 71]);
-    if (process.env.CARD_PREVIEW) (await import("node:fs")).writeFileSync(process.env.CARD_PREVIEW, png);
+    await expect(shotImage("not-a-shot")).rejects.toThrow();
+    await expect(shotImage("")).rejects.toThrow();
   });
 });
 
-const reply = (post: string, card: unknown = {}) => ({ stop_reason: "end_turn", content: [{ type: "text", text: JSON.stringify({ post, card }) }] });
+const reply = (post: string, card: unknown = { shot: "dashboard" }) => ({ stop_reason: "end_turn", content: [{ type: "text", text: JSON.stringify({ post, card }) }] });
 
 describe("drafting from the calendar", () => {
   it("retries once with the reasons, then gives up when the rules still fail", async () => {
     const { draftPost } = await import("@/lib/facebook/draft");
     const { slotAt } = await import("@/lib/facebook/calendar");
     const create = vi.fn().mockResolvedValueOnce(reply("Never miss a deadline.\n\nBody.\n\nQuestion?")).mockResolvedValueOnce(reply(GOOD));
-    expect(await draftPost(slotAt(0), {}, { messages: { create } } as never)).toEqual({ ok: true, body: GOOD, card: { kind: "H" } });
+    expect(await draftPost(slotAt(0), {}, { messages: { create } } as never)).toEqual({ ok: true, body: GOOD, card: { shot: "dashboard" } });
     expect(JSON.stringify(create.mock.calls[1][0].messages)).toContain("guarantee");
     const bad = vi.fn().mockResolvedValue(reply("Never miss a deadline.\n\nBody.\n\nQuestion?"));
     expect((await draftPost(slotAt(0), {}, { messages: { create: bad } } as never)).ok).toBe(false);
@@ -122,15 +116,13 @@ describe("drafting from the calendar", () => {
     expect(call.system).toContain("does not include Addy");
   });
 
-  it("insists the picture matches what the plan asked for", async () => {
+  it("insists on a real screenshot from the list", async () => {
     const { draftPost } = await import("@/lib/facebook/draft");
     const { slotAt } = await import("@/lib/facebook/calendar");
-    // Slot 2 is a list picture, slot 1 a screenshot.
-    const create = vi.fn().mockResolvedValueOnce(reply(GOOD, {})).mockResolvedValueOnce(reply(GOOD, { items: ["One", "Two", "Three"] }));
-    expect(await draftPost(slotAt(2), {}, { messages: { create } } as never)).toMatchObject({ ok: true, card: { kind: "L", items: ["One", "Two", "Three"] } });
-    expect(JSON.stringify(create.mock.calls[1][0].messages)).toContain("list items");
-    const shot = vi.fn().mockResolvedValue(reply(GOOD, { shot: "nope" }));
-    expect((await draftPost(slotAt(1), {}, { messages: { create: shot } } as never)).ok).toBe(false);
+    const create = vi.fn().mockResolvedValueOnce(reply(GOOD, { shot: "nope" })).mockResolvedValueOnce(reply(GOOD, { shot: "licenses" }));
+    expect(await draftPost(slotAt(1), {}, { messages: { create } } as never)).toMatchObject({ ok: true, card: { shot: "licenses" } });
+    expect(JSON.stringify(create.mock.calls[1][0].messages)).toContain("needs a screenshot");
+    expect(JSON.stringify(create.mock.calls[0][0].messages)).toContain("nothing is drawn on it");
   });
 
   it("only lets Addy posts say AI", async () => {
@@ -164,12 +156,17 @@ describe("never repeating itself", () => {
     expect(JSON.stringify(create.mock.calls[1][0].messages)).toContain("repeats wording");
   });
 
-  it("gives consecutive posts different looks, and reuses none within the window", async () => {
-    const { assignVariants, VARIANT_WINDOW } = await import("@/lib/facebook/variety");
-    const hooks = Array.from({ length: 60 }, (_, i) => `Hook number ${i} about paperwork`);
-    const v = assignVariants(hooks);
-    for (let i = 0; i < v.length; i++) for (let j = Math.max(0, i - VARIANT_WINDOW); j < i; j++) expect(v[i], `${j} vs ${i}`).not.toBe(v[j]);
-    expect(assignVariants(hooks)).toEqual(v);
+  it("never reuses a screenshot within the window, and picks the same edition's least recently used instead", async () => {
+    const { chooseShot, SHOT_WINDOW, SHOTS } = await import("@/lib/facebook/card-spec");
+    expect(chooseShot("licenses", [])).toBe("licenses");
+    expect(chooseShot("licenses", ["dashboard", "equipment"])).toBe("licenses");
+    const swap = chooseShot("licenses", ["licenses", "dashboard"]);
+    expect(swap).not.toBe("licenses");
+    expect(swap.startsWith("pm-")).toBe(false);
+    expect(chooseShot("pm-licenses", ["pm-licenses"]).startsWith("pm-")).toBe(true);
+    const used: string[] = [];
+    for (let i = 0; i < 80; i++) { const k = chooseShot("licenses", used); expect(used.slice(-SHOT_WINDOW)).not.toContain(k); used.push(k); }
+    expect(Object.keys(SHOTS).length).toBeGreaterThan(SHOT_WINDOW);
   });
 
   it("schedules the post on Facebook when given a time", async () => {
@@ -183,14 +180,6 @@ describe("never repeating itself", () => {
     expect(form.get("scheduled_publish_time")).toBe(String(Date.parse("2026-12-28T18:00:00Z") / 1000));
     vi.unstubAllEnvs();
   });
-
-  it("renders every look", async () => {
-    const { renderCard } = await import("@/lib/facebook/card");
-    for (const v of [0, 5, 6, 11, 12, 17, 18, 23]) expect((await renderCard("Who has the van key today?", v)).length, `variant ${v}`).toBeGreaterThan(2000);
-    const list = { kind: "L" as const, items: ["Write down every expiry date", "Start renewals 60 days out", "Name who follows up"] };
-    const split = { kind: "S" as const, left: { title: "Scattered", lines: ["Email attachments", "A shoebox", "Someone's memory"] }, right: { title: "In one place", lines: ["Every license", "Every deadline"] } };
-    for (const spec of [list, split]) for (const v of [0, 7, 15, 22]) expect((await renderCard("Where is the paper?", v, spec)).length).toBeGreaterThan(2000);
-  });
 });
 
 describe("the 90-day calendar", () => {
@@ -201,7 +190,7 @@ describe("the 90-day calendar", () => {
     const days = Array.from({ length: 48 }, (_, i) => new Date(`${slotAt(i).key}T12:00:00Z`).getUTCDay());
     expect(days.slice(0, 8)).toEqual([1, 2, 4, 5, 1, 2, 4, 5]);
     expect(new Set(days)).toEqual(new Set([1, 2, 4, 5]));
-    expect(slotAt(0)).toMatchObject({ key: "2027-01-04", week: 1, kind: "problem", card: "H" });
+    expect(slotAt(0)).toMatchObject({ key: "2027-01-04", week: 1, kind: "problem" });
     expect(slotAt(47)).toMatchObject({ key: "2027-03-26", week: 12, kind: "conversion" });
     expect(slotAt(43).review).toBe(true);
   });

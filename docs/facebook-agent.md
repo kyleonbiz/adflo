@@ -10,9 +10,9 @@ Drafts, schedules and publishes posts for AdFlo's own Facebook Page, following t
    - If fewer than 3 posts are waiting, it drafts one for the next calendar day that has none.
 3. **Drafting** (`draft.ts`) sends Claude the assigned subject, the week's theme and objective, the post's job (problem, demo, tips, brand, conversion), the approved product facts (`adfloGuide()` plus the trial offer), the ending to use, and the openings already used. It never invents features, integrations, testimonials or statistics.
 4. **Hashtags** are three from the approved list (`hashtags.ts`), chosen by the code, with the audience tag on contractor and property manager weeks and `#AdFlo` on product, brand and conversion posts.
-5. **Pictures** (`card.tsx`): every post has one, and a post without one fails rather than going out as text. The calendar asks for one of four kinds: a headline card (H), a numbered list (L), two panels (S) or a real AdFlo screenshot (P, from `/screenshots`). Cards rotate through 24 looks and never reuse one within 10 posts. Photos, Addy art and video are not generated: those posts get a branded card.
+5. **Pictures**: every post goes out with a real AdFlo screenshot (the sample-data screens in `/screenshots`, listed in `card-spec.ts`), exactly as the file is, with nothing drawn on it. Claude picks the screen that fits the post; a screenshot is not reused within 8 posts (the closest other one of the same edition is used instead). A post without its picture fails rather than going out as text. Photos, Addy art and video are not generated.
 6. **Never repeating**: every draft is compared with every earlier post (wording and opening line) and rejected if too close; wording rules reject machine-written phrasing, long dashes, stock marketing words and unverifiable claims.
-7. **Review**: staff approve, edit or reject drafts in **Control center > Social posts**, each shown with its picture. A post flagged for a person's check (the free-trial offer) is never auto-approved. The "Draft a post now" and "Post now" buttons run the agent by hand.
+7. **Review**: staff approve, edit or reject drafts in **Control center > Social posts**, each shown with its screenshot. A post flagged for a person's check (the free-trial offer) is never auto-approved. The "Draft a post now" and "Post now" buttons run the agent by hand.
 
 ## Setup
 
@@ -23,4 +23,4 @@ Drafts, schedules and publishes posts for AdFlo's own Facebook Page, following t
 
 ## Not built yet
 
-Multi-slide carousels, short videos and Stories, and the monthly performance report (reach, engagement, clicks, trial registrations). Stock photography and Addy illustrations need files supplied.
+Multi-image carousels, short videos and Stories, and the monthly performance report (reach, engagement, clicks, trial registrations). Stock photography and Addy illustrations need files supplied.

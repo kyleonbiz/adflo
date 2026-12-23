@@ -3,7 +3,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { adfloGuide } from "@/lib/assistant/knowledge";
 import { TRIAL_DAYS } from "@/lib/billing/trial";
 import { type Slot, KIND_PURPOSE } from "./calendar";
-import { type CardSpec, parseCard, SHOTS } from "./card-spec";
+import { type CardSpec, parseShot, SHOTS } from "./card-spec";
 import { MAX_POST_LENGTH, postProblems } from "./posts";
 import { hash } from "./variety";
 
@@ -33,7 +33,7 @@ Voice, so it does not read as machine-written:
 - No exclamation marks. A scene may be generic ("a client calls Monday morning") but must not claim it happened to a named person or company.
 
 Format:
-- Line 1 is the hook: one short sentence of at most 60 characters that makes someone stop scrolling. It is printed large on the post's picture, so make it work alone. No quotation marks and no ending period. Do not just copy the assigned subject: write your own.
+- Line 1 is the hook: one short sentence of at most 60 characters that makes someone stop scrolling. It is the first thing people read in the feed, so make it work alone. No quotation marks and no ending period. Do not just copy the assigned subject: write your own.
 - A blank line, then the post, in short paragraphs with a blank line between them (unless the requested shape says otherwise). 60 to 140 words in total. At most one emoji, and only if it fits. No hashtags: they are added for you. No all-caps.
 - Follow the shape and the ending given in the request. Every post should feel different from the last: different opening, rhythm and angle.
 - Never use the phrases "administrative management platform" or "Business Administrative Services". Do not leave placeholders.
@@ -49,12 +49,7 @@ const SHAPES: Record<Slot["kind"], readonly string[]> = {
   conversion: ["short and direct: who AdFlo is for, what it takes care of, and where to look"],
 };
 
-const CARDS: Record<string, string> = {
-  H: `"card" is {} (the picture is the hook on a branded card).`,
-  L: `"card" is {"items": [3 to 5 short phrases, each at most 40 characters, the key points of the post]}. The picture is a numbered list.`,
-  S: `"card" is {"left": {"title": "<at most 26 characters>", "lines": [2 to 4 lines of at most 36 characters]}, "right": {same shape}}. The picture shows two panels side by side: left is the problem or the old way, right is the better way.`,
-  P: `"card" is {"shot": "<one of: ${SHOT_NOTES}>"}. The picture is a real, sample-data AdFlo screen. Pick the one that matches the subject (the licenses screen for renewals and certificates, equipment for tools and assets, invoices for billing paperwork, search for finding records, routines for reminders and recurring work, reporting for summaries, dashboard for the overview, addy for Addy). Describe the screen only by what it is called; do not quote numbers, names or amounts you cannot be sure of.`,
-};
+const PICTURE = `"card" is {"shot": "<one of: ${SHOT_NOTES}>"}. The post goes out with this real, sample-data AdFlo screen as its picture (nothing is drawn on it). Pick the one that matches the subject (the licenses screen for renewals and certificates, equipment for tools and assets, invoices for billing paperwork, search for finding records, routines for reminders and recurring work, reporting for summaries, dashboard for the overview, addy for Addy). When the post is for property managers, use a "pm-" screen. Describe the screen only by what it is called; do not quote numbers, names or amounts you cannot be sure of.`;
 
 const LINK_LINES = ["Explore what AdFlo can do.", "Take a closer look at the platform.", "See how AdFlo works.", "See whether AdFlo is right for your business."];
 const QUESTIONS = ["What's your biggest administrative headache?", "How does your business currently handle this?", "Have you experienced this?"];
@@ -72,6 +67,8 @@ export function endingFor(slot: Slot): string {
 export interface DraftOptions {
   /** Opening lines already used, so the model steers clear of them. */
   avoidHooks?: readonly string[];
+  /** Screenshots used by recent posts, so the model picks a different one when it can. */
+  avoidShots?: readonly string[];
   /** Returns a reason when the text is too close to something already posted. */
   duplicate?: (body: string) => string | null;
 }
@@ -91,7 +88,7 @@ export async function draftPost(slot: Slot, opts: DraftOptions = {}, client: Pic
     slot.open ? `Subject area: ${slot.subject}. Choose a specific angle inside it that has not been covered.` : `Assigned subject: ${slot.subject}`,
     `Week theme: ${slot.theme}. Objective: ${slot.objective}`,
     `This post's job: ${KIND_PURPOSE[slot.kind]}`,
-    `Planned visual: ${slot.visual} (The planned picture is made like this: ${CARDS[slot.card]})`,
+    `Visual direction from the plan: ${slot.visual}. This agent can only use real AdFlo screenshots, so: ${PICTURE}${opts.avoidShots?.length ? ` Screens used by recent posts (avoid them if another fits): ${opts.avoidShots.join(", ")}.` : ""}`,
     `Shape of this post: ${shapes[hash(slot.key) % shapes.length]}.`,
     `Ending: ${endingFor(slot)}`,
     slot.addy ? "This is an Addy post. Addy is AdFlo's assistant inside the platform. Say only what the approved facts say Addy does; Addy never sends or writes email, never decides that a business is compliant, and anything consequential waits for the owner's approval. You may use the word AI at most once; never call AdFlo \"AI-powered\". Remember the free trial does not include Addy." : "Do not call AdFlo an AI tool and do not use the word AI.",
@@ -105,7 +102,7 @@ export async function draftPost(slot: Slot, opts: DraftOptions = {}, client: Pic
     const reply = parseReply(text);
     const body = (reply?.post ?? "").trim().slice(0, MAX_POST_LENGTH + 200);
     const problems = reply ? postProblems(body) : ["was not in the JSON format asked for"];
-    const card = reply ? parseCard(slot.card, reply.card) : null;
+    const card = reply ? parseShot(reply.card) : null;
     if (typeof card === "string") problems.push(card);
     if (!slot.addy && /\bAI\b/.test(body)) problems.push("uses the word AI");
     const dup = problems.length ? null : opts.duplicate?.(body) ?? null;

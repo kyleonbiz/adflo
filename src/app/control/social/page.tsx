@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Social posts · Control center" };
 export const dynamic = "force-dynamic";
 
 const SAMPLE: FacebookPost[] = [{
-  id: "00000000-0000-0000-0000-000000000001", topic: "Sample topic", status: "draft", scheduled_for: null, facebook_post_id: null, error: null, published_at: null, created_at: "2026-12-23T12:00:00Z", slot: "2027-01-04", card: { kind: "H" },
+  id: "00000000-0000-0000-0000-000000000001", topic: "Sample topic", status: "draft", scheduled_for: null, facebook_post_id: null, error: null, published_at: null, created_at: "2026-12-23T12:00:00Z", slot: "2027-01-04", card: { shot: "licenses" },
   body: "Sample draft: a license that expires on a date only you remember is a license that gets missed. Keep every expiry date in one list and start renewals 60 days out.",
 }];
 
