@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { SHOTS } from "@/lib/facebook/card-spec";
+import { pictureUrl } from "@/lib/facebook/card-spec";
 import { canDelete, canReview, postProblems, type FacebookPost, type PostStatus } from "@/lib/facebook/posts";
 
 const LABEL: Record<PostStatus, string> = { draft: "Needs review", approved: "Approved", published: "Published", rejected: "Rejected", failed: "Failed" };
@@ -74,11 +74,11 @@ export function SocialPage({ posts, canEdit, isOwner = false, connected, sample 
                   <span className="font-medium">{p.slot ? `${new Date(`${p.slot}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" })} · ` : ""}{p.topic}</span>
                   <span className="text-muted-foreground">{p.status === "published" && p.published_at && new Date(p.published_at) > new Date() ? `Scheduled · ${new Date(p.published_at).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}` : `${LABEL[p.status]}${p.published_at ? ` · ${new Date(p.published_at).toLocaleDateString("en-US")}` : ""}`}</span>
                 </div>
-                {p.card?.shot && SHOTS[p.card.shot] && !p.card.none && (
+                {pictureUrl(p.card?.shot) && !p.card?.none && (
                   <div className="space-y-2">
-                    <a href={SHOTS[p.card.shot]} target="_blank" rel="noopener noreferrer" aria-label="Open the picture full size in a new tab" className="block w-full max-w-xs cursor-zoom-in">
+                    <a href={pictureUrl(p.card?.shot) ?? ""} target="_blank" rel="noopener noreferrer" aria-label="Open the picture full size in a new tab" className="block w-full max-w-xs cursor-zoom-in">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={SHOTS[p.card.shot]} alt={`Screenshot for: ${p.topic}`} loading="lazy" className="aspect-[4/5] w-full rounded-xl border bg-muted/30 object-cover" />
+                      <img src={pictureUrl(p.card?.shot) ?? ""} alt={`Screenshot for: ${p.topic}`} loading="lazy" className="aspect-[4/5] w-full rounded-xl border bg-muted/30 object-cover" />
                     </a>
                     {canEdit && p.status !== "published" && <Button size="sm" variant="outline" disabled={disabled} onClick={() => send(p.id, { picture: false })}>Remove picture</Button>}
                   </div>

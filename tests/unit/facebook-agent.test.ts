@@ -93,6 +93,14 @@ describe("publishing to the Page", () => {
 });
 
 describe("the post image", () => {
+  it("knows the hand-made intro picture, but the drafter and rotation never pick it", async () => {
+    const { pictureUrl, parseShot, SHOTS } = await import("@/lib/facebook/card-spec");
+    expect(pictureUrl("intro")).toBe("/screenshots/social/intro.png");
+    expect(pictureUrl("licenses")).toBe(SHOTS.licenses);
+    expect(pictureUrl("nope")).toBeNull();
+    expect(typeof parseShot({ shot: "intro" })).toBe("string");
+  });
+
   it("is the real screenshot file from the website, and a missing one fails the post", async () => {
     const { shotImage, hookOf } = await import("@/lib/facebook/shot");
     expect(hookOf("  The hook\n\nBody")).toBe("The hook");
