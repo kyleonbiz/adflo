@@ -75,8 +75,10 @@ export function SocialPage({ posts, canEdit, isOwner = false, connected, sample 
                   <span className="text-muted-foreground">{p.status === "published" && p.published_at && new Date(p.published_at) > new Date() ? `Scheduled · ${new Date(p.published_at).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}` : `${LABEL[p.status]}${p.published_at ? ` · ${new Date(p.published_at).toLocaleDateString("en-US")}` : ""}`}</span>
                 </div>
                 {p.card?.shot && SHOTS[p.card.shot] && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={SHOTS[p.card.shot]} alt={`Screenshot for: ${p.topic}`} loading="lazy" className="aspect-[4/5] w-full max-w-xs rounded-xl border bg-muted/30 object-cover" />
+                  <a href={SHOTS[p.card.shot]} target="_blank" rel="noopener noreferrer" aria-label="Open the picture full size in a new tab" className="block w-full max-w-xs cursor-zoom-in">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={SHOTS[p.card.shot]} alt={`Screenshot for: ${p.topic}`} loading="lazy" className="aspect-[4/5] w-full rounded-xl border bg-muted/30 object-cover" />
+                  </a>
                 )}
                 {editable ? (
                   <textarea aria-label={`Post text: ${p.topic}`} value={text} rows={7} onChange={(e) => setEdits((x) => ({ ...x, [p.id]: e.target.value }))} className="w-full rounded-xl border bg-background px-3 py-2 text-sm" />
