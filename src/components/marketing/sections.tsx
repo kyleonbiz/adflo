@@ -269,6 +269,7 @@ export function LandingSections() {
         <p className={eyebrow}>Optional assistant</p>
         <h2 id="addy-title" className={`${h2} mx-auto max-w-3xl`}>Meet Addy, the optional built-in assistant.</h2>
         <p className="mx-auto mt-3 max-w-2xl text-center text-muted-foreground">AdFlo organizes your business administration. Addy helps cut down the work of managing it: ask in plain language, and every important step stays in your hands. Addy comes with AdFlo AI and is not part of the free trial.</p>
+        <Image src="/platform/meet-addy.jpg" alt="Addy, AdFlo's built-in assistant, smiling and presenting" width={1200} height={800} sizes="(min-width: 768px) 560px, 100vw" className="mx-auto mt-8 w-full max-w-xl rounded-2xl border border-foreground/10" />
         <AddyDemo />
         <ul tabIndex={0} aria-label="What Addy does, swipe to see more" className={`mt-8 ${swipe} sm:grid-cols-2 lg:grid-cols-3`}>
           {ADDY_DOES.map(({ icon: Icon, title, text }) => (
