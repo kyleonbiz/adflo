@@ -10,7 +10,7 @@ export const AUDIENCE_TZ = "America/Los_Angeles";
 
 export type PostKind = "problem" | "demo" | "tips" | "brand" | "conversion";
 
-export interface CalendarEntry { week: number; day: 1 | 2 | 4 | 5; subject: string; visual: string; kind?: PostKind; addy?: boolean; review?: boolean }
+export interface CalendarEntry { week: number; day: 1 | 2 | 4 | 5; subject: string; visual: string; kind?: PostKind; addy?: boolean; review?: boolean; trial?: boolean }
 
 const MON = 1, TUE = 2, THU = 4, FRI = 5;
 const e = (week: number, day: 1 | 2 | 4 | 5, subject: string, visual: string, more: Partial<CalendarEntry> = {}): CalendarEntry => ({ week, day, subject, visual, ...more });
@@ -29,13 +29,13 @@ export const WEEK_THEMES: Record<number, string> = {
 
 export const ENTRIES: readonly CalendarEntry[] = [
   e(1, MON, "Running a business shouldn't mean drowning in paperwork.", "Professional photo of an overwhelmed business owner at a desk."),
-  e(1, TUE, "Introduce AdFlo: a better way to organize business operations.", "Branded AdFlo graphic with an actual platform screenshot."),
+  e(1, TUE, "Renewal dates in one place: licenses and insurance certificates, with reminders before they lapse.", "The Licenses & Renewals screen from the product."),
   e(1, THU, "5 administrative tasks that consume more time than they should.", "Five-slide educational carousel."),
   e(1, FRI, "Your business has enough moving parts. Your administration shouldn't add to the chaos.", "Clean branded graphic with a short headline."),
   e(2, MON, "What happens when business information lives in five different places?", "Split-screen illustration: scattered documents versus organized records."),
   e(2, TUE, "Take a closer look at AdFlo.", "Short screen-recording walkthrough."),
   e(2, THU, "Why keeping organized records matters.", "Professional office photography with three practical tips."),
-  e(2, FRI, "AdFlo isn't about replacing everything you already use. It's about filling the gaps.", "Branded comparison graphic."),
+  e(2, FRI, "AdFlo launches today, January 15. Say it plainly: it is live, who it is for, and where to look. Do not claim anything about launch offers, pricing or numbers.", "The dashboard screen, or the hand-made launch picture.", { kind: "conversion", review: true }),
   e(3, MON, "Running jobs is one thing. Keeping up with the paperwork is another.", "Contractor at a desk reviewing job paperwork."),
   e(3, TUE, "How organized administrative records help contractors.", "Product screenshot with relevant records functionality highlighted."),
   e(3, THU, "4 administrative habits every contractor should develop.", "Educational carousel."),
@@ -71,7 +71,7 @@ export const ENTRIES: readonly CalendarEntry[] = [
   e(11, MON, "What would better administrative organization look like for your business?", "Professional business workspace photography."),
   e(11, TUE, "Explore what comes with AdFlo.", "Feature-focused product carousel."),
   e(11, THU, "5 signs your business could benefit from a more organized administrative system.", "Checklist carousel."),
-  e(11, FRI, "Give AdFlo a try. Explore the platform with a free trial.", "Branded trial promotion with website URL.", { kind: "conversion", review: true }),
+  e(11, FRI, "Give AdFlo a try. Explore the platform with a free trial.", "Branded trial promotion with website URL.", { kind: "conversion", review: true, trial: true }),
   e(12, MON, "Your business deserves better administrative systems.", "Premium brand graphic."),
   e(12, TUE, "A quick tour of the AdFlo platform.", "Short product demonstration video."),
   e(12, THU, "The administrative problems AdFlo was built to address.", "Multi-slide recap carousel."),
@@ -111,6 +111,8 @@ export interface Slot {
   kind: PostKind;
   addy: boolean;
   review: boolean;
+  /** The post says there is a free trial. Only the posts planned for it do. */
+  trial: boolean;
   /** True once the first 90 days are over and the subject is an open topic area. */
   open: boolean;
 }
@@ -128,13 +130,13 @@ export function slotAt(index: number): Slot {
   const entry = ENTRIES[index];
   if (entry) {
     const month = MONTHS[Math.ceil(week / 4)];
-    return { key, index, week, day, subject: entry.subject, theme: WEEK_THEMES[week], objective: month.objective, visual: entry.visual, kind: entry.kind ?? KIND_BY_DAY[day], addy: !!entry.addy, review: !!entry.review, open: false };
+    return { key, index, week, day, subject: entry.subject, theme: WEEK_THEMES[week], objective: month.objective, visual: entry.visual, kind: entry.kind ?? KIND_BY_DAY[day], addy: !!entry.addy, review: !!entry.review, trial: !!entry.trial, open: false };
   }
   const n = index - ENTRIES.length;
   return {
     key, index, week, day, subject: AFTER_TOPICS[(n * 5) % AFTER_TOPICS.length], theme: "Beyond the first 90 days",
     objective: "Keep building recognition and leads with new topics, chosen from results and from what customers ask.",
-    visual: "A fresh visual that fits the subject.", kind: KIND_BY_DAY[day], addy: AFTER_TOPICS[(n * 5) % AFTER_TOPICS.length] === "Addy use cases", review: false, open: true,
+    visual: "A fresh visual that fits the subject.", kind: KIND_BY_DAY[day], addy: AFTER_TOPICS[(n * 5) % AFTER_TOPICS.length] === "Addy use cases", review: false, trial: false, open: true,
   };
 }
 

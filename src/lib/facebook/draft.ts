@@ -59,7 +59,7 @@ export function endingFor(slot: Slot): string {
   const h = hash(slot.key);
   const q = QUESTIONS[h % QUESTIONS.length];
   if (slot.kind === "demo") return `Finish with exactly this line: ${LINK_LINES[h % LINK_LINES.length]} Then a new line with exactly: https://www.adflo.pro`;
-  if (slot.kind === "conversion") return `Finish with exactly this line: Discover AdFlo at www.adflo.pro.${slot.review ? ` Before it, say plainly that there is a ${TRIAL_DAYS}-day free trial and no credit card is needed.` : ""}`;
+  if (slot.kind === "conversion") return `Finish with exactly this line: Discover AdFlo at www.adflo.pro.${slot.trial ? ` Before it, say plainly that there is a ${TRIAL_DAYS}-day free trial and no credit card is needed.` : ""}`;
   if (slot.kind === "brand") return h % 2 ? `Finish with one natural sentence about AdFlo, then a new line with exactly: https://www.adflo.pro` : `Finish with a friendly question for the reader, in your own words. No link.`;
   return `Finish with a question that invites a reply, in the spirit of: "${q}" (your own words, fitted to the post). Do not include a link.`;
 }

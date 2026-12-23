@@ -129,7 +129,7 @@ describe("drafting from the calendar", () => {
     const create = vi.fn().mockResolvedValue(reply(GOOD));
     await draftPost(slotAt(1), {}, { messages: { create } } as never);
     const call = create.mock.calls[0][0];
-    expect(call.messages[0].content).toContain("Introduce AdFlo");
+    expect(call.messages[0].content).toContain("Renewal dates in one place");
     expect(call.messages[0].content).toContain("https://www.adflo.pro");
     expect(call.system).toContain("APPROVED FACTS");
     expect(call.system).toContain("does not include Addy");
@@ -212,6 +212,10 @@ describe("the 90-day calendar", () => {
     expect(slotAt(0)).toMatchObject({ key: "2027-01-04", week: 1, kind: "problem" });
     expect(slotAt(47)).toMatchObject({ key: "2027-03-26", week: 12, kind: "conversion" });
     expect(slotAt(43).review).toBe(true);
+    // January 15 is the launch: a Friday, always held for a person, and it makes no trial claim.
+    expect(slotAt(7)).toMatchObject({ key: "2027-01-15", day: 5, kind: "conversion", review: true, trial: false });
+    expect(slotAt(7).subject).toContain("launches today");
+    expect(slotAt(43).trial).toBe(true);
   });
 
   it("goes on with new topics after week 12 instead of restarting, never repeating a topic area in a cycle", async () => {
