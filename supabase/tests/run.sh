@@ -54,3 +54,4 @@ RUN "$PSQL -d dms -f '$HERE/calendar_feed.sql'" 2>&1 | grep -E "PASS|FAIL|ALL CA
 RUN "$PSQL -d dms -f '$HERE/automation_activity.sql'" 2>&1 | grep -E "PASS|FAIL|ALL AUTOMATION ACTIVITY|ERROR" | sed 's/^psql:[^ ]* //'
 RUN "$PSQL -d dms -f '$HERE/two_factor.sql'" 2>&1 | grep -E "PASS|FAIL|ALL TWO FACTOR|ERROR" | sed 's/^psql:[^ ]* //'
 RUN "$PSQL -d dms -f '$HERE/inbox.sql'" 2>&1 | grep -E "PASS|FAIL|ALL INBOX|ERROR" | sed 's/^psql:[^ ]* //'
+RUN "$PSQL -d dms -f '$HERE/server_only_tables.sql'" 2>&1 | grep -E "PASS|FAIL|ALL SERVER ONLY|ERROR" | sed 's/^psql:[^ ]* //'
