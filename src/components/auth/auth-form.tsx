@@ -10,6 +10,7 @@ import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { trackAccountSignup } from "@/lib/marketing/google-ads";
 import { safeNext } from "@/lib/safe-redirect";
 import { markBootScreen } from "@/components/boot-screen";
 import { signInSchema } from "@/lib/dms/validation";
@@ -78,6 +79,7 @@ export function AuthForm({ mode, next, demo = false, invitedEmail }: { mode: "lo
       if (Array.isArray(data.user?.identities) && data.user.identities.length === 0) {
         return setFormError("There is already an account for this email, so no confirmation email was sent. Log in instead, or use Forgot password on the log-in screen if you do not remember it.");
       }
+      trackAccountSignup(); // the account now exists, whether or not the email still needs confirming
       if (!data.session) {
         setUnconfirmed(values.email);
         return setInfo("Check your email to confirm your account, then sign in. It can take a few minutes, and it may land in spam.");

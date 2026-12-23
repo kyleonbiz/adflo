@@ -95,3 +95,15 @@ export function trackLaunchSignup(): void {
   try { if (readConsent(localStorage) !== "granted") return; } catch { return; }
   w.gtag("event", "conversion", { send_to: `${cfg.id}/${cfg.label}` });
 }
+
+/**
+ * Tells Tag Manager an account was created, as Google Analytics' standard "sign_up" event. Does nothing unless the container was
+ * loaded after consent. Sends the method only: no email, name or account id.
+ */
+export function trackAccountSignup(): void {
+  if (typeof window === "undefined") return;
+  const w = window as GtagWindow & { __adfloGtmLoaded?: boolean };
+  if (!w.__adfloGtmLoaded || !w.dataLayer) return;
+  try { if (readConsent(localStorage) !== "granted") return; } catch { return; }
+  w.dataLayer.push({ event: "sign_up", method: "email" });
+}
