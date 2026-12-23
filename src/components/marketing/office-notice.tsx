@@ -29,7 +29,7 @@ export function OfficeNotice() {
 
   // The status region is always present, so screen readers announce the message when it arrives.
   return (
-    <div role="status" className="absolute left-1/2 top-full z-30 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 xl:left-48 xl:top-0 xl:translate-x-0">
+    <div role="status" className="absolute left-1/2 top-full z-30 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 xl:left-64 xl:top-0 xl:translate-x-0">
       {open && (
         <div
           onMouseEnter={() => setHeld(true)} onMouseLeave={() => setHeld(false)}
