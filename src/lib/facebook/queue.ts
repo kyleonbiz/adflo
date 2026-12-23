@@ -1,5 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { renderCard, hookOf } from "./card";
 import { draftPost } from "./draft";
 import { publishToPage } from "./graph";
 import { nextTopic } from "./posts";
@@ -11,7 +12,11 @@ import { nextTopic } from "./posts";
 export async function publishPost(db: SupabaseClient, id: string, now = new Date()): Promise<{ ok: true } | { ok: false; error: string }> {
   const { data: claimed } = await db.from("facebook_posts").update({ status: "published", updated_at: now.toISOString() }).eq("id", id).eq("status", "approved").select("body");
   if (!claimed?.length) return { ok: false, error: "That post is not approved, or was already published." };
-  const result = await publishToPage(claimed[0].body as string);
+  const body = claimed[0].body as string;
+  // Every post goes out with its image. If the image cannot be made, the post fails and can be retried; it never goes out as text alone.
+  let image: Uint8Array;
+  try { image = await renderCard(hookOf(body)); } catch { image = new Uint8Array(); }
+  const result = image.length ? await publishToPage(body, image) : { ok: false as const, error: "Could not make the post image." };
   if (result.ok) {
     await db.from("facebook_posts").update({ facebook_post_id: result.id, published_at: now.toISOString(), error: null }).eq("id", id);
     return { ok: true };

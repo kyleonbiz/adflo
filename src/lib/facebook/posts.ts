@@ -16,6 +16,8 @@ export interface FacebookPost {
 }
 
 export const MAX_POST_LENGTH = 1500;
+/** The first line of a post is printed on its image, so it has to be short. */
+export const MAX_HOOK_LENGTH = 80;
 /** The job keeps this many posts waiting (draft or approved) and no more, so the queue never piles up. */
 export const QUEUE_TARGET = 3;
 
@@ -62,6 +64,9 @@ export function postProblems(body: string): string[] {
   if (text.length > MAX_POST_LENGTH) out.push(`is longer than ${MAX_POST_LENGTH} characters`);
   for (const { re, why } of BANNED) if (re.test(text)) out.push(why);
   if (/\[[^\]]*\]|\{\{|TODO/i.test(text)) out.push("has a placeholder left in it");
+  const hook = text.split(/\r?\n/)[0].trim();
+  if (hook.length > MAX_HOOK_LENGTH) out.push(`has an opening line longer than ${MAX_HOOK_LENGTH} characters (it is printed on the image)`);
+  if (text.split(/\r?\n/).filter((l) => l.trim()).length < 3) out.push("needs a hook line, a body and a closing line");
   return out;
 }
 
