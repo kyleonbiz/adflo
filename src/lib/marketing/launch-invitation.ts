@@ -26,7 +26,8 @@ export function launchInvitationEmail(d: { signupUrl: string; unsubscribeLink: s
     html: brandedEmail({
       preheader: `AdFlo is open. Start your ${TRIAL_DAYS}-day free trial.`,
       headline: "AdFlo is open",
-      intro: [open, what, trial],
+      intro: [open, what],
+      panel: [["Free trial", `${TRIAL_DAYS} days`], ["Plan", "AdFlo Standard"], ["Credit card", "Not needed"]],
       buttons: [{ label: "Start your free trial", url: d.signupUrl }],
       fine: [why, `To stop hearing from us, unsubscribe here: ${d.unsubscribeLink}`, sender],
     }),
