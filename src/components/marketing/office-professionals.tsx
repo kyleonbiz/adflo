@@ -11,7 +11,7 @@ const WORK = [
   { icon: Search, title: "The “can you find that?”", text: "Search records, vendors, contacts and files from one box." },
 ];
 
-/** The section for the people who run the office, reached from "For Office Professionals" in the top menu. */
+/** The section for the people who run the office, reached from the brief notice at the top of the page. */
 export function OfficeProfessionals() {
   return (
     <section id="office-professionals" className="mx-auto w-full max-w-6xl scroll-mt-4 px-5 pb-14 sm:px-8 sm:pb-20" aria-labelledby="office-title">

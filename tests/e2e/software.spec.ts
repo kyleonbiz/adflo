@@ -62,6 +62,16 @@ test.describe("Landing page and the app", () => {
     await expect(tour.getByRole("link", { name: "Reserve your free trial" })).toHaveAttribute("href", "/launch");
   });
 
+  test("the office professionals notice links to its section, then leaves on its own", async ({ page }) => {
+    await page.clock.install();
+    await page.goto("/");
+    const notice = page.getByRole("link", { name: "Try AdFlo for Office Professionals" });
+    await page.clock.runFor(2000);
+    await expect(notice).toHaveAttribute("href", "#office-professionals");
+    await page.clock.runFor(6000);
+    await expect(notice).toHaveCount(0);
+  });
+
   test("the landing page shows both editions and their prices", async ({ page }) => {
     await page.goto("/");
     const pricing = page.locator("#pricing");

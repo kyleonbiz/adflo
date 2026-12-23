@@ -9,6 +9,7 @@ import { AdsChoiceLink, AdsTag } from "@/components/marketing/ads-tag";
 import { Hero } from "@/components/marketing/hero";
 import { HeroCarousel } from "@/components/marketing/hero-carousel";
 import { HeroAudienceProvider } from "@/components/marketing/hero-audience";
+import { OfficeNotice } from "@/components/marketing/office-notice";
 import { StickyCta } from "@/components/marketing/sticky-cta";
 import { LandingSections } from "@/components/marketing/sections";
 import { CTA_HREF } from "@/lib/marketing/launch";
@@ -69,7 +70,6 @@ export default function HomePage() {
           <div className="flex items-center gap-2">
           <a href="#platform" className="hidden rounded-md px-3 py-1.5 text-sm font-medium text-white/90 hover:text-white sm:block">Platform</a>
           <a href="#solutions" className="hidden rounded-md px-3 py-1.5 text-sm font-medium text-white/90 hover:text-white sm:block">Solutions</a>
-          <a href="#office-professionals" className="hidden rounded-md px-3 py-1.5 text-sm font-medium text-white/90 hover:text-white lg:block">For Office Professionals</a>
           <a href="#pricing" className="hidden rounded-md px-3 py-1.5 text-sm font-medium text-white/90 hover:text-white sm:block">Pricing</a>
           <a href="#faq" className="hidden rounded-md px-3 py-1.5 text-sm font-medium text-white/90 hover:text-white sm:block">FAQ</a>
           <a href="#demo-form" className="hidden rounded-md px-3 py-1.5 text-sm font-medium text-white/90 hover:text-white md:block">Talk to sales</a>
@@ -77,14 +77,13 @@ export default function HomePage() {
           <Button asChild size="sm" className="px-4">
             <Link href={CTA_HREF}>Reserve your trial</Link>
           </Button>
-          <details className="relative lg:hidden">
+          <details className="relative sm:hidden">
             <summary aria-label="Menu" className="flex size-9 cursor-pointer list-none items-center justify-center rounded-md text-white/90 hover:text-white [&::-webkit-details-marker]:hidden">
               <Menu className="size-5" aria-hidden="true" />
             </summary>
-            <div className="absolute right-0 z-20 mt-2 w-56 rounded-lg border border-white/15 bg-[#0b1530] p-1.5 shadow-lg">
+            <div className="absolute right-0 z-20 mt-2 w-44 rounded-lg border border-white/15 bg-[#0b1530] p-1.5 shadow-lg">
               <a href="#platform" className="block rounded-md px-3 py-2.5 text-sm font-medium text-white/90 hover:bg-white/10">Platform</a>
               <a href="#solutions" className="block rounded-md px-3 py-2.5 text-sm font-medium text-white/90 hover:bg-white/10">Solutions</a>
-              <a href="#office-professionals" className="block rounded-md px-3 py-2.5 text-sm font-medium text-white/90 hover:bg-white/10">For Office Professionals</a>
               <a href="#faq" className="block rounded-md px-3 py-2.5 text-sm font-medium text-white/90 hover:bg-white/10">FAQ</a>
               <a href="#pricing" className="block rounded-md px-3 py-2.5 text-sm font-medium text-white/90 hover:bg-white/10">Pricing</a>
               <a href="#demo-form" className="block rounded-md px-3 py-2.5 text-sm font-medium text-white/90 hover:bg-white/10">Talk to sales</a>
@@ -117,6 +116,7 @@ export default function HomePage() {
         </footer>
       </div>
       <StickyCta />
+      <OfficeNotice />
     </div>
   );
 }
