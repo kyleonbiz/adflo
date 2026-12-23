@@ -24,6 +24,9 @@ type Step =
   | { at: "busy"; what: string }
   | { at: "review"; pages: Rendered[]; originals: Picked[]; background: Picked | null; cleaned: boolean };
 
+/** The page image as a file, without fetching its data address (which the security policy does not allow). */
+const jpegBlob = (url: string) => new Blob([Uint8Array.from(atob(url.slice(url.indexOf(",") + 1)), (c) => c.charCodeAt(0))], { type: "image/jpeg" });
+
 /** Addy's reading of each page, falling back to the blanks the browser finds by itself. */
 async function findFields(pages: Rendered[], say: (s: string) => void): Promise<{ fields: ScanField[]; note: string }> {
   const fields: ScanField[] = [];
@@ -38,7 +41,7 @@ async function findFields(pages: Rendered[], say: (s: string) => void): Promise<
     if (byAddy) {
       try {
         const form = new FormData();
-        form.set("image", await (await fetch(page.url)).blob(), "page.jpg");
+        form.set("image", jpegBlob(page.url), "page.jpg");
         form.set("width", String(page.pixelWidth));
         form.set("height", String(page.pixelHeight));
         const res = await fetch("/api/paperwork/detect", { method: "POST", body: form });
