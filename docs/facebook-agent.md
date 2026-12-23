@@ -10,6 +10,8 @@ Drafts practical posts for AdFlo's own Facebook Page, lets staff approve them, t
 4. Staff review drafts in **Control center > Social posts**: edit, approve, reject or retry a failed one. Owner and Support can change posts; Billing can only read.
 5. The next run publishes approved posts. The row is claimed before posting, so a retry never posts twice.
 
+`FACEBOOK_AUTO_APPROVE=on` skips step 4: drafts that pass the wording checks are approved automatically and go out on the next run. Off by default.
+
 ## Setup
 
 - Apply `supabase/migrations/20261226100000_facebook_posts.sql`.

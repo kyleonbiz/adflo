@@ -14,8 +14,8 @@ const reply = (body: unknown, status: number) => new Response(JSON.stringify(bod
 /**
  * Daily job (Vercel Cron) for AdFlo's own Facebook Page. Two steps:
  *  1. Publish at most one approved post whose time has come. The row is claimed first, so a retry never posts it twice.
- *  2. If fewer than QUEUE_TARGET posts are waiting, ask Claude for one new draft on the next topic. A draft is never published
- *     until staff approve it in Control center > Social posts.
+ *  2. If fewer than QUEUE_TARGET posts are waiting, ask Claude for one new draft on the next topic. A draft is not published
+ *     until staff approve it in Control center > Social posts, unless FACEBOOK_AUTO_APPROVE=on.
  * Protected by CRON_SECRET. Needs SUPABASE_SERVICE_ROLE_KEY; ANTHROPIC_API_KEY for drafting; FACEBOOK_PAGE_ID and FACEBOOK_PAGE_TOKEN for publishing.
  */
 async function run(req: Request) {
@@ -28,6 +28,8 @@ async function run(req: Request) {
 
   const now = new Date();
   const notes: string[] = [];
+  // Off unless FACEBOOK_AUTO_APPROVE=on: then a draft that passed the wording checks is approved without a person, and goes out on the next run.
+  const autoApprove = process.env.FACEBOOK_AUTO_APPROVE?.trim().toLowerCase() === "on";
   let failed = false;
 
   // 1. Publish.
@@ -60,8 +62,8 @@ async function run(req: Request) {
       try {
         const drafted = await draftPost(topic);
         if (drafted.ok) {
-          const { error } = await db.from("facebook_posts").insert({ topic, body: drafted.body });
-          if (error) { failed = true; notes.push("could not save the draft"); } else notes.push("1 drafted");
+          const { error } = await db.from("facebook_posts").insert({ topic, body: drafted.body, ...(autoApprove ? { status: "approved" } : {}) });
+          if (error) { failed = true; notes.push("could not save the draft"); } else notes.push(autoApprove ? "1 drafted and auto-approved" : "1 drafted");
         } else notes.push(`draft skipped: ${drafted.reason}`);
       } catch {
         failed = true;
