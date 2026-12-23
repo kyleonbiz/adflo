@@ -42,7 +42,7 @@ export function AdsTag() {
   return (
     <div role="region" aria-label="Advertising cookies" className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-xl rounded-xl border bg-white p-4 text-sm shadow-lg">
       <p className="text-foreground/85">
-        Can we use a cookie from Google to measure whether our ads lead to sign-ups? It is used only for that. Saying no changes nothing about the site.
+        Can we use cookies from Google to see how the site is used and whether our ads lead to sign-ups? They are used only for that. Saying no changes nothing about the site.
         {" "}<a href="/privacy" className="font-medium text-primary underline-offset-2 hover:underline">Privacy</a>
       </p>
       <div className="mt-3 flex gap-2">

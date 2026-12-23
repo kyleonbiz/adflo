@@ -68,13 +68,13 @@ describe("the privacy page", () => {
   it("built-in policy mentions Google ad measurement only when the ad tag is configured", async () => {
     vi.stubEnv("NEXT_PUBLIC_GTM_ID", "off");
     render(await PrivacyPage());
-    expect(screen.queryByText(/Advertising measurement/)).toBeNull();
+    expect(screen.queryByText(/Advertising and analytics measurement/)).toBeNull();
     expect(screen.getByText(/does not use advertising cookies/)).toBeInTheDocument();
     cleanup();
     vi.stubEnv("NEXT_PUBLIC_GOOGLE_ADS_ID", "AW-1234567890");
     vi.stubEnv("NEXT_PUBLIC_GOOGLE_ADS_LAUNCH_LABEL", "abcDEF123");
     render(await PrivacyPage());
-    expect(screen.getByText(/Advertising measurement/)).toBeInTheDocument();
+    expect(screen.getByText(/Advertising and analytics measurement/)).toBeInTheDocument();
     expect(screen.getByText(/Ad cookie choices/)).toBeInTheDocument();
     vi.unstubAllEnvs();
   });
