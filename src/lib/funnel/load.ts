@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { buildFunnel, type FunnelEvent, type FunnelStep } from "./events";
+import { buildButtonClicks, buildFunnel, type ButtonClicks, type FunnelEvent, type FunnelStep } from "./events";
 
 /** A new trial starts with this many example records (3 licenses and 2 vendors), which do not count as the owner's own. */
 const EXAMPLE_RECORDS = 5;
@@ -39,3 +39,15 @@ export async function loadFunnel(admin: SupabaseClient, days = 30, now = new Dat
 
 /** Made-up figures for the Control center's sample mode. */
 export const SAMPLE_FUNNEL: FunnelStep[] = buildFunnel({ counts: { visit: 1240, demo_open: 310, signup_view: 140 }, trialsStarted: 52, addedRecords: 31, paid: 9 });
+
+/** How often each website button was pressed in the last `days` days. Null if the counters cannot be read. */
+export async function loadButtonClicks(admin: SupabaseClient, days = 30, now = new Date()): Promise<ButtonClicks[] | null> {
+  const sinceDay = new Date(now.getTime() - days * 86_400_000).toISOString().slice(0, 10);
+  const { data, error } = await admin.from("funnel_counts").select("event, n").gte("day", sinceDay);
+  if (error) return null;
+  const counts: Record<string, number> = {};
+  for (const r of (data ?? []) as { event: string; n: number }[]) counts[r.event] = (counts[r.event] ?? 0) + Number(r.n);
+  return buildButtonClicks(counts);
+}
+
+export const SAMPLE_BUTTONS: ButtonClicks[] = buildButtonClicks({ cta_hero: 96, cta_demo: 61, cta_nav: 38, cta_band: 44, cta_tour: 12, cta_pricing_standard: 21, cta_pricing_ai: 33, cta_sticky: 27, cta_sales: 9 });

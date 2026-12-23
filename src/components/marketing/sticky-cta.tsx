@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { TrackedLink } from "@/components/marketing/tracked-link";
 import { useEffect, useState } from "react";
 import { CTA_HREF, CTA_LABEL, LAUNCH_DATE_LABEL } from "@/lib/marketing/launch";
 
@@ -35,7 +35,7 @@ export function StickyCta() {
     <div aria-hidden={!show} className={`fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-[#0b1530]/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur transition-transform duration-200 sm:hidden ${show ? "translate-y-0" : "translate-y-full"}`}>
       <div className="mx-auto flex max-w-md items-center justify-between gap-3">
         <p className="text-xs leading-snug text-white/80">Free for 14 days.<br />Opens {LAUNCH_DATE_LABEL}.</p>
-        <Link href={CTA_HREF} tabIndex={show ? 0 : -1} className="whitespace-nowrap rounded-lg bg-white px-4 py-2.5 text-sm font-medium text-[#0b1530]">{CTA_LABEL}</Link>
+        <TrackedLink event="cta_sticky" href={CTA_HREF} tabIndex={show ? 0 : -1} className="whitespace-nowrap rounded-lg bg-white px-4 py-2.5 text-sm font-medium text-[#0b1530]">{CTA_LABEL}</TrackedLink>
       </div>
     </div>
   );

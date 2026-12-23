@@ -1,7 +1,7 @@
 import { HeroEyebrow, HeroPicture } from "./hero-audience";
-import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { TRIAL_DAYS } from "@/lib/billing/trial";
+import { TrackedLink } from "@/components/marketing/tracked-link";
 import { CTA_HREF, CTA_LABEL, LAUNCH_DATE_LABEL } from "@/lib/marketing/launch";
 
 
@@ -21,18 +21,20 @@ export function Hero({ children }: { children?: React.ReactNode }) {
           AdFlo brings together business documents, licenses, permits, equipment records, expenses and supplies, workforce credentials and administrative information. It works alongside your accounting and payroll software; it does not replace them.
         </p>
         <div className="mt-5 flex flex-col items-stretch gap-2.5 sm:mt-7 sm:flex-row sm:items-center sm:justify-center sm:gap-3 lg:justify-start">
-          <Link
+          <TrackedLink
+            event="cta_hero"
             href={CTA_HREF}
             className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-white px-4 py-3 text-sm font-medium text-[#0b1530] transition-colors hover:bg-white/90 sm:px-6 sm:text-base"
           >
             {CTA_LABEL} <ArrowRight className="size-4" aria-hidden="true" />
-          </Link>
-          <a
+          </TrackedLink>
+          <TrackedLink
+            event="cta_demo"
             href="#live-demo"
             className="whitespace-nowrap rounded-lg border border-white/30 px-4 py-3 text-center text-sm font-medium transition-colors hover:bg-white/10 sm:px-6 sm:text-base"
           >
             Watch the demo
-          </a>
+          </TrackedLink>
         </div>
         <p className="mt-3 hidden text-sm text-white/80 lg:block">Free for {TRIAL_DAYS} days. No credit card needed. AdFlo opens {LAUNCH_DATE_LABEL}.</p>
       </div>

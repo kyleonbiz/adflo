@@ -124,6 +124,14 @@ test.describe("Landing page and the app", () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
+  test("the website buttons count anonymously", async ({ page }) => {
+    const sent: string[] = [];
+    await page.route("**/api/funnel", async (route) => { sent.push(String(route.request().postData())); await route.fulfill({ status: 204 }); });
+    await page.goto("/");
+    await page.getByRole("link", { name: "Talk to sales" }).first().click();
+    await expect.poll(() => sent.some((b) => b.includes("cta_sales"))).toBe(true);
+  });
+
   test("without a database it says so plainly and still works", async ({ page }) => {
     await page.goto("/app/overview");
     await expect(page.getByText("Preview", { exact: true })).toBeVisible();

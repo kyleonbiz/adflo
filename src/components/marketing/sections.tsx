@@ -8,6 +8,8 @@ import { AdminFlow } from "@/components/marketing/admin-flow";
 import { LiveDemo } from "@/components/marketing/live-demo";
 import { AddyDemo } from "@/components/marketing/addy-demo";
 import { UseCaseStories } from "@/components/marketing/use-case-stories";
+import { TrackedLink } from "@/components/marketing/tracked-link";
+import { QuoteStrip } from "@/components/marketing/quote-strip";
 import { CtaBand } from "@/components/marketing/cta-band";
 import { EditionCompare } from "@/components/marketing/edition-compare";
 import { CTA_HREF, CTA_LABEL, LAUNCH_DATE_LABEL } from "@/lib/marketing/launch";
@@ -347,6 +349,8 @@ export function LandingSections() {
         </ul>
       </section>
 
+      <QuoteStrip />
+
       <section id="trust" className={`${container} scroll-mt-4 pb-14 sm:pb-20`} aria-labelledby="trust-title">
         <p className={eyebrow}>Security and control</p>
         <h2 id="trust-title" className={h2}>Clear controls over who sees and changes your records</h2>
@@ -366,6 +370,7 @@ export function LandingSections() {
       <CtaBand
         title="Running several crews, locations or a large portfolio?"
         text="Talk to our team about a package built around how you operate."
+        event="cta_sales"
         primary={{ label: "Talk to sales", href: "#demo-form" }}
         secondary={{ label: CTA_LABEL, href: CTA_HREF }}
         note={null}
@@ -385,7 +390,7 @@ export function LandingSections() {
               <ul className="mb-6 mt-4 space-y-2 text-sm text-foreground/85" aria-label="What AdFlo Standard includes">
                 {STANDARD_INCLUDES.map((v) => <li key={v} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />{v}</li>)}
               </ul>
-              <div className="mt-auto"><Link href={CTA_HREF} className={`block rounded-[10px] px-6 py-3 text-center ${primaryBtn}`}>{CTA_LABEL}</Link><p className="mt-2 text-center text-xs text-muted-foreground">Free for {TRIAL_DAYS} days. Opens {LAUNCH_DATE_LABEL}.</p></div>
+              <div className="mt-auto"><TrackedLink event="cta_pricing_standard" href={CTA_HREF} className={`block rounded-[10px] px-6 py-3 text-center ${primaryBtn}`}>{CTA_LABEL}</TrackedLink><p className="mt-2 text-center text-xs text-muted-foreground">Free for {TRIAL_DAYS} days. Opens {LAUNCH_DATE_LABEL}.</p></div>
             </div>
             <div className={`${card} relative flex flex-col`}>
               <span className="absolute right-5 top-5 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">Recommended</span>
@@ -396,7 +401,7 @@ export function LandingSections() {
               <ul className="mb-6 mt-4 space-y-2 text-sm text-foreground/85" aria-label="What AdFlo AI includes">
                 {AI_INCLUDES.map((v) => <li key={v} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />{v}</li>)}
               </ul>
-              <div className="mt-auto"><Link href={CTA_HREF} className={`block rounded-[10px] px-6 py-3 text-center ${primaryBtn}`}>{CTA_LABEL}</Link><p className="mt-2 text-center text-xs text-muted-foreground">Free for {TRIAL_DAYS} days. Opens {LAUNCH_DATE_LABEL}.</p></div>
+              <div className="mt-auto"><TrackedLink event="cta_pricing_ai" href={CTA_HREF} className={`block rounded-[10px] px-6 py-3 text-center ${primaryBtn}`}>{CTA_LABEL}</TrackedLink><p className="mt-2 text-center text-xs text-muted-foreground">Free for {TRIAL_DAYS} days. Opens {LAUNCH_DATE_LABEL}.</p></div>
             </div>
           </div>
           <EditionCompare />
@@ -406,7 +411,7 @@ export function LandingSections() {
               <h3 className="text-lg font-semibold">Custom package</h3>
               <p className="mt-1 max-w-2xl text-sm text-foreground/80">Larger teams, several locations, large property portfolios or special requirements. Tell us what you need and we will quote a package for your business.</p>
             </div>
-            <a href="#demo-form" className="shrink-0 rounded-lg border border-brand-blue/30 bg-white/80 px-5 py-3 text-center font-medium text-foreground transition hover:bg-white">Request a custom quote</a>
+            <TrackedLink event="cta_sales" href="#demo-form" className="shrink-0 rounded-lg border border-brand-blue/30 bg-white/80 px-5 py-3 text-center font-medium text-foreground transition hover:bg-white">Request a custom quote</TrackedLink>
           </div>
           <p className="mx-auto mt-6 max-w-3xl text-center text-sm text-muted-foreground">
             AdFlo is not a CRM, not an ERP, and not accounting, bookkeeping or payroll software. It is the administrative layer that sits alongside your accounting, payroll and construction or property management software. It does not replace them, so it does not price like them.
@@ -436,8 +441,8 @@ export function LandingSections() {
             </p>
             <p className="mt-3 text-sm text-muted-foreground">A personal walkthrough is optional. It is there for larger teams, multiple locations, partners and organizations with a formal purchasing process.</p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <Link href={CTA_HREF} className={`rounded-[10px] px-6 py-3 ${primaryBtn}`}>{CTA_LABEL}</Link>
-              <a href="#demo-form" className="rounded-lg border border-brand-blue/30 bg-white/70 px-5 py-3 font-medium text-foreground transition hover:bg-white">Talk to us about a larger team</a>
+              <TrackedLink event="cta_band" href={CTA_HREF} className={`rounded-[10px] px-6 py-3 ${primaryBtn}`}>{CTA_LABEL}</TrackedLink>
+              <TrackedLink event="cta_sales" href="#demo-form" className="rounded-lg border border-brand-blue/30 bg-white/70 px-5 py-3 font-medium text-foreground transition hover:bg-white">Talk to us about a larger team</TrackedLink>
             </div>
           </div>
           <div id="demo-form" className="scroll-mt-4"><DemoRequestForm /></div>

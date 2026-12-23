@@ -9,6 +9,7 @@ import { AdsChoiceLink, AdsTag } from "@/components/marketing/ads-tag";
 import { Hero } from "@/components/marketing/hero";
 import { HeroCarousel } from "@/components/marketing/hero-carousel";
 import { HeroAudienceProvider } from "@/components/marketing/hero-audience";
+import { TrackedLink } from "@/components/marketing/tracked-link";
 import { StickyCta } from "@/components/marketing/sticky-cta";
 import { LandingSections } from "@/components/marketing/sections";
 import { CTA_HREF } from "@/lib/marketing/launch";
@@ -71,10 +72,10 @@ export default function HomePage() {
           <a href="#solutions" className="hidden rounded-md px-3 py-1.5 text-sm font-medium text-white/90 hover:text-white sm:block">Solutions</a>
           <a href="#pricing" className="hidden rounded-md px-3 py-1.5 text-sm font-medium text-white/90 hover:text-white sm:block">Pricing</a>
           <a href="#faq" className="hidden rounded-md px-3 py-1.5 text-sm font-medium text-white/90 hover:text-white sm:block">FAQ</a>
-          <a href="#demo-form" className="hidden rounded-md px-3 py-1.5 text-sm font-medium text-white/90 hover:text-white md:block">Talk to sales</a>
+          <TrackedLink event="cta_sales" href="#demo-form" className="hidden rounded-md px-3 py-1.5 text-sm font-medium text-white/90 hover:text-white md:block">Talk to sales</TrackedLink>
           <Link href="/login" className="px-2 py-1.5 text-sm font-medium text-white/90 hover:text-white">Sign in</Link>
           <Button asChild size="sm" className="px-4">
-            <Link href={CTA_HREF}>Reserve your trial</Link>
+            <TrackedLink event="cta_nav" href={CTA_HREF}>Reserve your trial</TrackedLink>
           </Button>
           <details className="relative sm:hidden">
             <summary aria-label="Menu" className="flex size-9 cursor-pointer list-none items-center justify-center rounded-md text-white/90 hover:text-white [&::-webkit-details-marker]:hidden">

@@ -12,7 +12,7 @@ import type { Invoice } from "@/lib/invoices/types";
 import { useSavedInvoices } from "@/lib/control/billing-storage";
 import { DEFAULT_GOAL_CENTS, parseGoal, summarizeSales, trendOf, type Snapshot } from "@/lib/control/sales";
 import { formatMoney, type ClientRecord, type Plan } from "@/lib/control/types";
-import type { FunnelStep } from "@/lib/funnel/events";
+import type { ButtonClicks, FunnelStep } from "@/lib/funnel/events";
 
 const KEY = "adflo.control.salesGoal";
 const EVENT = "adflo-control-sales-goal";
@@ -25,7 +25,7 @@ const saveGoal = (cents: number) => { try { window.localStorage.setItem(KEY, Str
  * many clients were added each month. Revenue comes from the clients' plans, prices and seats; the money collected
  * comes from the billing invoices.
  */
-export function SalesPage({ clients, plans, snapshots, today, sample, invoices: fromDatabase, funnel }: { clients: ClientRecord[]; plans: Plan[]; snapshots: Snapshot[]; today: string; sample: boolean; invoices?: Invoice[]; funnel?: FunnelStep[] | null }) {
+export function SalesPage({ clients, plans, snapshots, today, sample, invoices: fromDatabase, funnel, buttons }: { clients: ClientRecord[]; plans: Plan[]; snapshots: Snapshot[]; today: string; sample: boolean; invoices?: Invoice[]; funnel?: FunnelStep[] | null; buttons?: ButtonClicks[] | null }) {
   const goal = useSyncExternalStore(subscribe, read, () => DEFAULT_GOAL_CENTS);
   const saved = useSavedInvoices();
   const day = useToday() ?? today;
@@ -93,6 +93,7 @@ export function SalesPage({ clients, plans, snapshots, today, sample, invoices: 
       </div>
 
       <TrialFunnel steps={funnel ?? null} sample={sample} />
+      <ButtonClickList rows={buttons ?? null} sample={sample} />
 
       <RevenueTrend snapshots={snapshots} trend={trend} goalCents={goal} sample={sample} />
 
@@ -198,6 +199,28 @@ function TrialFunnel({ steps, sample }: { steps: FunnelStep[] | null; sample: bo
         </ol>
       )}
       <p className="mt-3 text-xs text-muted-foreground">The first three steps are anonymous daily counts, one per browser session, and skip anyone who sends Do Not Track. The rest come from the trial accounts.</p>
+    </section>
+  );
+}
+
+/** Which website buttons people press, last 30 days. Anonymous daily counts, like the first steps of the funnel. */
+function ButtonClickList({ rows, sample }: { rows: ButtonClicks[] | null; sample: boolean }) {
+  const top = rows ? Math.max(1, ...rows.map((x) => x.count)) : 1;
+  return (
+    <section aria-label="Website button presses" className="rounded-2xl border bg-card p-5 shadow-panel">
+      <h2 className="text-lg font-semibold">Website buttons · last 30 days{sample ? " (sample)" : ""}</h2>
+      {!rows ? <p className="mt-2 text-sm text-muted-foreground">The button counters are not available yet.</p> : (
+        <ul className="mt-3 space-y-2.5">
+          {rows.map((x) => (
+            <li key={x.key} className="grid grid-cols-[minmax(0,16rem)_1fr_auto] items-center gap-3 text-sm">
+              <span className="font-medium">{x.label}</span>
+              <span className="h-3 overflow-hidden rounded-full bg-muted" aria-hidden="true"><span className="block h-full rounded-full bg-brand-blue" style={{ width: `${Math.max(2, Math.round((x.count / top) * 100))}%` }} /></span>
+              <strong className="tabular-nums">{x.count.toLocaleString("en-US")}</strong>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="mt-3 text-xs text-muted-foreground">Each press is one anonymous count. No cookie, address or identifier is kept, and anyone who sends Do Not Track is skipped.</p>
     </section>
   );
 }
