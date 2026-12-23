@@ -1,21 +1,21 @@
-/** The screenshots a post can go out with. They are the real, sample-data screens already on the website; nothing is mocked up or drawn. */
+/** The screenshots a post can go out with. They are the real, sample-data screens of the real app, captured at 1080x1350 (phone layout) so the text stays readable in the feed (scripts/capture-screenshots.js, SOCIAL=1); nothing is mocked up or drawn. */
 export const SHOTS: Record<string, string> = {
-  "dashboard": "/screenshots/dashboard.png",
-  "licenses": "/screenshots/licenses.png",
-  "equipment": "/screenshots/equipment.png",
-  "invoices": "/screenshots/invoices.png",
-  "search": "/screenshots/search.png",
-  "routines": "/screenshots/routines.png",
-  "reporting": "/screenshots/hero-reporting.png",
-  "addy": "/screenshots/hero-addy.png",
-  "pm-dashboard": "/screenshots/pm-dashboard.png",
-  "pm-licenses": "/screenshots/pm-licenses.png",
-  "pm-equipment": "/screenshots/pm-equipment.png",
-  "pm-invoices": "/screenshots/pm-invoices.png",
-  "pm-routines": "/screenshots/pm-routines.png",
-  "pm-search": "/screenshots/pm-search.png",
-  "pm-reporting": "/screenshots/hero-pm-reporting.png",
-  "pm-addy": "/screenshots/hero-pm-addy.png",
+  "dashboard": "/screenshots/social/dashboard.png",
+  "licenses": "/screenshots/social/licenses.png",
+  "equipment": "/screenshots/social/equipment.png",
+  "invoices": "/screenshots/social/invoices.png",
+  "search": "/screenshots/social/search.png",
+  "routines": "/screenshots/social/routines.png",
+  "reporting": "/screenshots/social/hero-reporting.png",
+  "addy": "/screenshots/social/hero-addy.png",
+  "pm-dashboard": "/screenshots/social/pm-dashboard.png",
+  "pm-licenses": "/screenshots/social/pm-licenses.png",
+  "pm-equipment": "/screenshots/social/pm-equipment.png",
+  "pm-invoices": "/screenshots/social/pm-invoices.png",
+  "pm-routines": "/screenshots/social/pm-routines.png",
+  "pm-search": "/screenshots/social/pm-search.png",
+  "pm-reporting": "/screenshots/social/hero-pm-reporting.png",
+  "pm-addy": "/screenshots/social/hero-pm-addy.png",
 };
 
 /** What is stored with a post to say which picture it goes out with. */

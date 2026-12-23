@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { SHOTS } from "@/lib/facebook/card-spec";
-import { canReview, postProblems, type FacebookPost, type PostStatus } from "@/lib/facebook/posts";
+import { canDelete, canReview, postProblems, type FacebookPost, type PostStatus } from "@/lib/facebook/posts";
 
 const LABEL: Record<PostStatus, string> = { draft: "Needs review", approved: "Approved", published: "Published", rejected: "Rejected", failed: "Failed" };
 
@@ -22,6 +22,17 @@ export function SocialPage({ posts, canEdit, isOwner = false, connected, sample 
       const json = await res.json().catch(() => null);
       if (res.ok) { setEdits((e) => { const n = { ...e }; delete n[id]; return n; }); router.refresh(); }
       else setMessage(json?.error?.message ?? "Could not save. Try again.");
+    } catch { setMessage("Could not reach the server. Try again."); } finally { setBusy(null); }
+  }
+
+  async function remove(id: string) {
+    if (!window.confirm("Delete this post? It is removed from the queue and cannot be brought back.")) return;
+    setBusy(id); setMessage("");
+    try {
+      const res = await fetch("/api/control/social", { method: "DELETE", headers: { "content-type": "application/json" }, body: JSON.stringify({ id }) });
+      const json = await res.json().catch(() => null);
+      if (res.ok) router.refresh();
+      else setMessage(json?.error?.message ?? "Could not delete. Try again.");
     } catch { setMessage("Could not reach the server. Try again."); } finally { setBusy(null); }
   }
 
@@ -65,7 +76,7 @@ export function SocialPage({ posts, canEdit, isOwner = false, connected, sample 
                 </div>
                 {p.card?.shot && SHOTS[p.card.shot] && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={SHOTS[p.card.shot]} alt={`Screenshot for: ${p.topic}`} loading="lazy" className="aspect-[16/10] w-full max-w-sm rounded-xl border bg-muted/30 object-cover object-left-top" />
+                  <img src={SHOTS[p.card.shot]} alt={`Screenshot for: ${p.topic}`} loading="lazy" className="aspect-[4/5] w-full max-w-xs rounded-xl border bg-muted/30 object-cover" />
                 )}
                 {editable ? (
                   <textarea aria-label={`Post text: ${p.topic}`} value={text} rows={7} onChange={(e) => setEdits((x) => ({ ...x, [p.id]: e.target.value }))} className="w-full rounded-xl border bg-background px-3 py-2 text-sm" />
@@ -81,6 +92,7 @@ export function SocialPage({ posts, canEdit, isOwner = false, connected, sample 
                     {isOwner && connected && p.status === "approved" && <Button size="sm" disabled={disabled} onClick={() => { if (window.confirm("Post this to the AdFlo Facebook Page now? It goes live immediately.")) run({ action: "publish", id: p.id }, p.id); }}>Post now</Button>}
                     {canReview(p.status, "draft") && <Button size="sm" variant="outline" disabled={disabled} onClick={() => send(p.id, { status: "draft" })}>Back to draft</Button>}
                     {canReview(p.status, "rejected") && <Button size="sm" variant="outline" disabled={disabled} onClick={() => send(p.id, { status: "rejected" })}>Reject</Button>}
+                    {canDelete(p.status) && <Button size="sm" variant="outline" className="text-destructive" disabled={disabled} onClick={() => remove(p.id)}>Delete</Button>}
                   </div>
                 )}
               </li>

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { fail, staffRoute } from "@/lib/control/api";
-import { canReview, MAX_POST_LENGTH, postProblems, POST_STATUSES, type PostStatus } from "@/lib/facebook/posts";
+import { createServiceSupabase } from "@/lib/supabase/server";
+import { canDelete, canReview, MAX_POST_LENGTH, postProblems, POST_STATUSES, type PostStatus } from "@/lib/facebook/posts";
 
 export const dynamic = "force-dynamic";
 
@@ -37,5 +38,22 @@ export function PUT(req: Request) {
     if (error) throw error;
     if (!data) return fail(409, "not_allowed", "That post can no longer be changed.");
     return NextResponse.json({ ok: true, data });
+  });
+}
+
+/** Owner or Support: delete a post that is not on the Page. A published post cannot be deleted here. */
+export function DELETE(req: Request) {
+  return staffRoute(req, async ({ supabase, staff }) => {
+    const b = (await req.json().catch(() => null)) as { id?: unknown } | null;
+    if (!b || typeof b.id !== "string" || !/^[0-9a-f-]{36}$/.test(b.id)) return fail(400, "invalid", "Send the post to delete.");
+    const { data: row } = await supabase.from("facebook_posts").select("status").eq("id", b.id).maybeSingle();
+    if (!row) return fail(404, "not_found", "That post was not found.");
+    if (!canDelete(row.status as PostStatus)) return fail(409, "not_allowed", "A published post cannot be deleted here. Remove it on Facebook.");
+    if (staff.role !== "owner" && staff.role !== "support") return fail(403, "read_only", "Your role cannot delete posts.");
+    const db = createServiceSupabase();
+    if (!db) return fail(503, "not_configured", "The service key is not set.");
+    const { error } = await db.from("facebook_posts").delete().eq("id", b.id).neq("status", "published");
+    if (error) throw error;
+    return NextResponse.json({ ok: true });
   });
 }

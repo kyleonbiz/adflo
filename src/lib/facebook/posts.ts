@@ -53,6 +53,9 @@ export function postProblems(body: string): string[] {
 }
 
 /** Only these transitions are allowed from the review screen. Publishing is the job's, never a person's click. */
+/** A post that is not on the Page can be deleted. One that is published stays as the record (Facebook is where it is removed). Its calendar day then opens up for a new draft. */
+export const canDelete = (status: PostStatus): boolean => status !== "published";
+
 export function canReview(from: PostStatus, to: PostStatus): boolean {
   if (from === "draft") return to === "approved" || to === "rejected";
   if (from === "approved") return to === "draft" || to === "rejected";
