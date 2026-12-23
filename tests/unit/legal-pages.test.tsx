@@ -66,6 +66,7 @@ describe("the privacy page", () => {
   });
 
   it("built-in policy mentions Google ad measurement only when the ad tag is configured", async () => {
+    vi.stubEnv("NEXT_PUBLIC_GTM_ID", "off");
     render(await PrivacyPage());
     expect(screen.queryByText(/Advertising measurement/)).toBeNull();
     expect(screen.getByText(/does not use advertising cookies/)).toBeInTheDocument();

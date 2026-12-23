@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { THEME_INIT_SCRIPT } from "@/lib/theme-script";
+import { gtmId } from "@/lib/marketing/google-ads";
 
 /**
  * The Content-Security-Policy, sent in REPORT-ONLY mode for now: the browser says what it would have blocked, to
@@ -46,6 +47,8 @@ export function buildCsp({ nonce, dev = false, supabaseUrl }: { nonce: string; d
   const db = supabaseSources(supabaseUrl);
   // Cloudflare Turnstile (the sign-in human check) and Plausible (analytics), each only when switched on by its env var.
   const turnstile = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ? ["https://challenges.cloudflare.com"] : [];
+  // Google Tag Manager's measurement calls, only when the container is switched on (it still loads only after the visitor agrees).
+  const gtm = gtmId() ? ["https://www.googletagmanager.com", "https://*.google-analytics.com", "https://*.analytics.google.com", "https://*.g.doubleclick.net", "https://www.google.com"] : [];
   const directives: [string, string[]][] = [
     ["default-src", ["'self'"]],
     // Scripts: only ones carrying this request's nonce (Next adds it to its own), what those load ('strict-dynamic'), and the
@@ -55,9 +58,9 @@ export function buildCsp({ nonce, dev = false, supabaseUrl }: { nonce: string; d
     // Styles keep 'unsafe-inline': the interface sets style attributes (menus, popovers, charts), which a nonce cannot cover.
     // Style injection is far less dangerous than script injection; revisit once scripts are enforced.
     ["style-src", ["'self'", "'unsafe-inline'"]],
-    ["img-src", ["'self'", "data:", "blob:", ...db.http]],
+    ["img-src", ["'self'", "data:", "blob:", ...db.http, ...gtm]],
     ["font-src", ["'self'", "data:"]],
-    ["connect-src", ["'self'", ...db.http, ...db.ws, ...(dev ? ["ws://localhost:*", "ws://127.0.0.1:*"] : [])]],
+    ["connect-src", ["'self'", ...db.http, ...db.ws, ...gtm, ...(dev ? ["ws://localhost:*", "ws://127.0.0.1:*"] : [])]],
     ["frame-src", ["'self'", "blob:", ...db.http, ...turnstile]],
     ["media-src", ["'self'", "blob:", ...db.http]],
     ["worker-src", ["'self'", "blob:"]],

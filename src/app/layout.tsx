@@ -5,6 +5,7 @@ import "./globals.css";
 import { THEME_INIT_SCRIPT } from "@/lib/theme-script";
 import { CANONICAL_ORIGIN } from "@/lib/site-url";
 import { ENFORCED_CSP_META } from "@/lib/security/csp-paths";
+import { AdsTag } from "@/components/marketing/ads-tag";
 import { ZodNoEval } from "@/components/zod-no-eval";
 
 export const metadata: Metadata = {
@@ -39,7 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <meta httpEquiv="Content-Security-Policy" content={ENFORCED_CSP_META} />
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="min-h-full"><ZodNoEval />{children}</body>
+      <body className="min-h-full"><ZodNoEval />{children}<AdsTag /></body>
     </html>
   );
 }

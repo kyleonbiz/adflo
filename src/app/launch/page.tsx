@@ -4,7 +4,6 @@ import { Check } from "lucide-react";
 import { FunnelBeacon } from "@/components/funnel-beacon";
 import { PublicFooter } from "@/components/marketing/public-footer";
 import { Brand } from "@/components/brand";
-import { AdsTag } from "@/components/marketing/ads-tag";
 import { LaunchListForm } from "@/components/marketing/launch-list-form";
 
 export const metadata: Metadata = {
@@ -25,7 +24,6 @@ export default function LaunchPage() {
   return (
     <div className="min-h-dvh">
       <FunnelBeacon event="signup_view" />
-      <AdsTag />
       <header className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-6">
         <Brand wordmark href="/" className="w-28 sm:w-32" />
         <Link href="/login" className="text-sm font-medium text-primary hover:underline">Sign in</Link>

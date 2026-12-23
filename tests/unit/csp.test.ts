@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 import { getScriptNonceFromHeader } from "next/dist/server/app-render/get-script-nonce-from-header";
 import { buildCsp, contentSecurityPolicy, cspResponseHeader, newNonce, supabaseSources, wantsCsp } from "@/lib/security/csp";
 import { ENFORCED_CSP, ENFORCED_CSP_META, UNCOVERED_PATTERN, UNCOVERED_SOURCE } from "@/lib/security/csp-paths";
@@ -29,6 +29,15 @@ describe("nonce", () => {
 });
 
 describe("buildCsp", () => {
+  const saved = process.env.NEXT_PUBLIC_GTM_ID;
+  process.env.NEXT_PUBLIC_GTM_ID = "off"; // read while the constants below are built
+  afterAll(() => { if (saved === undefined) delete process.env.NEXT_PUBLIC_GTM_ID; else process.env.NEXT_PUBLIC_GTM_ID = saved; });
+  it("lets Google's measurement calls out only when the tag manager is on", () => {
+    expect(directive(buildCsp({ nonce: "n" }), "connect-src").join(" ")).not.toContain("googletagmanager");
+    vi.stubEnv("NEXT_PUBLIC_GTM_ID", "GTM-KFCJ5P8V");
+    expect(directive(buildCsp({ nonce: "n" }), "connect-src")).toContain("https://www.googletagmanager.com");
+    vi.unstubAllEnvs();
+  });
   const prod = buildCsp({ nonce: "NONCE123456789012345a==", dev: false, supabaseUrl: "https://abc.supabase.co" });
 
   it("allows scripts only by nonce, hash and what those load", () => {
