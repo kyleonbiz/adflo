@@ -129,7 +129,7 @@ export function DocumentCard({
           disabled={!canEdit}
           aria-pressed={doc.starred}
           aria-label={doc.starred ? `Unstar ${doc.displayName}` : `Star ${doc.displayName}`}
-          className="absolute right-2.5 top-2.5 flex size-9 items-center justify-center rounded-full text-muted-foreground/60 transition-colors hover:bg-muted disabled:pointer-events-none"
+          className="absolute right-2.5 top-2.5 flex size-9 min-h-[36px] min-w-[36px] items-center justify-center rounded-full text-muted-foreground/60 transition-colors hover:bg-muted disabled:pointer-events-none"
         >
           <Star className={cn("size-[1.125rem]", doc.starred && "fill-amber-400 text-amber-500")} aria-hidden />
         </button>

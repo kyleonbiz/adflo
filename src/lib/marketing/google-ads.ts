@@ -29,6 +29,11 @@ export function trackingRefused(nav: Nav): boolean {
   return nav.doNotTrack === "1" || nav.globalPrivacyControl === true;
 }
 
+/** Screens where people are working or answering a business's private link. The question sits over the bottom of the page, where their buttons are. */
+const WORKING = /^\/(app|control|agreement|form|invoice|invite|trial|two-factor|reset-password)(\/|$)/;
+/** Whether the cookie question may be shown on this page. */
+export const askOnPath = (path: string | null): boolean => !WORKING.test(path ?? "/");
+
 export function readConsent(storage: Pick<Storage, "getItem">): AdsConsent | null {
   try {
     const v = storage.getItem(CONSENT_KEY);

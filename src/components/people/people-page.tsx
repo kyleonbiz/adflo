@@ -1,5 +1,6 @@
 "use client";
 
+import { useUrlFilters } from "@/lib/url-filters";
 import { useMemo, useState } from "react";
 import { AlertTriangle, ChevronDown, ClipboardList, Download, FileSpreadsheet, Pencil, Plus, Search, ShieldCheck, Trash2, UserCheck, Users } from "lucide-react";
 import { useAudit } from "@/components/audit/use-audit";
@@ -106,6 +107,7 @@ export function PeoplePage({ preview, startNew, draft, initialQuery = "" }: { pr
   const lic = useMemo(() => licenses ?? [], [licenses]);
   const gear = useMemo(() => equipment ?? [], [equipment]);
   const [query, setQuery] = useState(initialQuery);
+  useUrlFilters({ q: query }, {});
   const [filter, setFilter] = useState<"active" | "former" | "attention" | "all">("active");
   const [editing, setEditing] = useState<Person | "new" | null>(startNew ? "new" : null);
   const [viewing, setViewing] = useState<string | null>(null);

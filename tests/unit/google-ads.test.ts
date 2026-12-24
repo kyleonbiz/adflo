@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { adsConfig, CONSENT_KEY, forgetGoogleCookies, gtmId, loadGoogleTag, loadTagManager, trackAccountSignup, readConsent, trackingRefused, trackLaunchSignup, writeConsent } from "@/lib/marketing/google-ads";
+import { adsConfig, askOnPath, CONSENT_KEY, forgetGoogleCookies, gtmId, loadGoogleTag, loadTagManager, trackAccountSignup, readConsent, trackingRefused, trackLaunchSignup, writeConsent } from "@/lib/marketing/google-ads";
 
 type W = Window & { dataLayer?: unknown[]; gtag?: unknown; __adfloAdsLoaded?: boolean };
 afterEach(() => {
@@ -116,5 +116,12 @@ describe("account sign-up event", () => {
     trackAccountSignup();
     expect((window as W).dataLayer!.length).toBe(before);
     delete (window as unknown as { __adfloGtmLoaded?: boolean }).__adfloGtmLoaded;
+  });
+});
+
+describe("askOnPath", () => {
+  it("asks on public pages and never over working screens or private links", () => {
+    for (const p of ["/", "/launch", "/login", "/signup", "/partners", "/privacy", "/applications", null]) expect(askOnPath(p)).toBe(true);
+    for (const p of ["/app", "/app/overview", "/control", "/control/clients/1", "/form/abc", "/agreement/abc", "/invoice/abc", "/two-factor", "/trial/continue"]) expect(askOnPath(p)).toBe(false);
   });
 });

@@ -1,5 +1,6 @@
 "use client";
 
+import { replaceSearch } from "@/lib/url-filters";
 import { cn } from "@/lib/utils";
 import { useCallback, useEffect, useState } from "react";
 import { Archive, ArrowLeft, Check, Copy, FileDown, Pencil, FolderInput, Inbox, Mail, Mails, Paperclip, RefreshCw, Reply, Search, Send, Unplug, X } from "lucide-react";
@@ -72,7 +73,7 @@ export function InboxPage({ preview }: { preview?: string }) {
     if (!flag) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (flag === "connected") setNotice(FLAGS.connected); else setError(FLAGS[flag] ?? FLAGS.failed);
-    window.history.replaceState(null, "", window.location.pathname);
+    replaceSearch("");
   }, []);
   // New mail is looked for while the page is open (the server checks the mailbox at most once a minute).
   useEffect(() => {

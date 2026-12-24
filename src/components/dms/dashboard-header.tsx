@@ -47,7 +47,7 @@ export function DashboardHeader({
           onClick={onUpload}
           disabled={!canUpload}
           title={canUpload ? undefined : "Your role cannot upload documents"}
-          className="w-full sm:w-auto"
+          className="max-lg:min-h-[40px] w-full sm:w-auto"
         >
           <Upload /> Upload
         </Button>

@@ -128,7 +128,7 @@ export function CustomDataReport({ today }: { today: string }) {
           <section aria-label="Summary" className={`grid grid-cols-2 gap-3 ${numberCols.length > 0 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
             <SummaryTile icon={Rows3} label="Rows" value={dataset.rows.length} tone="text-primary" />
             <SummaryTile icon={Columns3} label="Columns" value={dataset.columns.length} tone="text-sky-600" />
-            <SummaryTile icon={Database} label="Blank cells" value={blanks} tone="text-amber-600" />
+            <SummaryTile icon={Database} label="Blank cells" value={blanks} tone="text-amber-700" />
             {numberCols[0] && <SummaryTile icon={BarChart3} label={`Total ${numberCols[0].c.name}`} value={money(stats[numberCols[0].i].sum ?? 0)} tone="text-emerald-600" />}
           </section>
 

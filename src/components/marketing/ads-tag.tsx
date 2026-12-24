@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { adsConfig, forgetGoogleCookies, gtmId, loadGoogleTag, loadTagManager, readConsent, REOPEN_EVENT, trackingRefused, writeConsent } from "@/lib/marketing/google-ads";
+import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import { adsConfig, askOnPath, forgetGoogleCookies, gtmId, loadGoogleTag, loadTagManager, readConsent, REOPEN_EVENT, trackingRefused, writeConsent } from "@/lib/marketing/google-ads";
 
 /**
- * Asks once, then loads the Google tag only if the visitor agrees. Mounted on the landing page and /launch only, so the click id
- * on the ad's address is kept until the sign-up. Renders nothing when the tag is not configured or the browser refuses tracking.
+ * Asks once, then loads the Google tag only if the visitor agrees. Mounted on every page, but the question is only shown on
+ * public ones: inside the app and on a client's private links it covered the buttons underneath (see `askOnPath`). An earlier
+ * yes still counts there. Renders nothing when the tag is not configured or the browser refuses tracking.
  */
 export function AdsTag() {
   const cfg = adsConfig();
@@ -13,6 +15,7 @@ export function AdsTag() {
   const on = Boolean(cfg || gtm);
   const load = () => { if (cfg) loadGoogleTag(cfg.id); if (gtm) loadTagManager(gtm); };
   const [ask, setAsk] = useState(false);
+  const here = askOnPath(usePathname());
 
   useEffect(() => {
     if (!on) return;
@@ -32,7 +35,19 @@ export function AdsTag() {
     return () => window.removeEventListener(REOPEN_EVENT, reopen);
   }, [on]);
 
-  if (!on || !ask) return null;
+  // The question floats over the end of the page. Leaving that much room under the page lets everything be scrolled clear of it.
+  const box = useRef<HTMLDivElement>(null);
+  const shown = on && ask && here;
+  useEffect(() => {
+    if (!shown || !box.current) return;
+    const el = box.current;
+    const fit = () => { document.body.style.paddingBottom = `${el.offsetHeight + 24}px`; };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => { window.removeEventListener("resize", fit); document.body.style.paddingBottom = ""; };
+  }, [shown]);
+
+  if (!shown) return null;
   const choose = (value: "granted" | "denied") => {
     writeConsent(localStorage, value);
     if (value === "granted") load();
@@ -40,7 +55,7 @@ export function AdsTag() {
     setAsk(false);
   };
   return (
-    <div role="region" aria-label="Advertising cookies" className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-xl rounded-xl border bg-white p-4 text-sm shadow-lg">
+    <div ref={box} role="region" aria-label="Advertising cookies" className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-xl lg:left-4 lg:right-auto lg:mx-0 lg:max-w-sm rounded-xl border bg-white p-4 text-sm shadow-lg">
       <p className="text-foreground/85">
         Can we use cookies from Google to see how the site is used and whether our ads lead to sign-ups? They are used only for that. Saying no changes nothing about the site.
         {" "}<a href="/privacy" className="font-medium text-primary underline-offset-2 hover:underline">Privacy</a>

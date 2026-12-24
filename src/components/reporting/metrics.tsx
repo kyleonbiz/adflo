@@ -5,7 +5,7 @@ import { IconSquare } from "@/components/modules/icon-square";
 import { MODULE_ICONS } from "@/components/modules/module-icons";
 import type { ModuleReport, ReportTone } from "@/lib/reporting/logic";
 
-const TONE: Record<ReportTone, string> = { neutral: "", warning: "text-amber-600", danger: "text-red-600" };
+const TONE: Record<ReportTone, string> = { neutral: "", warning: "text-amber-700", danger: "text-red-600" };
 
 /** Every service's key numbers on one screen, so how the business stands is visible without opening each report. */
 export function Metrics({ reports, onOpen }: { reports: ModuleReport[]; onOpen: (id: string) => void }) {

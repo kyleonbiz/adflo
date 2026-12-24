@@ -32,4 +32,12 @@ test.describe("sidebar sections", () => {
     await nav.getByRole("button", { name: "Hide Reporting sections" }).click();
     await expect(nav.getByRole("list", { name: "Reporting sections" })).toHaveCount(0);
   });
+
+  test("the arrow also hides the sections of the service you are on", async ({ page }) => {
+    await page.goto("/app/reporting");
+    const nav = page.getByRole("navigation", { name: "Services" });
+    await expect(nav.getByRole("list", { name: "Reporting sections" })).toBeVisible();
+    await nav.getByRole("button", { name: "Hide Reporting sections" }).click();
+    await expect(nav.getByRole("list", { name: "Reporting sections" })).toHaveCount(0);
+  });
 });

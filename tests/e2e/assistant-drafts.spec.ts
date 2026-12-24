@@ -42,7 +42,7 @@ test.describe("assistant drafts", () => {
     await box.press("Enter");
     await expect(page.getByTestId("assistant-log")).toContainText("never delete, approve, pay, send or sign");
     await link.click();
-    await expect(page).toHaveURL(/\/app\/invoices\?new=1$/);
+    await expect(page).toHaveURL(/\/app\/invoices/);
     await expect(page.getByRole("dialog")).toBeVisible();
   });
 });

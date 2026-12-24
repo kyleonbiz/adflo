@@ -105,7 +105,7 @@ function ProjectsView({ today, preview, initialQuery, initialView, startNew, dra
   const [query, setQuery] = useState(() => initialQuery || readParam("q", ""));
   const [statusFilter, setStatusFilter] = useState<"all" | ProjectStatus>("all");
   const [overdueOnly, setOverdueOnly] = useState(false);
-  useUrlFilters({ q: query, filter: taskFilter, done: showDone ? "1" : "" }, { filter: "all" });
+  useUrlFilters({ q: query, filter: taskFilter, done: showDone ? "1" : "", view }, { filter: "all", view: "tasks" });
   const [sort, setSort] = useState<ProjectSort>("due");
   const [formFor, setFormFor] = useState<Project | "new" | null>(startNew ? "new" : null);
   const [deleting, setDeleting] = useState<Project | null>(null);
@@ -362,7 +362,7 @@ function ProjectsView({ today, preview, initialQuery, initialView, startNew, dra
       <section aria-label="Summary" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <SummaryTile icon={FolderKanban} label="Active projects" value={summary.activeProjects} tone="text-primary" pressed={view === "projects" && statusFilter === "active"}
           onClick={() => { setView("projects"); setOverdueOnly(false); setStatusFilter("active"); }} />
-        <SummaryTile icon={ListTodo} label="Open tasks" value={summary.openTasks} tone="text-sky-600" onClick={() => { setTaskFilter("all"); clearFilters(); }} />
+        <SummaryTile icon={ListTodo} label="Open tasks" value={summary.openTasks} tone="text-sky-600" onClick={() => { setView("tasks"); setTaskFilter("all"); clearFilters(); }} />
         <SummaryTile icon={AlertTriangle} label="Overdue tasks" value={summary.overdueTasks} tone="text-red-600" pressed={view === "tasks" ? taskFilter === "overdue" : overdueOnly}
           onClick={() => { if (view === "tasks") setTaskFilter("overdue"); else { setStatusFilter("all"); setOverdueOnly(true); } }} />
         <SummaryTile icon={CheckCircle2} label="Done this month" value={summary.completedThisMonth} tone="text-emerald-600" />

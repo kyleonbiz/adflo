@@ -18,7 +18,7 @@ import { downloadFile } from "@/lib/download";
 import { reportText } from "@/lib/reporting/schedule";
 import { ReportBars } from "./report-bars";
 
-const TONE: Record<ReportTone, string> = { neutral: "", warning: "text-amber-600", danger: "text-red-600" };
+const TONE: Record<ReportTone, string> = { neutral: "", warning: "text-amber-700", danger: "text-red-600" };
 const PREVIEW_ROWS = 50;
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 

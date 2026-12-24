@@ -87,7 +87,7 @@ export function searchRecords(src: DashboardSources & { contacts?: Contact[] }, 
       detail: ["Contact", c.company, c.category].filter(Boolean).join(" · "), fields: [c.name, c.company, c.email, c.phone, c.category, c.notes] });
   }
   for (const p of src.projects) {
-    add({ key: `proj-${p.id}`, title: p.name, kind: "Project", href: `/app/projects?q=${encodeURIComponent(p.name)}`, dueOn: null,
+    add({ key: `proj-${p.id}`, title: p.name, kind: "Project", href: `/app/projects?view=projects&q=${encodeURIComponent(p.name)}`, dueOn: null,
       detail: ["Project", p.client].filter(Boolean).join(" · "), fields: [p.name, p.client, p.description] });
     for (const t of p.tasks) {
       if (t.done) continue;

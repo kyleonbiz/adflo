@@ -1,7 +1,7 @@
 "use client";
 
 import { PreviewNote } from "@/components/ui/preview-note";
-import { useCallback, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToday } from "@/components/modules/use-today";
@@ -13,6 +13,7 @@ import { starterForms } from "@/lib/forms/starter-forms";
 import type { Contact } from "@/lib/contacts/types";
 import type { Submission } from "@/lib/forms/types";
 import { buildReports, type ReportSources } from "@/lib/reporting/logic";
+import { useUrlFilters } from "@/lib/url-filters";
 import { cn } from "@/lib/utils";
 import { CustomDataReport } from "./custom-data-report";
 import { ModuleReportView } from "./module-report-view";
@@ -98,10 +99,8 @@ export function ReportingPage({ sources, initialView, initialSection, preview }:
   const today = useToday();
   const [view, setView] = useState(initialView || OVERVIEW);
   const [section, setSection] = useState<Section>(SECTIONS.some((x) => x.id === initialSection) ? (initialSection as Section) : "reports");
-  const change = useCallback((v: string) => {
-    setView(v);
-    try { window.history.replaceState(null, "", v === OVERVIEW ? window.location.pathname : `?view=${encodeURIComponent(v)}`); } catch { /* the address bar is a convenience */ }
-  }, []);
+  // The address follows what is on screen, so it can be shared and the menu marks the right section.
+  useUrlFilters({ view, section }, { view: OVERVIEW, section: "reports" });
 
   return (
     <div className="space-y-5">
@@ -112,7 +111,7 @@ export function ReportingPage({ sources, initialView, initialSection, preview }:
       </div>
       {preview && <PreviewNote>{preview}</PreviewNote>}
       {today ? (
-        <Body sources={sources} today={today} view={view} onView={change} section={section} onSection={setSection} />
+        <Body sources={sources} today={today} view={view} onView={setView} section={section} onSection={setSection} />
       ) : (
         <div className="space-y-4" aria-busy="true">
           <Skeleton className="h-10 w-full" />
