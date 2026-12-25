@@ -119,6 +119,14 @@
   }
   /* Signed-in screens render slightly smaller than the browser default so more fits on screen; every rem size scales with it. Public pages keep the base size. */
   html:has(.app-scale) { font-size: 77%; }
+  /* Phones (upright, or on their side) start at the full size: 77% made most text about 11px. Matches PHONE in lib/ui-size.ts. A size someone picked still wins. */
+  @media (max-width: 639px), (pointer: coarse) and (max-height: 500px) {
+    html:has(.app-scale) { font-size: 100%; }
+  }
+  /* Large monitors (1600px and wider) also start at the full size; 77% left the text small there. Matches WIDE in lib/ui-size.ts. */
+  @media (min-width: 1600px) {
+    html:has(.app-scale) { font-size: 100%; }
+  }
   html[data-ui-size="66"]:has(.app-scale) { font-size: 66%; }
   html[data-ui-size="77"]:has(.app-scale) { font-size: 77%; }
   html[data-ui-size="88"]:has(.app-scale) { font-size: 88%; }

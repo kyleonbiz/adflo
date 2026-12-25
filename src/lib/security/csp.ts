@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { THEME_INIT_SCRIPT } from "@/lib/theme-script";
-import { gtmId } from "@/lib/marketing/google-ads";
+import { gtmId, isPublicPath } from "@/lib/marketing/google-ads";
 
 /**
  * The Content-Security-Policy, sent in REPORT-ONLY mode for now: the browser says what it would have blocked, to
@@ -43,12 +43,12 @@ export function supabaseSources(url: string | undefined): { http: string[]; ws: 
   }
 }
 
-export function buildCsp({ nonce, dev = false, supabaseUrl }: { nonce: string; dev?: boolean; supabaseUrl?: string }): string {
+export function buildCsp({ nonce, dev = false, supabaseUrl, google = true }: { nonce: string; dev?: boolean; supabaseUrl?: string; /** Off on signed-in and private pages, where Google's tags never run. */ google?: boolean }): string {
   const db = supabaseSources(supabaseUrl);
   // Cloudflare Turnstile (the sign-in human check) and Plausible (analytics), each only when switched on by its env var.
   const turnstile = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ? ["https://challenges.cloudflare.com"] : [];
   // Google Tag Manager's measurement calls, only when the container is switched on (it still loads only after the visitor agrees).
-  const gtm = gtmId() ? ["https://www.googletagmanager.com", "https://*.google-analytics.com", "https://*.analytics.google.com", "https://*.g.doubleclick.net", "https://www.google.com"] : [];
+  const gtm = google && gtmId() ? ["https://www.googletagmanager.com", "https://*.google-analytics.com", "https://*.analytics.google.com", "https://*.g.doubleclick.net", "https://www.google.com"] : [];
   const directives: [string, string[]][] = [
     ["default-src", ["'self'"]],
     // Scripts: only ones carrying this request's nonce (Next adds it to its own), what those load ('strict-dynamic'), and the
@@ -75,8 +75,8 @@ export function buildCsp({ nonce, dev = false, supabaseUrl }: { nonce: string; d
   return directives.map(([name, values]) => `${name} ${values.join(" ")}`).join("; ");
 }
 
-/** A fresh nonce and the policy that carries it, for one request. */
-export function contentSecurityPolicy(env: { dev?: boolean; supabaseUrl?: string } = { dev: process.env.NODE_ENV === "development", supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL }): { nonce: string; value: string } {
+/** A fresh nonce and the policy that carries it, for one request to `path`. */
+export function contentSecurityPolicy(path: string, env: { dev?: boolean; supabaseUrl?: string } = { dev: process.env.NODE_ENV === "development", supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL }): { nonce: string; value: string } {
   const nonce = newNonce();
-  return { nonce, value: buildCsp({ nonce, ...env }) };
+  return { nonce, value: buildCsp({ nonce, google: isPublicPath(path), ...env }) };
 }

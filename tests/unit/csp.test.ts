@@ -23,7 +23,7 @@ describe("nonce", () => {
     for (const n of seen) expect(n).toMatch(/^[A-Za-z0-9+/]{22}==$/);
   });
   it("is found by Next in our policy, so Next puts it on its own scripts", () => {
-    const { nonce, value } = contentSecurityPolicy({ dev: false, supabaseUrl: "https://abc.supabase.co" });
+    const { nonce, value } = contentSecurityPolicy("/login", { dev: false, supabaseUrl: "https://abc.supabase.co" });
     expect(getScriptNonceFromHeader(value)).toBe(nonce);
   });
 });
@@ -36,6 +36,8 @@ describe("buildCsp", () => {
     expect(directive(buildCsp({ nonce: "n" }), "connect-src").join(" ")).not.toContain("googletagmanager");
     vi.stubEnv("NEXT_PUBLIC_GTM_ID", "GTM-KFCJ5P8V");
     expect(directive(buildCsp({ nonce: "n" }), "connect-src")).toContain("https://www.googletagmanager.com");
+    for (const path of ["/app/overview", "/control", "/agreement/abc"]) expect(contentSecurityPolicy(path).value).not.toContain("google");
+    expect(contentSecurityPolicy("/signup").value).toContain("googletagmanager");
     vi.unstubAllEnvs();
   });
   const prod = buildCsp({ nonce: "NONCE123456789012345a==", dev: false, supabaseUrl: "https://abc.supabase.co" });

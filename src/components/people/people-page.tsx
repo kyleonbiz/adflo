@@ -1,5 +1,6 @@
 "use client";
 
+import { useUrlFilters } from "@/lib/url-filters";
 import { useMemo, useState } from "react";
 import { AlertTriangle, ChevronDown, ClipboardList, Download, FileSpreadsheet, Pencil, Plus, Search, ShieldCheck, Trash2, UserCheck, Users } from "lucide-react";
 import { useAudit } from "@/components/audit/use-audit";
@@ -106,6 +107,7 @@ export function PeoplePage({ preview, startNew, draft, initialQuery = "" }: { pr
   const lic = useMemo(() => licenses ?? [], [licenses]);
   const gear = useMemo(() => equipment ?? [], [equipment]);
   const [query, setQuery] = useState(initialQuery);
+  useUrlFilters({ q: query }, {});
   const [filter, setFilter] = useState<"active" | "former" | "attention" | "all">("active");
   const [editing, setEditing] = useState<Person | "new" | null>(startNew ? "new" : null);
   const [viewing, setViewing] = useState<string | null>(null);
@@ -186,7 +188,7 @@ export function PeoplePage({ preview, startNew, draft, initialQuery = "" }: { pr
         </EmptyState>
       ) : (
         <>
-          <section aria-label="Summary" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <section aria-label="Summary" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <SummaryTile icon={UserCheck} label="Active people" value={summary.active} tone="text-primary" onClick={() => setFilter("active")} pressed={filter === "active"} />
             <SummaryTile icon={AlertTriangle} label="Expired credentials" value={summary.withExpired} tone="text-red-600" onClick={() => setFilter("attention")} pressed={filter === "attention"} />
             <SummaryTile icon={ShieldCheck} label="Expiring soon" value={summary.withExpiring} tone="text-amber-600" onClick={() => setFilter("attention")} />

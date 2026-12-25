@@ -23,6 +23,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/modules/empty-state";
 import { SummaryTile } from "@/components/modules/summary-tile";
+import { replaceSearchSoon } from "@/lib/url-filters";
 import { useToday } from "@/components/modules/use-today";
 import {
   activate, defaultRequirements, documentCategory, duplicatePairs, fileProblem, hasDocumentIssues, mergeVendors, needsAttention, pairKey,
@@ -74,7 +75,7 @@ const downloadCsv = (text: string, name: string) => downloadText(text, name);
  * Vendor administration. Vendors live in this component's state (starting empty) until the
  * database is connected, so nothing here is saved between visits and no notifications are sent.
  */
-export function VendorsPage({ preview, startNew, draft }: { preview?: string; startNew?: boolean; draft?: VendorDraft }) {
+export function VendorsPage({ preview, startNew, draft, initialQuery = "" }: { preview?: string; startNew?: boolean; draft?: VendorDraft; initialQuery?: string }) {
   const today = useToday();
   const loading = useRecordsLoading(); // saved vendors are still arriving from the database
   const audit = useAudit();
@@ -85,7 +86,7 @@ export function VendorsPage({ preview, startNew, draft }: { preview?: string; st
   const me = useCurrentUserName();
   const [edited, setEdited] = useRecordsState<Vendor>("vendors");
   const [initial] = useState(readFilters);
-  const [query, setQuery] = useState(initial.q);
+  const [query, setQuery] = useState(initialQuery || initial.q);
   const [statusFilter, setStatusFilter] = useState<"all" | VendorStatus>(initial.status);
   const [formFor, setFormFor] = useState<Vendor | "new" | null>(startNew ? "new" : null);
   const [deleting, setDeleting] = useState<Vendor | null>(null);
@@ -125,8 +126,7 @@ export function VendorsPage({ preview, startNew, draft }: { preview?: string; st
     if (categoryFilter !== "all") p.set("category", categoryFilter);
     if (sort !== "name") p.set("sort", sort);
     if (issuesOnly) p.set("issues", "1");
-    const qs = p.toString();
-    window.history.replaceState(window.history.state, "", `${window.location.pathname}${qs ? `?${qs}` : ""}${window.location.hash}`);
+    return replaceSearchSoon(() => p.toString());
   }, [query, statusFilter, categoryFilter, sort, issuesOnly]);
 
   if (!today || loading || !summary) {
@@ -293,7 +293,7 @@ export function VendorsPage({ preview, startNew, draft }: { preview?: string; st
         )}
       </div>
 
-      <section aria-label="Summary" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <section aria-label="Summary" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <SummaryTile icon={Store} label="Vendors" value={summary.vendors} tone="text-primary" onClick={clearFilters} />
         <SummaryTile icon={CheckCircle2} label="Onboarding" value={summary.onboarding} tone="text-amber-600" pressed={statusFilter === "onboarding"}
           onClick={() => { setIssuesOnly(false); setStatusFilter("onboarding"); }} />

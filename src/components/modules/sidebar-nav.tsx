@@ -54,9 +54,9 @@ function NavGroup({ item, base, active, onNavigate, collapsed }: { item: Item; b
   const pathname = usePathname();
   const search = useSearchParams();
   const subs = SUB_ITEMS[item.id] ?? [];
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState<boolean | null>(null); // null until the arrow is used: open while you are in the service
   if (collapsed || subs.length === 0) return <NavLink item={item} active={active} onNavigate={onNavigate} collapsed={collapsed} />;
-  const expanded = open || active;
+  const expanded = open ?? active;
   const isSub = (s: (typeof subs)[number]) => {
     if (pathname !== `${base}/${s.path}`) return false;
     const key = s.query?.split("=")[0];

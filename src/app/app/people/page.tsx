@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PeoplePage } from "@/components/people/people-page";
 import { isDay } from "@/lib/dates";
+import { FollowLinks } from "@/components/follow-links";
 import { renderAppShell } from "@/lib/app-shell";
 
 export const metadata: Metadata = { title: "People" };
@@ -14,6 +15,8 @@ export default async function PeopleRoute({ searchParams }: PageProps<"/app/peop
   const startedOn = one("startedOn");
   const draft = startNew ? { ...(name ? { name } : {}), ...(isDay(startedOn) ? { startedOn } : {}) } : undefined;
   return renderAppShell("/app/people", (mode) => (
-    <PeoplePage startNew={startNew} draft={draft} initialQuery={typeof params.q === "string" ? params.q : ""} preview={mode === "preview" ? "Records are saved in this browser only, not shared with other people or devices." : undefined} />
+    <FollowLinks>
+      <PeoplePage startNew={startNew} draft={draft} initialQuery={typeof params.q === "string" ? params.q : ""} preview={mode === "preview" ? "Records are saved in this browser only, not shared with other people or devices." : undefined} />
+    </FollowLinks>
   ));
 }

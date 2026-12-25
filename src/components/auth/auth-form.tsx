@@ -10,7 +10,7 @@ import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { trackAccountSignup } from "@/lib/marketing/google-ads";
+import { googleLoaded, trackAccountSignup } from "@/lib/marketing/google-ads";
 import { safeNext } from "@/lib/safe-redirect";
 import { markBootScreen } from "@/components/boot-screen";
 import { signInSchema } from "@/lib/dms/validation";
@@ -43,13 +43,21 @@ export function AuthForm({ mode, next, demo = false, invitedEmail }: { mode: "lo
   });
   const { register, handleSubmit, formState } = form;
 
+  /** Opens the app. With Google's scripts running (public pages only) it is a full page load, so they never see the app. */
+  const enter = () => {
+    markBootScreen();
+    const target = safeNext(next);
+    if (googleLoaded()) { window.location.replace(target); return; }
+    router.replace(target);
+    if (!demo) router.refresh();
+  };
+
   const submit = handleSubmit(async (values: SignInValues & Partial<SignUpValues>) => {
     setFormError("");
     setInfo("");
     setUnconfirmed("");
     if (demo) {
-      markBootScreen();
-      router.replace(safeNext(next));
+      enter();
       return;
     }
     if (TURNSTILE_SITE_KEY && !captcha) return setFormError("Complete the check below to continue.");
@@ -94,9 +102,7 @@ export function AuthForm({ mode, next, demo = false, invitedEmail }: { mode: "lo
         return setFormError("Incorrect email or password.");
       }
     }
-    markBootScreen();
-    router.replace(safeNext(next));
-    router.refresh();
+    enter();
   });
 
   const resend = async () => {

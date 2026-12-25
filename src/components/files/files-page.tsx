@@ -125,7 +125,7 @@ export function FilesPage({ preview }: { preview?: string }) {
         </section>
       ) : (
         <>
-          <section aria-label="Summary" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <section aria-label="Summary" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <SummaryTile icon={FolderTree} label={`Files (${bytes(files.reduce((n, f) => n + f.size, 0))})`} value={files.length} tone="text-primary" />
             <SummaryTile icon={Copy} label={`Duplicates${plan.duplicateBytes ? ` (${bytes(plan.duplicateBytes)})` : ""}`} value={count("duplicate")} tone="text-amber-600" />
             <SummaryTile icon={ArrowRight} label="Misplaced" value={count("misplaced") + count("reorganize")} tone="text-red-600" />

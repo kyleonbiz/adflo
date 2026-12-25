@@ -33,7 +33,7 @@ export function SetupGuide() {
                   <p className="text-sm font-semibold">{s.title}</p>
                   <p className="text-xs text-muted-foreground">{items.length} guides</p>
                 </div>
-                <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+                <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {items.map((g, i) => {
                     const Icon = MODULE_ICONS[g.id] ?? BookOpen;
                     return (

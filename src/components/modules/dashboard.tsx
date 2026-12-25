@@ -9,6 +9,7 @@ import { DonutChart, MoneyChart, ProgressRing, UpcomingChart, WorkloadChart } fr
 import { SampleDataBanner } from "@/components/modules/sample-data";
 import { TodayTodos } from "@/components/modules/today-todos";
 import { useToday } from "@/components/modules/use-today";
+import { useRecordsLoading } from "@/lib/records/storage";
 import { Badge } from "@/components/ui/badge";
 import { onTabKeyDown } from "@/components/ui/tab-keys";
 import { Button } from "@/components/ui/button";
@@ -135,13 +136,14 @@ function KpiCard({ kpi }: { kpi: Kpi }) {
 }
 
 const STATUS = {
+  checking: { text: "Checking your records", dot: "bg-slate-300", line: "One moment." },
   clear: { text: "All clear", dot: "bg-emerald-500", line: "Nothing is late or due soon." },
   watch: { text: "Worth a look", dot: "bg-amber-400", line: "A few things are coming due." },
   attention: { text: "Needs attention", dot: "bg-red-500", line: "Something is overdue." },
 } as const;
 
 /** How much of today's list is done, next to the overall state of the back office. */
-function ProgressCard({ today, status }: { today: string; status: DashboardData["status"] }) {
+function ProgressCard({ today, status }: { today: string; status: keyof typeof STATUS }) {
   const list = todaysTodos(useTodos(), today);
   const done = list.filter((t) => t.done).length;
   const pct = list.length === 0 ? 0 : Math.round((done / list.length) * 100);
@@ -467,7 +469,7 @@ function FinishSetup() {
   );
 }
 
-export function Dashboard({ data, health, serverToday }: { base?: "/app"; data: DashboardData; health?: Health; serverToday: string; name?: string }) {
+export function Dashboard({ data, health, serverToday, checking = false }: { /** The records have not been read yet, so nothing can be said about them. */ checking?: boolean; base?: "/app"; data: DashboardData; health?: Health; serverToday: string; name?: string }) {
   const today = useToday(serverToday) ?? serverToday;
   const [tab, setTab] = useState<DashboardTab>("overview");
 
@@ -510,7 +512,7 @@ export function Dashboard({ data, health, serverToday }: { base?: "/app"; data: 
           </section>
 
           <div className="grid gap-5 lg:grid-cols-2">
-            <ProgressCard today={today} status={data.status} />
+            <ProgressCard today={today} status={checking ? "checking" : data.status} />
             <section aria-labelledby="upcoming-heading" className="rounded-2xl border bg-card p-5 shadow-panel" data-testid="upcoming">
               <h2 id="upcoming-heading" className="text-base font-semibold">Due in the next 7 days</h2>
               <div className="mt-2"><UpcomingChart days={data.upcoming} /></div>
@@ -535,9 +537,11 @@ export function Dashboard({ data, health, serverToday }: { base?: "/app"; data: 
  */
 export function LiveDashboard({ base, serverToday, name, live: connected = false }: { base?: "/app"; serverToday: string; name?: string; live?: boolean }) {
   const today = useToday(serverToday) ?? serverToday;
-  const sources = useDashboardSources(useToday());
+  const browserDay = useToday(); // null until the page is running in the browser, where the records are
+  const loading = useRecordsLoading();
+  const sources = useDashboardSources(browserDay);
   const live = useMemo(() => buildDashboard(sources, today, base ?? "/app"), [sources, today, base]);
   const documents = useDocumentCount(connected);
   const health = useMemo(() => buildHealth(sources, today, base ?? "/app", documents), [sources, today, base, documents]);
-  return <Dashboard base={base} data={live} health={health} serverToday={serverToday} name={name} />;
+  return <Dashboard base={base} data={live} health={health} serverToday={serverToday} name={name} checking={!browserDay || loading} />;
 }

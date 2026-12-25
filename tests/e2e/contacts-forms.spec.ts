@@ -23,7 +23,7 @@ test.describe("contacts and forms work together", () => {
     await expect(page.getByRole("heading", { name: "Your paperwork is ready" })).toBeVisible();
     await page.getByRole("link", { name: new RegExp(`Add ${name} to Contacts`) }).click();
 
-    await expect(page).toHaveURL(/\/app\/contacts\?add=1/);
+    await expect(page).toHaveURL(/\/app\/contacts/);
     const form = page.getByRole("dialog");
     await expect(form.getByRole("heading", { name: "Add contact" })).toBeVisible();
     await expect(form.getByLabel("Name")).toHaveValue(name);

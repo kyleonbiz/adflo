@@ -24,6 +24,7 @@ test.describe("people", () => {
     await form.getByLabel("Expires on").fill("2020-06-01");
     await form.getByLabel(/I have checked/).check();
     await form.getByRole("button", { name: /Add license|Save/ }).click();
+    await expect(form).toHaveCount(0); // saved, before leaving the page
 
     await page.goto("/app/people");
     const row = page.getByTestId("person-row").filter({ hasText: "Sam Rivera" });

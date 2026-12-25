@@ -30,7 +30,7 @@ Tick items as you finish them. The technical setup is detailed in the README ([G
 - [ ] Set a spend limit under Vercel Billing > Spend Management.
 - [ ] Check the function region: `vercel.json` says `pdx1` (next to the database in us-west-2) but the project setting shows `iad1`. Make sure functions run in Portland.
 - [x] All 22 crons in `vercel.json` are registered and Active in Vercel (Settings > Cron Jobs, checked 2026-12-23), and 20 had run successfully by then (`job_runs`).
-- [ ] Check the day after the upgrade (2026-12-24) that jobs fire within a minute of their scheduled time, and that `facebook-agent` (14:41 UTC) shows an invocation and a row in Monitoring. On 2026-12-23 it showed neither.
+- [x] Day after the upgrade (2026-12-24): all 19 jobs due that day ran within about a minute of their scheduled time (on 12-23 they ran up to an hour late), and `facebook-agent` ran at 14:41 UTC ("no post planned today, queue full"). Checked 2026-12-25 in `job_runs`.
 - [ ] Confirm the crons in `vercel.json` run. Every job records its last run, and Control center > Monitoring lists each one with when it last ran (the list in `src/lib/control/jobs.ts`).
 - [x] Production build passes: `npm run build`. (Passes locally, and Vercel builds and deploys `main` cleanly.)
 

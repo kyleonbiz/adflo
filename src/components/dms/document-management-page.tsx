@@ -1,5 +1,6 @@
 "use client";
 
+import { useUrlFilters } from "@/lib/url-filters";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAudit } from "@/components/audit/use-audit";
 import { FlaskConical, Info } from "lucide-react";
@@ -29,6 +30,8 @@ const MODE_NOTICE: Record<DmsApi["mode"], string | null> = {
 /** The whole workspace UI. Data access is injected through `api`; this component owns no I/O. */
 export function DocumentManagementPage({ api, startUpload, initialSearch, embedded }: { api: DmsApi; startUpload?: boolean; initialSearch?: string; embedded?: boolean }) {
   const m = useDocumentManager(api, initialSearch);
+  // The landing page embeds this workspace too; only the app's own page keeps its search in the address bar.
+  useUrlFilters(embedded ? {} : { q: m.query.search }, {});
   const audit = useAudit();
   const [uploadOpen, setUploadOpen] = useState(!!startUpload);
   const [uploadFolder, setUploadFolder] = useState<string | null>(null);

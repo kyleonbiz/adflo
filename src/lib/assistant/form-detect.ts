@@ -3,7 +3,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { SCAN_FIELD_TYPES } from "@/lib/paperwork/types";
 
 /** Addy reads one scanned page and says where the blanks are. It only proposes: a person reviews every field. */
-const MODEL = process.env.PAPERWORK_MODEL || "claude-opus-5-6";
+const MODEL = process.env.PAPERWORK_MODEL || "claude-sonnet-5-6";
 
 const string = { type: "string" } as const, list = { type: "array", items: string } as const, number = { type: "number" } as const;
 const SCHEMA = {

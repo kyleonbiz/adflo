@@ -13,7 +13,7 @@ import { ReportBars } from "./report-bars";
 import { areaLabel } from "@/lib/modules/area-label";
 
 const BADGE = { critical: "danger", warning: "warning", info: "default" } as const satisfies Record<Severity, string>;
-const TONE: Record<ReportTone, string> = { neutral: "", warning: "text-amber-600", danger: "text-red-600" };
+const TONE: Record<ReportTone, string> = { neutral: "", warning: "text-amber-700", danger: "text-red-600" };
 const SHOWN = 6;
 
 type Status = "attention" | "ok" | "empty";
@@ -46,7 +46,7 @@ export function Overview({ reports, attention, onOpen }: { reports: ModuleReport
         <dl className="grid grid-cols-2 divide-x sm:grid-cols-4 [&>div:nth-child(3)]:border-t [&>div:nth-child(4)]:border-t sm:[&>div:nth-child(3)]:border-t-0 sm:[&>div:nth-child(4)]:border-t-0 [&>div:nth-child(3)]:pl-0 sm:[&>div:nth-child(3)]:pl-4">
           <Stat label="Records tracked" value={total} />
           <Stat label="Services in use" value={`${inUse.length} of ${reports.length}`} />
-          <Stat label="Need attention" value={attention.length} tone={attention.length > 0 ? "text-amber-600" : "text-emerald-600"} />
+          <Stat label="Need attention" value={attention.length} tone={attention.length > 0 ? "text-amber-700" : "text-emerald-600"} />
           <Stat label="Urgent" value={urgent} tone={urgent > 0 ? "text-red-600" : undefined} />
         </dl>
       </section>

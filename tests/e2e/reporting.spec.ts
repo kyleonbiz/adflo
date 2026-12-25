@@ -309,6 +309,7 @@ test.describe("reporting module", () => {
 
   test("has a skip link that moves focus to the page", async ({ page }) => {
     await page.goto("/app/reporting?view=custom");
+    await page.waitForLoadState("networkidle"); // a Tab pressed while the page is still loading can land nowhere
     await page.keyboard.press("Tab");
     const skip = page.getByRole("link", { name: "Skip to content" });
     await expect(skip).toBeFocused();

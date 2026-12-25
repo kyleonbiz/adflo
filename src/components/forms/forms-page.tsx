@@ -186,7 +186,7 @@ export function FormsPage({ preview, initialQuery = "", initialFill, startScan }
       )}
       <p role="status" aria-live="polite" className={notice ? "text-sm text-muted-foreground" : "sr-only"}>{notice}</p>
 
-      <section aria-label="Summary" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <section aria-label="Summary" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <SummaryTile icon={FileInput} label="Forms" value={summary.forms} tone="text-primary" />
         <SummaryTile icon={Send} label="Times sent" value={summary.sent} tone="text-sky-600" />
         <SummaryTile icon={Inbox} label="Responses" value={summary.responses} tone="text-emerald-600" />
