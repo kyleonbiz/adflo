@@ -10,10 +10,10 @@ export const metadata: Metadata = { title: "Help" };
 export const dynamic = "force-dynamic";
 
 const TIPS = [
-  "Press the + Add button in the menu to create a document, invoice, contact or task from anywhere.",
-  "Star a document to protect it: starred documents cannot be deleted until you remove the star.",
-  "Deleted documents wait in Trash. Open Trash and choose Empty trash to remove them for good.",
-  "Use Send on a document, form or report to email it or copy a link.",
+  "Looking for something? Type in the Search AdFlo box at the top of any page.",
+  "Click the star on an important document. A starred document cannot be deleted until you take the star off.",
+  "Deleted documents go to Trash first, like the recycle bin on a computer. Click Empty trash to remove them for good.",
+  "Click Send on a document, form or report to email it to someone or copy a link to it.",
 ];
 
 export default function HelpRoute() {
@@ -22,14 +22,14 @@ export default function HelpRoute() {
 <RecordBreadcrumb items={[{ label: "Dashboard", href: "/app/overview" }, { label: "Help" }]} />
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Help</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Set up your account, then learn each part of AdFlo with a captioned video and steps. Need a hand? Send us a request below.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Easy guides for every part of AdFlo. Each one has a short video and simple steps. Stuck? Send us a message and a real person will help.</p>
       </div>
       <SetupGuide />
       <IndustryGuide />
       <section aria-label="Contact support" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-6 shadow-panel">
         <div>
           <h2 className="text-base font-semibold">Contact support</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Ask a question, report a problem or make a request, then follow our replies in one place.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Ask a question, tell us about a problem or ask for something new. Our answers show up in one place.</p>
         </div>
         <Link href="/app/support" className="inline-flex h-9 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground outline-none hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring">Open support</Link>
       </section>
@@ -40,7 +40,7 @@ export default function HelpRoute() {
       <section aria-label="Billing" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-6 shadow-panel">
         <div>
           <h2 className="text-base font-semibold">Billing</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Your subscription, usage this month and what the plan includes.</p>
+          <p className="mt-1 text-sm text-muted-foreground">See your plan, what you have used this month and what your plan includes.</p>
         </div>
         <Link href="/app/billing" className="inline-flex h-9 items-center rounded-md border px-4 text-sm font-medium outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring">Open billing</Link>
       </section>

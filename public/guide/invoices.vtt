@@ -1,13 +1,13 @@
 WEBVTT
 
 1
-00:00:00.400 --> 00:00:06.273
-Invoices are grouped by status: overdue, drafts, sent, and paid.
+00:00:00.400 --> 00:00:06.046
+Invoices are sorted into groups: overdue, drafts, sent, and paid.
 
 2
-00:00:08.168 --> 00:00:13.708
-Select New invoice to create one. Save it as a draft until you are ready to send it.
+00:00:08.631 --> 00:00:13.661
+Click New invoice to make one. Save it as a draft until it is ready to send.
 
 3
-00:00:15.602 --> 00:00:19.992
-Export CSV gives your accountant a list of every invoice.
+00:00:16.510 --> 00:00:20.958
+Share and export makes a list of all your invoices to give your accountant.

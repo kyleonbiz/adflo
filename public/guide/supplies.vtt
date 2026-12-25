@@ -1,17 +1,17 @@
 WEBVTT
 
 1
-00:00:00.400 --> 00:00:06.332
-Inventory lists what you keep on hand, with the level at which each one needs reordering.
+00:00:00.400 --> 00:00:05.738
+Inventory lists the supplies you keep, and when each one needs to be bought again.
 
 2
-00:00:08.781 --> 00:00:14.934
-Select Add inventory. Enter the item, how many you have, and the level to reorder at.
+00:00:09.134 --> 00:00:15.137
+Click Add inventory. Type the item, how many you have, and the number to reorder at.
 
 3
-00:00:15.900 --> 00:00:20.906
-Save it, and anything that runs low is flagged for reordering.
+00:00:16.177 --> 00:00:21.181
+Save it. Anything that runs low is marked, so you know what to buy.
 
 4
-00:00:20.909 --> 00:00:25.911
-Send reorder list passes on everything that needs buying.
+00:00:21.188 --> 00:00:26.191
+Send reorder list shares everything you need to buy.

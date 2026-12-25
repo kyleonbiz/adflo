@@ -1,26 +1,29 @@
 {
-  "_comment": "Setup guide content for Help. Each guide's steps are shown as a numbered list on the Help page. Each scene is one part of the captioned video: scenes are recorded by scripts/record-guide-videos.mjs, which writes public/guide/<id>.mp4 and <id>.vtt. After editing this file, run: node scripts/record-guide-videos.mjs",
+  "_comment": "Setup guide content for Help. Each guide's summary (what it is), why (why it helps), steps and tip are shown on the Help page; wrap a button name in **double stars** to show it in bold. Write for a reader who is new to computers: short sentences, one action per step, everyday words. Each scene is one part of the captioned video: scenes are recorded by scripts/record-guide-videos.mjs, which writes public/guide/<id>.mp4 and <id>.vtt. After editing this file, run: node scripts/record-guide-videos.mjs",
   "sections": [
-    { "id": "get-started", "title": "Get started", "intro": "Set up your account once, then invite your team." },
-    { "id": "modules", "title": "Using each module", "intro": "One guide for each part of AdFlo, in the order they appear in the menu." }
+    { "id": "get-started", "title": "Get started", "intro": "Do these first, in order. They take about 15 minutes." },
+    { "id": "modules", "title": "Learn each part of AdFlo", "intro": "One short lesson for each part of AdFlo, in the same order as the menu." }
   ],
   "guides": [
     {
       "id": "account",
       "section": "get-started",
-      "title": "Create your account and sign in",
+      "title": "Make your account and sign in",
       "href": "/signup",
-      "summary": "Start your free trial, sign in, and recover a forgotten password.",
+      "summary": "This is how you make your AdFlo account and get back into it later.",
+      "why": "Your account keeps all of your business records safe and in one place.",
       "steps": [
-        "Open the sign-up page and enter your full name, email and a password. Your free trial lasts 14 days, and no credit card is needed.",
-        "If AdFlo asks you to confirm your email, open the message we send and follow the link. Then sign in with your email and password.",
-        "Forgot your password? On the sign-in page choose Forgot password, then follow the link we email you. The link works once.",
-        "For extra protection, turn on two-factor sign-in in Settings, then enter the code from your phone each time you sign in."
+        "Go to the sign-up page. Type your name, your email and a password.",
+        "Click **Create account**. Your free trial lasts 14 days. You do not need a credit card.",
+        "If we send you an email, open it and click the link inside. This shows us the email is really yours.",
+        "To come back later, go to the sign-in page. Type your email and password, then click **Log in**.",
+        "Forgot your password? Click **Forgot password?** and we will email you a link to make a new one."
       ],
+      "tip": "The password link works only one time. If it stops working, just ask for a new one.",
       "scenes": [
-        { "path": "/signup", "hide": ["form [role='note']"], "caption": "Start on the sign-up page. Enter your full name, your email and a password.", "seconds": 5 },
-        { "path": "/login", "hide": ["form [role='note']"], "caption": "Sign in with your email and password. Forgot your password? Choose Forgot password.", "seconds": 5 },
-        { "path": "/forgot-password", "caption": "We email you a link to set a new password. The link works once.", "seconds": 4 }
+        { "path": "/signup", "hide": ["form [role='note']"], "caption": "This is the sign-up page. Type your name, your email and a password.", "seconds": 5 },
+        { "path": "/login", "hide": ["form [role='note']"], "caption": "To come back later, type your email and password, then click Log in.", "seconds": 5 },
+        { "path": "/forgot-password", "caption": "Forgot your password? We email you a link to make a new one. The link works one time.", "seconds": 4 }
       ]
     },
     {
@@ -28,16 +31,19 @@
       "section": "get-started",
       "title": "Business profile",
       "href": "/app/setup?tab=profile",
-      "summary": "Your business details. AdFlo uses them across documents, invoices and reports.",
+      "summary": "Your business profile is like a name tag for your business.",
+      "why": "AdFlo puts these details on your invoices, documents and reports for you. You only type them once.",
       "steps": [
-        "Open Settings from the menu and choose Business profile.",
-        "Enter your business name, industry, team size, contact email, phone and address.",
-        "Choose your time zone so due dates and reminders show the right day.",
-        "Select Save profile. Your details are used across AdFlo from then on."
+        "Click your initial in the top right corner. Then click **My Settings**.",
+        "Click **Business profile** at the top of the page.",
+        "Type your business name. Pick your industry and how many people are on your team.",
+        "Add your email, phone number and address. Then pick your time zone.",
+        "Click **Save profile**. That is it!"
       ],
+      "tip": "Pick the right time zone. It makes due dates and reminders show up on the right day.",
       "scenes": [
-        { "path": "/app/setup?tab=profile", "caption": "Business profile holds your business name, industry, team size and contact details.", "seconds": 5 },
-        { "path": "/app/setup?tab=profile", "click": "Save profile", "caption": "Select Save profile to keep your changes. Due dates and reminders use your time zone.", "seconds": 4 }
+        { "path": "/app/setup?tab=profile", "caption": "This is your business profile. Type your business name, your industry and how to reach you.", "seconds": 5 },
+        { "path": "/app/setup?tab=profile", "click": "Save profile", "caption": "Click Save profile when you are done. AdFlo now uses these details everywhere.", "seconds": 4 }
       ]
     },
     {
@@ -45,52 +51,60 @@
       "section": "get-started",
       "title": "Guided setup",
       "href": "/app/setup?tab=setup",
-      "summary": "Five short steps that set up your services, templates and checks.",
+      "summary": "Guided setup is five short steps. AdFlo asks you questions and sets things up for you.",
+      "why": "You do not have to build everything by hand. AdFlo adds the forms, reminders and lists that fit your kind of business.",
       "steps": [
-        "Open Settings and choose Guided setup. Step 1 asks about your business.",
-        "Step 2, Services: choose the services you want. Next stays off until you pick at least one.",
-        "Step 3, Templates: AdFlo installs licenses, forms and project templates that fit your industry.",
-        "Step 4, Your data: add your first records. Step 5, Review: check each item and select Fix on anything that is not ready."
+        "Open **My Settings** and click **Guided setup**.",
+        "Step 1, Business: tell AdFlo about your business. Then click **Next**.",
+        "Step 2, Services: pick the parts of AdFlo you want to use. Pick at least one, then click **Next**.",
+        "Steps 3 and 4: AdFlo adds ready-made templates for your industry. Then you can add your first records.",
+        "Step 5, Review: look over the list. Click **Fix** next to anything that is not ready yet."
       ],
+      "tip": "You can come back to guided setup any time. Nothing you set up is lost.",
       "scenes": [
-        { "path": "/app/setup?tab=setup", "caption": "Guided setup takes you through five steps: Business, Services, Templates, Your data and Review.", "seconds": 5 },
-        { "path": "/app/setup?tab=setup", "click": "2 Services", "caption": "Step 2 asks which services you want. Pick at least one, then select Next.", "seconds": 5 },
-        { "path": "/app/setup?tab=setup", "click": "5 Review", "caption": "Step 5 Review shows what is ready. Select Fix next to anything that still needs attention.", "seconds": 5 }
+        { "path": "/app/setup?tab=setup", "caption": "Guided setup has five steps. AdFlo asks a few questions and sets things up for you.", "seconds": 5 },
+        { "path": "/app/setup?tab=setup", "click": "2 Services", "caption": "In step 2, pick the parts of AdFlo you want to use. Then click Next.", "seconds": 5 },
+        { "path": "/app/setup?tab=setup", "click": "5 Review", "caption": "Step 5 is the review. Click Fix next to anything that still needs work.", "seconds": 5 }
       ]
     },
     {
       "id": "team",
       "section": "get-started",
-      "title": "Invite your team and set roles",
+      "title": "Invite your team",
       "href": "/app/setup?tab=team",
-      "summary": "Invite people by email and choose what each one can do.",
+      "summary": "Invite the people you work with so they can use AdFlo too.",
+      "why": "Everyone sees the same records, so nobody has to ask, \"Where is that file?\"",
       "steps": [
-        "Open Settings and choose Team. You need to be an Owner or Administrator to invite people.",
-        "Select Invite, enter the person's email and choose a role.",
-        "Pick a role: Read-only can see records. Employee can add and change them. Administrator can also invite staff. Owner can do everything, including close the workspace.",
-        "Invited people show as Invited until they accept. Once they sign in, they see the same records as everyone else."
+        "Open **My Settings** and click **Team**. Then click **Manage team**.",
+        "Type the person's email address. Only an Owner or Administrator can invite people.",
+        "Pick a role. A role decides what that person is allowed to do.",
+        "Click **Invite**. The person shows as Invited until they say yes."
       ],
+      "tip": "Roles from smallest to biggest: Read-only can look. Employee can add and change things. Administrator can also invite people. Owner can do everything.",
       "scenes": [
-        { "path": "/app/setup?tab=team", "caption": "Team is where you invite people by email and give each one a role.", "seconds": 5 },
-        { "path": "/app/setup?tab=team", "caption": "Roles: Read-only, Employee, Administrator and Owner. Each role adds more permissions.", "seconds": 5 }
+        { "path": "/app/setup?tab=team", "caption": "Team is where you invite people by email. Each person gets a role.", "seconds": 5 },
+        { "path": "/app/setup?tab=team", "caption": "A role decides what someone can do. Read-only can only look. Owner can do everything.", "seconds": 5 }
       ]
     },
     {
       "id": "settings",
       "section": "get-started",
-      "title": "Settings: notifications, automations and data",
+      "title": "Settings: reminders, automations and your data",
       "href": "/app/setup",
-      "summary": "Choose reminders, switch on automations, approvals and your data options.",
+      "summary": "Settings is where you choose how AdFlo works for you.",
+      "why": "You decide which reminders you get and which jobs AdFlo does on its own.",
       "steps": [
-        "Open Settings. Each tab is a link across the top of the page.",
-        "Notifications: choose which reminders you want and how early they arrive.",
-        "Automations: AdFlo can do routine things for you. Each one is off until you switch it on.",
-        "Approvals sets who signs off, in what order. Data and account lets you download everything in your workspace."
+        "Click your initial in the top right corner. Then click **My Settings**.",
+        "Click **Notifications**. Pick which reminders you want and how many days early they come.",
+        "Click **Automations**. These are jobs AdFlo can do for you. Each one stays off until you turn it on.",
+        "Click **Approvals** to pick who has to say yes before a request goes ahead.",
+        "Click **Data and account** to download a copy of everything in your workspace."
       ],
+      "tip": "Start with automations off. Turn one on after you see how it works.",
       "scenes": [
-        { "path": "/app/setup?tab=notifications", "caption": "Notifications: choose which reminders you want and how many days before a due date.", "seconds": 5 },
-        { "path": "/app/setup?tab=automations", "caption": "Automations are off until you switch them on. Turn on only the ones you want.", "seconds": 5 },
-        { "path": "/app/setup?tab=data", "caption": "Data and account: download everything in your workspace at any time.", "seconds": 5 }
+        { "path": "/app/setup?tab=notifications", "caption": "Notifications: pick which reminders you want and how many days early they come.", "seconds": 5 },
+        { "path": "/app/setup?tab=automations", "caption": "Automations are jobs AdFlo can do for you. Each one is off until you turn it on.", "seconds": 5 },
+        { "path": "/app/setup?tab=data", "caption": "Data and account: download a copy of everything in your workspace at any time.", "seconds": 5 }
       ]
     },
     {
@@ -98,17 +112,19 @@
       "section": "modules",
       "title": "Dashboard",
       "href": "/app/overview",
-      "summary": "Your starting point: what needs attention today and what is coming up.",
+      "summary": "The Dashboard is your home page. It shows what needs your attention today.",
+      "why": "One look tells you what is late, what is due soon and what is coming up.",
       "steps": [
-        "Open Dashboard at the top of the menu.",
-        "Read Needs your attention first. It lists the items that are overdue or due soon.",
-        "Use the tabs to switch between Overview, Licenses & Renewals, Warranties and Credentials.",
-        "Select a number, or View all, to open the full list for that item."
+        "Click **Dashboard** at the top of the menu on the left.",
+        "Look at **Needs your attention** first. It lists things that are late or due soon.",
+        "Click the tabs at the top to see **Licenses & Renewals**, **Warranties** or **Credentials**.",
+        "Click any item to open it, or click **View all** to see the whole list."
       ],
+      "tip": "Check the Dashboard first thing each morning. It is like a to-do list that writes itself.",
       "scenes": [
-        { "path": "/app/overview", "caption": "The Dashboard starts with what needs attention: overdue invoices, renewals and tasks.", "seconds": 5 },
-        { "path": "/app/overview", "click": "tab:Licenses & Renewals", "caption": "Use the tabs to switch between Licenses & Renewals, Warranties and Credentials.", "seconds": 5 },
-        { "path": "/app/overview", "click": "tab:Warranties", "caption": "Each tab shows what is due, so you can open the item and deal with it.", "seconds": 4 }
+        { "path": "/app/overview", "caption": "The Dashboard is your home page. It shows what is late and what needs your attention.", "seconds": 5 },
+        { "path": "/app/overview", "click": "tab:Licenses & Renewals", "caption": "Click a tab at the top to see licenses, warranties or credentials.", "seconds": 5 },
+        { "path": "/app/overview", "click": "tab:Warranties", "caption": "Each tab shows what is due. Click an item to open it and take care of it.", "seconds": 4 }
       ]
     },
     {
@@ -116,16 +132,18 @@
       "section": "modules",
       "title": "Addy, your assistant",
       "href": "/app/assistant",
-      "summary": "Ask in plain words. Addy prepares drafts and asks before it changes anything.",
+      "summary": "Addy is a helper you can chat with. Ask for things in your own words.",
+      "why": "Addy can write a first draft for you, like an invoice or a task. You never start from a blank page.",
       "steps": [
-        "Open Addy from the top of the menu.",
-        "Type what you need, for example Draft an invoice, or pick one of the suggestions.",
-        "Addy prepares a draft or a change and waits for you to approve it. Nothing is saved or sent without your say-so.",
-        "Never give Addy passwords, card numbers, Social Security numbers or tax IDs. Addy will refuse them."
+        "Click **Ask Addy** in the bottom right corner of any page.",
+        "Type what you need, like \"Draft an invoice\". Or click one of the ideas Addy shows you.",
+        "Addy makes a draft and shows it to you first.",
+        "Read it. If it looks right, say yes. Addy never saves or sends anything without asking you."
       ],
+      "tip": "Never type passwords, card numbers, Social Security numbers or tax ID numbers into Addy. Addy will say no to them.",
       "scenes": [
-        { "path": "/app/assistant", "caption": "Addy is your assistant. Describe what you need in plain words.", "seconds": 5 },
-        { "path": "/app/assistant", "click": "What can you do?", "caption": "Pick a suggestion, or type your own request. Addy asks before it changes anything.", "seconds": 6 }
+        { "path": "/app/assistant", "caption": "This is Addy, your helper. Type what you need in your own words.", "seconds": 5 },
+        { "path": "/app/assistant", "click": "What can you do?", "caption": "Click an idea, or type your own question. Addy always asks before it changes anything.", "seconds": 6 }
       ]
     },
     {
@@ -133,17 +151,19 @@
       "section": "modules",
       "title": "E-Files",
       "href": "/app",
-      "summary": "Upload, organize and find your business documents in one place.",
+      "summary": "E-Files is a filing cabinet on your computer for all your business papers.",
+      "why": "Every paper has a home, and you can find any one in seconds.",
       "steps": [
-        "Open E-Files. Folders on the left group your documents, such as Invoices, Receipts, Contracts and Insurance.",
-        "Select Upload and pick one or more files. Select New folder to make your own folder.",
-        "Use the search box to find a document by name or by the text inside it.",
-        "Use Starred for documents you want to protect. Starred documents cannot be deleted until you remove the star. Deleted files wait in Trash."
+        "Click **E-Files** in the menu. The folders on the left hold your papers, like Invoices and Insurance.",
+        "Click **Upload** and pick the files you want to add.",
+        "To make your own folder, click **New folder** and give it a name.",
+        "To find a paper, type its name or any words inside it into the search box."
       ],
+      "tip": "Click the star on an important paper. A starred paper cannot be deleted until you take the star off.",
       "scenes": [
-        { "path": "/app", "caption": "E-Files keeps your documents in folders, such as Invoices, Receipts, Contracts and Insurance.", "seconds": 5 },
-        { "path": "/app", "click": "Upload", "caption": "Select Upload to add files. AdFlo reads the text in supported files so you can search it.", "seconds": 5 },
-        { "path": "/app", "click": "Starred", "caption": "Starred documents are protected from deletion until you remove the star.", "seconds": 4 }
+        { "path": "/app", "caption": "E-Files is like a filing cabinet. Each folder holds one kind of paper.", "seconds": 5 },
+        { "path": "/app", "click": "Upload", "caption": "Click Upload to add files. AdFlo reads the words inside, so you can search for them later.", "seconds": 5 },
+        { "path": "/app", "click": "Starred", "caption": "A starred paper is protected. It cannot be deleted until you take the star off.", "seconds": 4 }
       ]
     },
     {
@@ -151,17 +171,19 @@
       "section": "modules",
       "title": "Invoices",
       "href": "/app/invoices",
-      "summary": "Track what is open, overdue and paid, and send reminders.",
+      "summary": "An invoice is a bill you send to a customer. This is where you keep track of them.",
+      "why": "You can see who has paid you and who still owes you money.",
       "steps": [
-        "Open Invoices. They are grouped by status: Overdue, Drafts, Sent, and Paid and void.",
-        "Select New invoice to create one. Save it as a draft, then select Send when it is ready.",
-        "For an overdue invoice, select Remind to send a reminder. Select Mark paid when the money arrives.",
-        "Select Export CSV to send a list to your accountant. AdFlo works alongside your accounting software and does not replace it."
+        "Click **Invoices** in the menu. Your bills are sorted into Overdue, Drafts, Sent, and Paid.",
+        "Click **New invoice** to make one. Save it as a draft, then send it when it is ready.",
+        "Is a bill late? Click **Remind** to send the customer a friendly reminder.",
+        "When the money comes in, click **Mark paid**."
       ],
+      "tip": "Your accountant needs a list? Click **Share and export**, then **Export CSV**.",
       "scenes": [
-        { "path": "/app/invoices", "caption": "Invoices are grouped by status: overdue, drafts, sent, and paid.", "seconds": 5 },
-        { "path": "/app/invoices", "click": "New invoice", "caption": "Select New invoice to create one. Save it as a draft until you are ready to send it.", "seconds": 5 },
-        { "path": "/app/invoices", "click": "Share and export", "caption": "Export CSV gives your accountant a list of every invoice.", "seconds": 4 }
+        { "path": "/app/invoices", "caption": "Invoices are sorted into groups: overdue, drafts, sent, and paid.", "seconds": 5 },
+        { "path": "/app/invoices", "click": "New invoice", "caption": "Click New invoice to make one. Save it as a draft until it is ready to send.", "seconds": 5 },
+        { "path": "/app/invoices", "click": "Share and export", "caption": "Share and export makes a list of all your invoices to give your accountant.", "seconds": 4 }
       ]
     },
     {
@@ -169,17 +191,20 @@
       "section": "modules",
       "title": "Licenses & Renewals",
       "href": "/app/licenses",
-      "summary": "Every license and insurance policy, its expiry date and the papers it needs.",
+      "summary": "This page keeps track of your business licenses and insurance, and when each one runs out.",
+      "why": "If a license runs out, you might not be allowed to work. AdFlo reminds you before that happens.",
       "steps": [
-        "Open Licenses & Renewals and select Add license. Enter the name, number, issuer and expiry date.",
-        "Attach the required documents from E-Files. The row shows how many are still missing.",
-        "Follow up today and Expiring in 30 days show what needs attention first.",
-        "Select Start renewal when you begin, then Mark renewed when it is done. Add to calendar keeps the date in view."
+        "Click **Licenses & Renewals** in the menu. Then click **Add license**.",
+        "Type the license name, its number, who gave it to you and the date it runs out.",
+        "Add the papers that go with it. Each license shows how many papers are still missing.",
+        "Look at **Follow up today** and **Expiring in 30 days** to see what needs work first.",
+        "When the license is renewed, click **Mark renewed**."
       ],
+      "tip": "Click **Share and export**, then **Add to calendar**, so every end date shows up on your calendar.",
       "scenes": [
-        { "path": "/app/licenses", "caption": "Licenses & Renewals lists each license with its expiry date and the documents it needs.", "seconds": 5 },
-        { "path": "/app/licenses", "click": "Add license", "caption": "Select Add license, then enter the name, number, issuer and expiry date.", "seconds": 5 },
-        { "path": "/app/licenses", "click": "Share and export", "caption": "Add to calendar puts each expiry date on your calendar, so nothing lapses by surprise.", "seconds": 4 }
+        { "path": "/app/licenses", "caption": "This page lists each license, the date it runs out and the papers it needs.", "seconds": 5 },
+        { "path": "/app/licenses", "click": "Add license", "caption": "Click Add license. Type the name, number, who gave it to you and the end date.", "seconds": 5 },
+        { "path": "/app/licenses", "click": "Share and export", "caption": "Add to calendar puts each end date on your calendar, so nothing runs out by surprise.", "seconds": 4 }
       ]
     },
     {
@@ -187,17 +212,19 @@
       "section": "modules",
       "title": "Equipment",
       "href": "/app/equipment",
-      "summary": "Tools, vehicles, appliances, HVAC units and keys, with their service and warranty dates.",
+      "summary": "Equipment is a list of your tools, trucks, machines, heating and cooling units, and keys.",
+      "why": "You always know what you own, when it needs a check-up and when its warranty ends.",
       "steps": [
-        "Open Equipment and select Add equipment. Give each item its own record with its name and details.",
-        "Enter service, inspection and warranty dates. Attach the warranty document from E-Files.",
-        "Needs attention and Due in 30 days show which items are due. Select Log Service after each visit to record it.",
-        "Use Export CSV or Save list to keep a copy of the list."
+        "Click **Equipment** in the menu. Then click **Add equipment**.",
+        "Give the item a name. Add its service date and warranty date.",
+        "Look at **Needs attention** and **Due in 30 days** to see what is due soon.",
+        "After a repair or check-up, click **Log service**. AdFlo sets the next date for you."
       ],
+      "tip": "Give each item its own record, even if you have two of the same thing. Then you can track each one.",
       "scenes": [
-        { "path": "/app/equipment", "caption": "Equipment tracks tools, vehicles, appliances, HVAC units and keys, each with its own record.", "seconds": 5 },
-        { "path": "/app/equipment", "click": "Add equipment", "caption": "Select Add equipment to create a record for each item.", "seconds": 4 },
-        { "path": "/app/equipment", "click": "Log service for", "caption": "Log Service records a visit, so the next service date is kept up to date.", "seconds": 4 }
+        { "path": "/app/equipment", "caption": "Equipment tracks your tools, trucks, machines and keys. Each one gets its own record.", "seconds": 5 },
+        { "path": "/app/equipment", "click": "Add equipment", "caption": "Click Add equipment to make a record for an item.", "seconds": 4 },
+        { "path": "/app/equipment", "click": "Log service for", "caption": "After a check-up, click Log service. AdFlo sets the next date for you.", "seconds": 4 }
       ]
     },
     {
@@ -205,17 +232,19 @@
       "section": "modules",
       "title": "People",
       "href": "/app/people",
-      "summary": "Your team, with the credentials and training each person holds.",
+      "summary": "People is a list of the people on your team.",
+      "why": "It keeps track of each person's licenses and training, and tells you before any run out.",
       "steps": [
-        "Open People and select Add person.",
-        "Record each person's credentials and certifications with their expiry dates.",
-        "Expired credentials, Expiring soon and Reviews due show who needs attention.",
-        "When someone leaves, open their record and select Mark former. Their history stays on file."
+        "Click **People** in the menu. Then click **Add person**.",
+        "Add the person's licenses, certificates and training, with the date each one runs out.",
+        "Look at **Expired credentials** and **Expiring soon** to see who needs to renew something.",
+        "When someone leaves, click **Mark former**. Their records are kept safe."
       ],
+      "tip": "A credential shows that someone is trained or allowed to do a job. A license or a safety card is a credential.",
       "scenes": [
-        { "path": "/app/people", "caption": "People lists your team with the credentials, certifications and training each person holds.", "seconds": 5 },
-        { "path": "/app/people", "click": "Add person", "caption": "Select Add person to add someone to your team.", "seconds": 4 },
-        { "path": "/app/people", "caption": "Mark former keeps a person's history on file once they leave.", "seconds": 4 }
+        { "path": "/app/people", "caption": "People lists your team, with the licenses and training each person has.", "seconds": 5 },
+        { "path": "/app/people", "click": "Add person", "caption": "Click Add person to add someone to your team.", "seconds": 4 },
+        { "path": "/app/people", "caption": "When someone leaves, click Mark former. Their records are still kept.", "seconds": 4 }
       ]
     },
     {
@@ -223,17 +252,19 @@
       "section": "modules",
       "title": "Contacts",
       "href": "/app/contacts",
-      "summary": "Customers and other contacts in one place, with their notes and documents. Vendors and People sit beside it.",
+      "summary": "Contacts is your address book for customers and other people you work with.",
+      "why": "Every phone number, email and note about a person is in one place.",
       "steps": [
-        "Open Contacts and select Add contact.",
-        "Open a contact to see its notes and documents together.",
-        "Missing email, Missing phone and No contact in 90+ days show records to tidy up. Select Log today to record that you were in touch. Possible duplicates are flagged for review.",
-        "Use the menu under Contacts to move between People and Vendors."
+        "Click **Contacts** in the menu. Then click **Add contact**.",
+        "Type the person's name, email and phone number.",
+        "Click a name to see all of that person's notes and papers.",
+        "After you talk to someone, click **Log today**. AdFlo remembers when you last spoke."
       ],
+      "tip": "Look at **Missing email**, **Missing phone** and **No contact in 90+ days**. They show which contacts need a little clean-up.",
       "scenes": [
-        { "path": "/app/contacts", "caption": "Contacts holds your customers and other contacts, with their notes and documents together.", "seconds": 5 },
-        { "path": "/app/contacts", "click": "Add contact", "caption": "Select Add contact to create a new contact.", "seconds": 4 },
-        { "path": "/app/contacts", "caption": "Missing email, Missing phone and No contact in 90+ days point you to records worth tidying up.", "seconds": 5 }
+        { "path": "/app/contacts", "caption": "Contacts is your address book, with notes and papers for each person.", "seconds": 5 },
+        { "path": "/app/contacts", "click": "Add contact", "caption": "Click Add contact to add someone new.", "seconds": 4 },
+        { "path": "/app/contacts", "caption": "Missing email, Missing phone and No contact in 90+ days show contacts to clean up.", "seconds": 5 }
       ]
     },
     {
@@ -241,17 +272,19 @@
       "section": "modules",
       "title": "Vendors",
       "href": "/app/vendors",
-      "summary": "Suppliers and subcontractors, and the insurance and papers each one owes you.",
+      "summary": "Vendors are the businesses you buy from or hire, like suppliers and subcontractors.",
+      "why": "Many vendors owe you papers, like proof of insurance. This page shows who is missing what.",
       "steps": [
-        "Open Vendors from the menu under Contacts, then select Add vendor.",
-        "Document issues shows vendors whose certificates or papers are missing or expired.",
-        "Select Send reminder to ask the vendor for the document. Add note keeps a record of what they said.",
-        "Use Deactivate and Activate to pause a vendor you no longer use, without losing its history."
+        "Click **Contacts** in the menu, then **Vendors**. Click **Add vendor**.",
+        "Click **Document issues** to see vendors with missing or old papers.",
+        "Click **Send reminder** to ask the vendor for the paper.",
+        "Not working with a vendor anymore? Click **Deactivate**. Their history is kept."
       ],
+      "tip": "Click **Add note** to write down what a vendor told you, so you do not forget.",
       "scenes": [
-        { "path": "/app/vendors", "caption": "Vendors lists your suppliers and subcontractors, and the documents each one owes you.", "seconds": 5 },
-        { "path": "/app/vendors", "click": "Document issues", "caption": "Document issues shows vendors whose insurance or papers are missing or expired.", "seconds": 5 },
-        { "path": "/app/vendors", "click": "Send reminder", "caption": "Send reminder asks the vendor for the missing document.", "seconds": 4 }
+        { "path": "/app/vendors", "caption": "Vendors lists the businesses you buy from or hire, and the papers each one owes you.", "seconds": 5 },
+        { "path": "/app/vendors", "click": "Document issues", "caption": "Document issues shows vendors whose papers are missing or out of date.", "seconds": 5 },
+        { "path": "/app/vendors", "click": "Send reminder", "caption": "Click Send reminder to ask the vendor for the missing paper.", "seconds": 4 }
       ]
     },
     {
@@ -259,17 +292,19 @@
       "section": "modules",
       "title": "Tasks",
       "href": "/app/projects",
-      "summary": "To-dos with due dates, repeating routines and bigger projects.",
+      "summary": "Tasks is your to-do list. Each task can have a due date.",
+      "why": "Nothing slips through the cracks, and late tasks stand out so you see them first.",
       "steps": [
-        "Open Tasks and select Add task. Give it a name and a due date.",
-        "Overdue tasks are highlighted, so you see them first.",
-        "Select Recurring Routines for chores that repeat, such as a monthly check.",
-        "Switch to the Projects tab to group tasks under a bigger job, such as a kitchen remodel."
+        "Click **Tasks** in the menu. Type what needs doing, pick a date, then click **Add task**.",
+        "Late tasks are marked, so you see them first.",
+        "For jobs that happen again and again, like a monthly check, click **Recurring routines**.",
+        "Click the **Projects** tab to group tasks for one big job, like a kitchen remodel."
       ],
+      "tip": "Break a big job into small tasks. Small tasks are easier to finish.",
       "scenes": [
-        { "path": "/app/projects", "caption": "Tasks lists your to-dos with due dates. Overdue tasks are highlighted.", "seconds": 5 },
-        { "path": "/app/projects", "click": "Recurring routines", "caption": "Recurring Routines set up chores that come back on a schedule.", "seconds": 4 },
-        { "path": "/app/projects", "click": "tab:Projects", "caption": "The Projects tab groups related tasks under one bigger job.", "seconds": 4 }
+        { "path": "/app/projects", "caption": "Tasks is your to-do list. Late tasks are marked so you see them first.", "seconds": 5 },
+        { "path": "/app/projects", "click": "Recurring routines", "caption": "Recurring routines are for jobs that come back again and again, like a monthly check.", "seconds": 4 },
+        { "path": "/app/projects", "click": "tab:Projects", "caption": "The Projects tab groups many tasks under one big job.", "seconds": 4 }
       ]
     },
     {
@@ -277,17 +312,19 @@
       "section": "modules",
       "title": "Forms & Paperwork",
       "href": "/app/forms",
-      "summary": "Build a form, send it to anyone and collect the answers in one place.",
+      "summary": "Forms are question sheets you send to people. Their answers come back to you here.",
+      "why": "You stop chasing paper. People fill in forms online, and every answer is saved.",
       "steps": [
-        "Open Forms & Paperwork and select New form to build one.",
-        "Select Send to email the form to a client or a team member. Fill out opens a form for you to complete yourself.",
-        "Responses appear in the form as they come in.",
-        "Use Start a packet for a set of onboarding forms, and Request signatures when a document needs to be signed."
+        "Click **Forms & Paperwork** in the menu. Then click **New form** to make one.",
+        "Click **Send** to email the form to someone. Click **Fill out** to fill it in yourself.",
+        "Answers show up in the form as soon as people send them.",
+        "Need someone to sign a paper? Click **Request signatures**."
       ],
+      "tip": "Hiring someone new? Use an onboarding packet. It sends all the forms they need at once.",
       "scenes": [
-        { "path": "/app/forms", "caption": "Forms & Paperwork is where you build forms, send them and collect the answers.", "seconds": 5 },
-        { "path": "/app/forms", "click": "New form", "caption": "Select New form to build a form for clients, visitors or your team.", "seconds": 4 },
-        { "path": "/app/forms", "click": "Request signatures", "caption": "Request signatures sends a document to the people you list, so each one can sign it.", "seconds": 4 }
+        { "path": "/app/forms", "caption": "Forms and Paperwork is where you make forms, send them and get the answers back.", "seconds": 5 },
+        { "path": "/app/forms", "click": "New form", "caption": "Click New form to make a form for customers, visitors or your team.", "seconds": 4 },
+        { "path": "/app/forms", "click": "Request signatures", "caption": "Request signatures sends a paper to people so each one can sign it.", "seconds": 4 }
       ]
     },
     {
@@ -295,16 +332,18 @@
       "section": "modules",
       "title": "Reporting",
       "href": "/app/reporting",
-      "summary": "Turn your records into organized summaries, and send them on a schedule.",
+      "summary": "Reports turn your records into short summaries with numbers and charts.",
+      "why": "You can see how your business is doing without adding things up by hand.",
       "steps": [
-        "Open Reporting. Choose a tab for the service you want to look at, such as Invoices or Equipment.",
-        "Select the tab, or View report on the Overview, to see that service's figures and charts.",
-        "Select Run report to refresh it, then Save, Send or Download to keep or share it.",
-        "Open Scheduled Reports from the menu under Reporting to send the same report on a schedule."
+        "Click **Reporting** in the menu.",
+        "Click a tab at the top, like **Invoices** or **Equipment**, to see its report.",
+        "Click **Run report** to get the newest numbers.",
+        "Click **Save**, **Send** or **Download** to keep the report or share it."
       ],
+      "tip": "Want the same report every week? Open **Scheduled Reports** under Reporting in the menu.",
       "scenes": [
-        { "path": "/app/reporting", "caption": "Reporting turns your records into summaries, one tab for each service.", "seconds": 5 },
-        { "path": "/app/reporting", "click": "tab:Invoices", "caption": "Pick a service tab to see its figures, charts and records.", "seconds": 5 },
+        { "path": "/app/reporting", "caption": "Reporting turns your records into summaries. There is one tab for each part of AdFlo.", "seconds": 5 },
+        { "path": "/app/reporting", "click": "tab:Invoices", "caption": "Click a tab to see its numbers, charts and records.", "seconds": 5 },
         { "caption": "Run report, Save, Send and Download are at the top of each report.", "seconds": 5 }
       ]
     },
@@ -313,18 +352,20 @@
       "section": "modules",
       "title": "Expenses",
       "href": "/app/expenses",
-      "summary": "A log of spending, with receipts filed in E-Files for your accountant.",
+      "summary": "Expenses is a list of the money your business spends.",
+      "why": "At tax time, every receipt is already saved and ready for your accountant.",
       "steps": [
-        "Open Expenses and select Add expense.",
-        "Enter the amount, date and what it was for. Attach the receipt, and it is filed in E-Files.",
-        "Select Export CSV for a list of expenses to use in your accounting software.",
-        "Select Send to accountant to send the expense list to your accountant."
+        "Click **Expenses** in the menu. Then click **Add expense**.",
+        "Type who you paid, how much, and the date.",
+        "Add a photo or file of the receipt if you have one. It is saved in E-Files for you.",
+        "Click **Share and export**, then **Send to accountant**, to send the list to your accountant."
       ],
+      "tip": "Add each expense on the day you spend the money. It takes a minute, and you will not lose the receipt.",
       "scenes": [
-        { "path": "/app/expenses", "caption": "Expenses logs what you spend. Each receipt is filed in E-Files for your accountant.", "seconds": 5 },
-        { "path": "/app/expenses", "click": "Add expense", "fill": [{ "label": "Paid to", "value": "Home Depot" }, { "label": "Amount", "value": "84.20" }], "caption": "Select Add expense, then enter who was paid and the amount. Attach the receipt if you have one.", "seconds": 6 },
-        { "click": "Add expense", "caption": "Select Add expense in the form to save it. The expense joins your list.", "seconds": 5 },
-        { "caption": "Send to accountant and Export CSV pass the list on, so your accountant has what they need.", "seconds": 5 }
+        { "path": "/app/expenses", "caption": "Expenses is a list of the money you spend. Each receipt is saved in E-Files.", "seconds": 5 },
+        { "path": "/app/expenses", "click": "Add expense", "fill": [{"label": "Paid to", "value": "Home Depot"}, {"label": "Amount", "value": "84.20"}], "caption": "Click Add expense. Type who you paid and how much. Add the receipt if you have it.", "seconds": 6 },
+        { "click": "Add expense", "caption": "Click Add expense in the form to save it. Now it is on your list.", "seconds": 5 },
+        { "caption": "Send to accountant passes the list on, so your accountant has what they need.", "seconds": 5 }
       ]
     },
     {
@@ -332,18 +373,20 @@
       "section": "modules",
       "title": "Inventory",
       "href": "/app/supplies",
-      "summary": "What you keep on hand, with reorder levels and a list ready to send.",
+      "summary": "Inventory is a list of the supplies you keep on hand, like wire, nails or paint.",
+      "why": "AdFlo warns you when you are running low. Then you do not run out in the middle of a job.",
       "steps": [
-        "Open Inventory and select Add inventory. Enter the item, how much you have, and the level in Reorder at.",
-        "Items that run low are flagged, so you can see what to buy first.",
-        "Select Save reorder list, or Send reorder list, to pass on what needs buying.",
-        "Use Export CSV to keep a copy of your stock list."
+        "Click **Inventory** in the menu. Then click **Add inventory**.",
+        "Type the item and how many you have.",
+        "In **Reorder at**, type the number where you want a warning. For example, 10.",
+        "When an item runs low, AdFlo marks it. Use **Send reorder list** to share what you need to buy."
       ],
+      "tip": "Update the count when you use supplies. Then the warning shows up at the right time.",
       "scenes": [
-        { "path": "/app/supplies", "caption": "Inventory lists what you keep on hand, with the level at which each one needs reordering.", "seconds": 5 },
-        { "path": "/app/supplies", "click": "Add inventory", "fill": [{ "label": "Item", "value": "Wire nuts" }, { "label": "Quantity", "value": "3" }, { "label": "Reorder at", "value": "10" }], "caption": "Select Add inventory. Enter the item, how many you have, and the level to reorder at.", "seconds": 6 },
-        { "click": "Add inventory", "caption": "Save it, and anything that runs low is flagged for reordering.", "seconds": 5 },
-        { "caption": "Send reorder list passes on everything that needs buying.", "seconds": 5 }
+        { "path": "/app/supplies", "caption": "Inventory lists the supplies you keep, and when each one needs to be bought again.", "seconds": 5 },
+        { "path": "/app/supplies", "click": "Add inventory", "fill": [{"label": "Item", "value": "Wire nuts"}, {"label": "Quantity", "value": "3"}, {"label": "Reorder at", "value": "10"}], "caption": "Click Add inventory. Type the item, how many you have, and the number to reorder at.", "seconds": 6 },
+        { "click": "Add inventory", "caption": "Save it. Anything that runs low is marked, so you know what to buy.", "seconds": 5 },
+        { "caption": "Send reorder list shares everything you need to buy.", "seconds": 5 }
       ]
     },
     {
@@ -351,17 +394,19 @@
       "section": "modules",
       "title": "Calendar",
       "href": "/app/calendar",
-      "summary": "Dates from across AdFlo in one calendar: renewals, inspections and tasks.",
+      "summary": "The Calendar shows all your important dates in one place.",
+      "why": "License end dates, check-ups and task due dates all show up here on their own.",
       "steps": [
-        "Open Calendar. Choose Month, Week or Agenda at the top to change the view.",
-        "Select a day to see what is due on it. Select Today to jump back.",
-        "Use Download .ics to add these dates to your phone or another calendar app.",
-        "Use Save or Send to keep or share the agenda."
+        "Click **Calendar** in the menu.",
+        "Click **Month**, **Week** or **Agenda** at the top to change the view.",
+        "Click a day to see what is due on it. Click **Today** to jump back to today.",
+        "Want these dates on your phone? Click **Share and export**, then **Download .ics**."
       ],
+      "tip": "You do not have to type dates here. AdFlo adds them from your licenses, equipment and tasks.",
       "scenes": [
-        { "path": "/app/calendar", "caption": "The Calendar shows dates from across AdFlo: renewals, inspections and tasks.", "seconds": 5 },
-        { "path": "/app/calendar", "click": "tab:Week", "caption": "Choose Month, Week or Agenda at the top to change how the dates are shown.", "seconds": 4 },
-        { "path": "/app/calendar", "click": "Share and export", "caption": "Download .ics adds these dates to your phone or another calendar app.", "seconds": 4 }
+        { "path": "/app/calendar", "caption": "The Calendar shows dates from all over AdFlo: renewals, check-ups and tasks.", "seconds": 5 },
+        { "path": "/app/calendar", "click": "tab:Week", "caption": "Click Month, Week or Agenda at the top to change the view.", "seconds": 4 },
+        { "path": "/app/calendar", "click": "Share and export", "caption": "Download .ics puts these dates on your phone or another calendar.", "seconds": 4 }
       ]
     },
     {
@@ -369,16 +414,18 @@
       "section": "modules",
       "title": "Inbox",
       "href": "/app/inbox",
-      "summary": "A private email address for your workspace. Documents sent to it wait here until you file them.",
+      "summary": "Inbox is a mailbox for papers people email to your business.",
+      "why": "Papers that come by email wait here, so they do not get lost in your regular email.",
       "steps": [
-        "Open Inbox and copy your private address. Forward mail, or send documents, to that address.",
-        "Documents land in Waiting. Nothing goes into E-Files until you file it.",
-        "Select File in E-Files to move a document into E-Files, or Dismiss to remove it from the inbox.",
-        "Anyone who has the address can send to it, so replace the address if it leaks."
+        "Click **Inbox** in the menu.",
+        "Connect your business email, or use the private address AdFlo gives you.",
+        "Papers sent to that address show up under **Waiting**.",
+        "For each paper, click **File in E-Files** to keep it, or **Dismiss** to throw it away."
       ],
+      "tip": "Keep the private address secret. Anyone who has it can send papers to you.",
       "scenes": [
-        { "path": "/app/inbox", "caption": "The Inbox gives your workspace a private email address. Documents sent to it wait here.", "seconds": 5 },
-        { "path": "/app/inbox", "caption": "Nothing goes into E-Files until you file it. Choose File in E-Files or Dismiss for each document.", "seconds": 5 }
+        { "path": "/app/inbox", "caption": "Inbox is a mailbox for your business. Papers emailed to it wait here.", "seconds": 5 },
+        { "path": "/app/inbox", "caption": "Nothing goes into E-Files until you file it. Click File in E-Files or Dismiss.", "seconds": 5 }
       ]
     },
     {
@@ -386,16 +433,18 @@
       "section": "modules",
       "title": "Administrative Duties",
       "href": "/app/duties",
-      "summary": "The everyday administrative work of running a business, and where AdFlo helps with each part.",
+      "summary": "Administrative Duties is a checklist of the office jobs every business has to do.",
+      "why": "It shows which jobs AdFlo helps with, and takes you right to the place to do them.",
       "steps": [
-        "Open Administrative Duties. Each duty is grouped by area, such as Records or Finance and people.",
-        "Each duty shows a label: In AdFlo, Partly in AdFlo or Outside AdFlo.",
-        "Select a link under a duty to open the part of AdFlo that handles it.",
-        "Use this page as a checklist of what your administration covers."
+        "Click **Admin Duties** in the menu.",
+        "The jobs are put into groups, like Records or Finance and people.",
+        "Each job has a label: In AdFlo, Partly in AdFlo, or Outside AdFlo.",
+        "Click a link under a job to go to the part of AdFlo that does it."
       ],
+      "tip": "\"Outside AdFlo\" means another tool, like your accounting software, handles that job. That is OK!",
       "scenes": [
-        { "path": "/app/duties", "caption": "Administrative Duties lists the everyday administrative work of running a business.", "seconds": 5 },
-        { "path": "/app/duties", "caption": "Each duty is labelled In AdFlo, Partly in AdFlo or Outside AdFlo. Follow a link to open it.", "seconds": 5 }
+        { "path": "/app/duties", "caption": "Administrative Duties lists the everyday office jobs of running a business.", "seconds": 5 },
+        { "path": "/app/duties", "caption": "Each job says if AdFlo does it. Click a link to go there.", "seconds": 5 }
       ]
     },
     {
@@ -403,32 +452,36 @@
       "section": "modules",
       "title": "Activity",
       "href": "/app/activity",
-      "summary": "A log of what changed in your workspace, and who changed it.",
+      "summary": "Activity is a diary of every change made in your workspace.",
+      "why": "If something changes, you can see who did it and when.",
       "steps": [
-        "Open Activity to see the most recent changes first.",
-        "Use the list to see who changed a record and when.",
-        "Select Export CSV to keep a copy of the log."
+        "Click **Activity** in the menu. The newest changes are at the top.",
+        "Read each line to see what changed, who changed it and when.",
+        "Click **Export CSV** to save a copy of the list."
       ],
+      "tip": "Use the filters to see changes by one person or in one part of AdFlo.",
       "scenes": [
-        { "path": "/app/activity", "caption": "Activity is a log of what changed in your workspace, who made each change and when.", "seconds": 5 },
-        { "caption": "A new workspace starts empty. Once you start working, each change is listed here.", "seconds": 5 }
+        { "path": "/app/activity", "caption": "Activity is a diary of every change: what changed, who did it, and when.", "seconds": 5 },
+        { "caption": "A new workspace starts empty. As you work, each change shows up here.", "seconds": 5 }
       ]
     },
     {
       "id": "help",
       "section": "modules",
-      "title": "Help, support and plans",
+      "title": "Help, support and billing",
       "href": "/app/help",
-      "summary": "Where to find guides, send us a request and check what your plan includes.",
+      "summary": "Where to find these guides, ask us for help and see your plan.",
+      "why": "If you get stuck, a real person on our team can help.",
       "steps": [
-        "Open Help for the guides, your plan and your usage.",
-        "Select Open support to ask a question, report a problem or make a request.",
-        "Our team replies in the support page and by email. Support hours are weekdays, 9am to 5pm Eastern.",
-        "For more seats, use Request more seats under Your usage. For storage or Claude actions, email support@adflo.pro."
+        "Click **Help** at the top of any page to find these guides.",
+        "Need a hand? Click **Open support**. Ask a question, tell us about a problem or ask for something new.",
+        "We answer on the support page and by email. We help on weekdays, 9am to 5pm Eastern time.",
+        "To see your plan, click your initial in the top right corner, then **Billing**."
       ],
+      "tip": "Need more people on your plan? On the Billing page, click **Request more seats**.",
       "scenes": [
-        { "path": "/app/help", "caption": "Help has a guide for each part of AdFlo, plus your plan and usage.", "seconds": 5 },
-        { "path": "/app/support", "caption": "Support lists your requests. Open one to follow our replies in one place.", "seconds": 5 }
+        { "path": "/app/help", "caption": "Help has a guide for each part of AdFlo, with a video and easy steps.", "seconds": 5 },
+        { "path": "/app/support", "caption": "Support lists your questions. Open one to read our answers in one place.", "seconds": 5 }
       ]
     }
   ]

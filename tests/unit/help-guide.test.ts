@@ -25,6 +25,28 @@ describe("setup guide content", () => {
     }
   });
 
+  it("every guide says what it is, why it helps and gives one tip", () => {
+    for (const g of guides) {
+      expect(g.summary.length, `${g.id} summary`).toBeGreaterThan(0);
+      expect(g.why.length, `${g.id} why`).toBeGreaterThan(0);
+      expect(g.tip.length, `${g.id} tip`).toBeGreaterThan(0);
+    }
+  });
+
+  it("is written simply: short sentences and steps a beginner can follow", () => {
+    const words = (t: string) => t.replace(/\*\*/g, "").split(/\s+/).filter(Boolean).length;
+    for (const g of guides) {
+      for (const text of [g.summary, g.why, g.tip, ...g.steps]) {
+        expect(words(text), `${g.id}: ${text}`).toBeLessThanOrEqual(24);
+        for (const sentence of text.replace(/\*\*/g, "").split(/(?<=[.!?])\s+/)) {
+          expect(words(sentence), `${g.id}: ${sentence}`).toBeLessThanOrEqual(18);
+        }
+      }
+      // Button names are marked in bold with a matching pair of **.
+      for (const text of [g.tip, ...g.steps]) expect((text.match(/\*\*/g) ?? []).length % 2, `${g.id}: ${text}`).toBe(0);
+    }
+  });
+
   it("captions stay short enough to read on screen", () => {
     for (const g of guides) {
       for (const s of g.scenes) {

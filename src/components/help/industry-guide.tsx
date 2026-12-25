@@ -34,9 +34,9 @@ export function IndustryGuide() {
       </h2>
       {!isKnown ? (
         <p className="mt-1 text-sm text-muted-foreground">
-          Choose your industry in{" "}
+          Pick your industry in{" "}
           <Link href="/app/setup?tab=profile" className="font-medium text-primary hover:underline">Business profile</Link>{" "}
-          to see which licenses, forms, documents and reminders AdFlo sets up for you.
+          and AdFlo will show you the licenses, forms and reminders it sets up for your kind of business.
         </p>
       ) : (
         <Guide industry={industry as Industry} />
@@ -53,17 +53,17 @@ function Guide({ industry }: { industry: Industry }) {
   const signOff = preset.chains.requests;
 
   const rows: { label: string; value: string }[] = [
-    { label: "Licenses and renewals", value: licenses.length ? `${licenses.length} to track, including ${names(licenses)}` : "None for this industry" },
-    { label: "Paperwork and forms", value: forms.length ? `${forms.length} ready to use, including ${names(forms)}` : "None for this industry" },
-    { label: "Documents every vendor owes", value: preset.vendorDocs.length ? preset.vendorDocs.join(", ") : "None set for this industry" },
-    { label: "Project templates", value: projects.length ? names(projects) : "None for this industry" },
-    { label: "Reminders start", value: `${preset.leadDays} days before each due date` },
-    { label: "Who signs off", value: signOff.length ? signOff.join(", then ") : "One approver, by default" },
+    { label: "Licenses to keep up to date", value: licenses.length ? `${licenses.length} to track, like ${names(licenses)}` : "None for this industry" },
+    { label: "Forms ready to use", value: forms.length ? `${forms.length} forms, like ${names(forms)}` : "None for this industry" },
+    { label: "Papers each vendor gives you", value: preset.vendorDocs.length ? preset.vendorDocs.join(", ") : "None set for this industry" },
+    { label: "Ready-made project plans", value: projects.length ? names(projects) : "None for this industry" },
+    { label: "When reminders start", value: `${preset.leadDays} days before each due date` },
+    { label: "Who says yes to requests", value: signOff.length ? signOff.join(", then ") : "One person, unless you add more" },
   ];
 
   return (
     <>
-      <p className="mt-1 text-sm text-muted-foreground">What AdFlo sets up for this industry. Change anything in Business profile or Setup.</p>
+      <p className="mt-1 text-sm text-muted-foreground">AdFlo gets these ready for your kind of business, so you do not have to. You can change any of them later.</p>
       <dl className="mt-4 divide-y text-sm">
         {rows.map((r) => (
           <div key={r.label} className="grid gap-1 py-3 sm:grid-cols-[12rem_1fr] sm:gap-4">
