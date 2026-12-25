@@ -177,7 +177,7 @@ export function ExpensesPage({ preview, startNew, draft: draftFields }: { previe
         </EmptyState>
       ) : (
         <>
-          <section aria-label="Summary" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <section aria-label="Summary" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <SummaryTile icon={CircleDollarSign} label="This month" value={formatMoney(summary.monthCents)} tone="text-primary" onClick={() => { setMonth(today.slice(0, 7)); setShow("all"); }} pressed={month === today.slice(0, 7) && show === "all"} />
             <SummaryTile icon={AlertTriangle} label="Missing a receipt" value={summary.missingReceipts} tone="text-amber-600" onClick={() => setShow("missing")} pressed={show === "missing"} />
             <SummaryTile icon={HandCoins} label="To repay" value={formatMoney(summary.toRepayCents)} tone="text-sky-600" onClick={() => setShow("repay")} pressed={show === "repay"} />

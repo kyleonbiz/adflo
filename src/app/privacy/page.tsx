@@ -92,8 +92,8 @@ function BuiltInPrivacy() {
           <>
             <p className={P}>
               <strong>Advertising and analytics measurement.</strong> Our ads run on Google, and we use Google Tag Manager to see how
-              the website is used and whether a click on one of our ads led to a sign-up. Both are off until you say yes to the question
-              shown on the page. If you say yes, Google&rsquo;s tags may set cookies and receive information about your visit, such as the
+              the website is used and whether a click on one of our ads led to a sign-up. They run on our public pages only, never
+              inside your AdFlo account or on private links, and both are off until you say yes to the question shown on the page. If you say yes, Google&rsquo;s tags may set cookies and receive information about your visit, such as the
               pages you view, your approximate location, and your browser and device type. We send Google the fact that a sign-up happened,
               not your email address or name, and we turn off ad personalization for ad measurement. If you say no, or your browser sends
               Do Not Track or Global Privacy Control, nothing is loaded from Google. You can change your answer at any time with

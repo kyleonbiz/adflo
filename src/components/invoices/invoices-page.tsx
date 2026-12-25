@@ -318,7 +318,7 @@ export function InvoicesView({
         {notice && undoer?.text === notice && <Button size="sm" variant="outline" className="h-7" onClick={undoer.run}>Undo</Button>}
       </p>
 
-      <section aria-label="Summary" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <section aria-label="Summary" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <SummaryTile icon={Receipt} label="Outstanding" value={formatMoney(summary.outstandingCents)} tone="text-primary" />
         <SummaryTile icon={AlertTriangle} label={`Overdue (${summary.overdueCount})`} value={formatMoney(summary.overdueCents)} tone="text-red-600" />
         <SummaryTile icon={CalendarClock} label="Due in 7 days" value={summary.dueSoonCount} tone="text-amber-600" />

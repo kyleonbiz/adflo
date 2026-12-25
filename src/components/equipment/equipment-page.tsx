@@ -245,7 +245,7 @@ export function EquipmentPage({ preview, draft, startNew, initialQuery = "" }: {
         </EmptyState>
       ) : (
         <>
-          <section aria-label="Summary" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <section aria-label="Summary" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <SummaryTile icon={Wrench} label="Items tracked" value={summary.total} tone="text-primary" onClick={() => setStatus("all")} pressed={status === "all"} />
             <SummaryTile icon={AlertTriangle} label="Needs attention" value={summary.attention} tone="text-red-600" onClick={() => setStatus("attention")} pressed={status === "attention"} />
             <SummaryTile icon={CalendarClock} label="Due in 30 days" value={summary.dueSoon} tone="text-amber-600" onClick={() => setStatus("attention")} />

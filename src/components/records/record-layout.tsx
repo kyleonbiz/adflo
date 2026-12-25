@@ -57,7 +57,7 @@ export function PropertyList({ groups }: { groups: { title?: string; rows: { lab
             {g.rows.map((r) => (
               <div key={r.label} className="grid grid-cols-[minmax(0,9rem)_1fr] items-baseline gap-4 px-5 py-3 text-sm">
                 <dt className="text-muted-foreground">{r.label}</dt>
-                <dd className="min-w-0 break-words font-medium">{r.value === null || r.value === undefined || r.value === "" ? <span className="font-normal text-muted-foreground">Not set</span> : r.value}</dd>
+                <dd className="min-w-0 [overflow-wrap:anywhere] font-medium">{r.value === null || r.value === undefined || r.value === "" ? <span className="font-normal text-muted-foreground">Not set</span> : r.value}</dd>
               </div>
             ))}
           </dl>

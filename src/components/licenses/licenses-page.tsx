@@ -307,7 +307,7 @@ export function LicensesPage({ preview, initialQuery = "", startNew, draft }: { 
         </p>
       )}
 
-      <section aria-label="Summary" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <section aria-label="Summary" className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         <SummaryTile icon={ShieldCheck} label="Active" value={summary.active} tone="text-emerald-600" pressed={statusFilter === "active"} onClick={() => toggleFilter("active")} />
         <SummaryTile icon={Hourglass} label="Renewal window" value={summary.renewalWindow} tone="text-sky-600" pressed={statusFilter === "renewal_window"} onClick={() => toggleFilter("renewal_window")} />
         <SummaryTile icon={CalendarClock} label="Expiring in 30 days" value={summary.expiring} tone="text-amber-600" pressed={statusFilter === "expiring"} onClick={() => toggleFilter("expiring")} />

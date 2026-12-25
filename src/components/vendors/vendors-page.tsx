@@ -293,7 +293,7 @@ export function VendorsPage({ preview, startNew, draft, initialQuery = "" }: { p
         )}
       </div>
 
-      <section aria-label="Summary" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <section aria-label="Summary" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <SummaryTile icon={Store} label="Vendors" value={summary.vendors} tone="text-primary" onClick={clearFilters} />
         <SummaryTile icon={CheckCircle2} label="Onboarding" value={summary.onboarding} tone="text-amber-600" pressed={statusFilter === "onboarding"}
           onClick={() => { setIssuesOnly(false); setStatusFilter("onboarding"); }} />

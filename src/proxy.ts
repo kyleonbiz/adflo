@@ -20,7 +20,7 @@ export async function proxy(request: NextRequest) {
   // Next and is never sent to the browser, which gets the report-only header below. (Vercel did not pass the nonce through
   // when the request header was named "...-Report-Only", so scripts reached the browser without it.)
   const path = request.nextUrl.pathname;
-  const csp = wantsCsp(path) ? contentSecurityPolicy() : null;
+  const csp = wantsCsp(path) ? contentSecurityPolicy(path) : null;
   if (csp) {
     request.headers.set("x-nonce", csp.nonce);
     request.headers.set("content-security-policy", csp.value);

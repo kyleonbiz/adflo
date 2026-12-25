@@ -383,7 +383,7 @@ export function ContactsPage({ preview, initialQuery = "", initialAdd }: { previ
                     </div>
                     <p className="col-start-2 col-end-4 truncate text-sm text-muted-foreground md:col-auto md:text-foreground">{c.company || <span className="md:text-muted-foreground">—</span>}</p>
                     <p className="col-start-2 col-end-4 truncate text-sm md:col-auto">
-                      {c.email ? <a href={`mailto:${c.email}`} className={`text-primary ${linkClass}`}>{c.email}</a> : <span className="text-muted-foreground">No email</span>}
+                      {c.email ? <a href={`mailto:${c.email}`} className={`text-primary ${linkClass} max-w-full truncate align-bottom`}>{c.email}</a> : <span className="text-muted-foreground">No email</span>}
                     </p>
                     <p className="col-start-2 col-end-4 truncate text-sm md:col-auto">
                       {c.phone ? <a href={`tel:${c.phone.replace(/[^\d+]/g, "")}`} className={`text-primary ${linkClass}`}>{c.phone}</a> : <span className="text-muted-foreground">No phone</span>}

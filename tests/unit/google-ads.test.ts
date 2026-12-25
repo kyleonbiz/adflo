@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
+import { readdirSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { adsConfig, askOnPath, CONSENT_KEY, forgetGoogleCookies, gtmId, loadGoogleTag, loadTagManager, trackAccountSignup, readConsent, trackingRefused, trackLaunchSignup, writeConsent } from "@/lib/marketing/google-ads";
+import { adsConfig, isPublicPath, CONSENT_KEY, forgetGoogleCookies, gtmId, loadGoogleTag, loadTagManager, mayTrack, mayTrackReferrer, trackAccountSignup, readConsent, trackingRefused, trackLaunchSignup, writeConsent } from "@/lib/marketing/google-ads";
 
 type W = Window & { dataLayer?: unknown[]; gtag?: unknown; __adfloAdsLoaded?: boolean };
 afterEach(() => {
@@ -119,9 +120,29 @@ describe("account sign-up event", () => {
   });
 });
 
-describe("askOnPath", () => {
+describe("isPublicPath", () => {
   it("asks on public pages and never over working screens or private links", () => {
-    for (const p of ["/", "/launch", "/login", "/signup", "/partners", "/privacy", "/applications", null]) expect(askOnPath(p)).toBe(true);
-    for (const p of ["/app", "/app/overview", "/control", "/control/clients/1", "/form/abc", "/agreement/abc", "/invoice/abc", "/two-factor", "/trial/continue"]) expect(askOnPath(p)).toBe(false);
+    for (const p of ["/", "/launch", "/login", "/signup", "/partners", "/privacy", "/applications", null]) expect(isPublicPath(p)).toBe(true);
+    for (const p of ["/app", "/app/overview", "/control", "/control/clients/1", "/form/abc", "/agreement/abc", "/invoice/abc", "/two-factor", "/trial/continue"]) expect(isPublicPath(p)).toBe(false);
+  });
+});
+
+describe("where Google may be told the address", () => {
+  it("never on signed-in or private pages, or with an email, token or return page in the address", () => {
+    for (const p of ["/", "/launch?utm_source=google&gclid=abc", "/login", "/login?error=callback", "/signup", "https://www.adflo.pro/privacy#cookies"]) expect(mayTrack(p)).toBe(true);
+    for (const p of ["/app/people?q=Smith", "/start", "/login?reason=idle&next=%2Fapp%2Fpeople%3Fq%3DSmith", "/signup?email=a%40b.co", "/unsubscribe?e=a%40b.co&t=x", "http://%"]) expect(mayTrack(p)).toBe(false);
+  });
+  it("treats our own private pages as private when someone came from them", () => {
+    const here = "https://www.adflo.pro";
+    expect(mayTrackReferrer("", here)).toBe(true);
+    expect(mayTrackReferrer("https://www.google.com/", here)).toBe(true);
+    expect(mayTrackReferrer(`${here}/launch`, here)).toBe(true);
+    expect(mayTrackReferrer(`${here}/app/people?q=Smith`, here)).toBe(false);
+  });
+  it("has every top-level route classed, so a new signed-in one is not tracked by accident", () => {
+    const routes = readdirSync("src/app", { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
+    // Adding a route? If it is signed in or a private link, add it to WORKING in google-ads.ts. Only list it here if it is public.
+    const open = ["administrative-software-for-contractors", "api", "auth", "forgot-password", "launch", "login", "partners", "privacy", "security", "share", "signup", "status", "terms"];
+    expect(routes.filter((r) => isPublicPath(`/${r}`)).sort()).toEqual(open);
   });
 });

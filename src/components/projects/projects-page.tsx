@@ -359,7 +359,7 @@ function ProjectsView({ today, preview, initialQuery, initialView, startNew, dra
         )}
       </div>
 
-      <section aria-label="Summary" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <section aria-label="Summary" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <SummaryTile icon={FolderKanban} label="Active projects" value={summary.activeProjects} tone="text-primary" pressed={view === "projects" && statusFilter === "active"}
           onClick={() => { setView("projects"); setOverdueOnly(false); setStatusFilter("active"); }} />
         <SummaryTile icon={ListTodo} label="Open tasks" value={summary.openTasks} tone="text-sky-600" onClick={() => { setView("tasks"); setTaskFilter("all"); clearFilters(); }} />

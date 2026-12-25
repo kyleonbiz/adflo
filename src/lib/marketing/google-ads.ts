@@ -29,10 +29,27 @@ export function trackingRefused(nav: Nav): boolean {
   return nav.doNotTrack === "1" || nav.globalPrivacyControl === true;
 }
 
-/** Screens where people are working or answering a business's private link. The question sits over the bottom of the page, where their buttons are. */
-const WORKING = /^\/(app|control|agreement|form|invoice|invite|trial|two-factor|reset-password)(\/|$)/;
-/** Whether the cookie question may be shown on this page. */
-export const askOnPath = (path: string | null): boolean => !WORKING.test(path ?? "/");
+/** Screens where people are working or answering a private link. Google's tags never run here: the address and title can name a client. */
+const WORKING = /^\/(app|control|agreement|form|invoice|invite|trial|start|two-factor|reset-password|unsubscribe)(\/|$)/;
+/** Whether this is a public page: the only kind that asks the cookie question. */
+export const isPublicPath = (path: string | null): boolean => !WORKING.test(path ?? "/");
+
+/** Query values that carry an email, a private token or the address of a signed-in page (`/login?next=/app/people?q=…`). */
+const PRIVATE_QUERY = ["email", "next", "token", "e", "t"];
+/** Whether Google may be told this address: a public page with nothing private in its query. */
+export function mayTrack(href: string): boolean {
+  try {
+    const url = new URL(href, "https://www.adflo.pro");
+    return isPublicPath(url.pathname) && !PRIVATE_QUERY.some((name) => url.searchParams.has(name));
+  } catch {
+    return false;
+  }
+}
+
+/** Whether the page someone came from may be told to Google. Other sites are fine: browsers pass on only their name. */
+export function mayTrackReferrer(referrer: string, origin: string): boolean {
+  return !referrer.startsWith(`${origin}/`) || mayTrack(referrer);
+}
 
 export function readConsent(storage: Pick<Storage, "getItem">): AdsConsent | null {
   try {
@@ -59,6 +76,12 @@ export function forgetGoogleCookies(doc: Pick<Document, "cookie"> = document, ho
 }
 
 type GtagWindow = Window & { dataLayer?: unknown[]; gtag?: (...args: unknown[]) => void; __adfloAdsLoaded?: boolean };
+
+/** Whether a Google script is already running in this page. It cannot be unloaded, only left behind by a full page load. */
+export function googleLoaded(): boolean {
+  const w = window as GtagWindow & { __adfloGtmLoaded?: boolean };
+  return Boolean(w.__adfloAdsLoaded || w.__adfloGtmLoaded);
+}
 
 /** Loads the Google tag once. Call only after the visitor has agreed. */
 export function loadGoogleTag(id: string): void {
