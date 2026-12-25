@@ -11,6 +11,8 @@ export const DEFAULT_UI_SIZE = "77";
 /** Phones start larger. The same condition is in globals.css, which applies it before first paint. */
 export const PHONE_UI_SIZE = "100";
 const PHONE = "(max-width: 639px), (pointer: coarse) and (max-height: 500px)";
+/** Large monitors also start at the full size. The same condition is in globals.css. */
+const WIDE = "(min-width: 1600px)";
 export const UI_SIZES = [
   { value: "66", label: "Smallest" },
   { value: "77", label: "Small" },
@@ -20,7 +22,7 @@ export const UI_SIZES = [
 ] as const;
 
 const valid = (v: string | null): v is string => !!v && UI_SIZES.some((s) => s.value === v);
-const startSize = () => (window.matchMedia?.(PHONE).matches ? PHONE_UI_SIZE : DEFAULT_UI_SIZE);
+const startSize = () => (window.matchMedia?.(PHONE).matches || window.matchMedia?.(WIDE).matches ? PHONE_UI_SIZE : DEFAULT_UI_SIZE);
 const read = () => { try { const v = window.localStorage.getItem(UI_SIZE_KEY); return valid(v) ? v : startSize(); } catch { return startSize(); } };
 
 export function saveUiSize(value: string): void {
@@ -36,8 +38,10 @@ function subscribe(onChange: () => void) {
   window.addEventListener(UI_SIZE_EVENT, onChange);
   window.addEventListener("storage", onChange);
   const phone = window.matchMedia?.(PHONE);
+  const wide = window.matchMedia?.(WIDE);
   phone?.addEventListener("change", onChange);
-  return () => { window.removeEventListener(UI_SIZE_EVENT, onChange); window.removeEventListener("storage", onChange); phone?.removeEventListener("change", onChange); };
+  wide?.addEventListener("change", onChange);
+  return () => { window.removeEventListener(UI_SIZE_EVENT, onChange); window.removeEventListener("storage", onChange); phone?.removeEventListener("change", onChange); wide?.removeEventListener("change", onChange); };
 }
 
 /** The display size in use: the saved one, or this screen's starting size. The desktop default on the server, so the first paint matches. */
